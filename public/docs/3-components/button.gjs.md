@@ -74,6 +74,10 @@ If `@disabled` is set, the disabled reason takes the place of the tooltip.
 The `@tooltip` does not render at all, so neither sighted users nor screen readers get it, until `@disabled` is unset again.
 In the demo above, the Redo button shows "Nothing to redo", not "Redo".
 
+On hover, the tooltip waits 300ms before it shows, so a pointer that only passes over a row of buttons shows no tooltips.
+On keyboard focus, it shows at once.
+To change the wait, set `--tooltip-delay`.
+
 ## Installation
 
 ```bash
@@ -114,3 +118,9 @@ Public selectors:
 | :-----------------------------: | :-------------------------------------- |
 | `.nvp__button__disabled-reason` | the tooltip with the `@disabled` reason |
 |     `.nvp__button__tooltip`     | the tooltip with the `@tooltip` hint    |
+
+CSS variables:
+
+|        key        | description                                                                                |
+| :---------------: | :----------------------------------------------------------------------------------------- |
+| `--tooltip-delay` | how long the pointer must stay on the button before the `@tooltip` shows (default `300ms`) |

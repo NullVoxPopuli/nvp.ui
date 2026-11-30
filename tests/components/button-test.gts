@@ -211,7 +211,26 @@ module("Button", function (hooks) {
       return tooltip && getComputedStyle(tooltip).opacity === "1";
     });
 
-    assert.dom(".nvp__button__tooltip").hasStyle({ pointerEvents: "all" });
+    assert.dom(".nvp__button__tooltip").hasStyle({ pointerEvents: "all", transitionDelay: "0s" });
+  });
+
+  test("@tooltip waits --tooltip-delay on hover, and hides at once", async function (assert) {
+    await render(
+      <template>
+        <Button @tooltip="A hint">Click me</Button>
+      </template>,
+    );
+
+    /**
+     * The build can write `300ms` as `.3s`.
+     */
+    const delay = getComputedStyle(document.querySelector(".nvp__button") as Element)
+      .getPropertyValue("--tooltip-delay")
+      .trim();
+    const ms = delay.endsWith("ms") ? Number.parseFloat(delay) : Number.parseFloat(delay) * 1000;
+
+    assert.strictEqual(ms, 300);
+    assert.dom(".nvp__button__tooltip").hasStyle({ transitionDelay: "0s" }, "it hides at once");
   });
 
   test("Escape hides the hints until the focus or pointer leaves", async function (assert) {
