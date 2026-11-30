@@ -30,6 +30,11 @@ export interface Signature {
     disabled?: ButtonSignature["Args"]["disabled"];
 
     /**
+     * A short hint that shows on hover and on keyboard focus.
+     */
+    tooltip?: ButtonSignature["Args"]["tooltip"];
+
+    /**
      * What action to perform upon click, typically flipping the state
      * passed to `@pressed`.
      */
@@ -63,6 +68,7 @@ export const ToggleButton: TOC<Signature> = <template>
     aria-pressed={{if @pressed "true" "false"}}
     ...attributes
     @disabled={{@disabled}}
+    @tooltip={{@tooltip}}
     @onClick={{@onClick}}
     @variant={{@variant}}
     @start={{@start}}

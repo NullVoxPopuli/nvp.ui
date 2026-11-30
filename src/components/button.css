@@ -128,7 +128,8 @@
   /* Control the tooltip from the button */
   &:hover,
   &:focus-visible {
-    .nvp__button__disabled-reason {
+    .nvp__button__disabled-reason,
+    .nvp__button__tooltip {
       opacity: 1;
       pointer-events: all;
     }
@@ -140,7 +141,8 @@
 *  the tab order, it can't be hidden (display: none)
 *  or (visibility: hidden)
 */
-.nvp__button__disabled-reason {
+.nvp__button__disabled-reason,
+.nvp__button__tooltip {
   display: block;
   opacity: 0;
   pointer-events: none;
@@ -175,5 +177,26 @@
   &:has(:focus-visible) {
     opacity: 1;
     pointer-events: all;
+  }
+}
+
+/**
+ * The tooltip is not focusable: the focus on its button shows it.
+ * The `inset` and `margin` undo the UA styles of `[popover]`.
+ */
+.nvp__button__tooltip {
+  inset: auto;
+  margin: 0;
+  padding: var(--padding-1) var(--padding-2);
+  font-weight: normal;
+}
+
+/* After the rules above, so that these win over hover and focus */
+.nvp__button[data-hints-dismissed],
+:root:has(.nvp__button:hover) .nvp__button:focus-visible:not(:hover) {
+  .nvp__button__disabled-reason,
+  .nvp__button__tooltip {
+    opacity: 0;
+    pointer-events: none;
   }
 }

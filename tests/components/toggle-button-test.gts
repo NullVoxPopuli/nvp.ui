@@ -85,4 +85,14 @@ module("ToggleButton", function (hooks) {
     assert.dom(".nvp__button").hasAttribute("data-variant", "primary");
     assert.dom(".nvp__button").hasAttribute("data-test-mute");
   });
+
+  test("forwards @tooltip to the underlying button", async function (assert) {
+    await render(
+      <template>
+        <ToggleButton @pressed={{false}} @tooltip="Mirror the video (H)">Mirror</ToggleButton>
+      </template>,
+    );
+
+    assert.dom(".nvp__button__tooltip").hasText("Mirror the video (H)");
+  });
 });

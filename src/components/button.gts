@@ -2,9 +2,10 @@ import "./variables.css";
 import "./focus.css";
 import "./button.css";
 
-import { fn } from "@ember/helper";
+import { fn, uniqueId } from "@ember/helper";
 import { on } from "@ember/modifier";
 
+import { modifier } from "ember-modifier";
 import { Popover } from "ember-primitives/components/popover";
 
 import type { TOC } from "@ember/component/template-only";
@@ -30,6 +31,17 @@ export interface Signature {
      * Sets the `aria-disabled` attribute as well.
      */
     disabled?: string | ComponentLike;
+
+    /**
+     * A short hint that shows on hover and on keyboard focus,
+     * for example what an icon-only button does and its shortcut key.
+     *
+     * Screen readers get it as the description of the button.
+     * Escape hides it until the pointer or the focus leaves.
+     *
+     * While the button is disabled, the `@disabled` reason shows instead.
+     */
+    tooltip?: string | ComponentLike;
 
     /**
      * What action to perform upon click
@@ -94,48 +106,106 @@ function handleClick(
   onClick?.(event);
 }
 
+/**
+ * Escape hides the tooltip, and so does nothing else,
+ * as WCAG 1.4.13 asks for content on hover or focus.
+ *
+ * A popover that is open before an element goes full screen
+ * is closed by the browser, so hover and focus open it again.
+ */
+const hints = modifier((element: HTMLElement) => {
+  const reshow = () => {
+    for (const popover of element.querySelectorAll<HTMLElement>("[popover]")) {
+      if (!popover.matches(":popover-open")) popover.showPopover();
+    }
+  };
+  const dismiss = (event: KeyboardEvent) => {
+    if (event.key === "Escape") element.setAttribute("data-hints-dismissed", "");
+  };
+  const reset = () => element.removeAttribute("data-hints-dismissed");
+
+  element.addEventListener("pointerenter", reshow);
+  element.addEventListener("focusin", reshow);
+  element.addEventListener("keydown", dismiss);
+  element.addEventListener("pointerleave", reset);
+  element.addEventListener("focusout", reset);
+
+  return () => {
+    element.removeEventListener("pointerenter", reshow);
+    element.removeEventListener("focusin", reshow);
+    element.removeEventListener("keydown", dismiss);
+    element.removeEventListener("pointerleave", reset);
+    element.removeEventListener("focusout", reset);
+  };
+});
+
+const tooltipFor = (
+  disabled: Signature["Args"]["disabled"],
+  tooltip: Signature["Args"]["tooltip"],
+  id: string,
+) => (!disabled && tooltip ? id : undefined);
+
 export const Button: TOC<Signature> = <template>
   <Popover as |popover|>
-    <button
-      class="nvp__button"
-      data-variant={{@variant}}
-      aria-disabled={{Boolean @disabled}}
-      type="button"
-      ...attributes
-      {{popover.reference}}
-      {{on "click" (fn handleClick @disabled @onClick)}}
-    >
-      {{#if (or (has-block "start") @start)}}
-        <span>{{@start}}{{yield to="start"}}</span>
-      {{/if}}
+    {{#let (uniqueId) as |tooltipId|}}
+      <button
+        class="nvp__button"
+        data-variant={{@variant}}
+        aria-disabled={{Boolean @disabled}}
+        aria-describedby={{tooltipFor @disabled @tooltip tooltipId}}
+        type="button"
+        ...attributes
+        {{popover.reference}}
+        {{hints}}
+        {{on "click" (fn handleClick @disabled @onClick)}}
+      >
+        {{#if (or (has-block "start") @start)}}
+          <span>{{@start}}{{yield to="start"}}</span>
+        {{/if}}
 
-      {{#if (or (has-block) (has-block "text"))}}
-        <span class="nvp__button__text">{{yield}}{{yield to="text"}}</span>
-      {{/if}}
+        {{#if (or (has-block) (has-block "text"))}}
+          <span class="nvp__button__text">{{yield}}{{yield to="text"}}</span>
+        {{/if}}
 
-      {{#if (or (has-block "end") @end)}}
-        <span>{{@end}}{{yield to="end"}}</span>
-      {{/if}}
+        {{#if (or (has-block "end") @end)}}
+          <span>{{@end}}{{yield to="end"}}</span>
+        {{/if}}
 
-      {{! This block must come after the main button content
+        {{! This block must come after the main button content
           so that screen readers read the button context and then
           the disabled reason in that order.
 
           It would be confusing to read the reason before you know what the reason is for.
       }}
-      {{#if @disabled}}
-        {{! Needs more work -- maybe using a menu instead of popover }}
-        {{! template-lint-disable no-nested-interactive }}
-        <popover.Content tabindex="0" class="nvp__button__disabled-reason">
-          {{#if (isString @disabled)}}
-            {{@disabled}}
-          {{else}}
-            <@disabled />
-          {{/if}}
-          <div class="arrow" {{popover.arrow}}></div>
-        </popover.Content>
-      {{/if}}
-    </button>
+        {{#if @disabled}}
+          {{! Needs more work -- maybe using a menu instead of popover }}
+          {{! template-lint-disable no-nested-interactive }}
+          <popover.Content tabindex="0" class="nvp__button__disabled-reason">
+            {{#if (isString @disabled)}}
+              {{@disabled}}
+            {{else}}
+              <@disabled />
+            {{/if}}
+            <div class="arrow" {{popover.arrow}}></div>
+          </popover.Content>
+        {{else if @tooltip}}
+          {{! Hidden from the name of the button. aria-describedby still reads it. }}
+          <popover.Content
+            id={{tooltipId}}
+            role="tooltip"
+            aria-hidden="true"
+            class="nvp__button__tooltip"
+          >
+            {{#if (isString @tooltip)}}
+              {{@tooltip}}
+            {{else}}
+              <@tooltip />
+            {{/if}}
+            <div class="arrow" {{popover.arrow}}></div>
+          </popover.Content>
+        {{/if}}
+      </button>
+    {{/let}}
 
   </Popover>
 </template>;
