@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-11-30)
+
+* nvp.ui 0.13.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#128](https://github.com/NullVoxPopuli/nvp.ui/pull/128) Button and ToggleButton: @tooltip for a hint on hover and focus ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-11-06)
 
 * nvp.ui 0.12.0 (minor)
