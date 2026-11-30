@@ -191,6 +191,18 @@
   font-weight: normal;
 }
 
+/**
+ * A pointer that only passes over a row of buttons shows no tooltips.
+ * The keyboard focus shows the tooltip at once, and leaving hides it at once.
+ */
+.nvp__button:hover .nvp__button__tooltip {
+  transition-delay: var(--tooltip-delay);
+}
+
+.nvp__button:focus-visible .nvp__button__tooltip {
+  transition-delay: 0s;
+}
+
 /* After the rules above, so that these win over hover and focus */
 .nvp__button[data-hints-dismissed],
 :root:has(.nvp__button:hover) .nvp__button:focus-visible:not(:hover) {
@@ -198,5 +210,6 @@
   .nvp__button__tooltip {
     opacity: 0;
     pointer-events: none;
+    transition-delay: 0s;
   }
 }

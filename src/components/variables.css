@@ -13,6 +13,7 @@
   --radius: 0.25rem;
   --font: ui-sans-serif, sans-serif;
   --fade-duration: 0.125s;
+  --tooltip-delay: 300ms;
 
   /* z-indexes */
   --z-hover: 10;
