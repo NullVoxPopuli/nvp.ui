@@ -26,11 +26,15 @@ export interface Signature {
      * Additionally, when clicking the button, the `@disabled` information will appear.
      *
      * Sets the `aria-disabled` attribute as well.
+     *
+     * The reason takes the place of the `@tooltip`, which does not render while the toggle is disabled.
      */
     disabled?: ButtonSignature["Args"]["disabled"];
 
     /**
      * A short hint that shows on hover and on keyboard focus.
+     *
+     * If `@disabled` is set, the `@disabled` reason takes the place of the tooltip.
      */
     tooltip?: ButtonSignature["Args"]["tooltip"];
 

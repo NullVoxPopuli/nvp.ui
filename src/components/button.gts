@@ -29,6 +29,8 @@ export interface Signature {
      * Additionally, when clicking the button, the `@disabled` information will appear.
      *
      * Sets the `aria-disabled` attribute as well.
+     *
+     * The reason takes the place of the `@tooltip`, which does not render while the button is disabled.
      */
     disabled?: string | ComponentLike;
 
@@ -39,7 +41,8 @@ export interface Signature {
      * Screen readers get it as the description of the button.
      * Escape hides it until the pointer or the focus leaves.
      *
-     * While the button is disabled, the `@disabled` reason shows instead.
+     * If `@disabled` is set, the `@disabled` reason takes the place of the tooltip:
+     * the `@tooltip` does not render, for sighted users or for screen readers.
      */
     tooltip?: string | ComponentLike;
 

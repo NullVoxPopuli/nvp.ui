@@ -70,7 +70,9 @@ const Hint = <template>
 </template>
 ```
 
-When the button is disabled, the disabled reason shows instead of the tooltip.
+If `@disabled` is set, the disabled reason takes the place of the tooltip.
+The `@tooltip` does not render at all, so neither sighted users nor screen readers get it, until `@disabled` is unset again.
+In the demo above, the Redo button shows "Nothing to redo", not "Redo".
 
 ## Installation
 
@@ -87,6 +89,7 @@ pnpm add nvp.ui
   - the disabled reason tooltip is focusable so that both mouse and keyboard users can interact with the tooltip
 - `@tooltip` is the description of the button (`aria-describedby`), not part of its name, so an icon-only button still needs an `aria-label`
   - the tooltip shows on hover and on keyboard focus, and stays while the pointer is on it
+  - if `@disabled` is set, the disabled reason takes the place of the tooltip, and the `@tooltip` does not render
   - <kbd>Escape</kbd> hides the tooltip until the pointer or the focus leaves the button ([WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html))
 
 ## API Reference
