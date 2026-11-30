@@ -51,6 +51,29 @@ const Reasoning = <template>
 </template>
 ```
 
+## Tooltips
+
+A button with only an icon does not say what it does. `@tooltip` shows a short hint on hover and on keyboard focus.
+Put the shortcut key in it, so that people find the shortcut too.
+
+```gjs live preview no-shadow
+import { Button } from "nvp.ui";
+
+const Hint = <template>
+  Undo the last change (<kbd>Ctrl</kbd> + <kbd>Z</kbd>)
+</template>;
+
+<template>
+  <Button aria-label="Mirror" @tooltip="Mirror the video (H)">🪞</Button>
+  <Button aria-label="Undo" @tooltip={{Hint}}>↩️</Button>
+  <Button aria-label="Redo" @tooltip="Redo" @disabled="Nothing to redo">↪️</Button>
+</template>
+```
+
+If `@disabled` is set, the disabled reason takes the place of the tooltip.
+The `@tooltip` does not render at all, so neither sighted users nor screen readers get it, until `@disabled` is unset again.
+In the demo above, the Redo button shows "Nothing to redo", not "Redo".
+
 ## Installation
 
 ```bash
@@ -64,6 +87,10 @@ pnpm add nvp.ui
 - screen-reader users will be able to read the disabled reason's text after the contents of the button
   - sighted users have visual indication that a button may be disabled and hovering / focusing will reveal the reason
   - the disabled reason tooltip is focusable so that both mouse and keyboard users can interact with the tooltip
+- `@tooltip` is the description of the button (`aria-describedby`), not part of its name, so an icon-only button still needs an `aria-label`
+  - the tooltip shows on hover and on keyboard focus, and stays while the pointer is on it
+  - if `@disabled` is set, the disabled reason takes the place of the tooltip, and the `@tooltip` does not render
+  - <kbd>Escape</kbd> hides the tooltip until the pointer or the focus leaves the button ([WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html))
 
 ## API Reference
 
@@ -83,5 +110,7 @@ none
 
 Public selectors:
 
-| key | description |
-| :-: | :---------- |
+|               key               | description                             |
+| :-----------------------------: | :-------------------------------------- |
+| `.nvp__button__disabled-reason` | the tooltip with the `@disabled` reason |
+|     `.nvp__button__tooltip`     | the tooltip with the `@tooltip` hint    |

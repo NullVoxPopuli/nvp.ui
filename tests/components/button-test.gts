@@ -1,5 +1,12 @@
 import { on } from "@ember/modifier";
-import { click, render } from "@ember/test-helpers";
+import {
+  click,
+  focus,
+  render,
+  triggerEvent,
+  triggerKeyEvent,
+  waitUntil,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
@@ -167,5 +174,97 @@ module("Button", function (hooks) {
     await click(".nvp__button");
 
     assert.verifySteps(["clicked"]);
+  });
+
+  test("@tooltip describes the button, and is not part of its name", async function (assert) {
+    await render(
+      <template>
+        <Button aria-label="Mirror" @tooltip="Mirror the video (H)">🪞</Button>
+      </template>,
+    );
+
+    const tooltip = document.querySelector(".nvp__button__tooltip");
+
+    assert.dom(tooltip).hasText("Mirror the video (H)");
+    assert.dom(tooltip).hasAttribute("role", "tooltip");
+    assert.dom(tooltip).hasAria("hidden", "true");
+    assert.dom(".nvp__button").hasAria("describedby", tooltip?.id ?? "no id");
+    assert.dom(tooltip).doesNotHaveAttribute("tabindex", "the focus on the button shows it");
+  });
+
+  test("@tooltip shows on keyboard focus", async function (assert) {
+    await render(
+      <template>
+        <Button @tooltip="A hint">Click me</Button>
+      </template>,
+    );
+
+    assert.dom(".nvp__button__tooltip").hasStyle({ opacity: "0" });
+
+    /**
+     * With no pointer use before it, Chrome gives a `focus()` `:focus-visible`, as for a key.
+     */
+    await focus(".nvp__button");
+    await waitUntil(() => {
+      const tooltip = document.querySelector(".nvp__button__tooltip");
+
+      return tooltip && getComputedStyle(tooltip).opacity === "1";
+    });
+
+    assert.dom(".nvp__button__tooltip").hasStyle({ pointerEvents: "all" });
+  });
+
+  test("Escape hides the hints until the focus or pointer leaves", async function (assert) {
+    await render(
+      <template>
+        <Button @tooltip="A hint">Click me</Button>
+      </template>,
+    );
+
+    await focus(".nvp__button");
+    await triggerKeyEvent(".nvp__button", "keydown", "Escape");
+
+    assert.dom(".nvp__button").hasAttribute("data-hints-dismissed");
+    assert.dom(".nvp__button__tooltip").hasStyle({ opacity: "0", pointerEvents: "none" });
+
+    await triggerEvent(".nvp__button", "pointerleave");
+
+    assert.dom(".nvp__button").doesNotHaveAttribute("data-hints-dismissed");
+  });
+
+  test("while disabled, the reason shows instead of @tooltip", async function (assert) {
+    await render(
+      <template>
+        <Button @tooltip="A hint" @disabled="Not now">Click me</Button>
+      </template>,
+    );
+
+    assert.dom(".nvp__button__tooltip").doesNotExist();
+    assert.dom(".nvp__button__disabled-reason").hasText("Not now");
+    assert.dom(".nvp__button").doesNotHaveAttribute("aria-describedby");
+  });
+
+  test("@tooltip can be a component", async function (assert) {
+    const Hint = <template>
+      Press <kbd>H</kbd>
+    </template>;
+
+    await render(
+      <template>
+        <Button @tooltip={{Hint}}>Click me</Button>
+      </template>,
+    );
+
+    assert.dom(".nvp__button__tooltip kbd").hasText("H");
+  });
+
+  test("a splatted aria-describedby wins over @tooltip", async function (assert) {
+    await render(
+      <template>
+        <Button @tooltip="A hint" aria-describedby="elsewhere">Click me</Button>
+      </template>,
+    );
+
+    assert.dom(".nvp__button").hasAria("describedby", "elsewhere");
   });
 });
