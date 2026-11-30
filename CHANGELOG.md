@@ -2,6 +2,17 @@
 
 ## Release (2026-11-30)
 
+* nvp.ui 0.14.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#130](https://github.com/NullVoxPopuli/nvp.ui/pull/130) Button: tooltips wait 300ms on hover ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-11-30)
+
 * nvp.ui 0.13.0 (minor)
 
 #### :rocket: Enhancement
