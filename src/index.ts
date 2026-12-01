@@ -13,6 +13,7 @@ export { Pagination } from "./components/pagination.gts";
 export { politeSticky } from "./components/polite-sticky.gts";
 export { RangeSlider } from "./components/range-slider.gts";
 export { Shell } from "./components/shell.gts";
+export { StickyFooter } from "./components/sticky-footer.gts";
 export type { ShellScript } from "./components/tabbed-shell-script.gts";
 export { TabbedShellScript } from "./components/tabbed-shell-script.gts";
 export type { CellSignature, TableColumn } from "./components/table.gts";

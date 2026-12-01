@@ -1,0 +1,62 @@
+/**
+ * The primitive scrolls inside a parent with a set height.
+ * Here the page scrolls, and the layout is at least as tall as the window.
+ *
+ * Two classes, so this wins over the primitive's styles in any load order.
+ * The custom properties are fallbacks, so an app can set them on any ancestor.
+ */
+.nvp__sticky-footer.ember-primitives__sticky-footer__wrapper {
+  height: auto;
+  overflow: visible;
+
+  .ember-primitives__sticky-footer__container {
+    min-height: var(--sticky-footer-min-height, 100dvh);
+  }
+}
+
+.nvp__sticky-footer__bar {
+  padding: var(--sticky-footer-padding, 1.5rem 1rem);
+  border-top: 1px solid
+    var(--sticky-footer-border-color, color-mix(in oklab, var(--color-text) 12%, transparent));
+  color: var(--sticky-footer-color, color-mix(in oklab, var(--color-text) 70%, transparent));
+  font-size: 0.875rem;
+  line-height: 1.5;
+
+  a {
+    color: inherit;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    text-underline-offset: 0.2em;
+    transition: color 0.15s linear;
+
+    &:hover {
+      color: var(--color-text);
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+/**
+ * Lines up with the page content above, when the page sets a max width.
+ */
+.nvp__sticky-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sticky-footer-gap, 0.5rem 1.5rem);
+  max-width: var(--sticky-footer-max-width, none);
+  margin-inline: auto;
+}
+
+.nvp__sticky-footer__left,
+.nvp__sticky-footer__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sticky-footer-gap, 0.5rem 1.5rem);
+}
+
+.nvp__sticky-footer__left:empty,
+.nvp__sticky-footer__right:empty {
+  display: none;
+}
