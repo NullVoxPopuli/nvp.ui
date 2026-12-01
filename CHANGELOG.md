@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-01)
+
+* nvp.ui 0.15.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#132](https://github.com/NullVoxPopuli/nvp.ui/pull/132) Add StickyFooter, a styled page footer ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-11-30)
 
 * nvp.ui 0.14.0 (minor)
