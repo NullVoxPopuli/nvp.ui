@@ -2,8 +2,8 @@
   "solution": {
     "nvp.ui": {
       "impact": "minor",
-      "oldVersion": "0.13.0",
-      "newVersion": "0.14.0",
+      "oldVersion": "0.14.0",
+      "newVersion": "0.15.0",
       "tagName": "latest",
       "constraints": [
         {
@@ -14,5 +14,5 @@
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-11-30)\n\n* nvp.ui 0.14.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#130](https://github.com/NullVoxPopuli/nvp.ui/pull/130) Button: tooltips wait 300ms on hover ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
+  "description": "## Release (2026-12-01)\n\n* nvp.ui 0.15.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#132](https://github.com/NullVoxPopuli/nvp.ui/pull/132) Add StickyFooter, a styled page footer ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
 }
