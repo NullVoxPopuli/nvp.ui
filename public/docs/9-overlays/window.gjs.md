@@ -1,0 +1,116 @@
+# Window
+
+A window that does not block the page.
+Many windows can be open at the same time, and the page behind them stays usable.
+Drag a title bar to move a window.
+A click or the focus in a window brings it to the front.
+
+The window is open while it renders: you own the list of windows, and you remove a window in `@onClose`.
+For a question that the user must answer before they continue, use a [Dialog](/Docs/9-overlays/dialog).
+
+```gjs live preview no-shadow
+import { Button, Window } from "nvp.ui";
+import { fn } from "@ember/helper";
+import { trackedArray } from "@ember/reactive/collections";
+
+const windows = trackedArray();
+let count = 0;
+
+const open = () => windows.push({ id: ++count, title: `Note ${count}` });
+const close = (note) => windows.splice(windows.indexOf(note), 1);
+
+<template>
+  <Button @onClick={{open}}>New note</Button>
+
+  {{#each windows as |note|}}
+    <Window @title={{note.title}} @onClose={{fn close note}}>
+      <textarea aria-label="Text of {{note.title}}" rows="4"></textarea>
+    </Window>
+  {{/each}}
+
+  <style>
+    .nvp__window textarea {
+      box-sizing: border-box;
+      width: 100%;
+      font: inherit;
+    }
+  </style>
+</template>
+```
+
+## A footer
+
+The `:footer` block puts actions at the bottom of the window.
+
+```gjs live preview no-shadow
+import { Button, Window } from "nvp.ui";
+import { cell } from "ember-resources";
+
+const isOpen = cell(false);
+const show = () => (isOpen.current = true);
+const hide = () => (isOpen.current = false);
+
+<template>
+  <Button @onClick={{show}}>Show the color picker</Button>
+
+  {{#if isOpen.current}}
+    <Window @title="Colors" @onClose={{hide}}>
+      <:default>
+        <input type="color" aria-label="Color" value="#3b82f6" />
+      </:default>
+
+      <:footer>
+        <Button @onClick={{hide}}>Done</Button>
+      </:footer>
+    </Window>
+  {{/if}}
+</template>
+```
+
+## Installation
+
+```bash
+pnpm add nvp.ui
+```
+
+## Accessibility
+
+- The window is a non-modal `<dialog>`. Its title is the accessible name.
+- When a window opens, the focus moves into it. When it closes with the focus in it, the focus goes back to where it was before.
+- Escape, with the focus in a window, calls `@onClose`.
+- The front window has `[data-active]`, a darker title bar and a larger shadow.
+
+## API Reference
+
+```gjs live no-shadow
+import { ComponentSignature } from "kolay";
+
+<template>
+  <ComponentSignature
+    @package="."
+    @module="declarations/components/window"
+    @name="WindowSignature"
+  />
+</template>
+```
+
+### State Attributes
+
+|        key        | description                                 |
+| :---------------: | :------------------------------------------ |
+|  `[data-active]`  | the window is in front of the other windows |
+| `[data-dragging]` | a pointer drags the window now              |
+
+### CSS Variables
+
+|                variable                | description                                                    |
+| :------------------------------------: | :------------------------------------------------------------- |
+|            `--window-width`            | the width of the window. Default `24rem`                       |
+|           `--window-z-index`           | the z-index of the back window. Default `100`                  |
+|        `--window-cascade-step`         | how far each new window moves down and right. Default `1.5rem` |
+|         `--window-background`          | the color of the window                                        |
+|        `--window-border-color`         | the color of the border and the title bar line                 |
+|    `--window-title-bar-background`     | the color of the title bar                                     |
+| `--window-active-title-bar-background` | the color of the title bar of the front window                 |
+|           `--window-shadow`            | the shadow                                                     |
+|        `--window-active-shadow`        | the shadow of the front window                                 |

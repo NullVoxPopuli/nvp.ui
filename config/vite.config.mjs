@@ -35,6 +35,7 @@ export default defineConfig({
       "nvp.ui/tabs": `${process.cwd()}/src/components/tabs.gts`,
       "nvp.ui/theme": `${process.cwd()}/src/components/theme.gts`,
       "nvp.ui/timeline": `${process.cwd()}/src/components/timeline.gts`,
+      "nvp.ui/window": `${process.cwd()}/src/components/window.gts`,
       "nvp.ui/toast": `${process.cwd()}/src/components/toast.gts`,
       "nvp.ui": `${process.cwd()}/src/index.ts`,
 

@@ -1,0 +1,126 @@
+:root,
+.theme-light {
+  --window-background: #fff;
+  --window-border-color: #d4d4d4;
+  --window-title-bar-background: #f3f3f3;
+  --window-active-title-bar-background: #e6e6e6;
+}
+
+.theme-dark {
+  --window-background: #1c1c1c;
+  --window-border-color: #3a3a3a;
+  --window-title-bar-background: #242424;
+  --window-active-title-bar-background: #2f2f2f;
+}
+
+/**
+ * `inset: 0` with `margin: auto` centers the window.
+ * Each new window moves down and right by one cascade step,
+ * and a drag adds a `translate` on top of that.
+ */
+.nvp__window {
+  --window-width: 24rem;
+  --window-gutter: var(--padding-4);
+  --window-radius: calc(var(--radius) * 2);
+  --window-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.25);
+  --window-active-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 0.35);
+  --window-cascade-step: 1.5rem;
+  --window-z-index: 100;
+
+  position: fixed;
+  inset: 0;
+  inset-block-start: calc(2 * var(--window-cascade, 0) * var(--window-cascade-step));
+  inset-inline-start: calc(2 * var(--window-cascade, 0) * var(--window-cascade-step));
+  z-index: calc(var(--window-z-index) + var(--window-layer, 0));
+  width: min(var(--window-width), calc(100% - 2 * var(--window-gutter)));
+  height: fit-content;
+  max-width: none;
+  max-height: calc(100% - 2 * var(--window-gutter));
+  margin: auto;
+  padding: 0;
+  border: var(--border-width) var(--border-style) var(--window-border-color);
+  border-radius: var(--window-radius);
+  background: var(--window-background);
+  color: var(--color-text);
+  box-shadow: var(--window-shadow);
+  overflow: hidden;
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &[data-active] {
+    box-shadow: var(--window-active-shadow);
+  }
+
+  &[data-dragging] {
+    user-select: none;
+  }
+}
+
+/**
+ * A touch on the title bar moves the window, and does not scroll the page.
+ */
+.nvp__window__title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-3);
+  padding: var(--padding-1) var(--padding-2) var(--padding-1) var(--padding-3);
+  border-bottom: var(--border-width) var(--border-style) var(--window-border-color);
+  background: var(--window-title-bar-background);
+  cursor: grab;
+  touch-action: none;
+
+  [data-active] > & {
+    background: var(--window-active-title-bar-background);
+  }
+
+  [data-dragging] > & {
+    cursor: grabbing;
+  }
+}
+
+/**
+ * Two classes, so that the heading styles of a page,
+ * such as `main h2`, do not change the title.
+ */
+.nvp__window .nvp__window__title {
+  margin: 0;
+  padding: 0;
+  border: none;
+  letter-spacing: normal;
+  font-size: 1rem;
+  line-height: var(--line-height);
+  font-weight: 600;
+}
+
+.nvp__window__close {
+  --button-padding-x: var(--padding-1);
+  --button-padding-y: var(--padding-1);
+}
+
+.nvp__window__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--padding-3);
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.nvp__window__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--gap-2);
+  padding: var(--padding-2) var(--padding-3);
+  border-top: var(--border-width) var(--border-style) var(--window-border-color);
+}
