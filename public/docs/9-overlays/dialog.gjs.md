@@ -125,9 +125,9 @@ A `<form method="dialog">` closes the dialog when it is submitted.
 
 ```gjs live preview no-shadow
 import { Button, Dialog } from "nvp.ui";
-import { TrackedObject } from "tracked-built-ins";
+import { trackedObject } from "@ember/reactive/collections";
 
-const state = new TrackedObject({ answer: "none yet" });
+const state = trackedObject({ answer: "none yet" });
 const remember = (returnValue) => (state.answer = returnValue || "closed");
 
 <template>
