@@ -167,7 +167,7 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- the two buttons are in a `role="group"` element, with `@label` as its name
+- the two buttons are in a [ButtonGroup](/Docs/5-actions/button-group), a `role="group"` element with `@label` as its name
 - the caret button has `@menuLabel` as its name, and `aria-haspopup` and `aria-expanded`
 - the menu items are `menuitemradio` items. `aria-checked` is `"true"` on the current action
 - the title of an item is its name, and the description is its description
@@ -211,7 +211,7 @@ import { APIDocs } from "kolay";
 
 |             key             | description                          |
 | :-------------------------: | :----------------------------------- |
-|     `.nvp__menu-button`     | the group                            |
+|     `.nvp__menu-button`     | the ButtonGroup                      |
 | `.nvp__menu-button__action` | the main button                      |
 | `.nvp__menu-button__toggle` | the caret button that opens the menu |
 |  `.nvp__menu-button__menu`  | the menu content                     |

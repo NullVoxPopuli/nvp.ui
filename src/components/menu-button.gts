@@ -5,6 +5,7 @@ import { fn, uniqueId } from "@ember/helper";
 
 import { currentAction } from "./-private/menu-button.ts";
 import { Button } from "./button.gts";
+import { ButtonGroup } from "./button-group.gts";
 import { Menu } from "./menu.gts";
 
 import type { Signature as ButtonSignature } from "./button.gts";
@@ -163,8 +164,7 @@ const Check = <template>
 
 export const MenuButton: TOC<Signature> = <template>
   {{#let (currentAction @actions @selected) as |current|}}
-    <div
-      role="group"
+    <ButtonGroup
       aria-label={{@label}}
       class="nvp__menu-button"
       data-variant={{@variant}}
@@ -220,6 +220,6 @@ export const MenuButton: TOC<Signature> = <template>
           {{/each}}
         </menu.Content>
       </Menu>
-    </div>
+    </ButtonGroup>
   {{/let}}
 </template>;

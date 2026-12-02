@@ -1,39 +1,16 @@
+/**
+ * ButtonGroup joins the two buttons.
+ * Two class names, so these win over the single class of .nvp__button.
+ */
 .nvp__menu-button {
   --menu-button-divider-color: color-mix(in oklab, var(--color-text) 25%, transparent);
   --menu-button-menu-width: 20rem;
-
-  display: inline-flex;
-  align-items: stretch;
-  vertical-align: middle;
-
-  /**
-   * Two class names, so these win over the single class of .nvp__button.
-   */
-  .nvp__menu-button__action {
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
-  }
 
   .nvp__menu-button__toggle {
     --button-padding-x: var(--padding-2);
 
     align-items: center;
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
     border-inline-start-color: var(--menu-button-divider-color);
-
-    /**
-     * The two buttons share one border, so the shape reads as one control.
-     */
-    margin-inline-start: calc(-1 * var(--border-width));
-  }
-
-  /**
-   * The hover and focus outline would go under the other button otherwise.
-   */
-  .nvp__menu-button__action:is(:hover, :focus-visible),
-  .nvp__menu-button__toggle:is(:hover, :focus-visible) {
-    z-index: 1;
   }
 
   .nvp__menu-button__toggle:disabled {
