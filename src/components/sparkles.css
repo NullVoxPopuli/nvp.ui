@@ -1,0 +1,75 @@
+/**
+ * Colors from the purple Kerrigan avatar on nullvoxpopuli.com.
+ *
+ * They are on the theme classes, like the --color-* tokens,
+ * so the nearest Theme wins.
+ */
+:root,
+.theme-light {
+  --sparkles-color: #7451ac;
+  --sparkles-accent-color: #814f62;
+}
+
+.theme-dark {
+  --sparkles-color: #b08dff;
+  --sparkles-accent-color: #d0a39c;
+}
+
+.nvp__sparkles {
+  position: relative;
+}
+
+.nvp__sparkles__star {
+  position: absolute;
+  width: 0.6em;
+  height: 0.6em;
+  fill: var(--sparkles-color);
+  pointer-events: none;
+
+  &[data-at="start"] {
+    inset-inline-start: -0.5em;
+    top: -0.55em;
+  }
+
+  &[data-at="top"] {
+    inset-inline-end: 0.1em;
+    top: -0.55em;
+    width: 0.45em;
+    height: 0.45em;
+    fill: var(--sparkles-accent-color);
+  }
+
+  &[data-at="end"] {
+    inset-inline-end: -0.3em;
+    bottom: -0.35em;
+    width: 0.4em;
+    height: 0.4em;
+  }
+}
+
+/**
+ * All motion is in here.
+ * With `prefers-reduced-motion: reduce`, the stars hold still.
+ *
+ * Only transforms move, so the layout never changes.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .nvp__sparkles__star {
+    animation: nvp-sparkles-twinkle 1.6s ease-in-out infinite;
+
+    &[data-at="top"] {
+      animation-delay: -0.6s;
+    }
+
+    &[data-at="end"] {
+      animation-delay: -1.1s;
+    }
+  }
+}
+
+@keyframes nvp-sparkles-twinkle {
+  50% {
+    scale: 0.4;
+    opacity: 0.5;
+  }
+}

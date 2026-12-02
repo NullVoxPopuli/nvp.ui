@@ -22,6 +22,8 @@ export { Pagination } from "./components/pagination.gts";
 export { politeSticky } from "./components/polite-sticky.gts";
 export { RangeSlider } from "./components/range-slider.gts";
 export { Shell } from "./components/shell.gts";
+export type { SparklesSignature } from "./components/sparkles.gts";
+export { Sparkles } from "./components/sparkles.gts";
 export { StatusBar } from "./components/status-bar.gts";
 export { StickyFooter } from "./components/sticky-footer.gts";
 export type { ShellScript } from "./components/tabbed-shell-script.gts";
