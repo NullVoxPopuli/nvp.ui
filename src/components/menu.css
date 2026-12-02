@@ -197,20 +197,13 @@
   color: color-mix(in oklab, var(--color-text) 60%, transparent);
   pointer-events: none;
 
-  .ember-primitives__key {
-    text-transform: uppercase;
-    background-color: color-mix(in oklab, var(--color-text) 12%, var(--surface-background-color));
-    border-radius: 2px;
-    border: 1px solid color-mix(in oklab, var(--color-text) 35%, transparent);
-    box-shadow: 0 1px 1px color-mix(in oklab, var(--color-text) 20%, transparent);
-    color: color-mix(in oklab, var(--color-text) 80%, transparent);
-    display: inline-block;
-    font-size: 0.55rem;
-    font-weight: 700;
-    line-height: 1;
-    padding: 1px 3px;
-    white-space: nowrap;
-  }
+  /** Smaller keys than in text, so the hints stay quiet */
+  --key-font-size: 0.55rem;
+  --key-font-weight: 700;
+  --key-padding-block: 0.25em;
+  --key-padding-inline: 0.35em;
+  --key-radius: 2px;
+  --key-text-transform: uppercase;
 }
 
 @media (pointer: coarse) {

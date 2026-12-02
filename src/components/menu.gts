@@ -7,8 +7,9 @@ import "./menu.css";
 import { hash } from "@ember/helper";
 
 import { modifier } from "ember-modifier";
-import { Key } from "ember-primitives/components/keys";
 import { Menu as PrimitiveMenu } from "ember-primitives/components/menu";
+
+import { Key } from "./keys.gts";
 
 import type { TOC } from "@ember/component/template-only";
 import type { ComponentLike } from "@glint/template";
