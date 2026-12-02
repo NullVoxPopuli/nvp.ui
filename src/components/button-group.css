@@ -7,9 +7,38 @@
 .nvp__button-group {
   --button-group-divider-color: color-mix(in oklab, var(--color-text) 25%, transparent);
 
+  /**
+   * The shadow under a group takes the color of its first member.
+   */
+  --button-group-shadow-color: var(--button-color);
+
   display: inline-flex;
   align-items: stretch;
   vertical-align: middle;
+
+  /**
+   * The group, not each member, has the outer shadow of a Button.
+   * A member shadow changes size on hover and press,
+   * which makes that member look taller or shorter than its neighbors.
+   */
+  border-radius: var(--button-border-radius, var(--radius));
+  box-shadow: 0 1px 1px 0 var(--button-group-shadow-color);
+
+  &:has(> [data-variant="primary"]:nth-child(1 of button, a)) {
+    --button-group-shadow-color: var(--color-primary);
+  }
+
+  &:has(> [data-variant="secondary"]:nth-child(1 of button, a)) {
+    --button-group-shadow-color: var(--color-secondary);
+  }
+
+  &:has(> [data-variant="danger"]:nth-child(1 of button, a)) {
+    --button-group-shadow-color: var(--color-danger);
+  }
+
+  &:has(> [data-variant="bare"]:nth-child(1 of button, a)) {
+    box-shadow: none;
+  }
 
   /**
    * The z-index of a hovered or focused member stays in the group,
@@ -21,6 +50,7 @@
     position: relative;
     margin: 0;
     align-items: center;
+    box-shadow: none;
   }
 
   /**
@@ -69,20 +99,11 @@
    * A pressed member has the same color as an active button,
    * which is hard to see next to a neighbor of almost the same color.
    * The inset shadow makes it look pushed in.
-   *
-   * A pressed Button shrinks its outer shadow, which here would make
-   * the member look shorter than its neighbors. In a group, every member
-   * keeps the same outer shadow, so all members have the same height.
    */
-  > :is(button, a):is(:active, [aria-pressed="true"]) {
-    --button-interact-spread: 0;
-  }
-
   > [aria-pressed="true"] {
     z-index: 2;
-    box-shadow:
-      var(--button-shadow),
-      inset 0 1px 3px color-mix(in oklab, var(--button-pressed-color-mix) 35%, transparent);
+    box-shadow: inset 0 1px 3px
+      color-mix(in oklab, var(--button-pressed-color-mix) 35%, transparent);
 
     &[data-variant="bare"] {
       background: color-mix(in oklab, var(--color-primary) 30%, transparent);
