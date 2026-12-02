@@ -4,115 +4,56 @@
 `Toolbar` puts groups in a row with a line between them, and makes the row one tab stop.
 
 ```gjs live preview no-shadow
-import { Button, ButtonGroup, Menu, ToggleButton, Toolbar } from "nvp.ui";
+import { ButtonGroup, ToggleButton } from "nvp.ui";
 import { cell } from "ember-resources";
 
 const bold = cell(true);
 const italic = cell(false);
 const underline = cell(false);
-const align = cell("left");
 
 const toggle = (state) => () => (state.current = !state.current);
-const alignTo = (value) => () => (align.current = value);
-const is = (a, b) => a === b;
-const noop = () => {};
-
-const AlignIcon = <template>
-  <svg
-    aria-hidden="true"
-    width="16"
-    height="16"
-    viewBox="0 0 16 16"
-    fill="currentColor"
-    style="vertical-align: -0.125em"
-  >
-    <rect x="1" y="2" width="14" height="2" rx="1" />
-    {{#if (is @to "left")}}
-      <rect x="1" y="7" width="9" height="2" rx="1" />
-      <rect x="1" y="12" width="11" height="2" rx="1" />
-    {{else if (is @to "center")}}
-      <rect x="3.5" y="7" width="9" height="2" rx="1" />
-      <rect x="2.5" y="12" width="11" height="2" rx="1" />
-    {{else}}
-      <rect x="6" y="7" width="9" height="2" rx="1" />
-      <rect x="4" y="12" width="11" height="2" rx="1" />
-    {{/if}}
-  </svg>
-</template>;
-
-const LinkIcon = <template>
-  <svg
-    aria-hidden="true"
-    width="16"
-    height="16"
-    viewBox="0 0 16 16"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.75"
-    stroke-linecap="round"
-    style="vertical-align: -0.125em"
-  >
-    <path d="M6.5 9.5l3-3" />
-    <path d="M7 4.5l1-1a2.83 2.83 0 0 1 4 4l-1 1" />
-    <path d="M9 11.5l-1 1a2.83 2.83 0 0 1-4-4l1-1" />
-  </svg>
-</template>;
 
 <template>
-  <Toolbar aria-label="Text formatting">
-    <ButtonGroup aria-label="Style">
-      <ToggleButton aria-label="Bold" @pressed={{bold.current}} @onClick={{toggle bold}}>
-        <b aria-hidden="true">B</b>
-      </ToggleButton>
-      <ToggleButton aria-label="Italic" @pressed={{italic.current}} @onClick={{toggle italic}}>
-        <i aria-hidden="true">I</i>
-      </ToggleButton>
-      <ToggleButton
-        aria-label="Underline"
-        @pressed={{underline.current}}
-        @onClick={{toggle underline}}
-      >
-        <u aria-hidden="true">U</u>
-      </ToggleButton>
-    </ButtonGroup>
+  <ButtonGroup aria-label="Text style">
+    <ToggleButton aria-label="Bold" @pressed={{bold.current}} @onClick={{toggle bold}}>
+      <b aria-hidden="true">B</b>
+    </ToggleButton>
+    <ToggleButton aria-label="Italic" @pressed={{italic.current}} @onClick={{toggle italic}}>
+      <i aria-hidden="true">I</i>
+    </ToggleButton>
+    <ToggleButton
+      aria-label="Underline"
+      @pressed={{underline.current}}
+      @onClick={{toggle underline}}
+    >
+      <u aria-hidden="true">U</u>
+    </ToggleButton>
+  </ButtonGroup>
+</template>
+```
 
-    <ButtonGroup aria-label="Alignment">
-      <ToggleButton
-        aria-label="Align left"
-        @pressed={{is align.current "left"}}
-        @onClick={{alignTo "left"}}
-      ><AlignIcon @to="left" /></ToggleButton>
-      <ToggleButton
-        aria-label="Align center"
-        @pressed={{is align.current "center"}}
-        @onClick={{alignTo "center"}}
-      ><AlignIcon @to="center" /></ToggleButton>
-      <ToggleButton
-        aria-label="Align right"
-        @pressed={{is align.current "right"}}
-        @onClick={{alignTo "right"}}
-      ><AlignIcon @to="right" /></ToggleButton>
-    </ButtonGroup>
+## Toolbar
 
-    <ButtonGroup aria-label="Insert">
-      <Button aria-label="Insert link" @tooltip="Insert link (Ctrl + K)" @onClick={{noop}}>
-        <LinkIcon />
-      </Button>
-      <Menu as |menu|>
-        <menu.Trigger>More</menu.Trigger>
-        <menu.Content as |Items|>
-          <Items.Item @onSelect={{noop}}>Strikethrough</Items.Item>
-          <Items.Item @onSelect={{noop}}>Code</Items.Item>
-          <Items.Separator />
-          <Items.Item @onSelect={{noop}}>Clear formatting</Items.Item>
-        </menu.Content>
-      </Menu>
+A `Toolbar` puts groups in a row, with a line between them.
+Press Tab to go into the toolbar, then use the arrow keys.
+
+```gjs live preview no-shadow
+import { Button, ButtonGroup, Toolbar } from "nvp.ui";
+
+<template>
+  <Toolbar aria-label="Editor">
+    <ButtonGroup aria-label="History">
+      <Button>Undo</Button>
+      <Button>Redo</Button>
+    </ButtonGroup>
+    <ButtonGroup aria-label="Clipboard">
+      <Button>Cut</Button>
+      <Button>Copy</Button>
+      <Button>Paste</Button>
     </ButtonGroup>
   </Toolbar>
 </template>
 ```
-
-Press Tab to go into the toolbar, then use the arrow keys.
 
 ## Segmented buttons
 

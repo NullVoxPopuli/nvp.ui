@@ -69,11 +69,20 @@
    * A pressed member has the same color as an active button,
    * which is hard to see next to a neighbor of almost the same color.
    * The inset shadow makes it look pushed in.
+   *
+   * A pressed Button shrinks its outer shadow, which here would make
+   * the member look shorter than its neighbors. In a group, every member
+   * keeps the same outer shadow, so all members have the same height.
    */
+  > :is(button, a):is(:active, [aria-pressed="true"]) {
+    --button-interact-spread: 0;
+  }
+
   > [aria-pressed="true"] {
     z-index: 2;
-    box-shadow: inset 0 1px 3px
-      color-mix(in oklab, var(--button-pressed-color-mix) 35%, transparent);
+    box-shadow:
+      var(--button-shadow),
+      inset 0 1px 3px color-mix(in oklab, var(--button-pressed-color-mix) 35%, transparent);
 
     &[data-variant="bare"] {
       background: color-mix(in oklab, var(--color-primary) 30%, transparent);
