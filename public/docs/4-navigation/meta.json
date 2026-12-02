@@ -1,0 +1,3 @@
+{
+  "order": ["navigation", "navigation-list", "tabs", "pagination", "external-link"]
+}

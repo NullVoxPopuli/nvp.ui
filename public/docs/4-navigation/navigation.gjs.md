@@ -2,7 +2,7 @@
 
 The navigation landmark: a `<nav>` that owns its own layout and responsiveness,
 independent of what renders it. Its content is typically one or more
-[NavigationList](/Docs/3-components/navigation-list)s -- this very docs site's
+[NavigationList](/Docs/4-navigation/navigation-list)s -- this very docs site's
 sidebar (and its mobile tray) is a `<Navigation>` built from kolay's docs
 manifest, with kolay providing only data.
 
@@ -46,7 +46,7 @@ the page around:
 
 ## Working with ApplicationShell
 
-The [ApplicationShell](/Docs/3-components/application-shell) decides _where_
+The [ApplicationShell](/Docs/3-layout/application-shell) decides _where_
 navigation appears: the sidebar column on wide viewports, the mobile tray +
 hamburger on narrow ones. It also sets `--navigation-top` to its sticky
 header's height, so a `<Navigation>` placed in the `<:nav>` block sticks just

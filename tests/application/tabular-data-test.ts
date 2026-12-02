@@ -2,7 +2,7 @@ import { click, currentURL, find, visit, waitFor } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupApplicationTest } from "ember-qunit";
 
-const PAGE = "/Docs/3-components/table";
+const PAGE = "/Docs/7-data-display/table";
 const COUNT_HEADER = "th:nth-child(2):has(a)";
 
 module("Application | Tabular data", function (hooks) {
@@ -30,12 +30,12 @@ module("Application | Tabular data", function (hooks) {
   });
 
   test("a page link drives the real router", async function (assert) {
-    await visit("/Docs/3-components/pagination?sort=name");
+    await visit("/Docs/4-navigation/pagination?sort=name");
     await waitFor("[data-page='3']");
 
     await click("[data-page='3']");
 
-    assert.strictEqual(currentURL(), "/Docs/3-components/pagination?page=3&sort=name");
+    assert.strictEqual(currentURL(), "/Docs/4-navigation/pagination?page=3&sort=name");
     assert.dom(".nvp__pagination a[aria-current='page']").hasText("3");
   });
 });

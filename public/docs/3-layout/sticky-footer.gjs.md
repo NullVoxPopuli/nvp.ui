@@ -117,7 +117,7 @@ import { ExternalLink, StickyFooter } from "nvp.ui";
 
 ## With Polite Sticky
 
-A header with [`politeSticky`](/Docs/3-components/polite-sticky) goes in the
+A header with [`politeSticky`](/Docs/3-layout/polite-sticky) goes in the
 `content` block. It slides away when you scroll down, and comes back when you
 scroll up. The footer stays after the content.
 

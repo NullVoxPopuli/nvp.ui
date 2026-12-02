@@ -114,7 +114,7 @@ import { APIDocs } from "kolay";
 | :--------------------------: | :-----------------------: | :-------------------------- |
 | `--tabbed-shell-script-font` | `ui-monospace, monospace` | The font of the script text |
 
-The tabs and the tab panel use the [Tabs](/Docs/3-components/tabs) styles.
+The tabs and the tab panel use the [Tabs](/Docs/4-navigation/tabs) styles.
 
 ### CSS Classes
 

@@ -2,7 +2,7 @@
 
 A full application layout that combines theme management, a sticky header, a responsive sidebar, mobile menu support, and a main content area into a single component.
 
-Internally includes [`Shell`](/Docs/3-components/theme-toggle) (theme sync), [`Header`](/Docs/3-components/header), and a push-style mobile menu (via [ember-mobile-menu](https://github.com/nickschot/ember-mobile-menu)).
+Internally includes [`Shell`](/Docs/5-actions/theme-toggle) (theme sync), [`Header`](/Docs/3-layout/header), and a push-style mobile menu (via [ember-mobile-menu](https://github.com/nickschot/ember-mobile-menu)).
 
 ```gjs live no-shadow
 import { ApplicationShell } from "nvp.ui";
