@@ -30,6 +30,7 @@ export default defineConfig({
       "nvp.ui/theme-toggle": `${process.cwd()}/src/components/theme-toggle.gts`,
       "nvp.ui/progress-circle": `${process.cwd()}/src/components/progress-circle.gts`,
       "nvp.ui/range-slider": `${process.cwd()}/src/components/range-slider.gts`,
+      "nvp.ui/sparkles": `${process.cwd()}/src/components/sparkles.gts`,
       "nvp.ui/tabbed-shell-script": `${process.cwd()}/src/components/tabbed-shell-script.gts`,
       "nvp.ui/tabs": `${process.cwd()}/src/components/tabs.gts`,
       "nvp.ui/theme": `${process.cwd()}/src/components/theme.gts`,
