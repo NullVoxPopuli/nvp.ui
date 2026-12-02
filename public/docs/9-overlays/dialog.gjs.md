@@ -62,31 +62,6 @@ const copy = () => navigator.clipboard.writeText(url);
 </template>
 ```
 
-## A dialog that does not move
-
-Set `@draggable={{false}}` to keep the dialog in the center.
-
-```gjs live preview no-shadow
-import { Button, Dialog } from "nvp.ui";
-
-<template>
-  <Dialog as |d|>
-    <Button {{d.focusOnClose}} @onClick={{d.open}}>Delete file</Button>
-
-    <d.Dialog @title="Delete file?" @draggable={{false}}>
-      <:default>
-        <p>You cannot undo this.</p>
-      </:default>
-
-      <:footer as |f|>
-        <Button @onClick={{f.close}}>Cancel</Button>
-        <Button @variant="danger" @onClick={{f.close}}>Delete</Button>
-      </:footer>
-    </d.Dialog>
-  </Dialog>
-</template>
-```
-
 ## Long content
 
 The body scrolls when the dialog is too tall for the viewport.
@@ -212,10 +187,9 @@ import { ComponentSignature } from "kolay";
 
 ### State Attributes
 
-|        key         | description                                             |
-| :----------------: | :------------------------------------------------------ |
-| `[data-draggable]` | the dialog can move. Absent with `@draggable={{false}}` |
-| `[data-dragging]`  | a pointer drags the dialog now                          |
+|        key        | description                    |
+| :---------------: | :----------------------------- |
+| `[data-dragging]` | a pointer drags the dialog now |
 
 ### CSS Variables
 

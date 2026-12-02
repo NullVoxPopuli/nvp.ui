@@ -218,8 +218,6 @@ module("Dialog", function (hooks) {
     const dialog = dialogElement();
     const before = dialog.getBoundingClientRect();
 
-    assert.dom(dialog).hasAttribute("data-draggable");
-
     await drag(titleBarCenter(), { x: 20, y: 10 });
 
     assert.strictEqual(dialog.style.translate, "20px 10px");
@@ -281,22 +279,6 @@ module("Dialog", function (hooks) {
     });
 
     assert.dom("dialog").doesNotHaveAttribute("data-dragging");
-    assert.strictEqual(dialogElement().style.translate, "");
-  });
-
-  test("@draggable={{false}} keeps it in the center", async function (assert) {
-    await render(
-      <template>
-        <Dialog @open={{true}} as |d|>
-          <d.Dialog @title="Share" @draggable={{false}}>Body</d.Dialog>
-        </Dialog>
-      </template>,
-    );
-
-    assert.dom("dialog").doesNotHaveAttribute("data-draggable");
-
-    await drag(titleBarCenter(), { x: 20, y: 10 });
-
     assert.strictEqual(dialogElement().style.translate, "");
   });
 });

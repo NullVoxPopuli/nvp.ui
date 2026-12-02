@@ -2,7 +2,6 @@ import { modifier } from "ember-modifier";
 
 interface Signature {
   Element: HTMLElement;
-  Args: { Named: { enabled: boolean } };
 }
 
 /**
@@ -26,10 +25,10 @@ function clamp(value: number, low: number, high: number) {
  * and the offset only shifts it from there.
  * Closing the dialog removes the offset: the next open starts centered.
  */
-export const dragDialog = modifier<Signature>((handle, _, { enabled }) => {
+export const dragDialog = modifier<Signature>((handle) => {
   const dialog = handle.closest("dialog");
 
-  if (!enabled || !dialog) return;
+  if (!dialog) return;
 
   let x = 0;
   let y = 0;

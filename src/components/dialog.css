@@ -61,10 +61,8 @@
   /**
    * A touch on the title bar moves the dialog, and does not scroll the page.
    */
-  [data-draggable] > & {
-    cursor: grab;
-    touch-action: none;
-  }
+  cursor: grab;
+  touch-action: none;
 
   [data-dragging] > & {
     cursor: grabbing;

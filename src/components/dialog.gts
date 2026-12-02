@@ -31,14 +31,6 @@ export interface DialogContentSignature {
     title: string;
 
     /**
-     * Set to `false` to keep the dialog in the center. Default: `true`.
-     *
-     * When the dialog can move, a pointer drag on the title bar moves it.
-     * The dialog stays inside the viewport.
-     */
-    draggable?: boolean;
-
-    /**
      * Accessible name of the close button. Default: `"Close"`.
      */
     closeLabel?: string;
@@ -120,8 +112,6 @@ export interface Signature {
   };
 }
 
-const notFalse = (value: boolean | undefined) => value !== false;
-
 const CloseIcon: TOC<{ Element: SVGSVGElement }> = <template>
   <svg
     viewBox="0 0 16 16"
@@ -139,14 +129,9 @@ const CloseIcon: TOC<{ Element: SVGSVGElement }> = <template>
 </template>;
 
 const DialogContent: TOC<DialogContentSignature> = <template>
-  {{#let (uniqueId) (notFalse @draggable) as |titleId draggable|}}
-    <@Dialog
-      class="nvp__dialog"
-      aria-labelledby={{titleId}}
-      data-draggable={{draggable}}
-      ...attributes
-    >
-      <div class="nvp__dialog__title-bar" {{dragDialog enabled=draggable}}>
+  {{#let (uniqueId) as |titleId|}}
+    <@Dialog class="nvp__dialog" aria-labelledby={{titleId}} ...attributes>
+      <div class="nvp__dialog__title-bar" {{dragDialog}}>
         <h2 id={{titleId}} class="nvp__dialog__title">{{@title}}</h2>
 
         <Button
@@ -174,7 +159,7 @@ const DialogContent: TOC<DialogContentSignature> = <template>
 
 /**
  * A modal `<dialog>` with a title bar, a body and an optional footer.
- * A pointer drag on the title bar moves it.
+ * A pointer drag on the title bar moves it, inside the viewport.
  *
  * It is a styled `Modal` from ember-primitives,
  * so the block gives the same `isOpen`, `open`, `close` and `focusOnClose`.
