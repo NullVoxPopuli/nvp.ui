@@ -1,4 +1,5 @@
 import { on } from "@ember/modifier";
+import { trackedObject } from "@ember/reactive/collections";
 import {
   click,
   focus,
@@ -9,8 +10,6 @@ import {
 } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
-
-import { TrackedObject } from "tracked-built-ins";
 
 import { Button } from "#src/index.ts";
 
@@ -96,7 +95,7 @@ module("Button", function (hooks) {
   });
 
   test("splatted attributes update reactively", async function (assert) {
-    const state = new TrackedObject({ pressed: false });
+    const state = trackedObject({ pressed: false });
     const toggle = () => (state.pressed = !state.pressed);
 
     await render(

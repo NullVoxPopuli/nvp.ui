@@ -1,8 +1,7 @@
+import { trackedObject } from "@ember/reactive/collections";
 import { click, render } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
-
-import { TrackedObject } from "tracked-built-ins";
 
 import { ToggleButton } from "#src/index.ts";
 
@@ -31,7 +30,7 @@ module("ToggleButton", function (hooks) {
   });
 
   test("toggles via @onClick", async function (assert) {
-    const state = new TrackedObject({ pressed: false });
+    const state = trackedObject({ pressed: false });
     const toggle = () => (state.pressed = !state.pressed);
 
     await render(

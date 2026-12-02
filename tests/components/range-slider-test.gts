@@ -1,8 +1,7 @@
+import { trackedObject } from "@ember/reactive/collections";
 import { fillIn, render } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
-
-import { TrackedObject } from "tracked-built-ins";
 
 import { RangeSlider } from "#src/index.ts";
 
@@ -40,7 +39,7 @@ module("RangeSlider", function (hooks) {
   });
 
   test("moving a thumb reports both values, and the thumbs stay apart", async function (assert) {
-    const state = new TrackedObject({ start: 2, end: 4 });
+    const state = trackedObject({ start: 2, end: 4 });
     const change = (start: number, end: number) => {
       assert.step(`change ${start} ${end}`);
       state.start = start;
@@ -79,7 +78,7 @@ module("RangeSlider", function (hooks) {
   });
 
   test("@minGap keeps the thumbs apart", async function (assert) {
-    const state = new TrackedObject({ start: 2, end: 8 });
+    const state = trackedObject({ start: 2, end: 8 });
     const change = (start: number, end: number) => {
       assert.step(`change ${start} ${end}`);
       state.start = start;
@@ -108,7 +107,7 @@ module("RangeSlider", function (hooks) {
   });
 
   test("@step snaps values without float noise", async function (assert) {
-    const state = new TrackedObject({ start: 0.1, end: 1 });
+    const state = trackedObject({ start: 0.1, end: 1 });
     const change = (start: number, end: number) => {
       assert.step(`change ${start} ${end}`);
       state.start = start;
@@ -134,7 +133,7 @@ module("RangeSlider", function (hooks) {
   });
 
   test("@onCommit reports the accepted values when a move ends", async function (assert) {
-    const state = new TrackedObject({ start: 2, end: 4 });
+    const state = trackedObject({ start: 2, end: 4 });
     const change = (start: number, end: number) => {
       assert.step(`change ${start} ${end}`);
       state.start = start;
