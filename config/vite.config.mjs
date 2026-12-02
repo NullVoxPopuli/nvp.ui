@@ -19,6 +19,7 @@ export default defineConfig({
     alias: {
       "nvp.ui/browser-window": `${process.cwd()}/src/components/browser-window.gts`,
       "nvp.ui/button": `${process.cwd()}/src/components/button.gts`,
+      "nvp.ui/dialog": `${process.cwd()}/src/components/dialog.gts`,
       "nvp.ui/file-drop": `${process.cwd()}/src/components/file-drop.gts`,
       "nvp.ui/header": `${process.cwd()}/src/components/header.gts`,
       "nvp.ui/pagination": `${process.cwd()}/src/components/pagination.gts`,
