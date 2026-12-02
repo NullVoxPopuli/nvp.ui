@@ -31,9 +31,9 @@ Both buttons are disabled, and `@pendingLabel` shows, until the promise settles.
 ```gjs live preview no-shadow
 import { on } from "@ember/modifier";
 import { InlineConfirmButton } from "nvp.ui";
-import { TrackedArray } from "tracked-built-ins";
+import { trackedArray } from "@ember/reactive/collections";
 
-const files = new TrackedArray(["index.gjs", "styles.css", "README.md"]);
+const files = trackedArray(["index.gjs", "styles.css", "README.md"]);
 
 const remove = (name) => async () => {
   await new Promise((resolve) => setTimeout(resolve, 1000));
