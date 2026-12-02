@@ -5,7 +5,7 @@ with hover + current-page styling, and an uppercase group label when `@label`
 is passed. You bring your own `<li>`s and links -- plain `<a>`, `<LinkTo>`, and
 ember-primitives links all work.
 
-Wrap one or more lists in [Navigation](/Docs/3-components/navigation) (or your
+Wrap one or more lists in [Navigation](/Docs/4-navigation/navigation) (or your
 own `<nav>`) to form a navigation landmark -- this very docs site's sidebar is
 `<Navigation>` + one `<NavigationList>` per group.
 
@@ -110,7 +110,7 @@ the component _is_ the list.
 - prefer `aria-current="page"` on the current link -- the visual highlight and
   the announced state then come from the same attribute
 - a list is not a landmark: wrap lists in
-  [Navigation](/Docs/3-components/navigation) (or your own `<nav>`) so
+  [Navigation](/Docs/4-navigation/navigation) (or your own `<nav>`) so
   assistive technology can jump to them
 
 ## API Reference

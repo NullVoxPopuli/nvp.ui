@@ -1,7 +1,7 @@
 # ToggleButton
 
 A toggle button is a button with persistent on / off state (mute, loop, record-arm, etc).
-It composes the [Button](/Docs/3-components/button) component, so disabled toggles
+It composes the [Button](/Docs/5-actions/button) component, so disabled toggles
 still explain _why_ they are disabled, and adds the `aria-pressed` attribute --
 which is what tells assistive technology that the button is a toggle, and whether
 that toggle is currently on.
@@ -49,7 +49,7 @@ pnpm add nvp.ui
 ## Accessibility
 
 - screen-reader users hear the toggle state, e.g. "Mute, toggle button, pressed", per the [WAI-ARIA button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
-- everything from [Button](/Docs/3-components/button) applies: the toggle is always focusable, and the disabled reason is a focusable tooltip
+- everything from [Button](/Docs/5-actions/button) applies: the toggle is always focusable, and the disabled reason is a focusable tooltip
 - `@tooltip` shows a hint on hover and on keyboard focus, for toggles that show only an icon. If `@disabled` is set, the disabled reason takes its place
 
 ## API Reference
