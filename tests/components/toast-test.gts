@@ -142,4 +142,65 @@ module("Toast", function (hooks) {
     assert.dom(".nvp__toast:nth-child(1)").hasAttribute("data-variant", "success");
     assert.dom(".nvp__toast:nth-child(2)").hasAttribute("data-variant", "info");
   });
+
+  test("toasts with the same variant and message become one stack", async function (assert) {
+    const toasts = trackedArray([
+      { text: "Copied", variant: "info" as const },
+      { text: "Saved", variant: "success" as const },
+      { text: "Copied", variant: "info" as const },
+      { text: "Copied", variant: "success" as const },
+      { text: "Copied", variant: "info" as const },
+    ]);
+    const noop = () => {};
+
+    await render(
+      <template>
+        <Toaster>
+          {{#each toasts as |toast|}}
+            <Toast @variant={{toast.variant}} @duration={{Infinity}} @onDismiss={{noop}}>
+              {{toast.text}}
+            </Toast>
+          {{/each}}
+        </Toaster>
+      </template>,
+    );
+
+    const all = () => Array.from(document.querySelectorAll<HTMLElement>(".nvp__toast"));
+    const rows = () => all().map((toast) => toast.style.getPropertyValue("--toast-row"));
+
+    assert.deepEqual(
+      rows(),
+      ["3", "1", "3", "2", "3"],
+      "the stack is at the place of its newest toast",
+    );
+    assert.deepEqual(
+      all().map((toast) => toast.hasAttribute("data-stacked")),
+      [true, false, true, false, false],
+    );
+    assert.deepEqual(
+      all().map((toast) => toast.inert),
+      [true, false, true, false, false],
+      "only the front toast takes the focus",
+    );
+    assert.dom(all()[4]).hasAttribute("data-stack-count", "3");
+    assert.dom(all()[1]).doesNotHaveAttribute("data-stack-count");
+    assert
+      .dom(all()[3])
+      .doesNotHaveAttribute("data-stack-count", "another variant is not in the stack");
+
+    toasts.splice(4, 1);
+    await waitUntil(() => all().length === 4);
+    await wait(0);
+
+    assert.dom(all()[2]).hasAttribute("data-stack-count", "2");
+    assert.dom(all()[2]).doesNotHaveAttribute("data-stacked", "the next toast comes to the front");
+    assert.false(all()[2]?.inert);
+
+    toasts.splice(2, 1);
+    await waitUntil(() => all().length === 3);
+    await wait(0);
+
+    assert.dom(".nvp__toast[data-stack-count]").doesNotExist("one toast is not a stack");
+    assert.dom(".nvp__toast[data-stacked]").doesNotExist();
+  });
 });

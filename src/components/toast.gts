@@ -162,6 +162,75 @@ const autoDismiss = modifier(
   },
 );
 
+/**
+ * Toasts with the same variant and message become one stack,
+ * so that a repeated message takes the space of one toast.
+ * The stack shows at the place of its newest toast, which is in front.
+ *
+ * CSS cannot compare text, so this sets the properties for the CSS
+ * each time a toast or a message changes.
+ */
+const stackToasts = modifier((list: HTMLElement) => {
+  const update = () => {
+    const stacks = new Map<string, HTMLElement[]>();
+
+    for (const toast of list.querySelectorAll<HTMLElement>(":scope > .nvp__toast")) {
+      const message = toast.querySelector(".nvp__toast__message")?.textContent?.trim();
+      const key = `${toast.dataset["variant"]}\n${message}`;
+      const stack = stacks.get(key);
+
+      /**
+       * A stack moves to the place of its newest toast.
+       */
+      if (stack) {
+        stacks.delete(key);
+        stack.push(toast);
+        stacks.set(key, stack);
+      } else {
+        stacks.set(key, [toast]);
+      }
+    }
+
+    let row = 0;
+
+    for (const stack of stacks.values()) {
+      row++;
+
+      stack.forEach((toast, index) => {
+        const depth = stack.length - 1 - index;
+
+        toast.style.setProperty("--toast-row", String(row));
+        toast.style.setProperty("--toast-depth", String(depth));
+        toast.style.setProperty("--toast-stack-size", String(stack.length));
+
+        /**
+         * Only the toast in front takes the pointer and the focus.
+         */
+        toast.inert = depth > 0;
+        toast.toggleAttribute("data-stacked", depth > 0);
+
+        if (depth === 0 && stack.length > 1) {
+          toast.setAttribute("data-stack-count", String(stack.length));
+        } else {
+          toast.removeAttribute("data-stack-count");
+        }
+      });
+    }
+  };
+
+  const observer = new MutationObserver(update);
+
+  observer.observe(list, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributeFilter: ["data-variant"],
+  });
+  update();
+
+  return () => observer.disconnect();
+});
+
 const durationOf = (duration: number | undefined) => duration ?? DEFAULT_DURATION;
 
 /**
@@ -186,6 +255,9 @@ const dismissOnEscape = modifier((element: HTMLElement, [onDismiss]: [() => void
  *
  * The list is a polite live region:
  * a screen reader reads each new toast when the user is idle.
+ *
+ * Toasts with the same variant and message show as one stack,
+ * with a count on the toast in front.
  */
 export const Toaster: TOC<ToasterSignature> = <template>
   <section
@@ -196,7 +268,7 @@ export const Toaster: TOC<ToasterSignature> = <template>
     {{showPopover}}
     ...attributes
   >
-    <ol class="nvp__toaster__list" aria-live="polite">
+    <ol class="nvp__toaster__list" aria-live="polite" {{stackToasts}}>
       {{yield}}
     </ol>
   </section>
