@@ -1,4 +1,5 @@
 import { fn } from "@ember/helper";
+import { trackedArray } from "@ember/reactive/collections";
 import {
   click,
   focus,
@@ -9,8 +10,6 @@ import {
 } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
-
-import { TrackedArray } from "tracked-built-ins";
 
 import { Toast, Toaster } from "#src/index.ts";
 
@@ -34,7 +33,7 @@ module("Toast", function (hooks) {
   });
 
   test("a toast calls @onDismiss after @duration", async function (assert) {
-    const toasts = new TrackedArray(["Saved"]);
+    const toasts = trackedArray(["Saved"]);
     const dismiss = (message: string, reason: DismissReason) => {
       assert.step(`${message} ${reason}`);
       toasts.splice(toasts.indexOf(message), 1);

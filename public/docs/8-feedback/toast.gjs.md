@@ -13,9 +13,9 @@ The `Toaster` is in the top layer, so no parent clips the toasts.
 ```gjs live preview no-shadow
 import { Toast, Toaster, Button } from "nvp.ui";
 import { fn } from "@ember/helper";
-import { TrackedArray } from "tracked-built-ins";
+import { trackedArray } from "@ember/reactive/collections";
 
-const toasts = new TrackedArray();
+const toasts = trackedArray();
 let count = 0;
 
 const save = () => toasts.push({ id: ++count, text: `Saved draft ${count}` });

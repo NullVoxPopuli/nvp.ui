@@ -1,8 +1,7 @@
+import { trackedObject } from "@ember/reactive/collections";
 import { click, render, rerender, waitUntil } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
-
-import { TrackedObject } from "tracked-built-ins";
 
 import { StatusBar } from "#src/index.ts";
 
@@ -23,7 +22,7 @@ module("StatusBar", function (hooks) {
   });
 
   test("each variant", async function (assert) {
-    const state = new TrackedObject({
+    const state = trackedObject({
       variant: "progress" as "info" | "progress" | "success" | "error",
     });
 
@@ -51,7 +50,7 @@ module("StatusBar", function (hooks) {
   });
 
   test("the dismiss button calls @onDismiss", async function (assert) {
-    const state = new TrackedObject({ error: "Unexpected token" as string | undefined });
+    const state = trackedObject({ error: "Unexpected token" as string | undefined });
     const dismiss = () => {
       assert.step("dismiss");
       state.error = undefined;
@@ -91,7 +90,7 @@ module("StatusBar", function (hooks) {
   });
 
   test("@fadeAfter fades the bar, and new content shows it again", async function (assert) {
-    const state = new TrackedObject({ message: "Compiling" });
+    const state = trackedObject({ message: "Compiling" });
 
     await render(
       <template>
