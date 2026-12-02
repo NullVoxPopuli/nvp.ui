@@ -2,6 +2,7 @@
 // Add all your components, helpers and modifiers to the template registry here, so apps don't have to do this.
 // See https://typed-ember.gitbook.io/glint/using-glint/ember/authoring-addons
 
+import type { Key, KeyCombo, Shortcuts } from "./components/keys";
 import type { ThemeToggle } from "./components/theme-toggle";
 
 // import type MyComponent from './components/my-component';
@@ -10,5 +11,8 @@ import type { ThemeToggle } from "./components/theme-toggle";
 
 export default interface Registry {
   // components
+  Key: typeof Key;
+  KeyCombo: typeof KeyCombo;
+  Shortcuts: typeof Shortcuts;
   ThemeToggle: typeof ThemeToggle;
 }

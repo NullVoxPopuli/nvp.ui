@@ -1,0 +1,190 @@
+# Keys
+
+`Key` shows one key of the keyboard, and `KeyCombo` shows keys to press together.
+They look like keycaps, and are sized to sit in a line of text, a menu, or a tooltip.
+They are styled [`Key` and `KeyCombo` from ember-primitives](https://ember-primitives.pages.dev/3-ui/key-combo),
+so each key is a `<kbd>` element.
+
+```gjs live preview no-shadow
+import { Key, KeyCombo } from "nvp.ui";
+
+<template>
+  <p>Press <Key>Esc</Key> to close the dialog.</p>
+  <p>Press <KeyCombo @keys="Ctrl+Shift+Z" @mac="⌘+Shift+Z" /> to redo the last change.</p>
+</template>
+```
+
+## Mac keys
+
+`@mac` is the combo to show on a Mac.
+Other platforms show `@keys`.
+On a Mac, the combo above shows `⌘+Shift+Z`.
+VoiceOver reads ⌘ as "command".
+
+A string splits on `+`. To show the `+` key, give an array:
+
+```gjs live preview no-shadow
+import { KeyCombo } from "nvp.ui";
+
+const zoomIn = ["Ctrl", "+"];
+const zoomInMac = ["⌘", "+"];
+
+<template>
+  <p>Zoom in with <KeyCombo @keys={{zoomIn}} @mac={{zoomInMac}} />.</p>
+</template>
+```
+
+## A list of shortcuts
+
+`Shortcuts` is a description list (`<dl>`).
+Each `Item` puts the keys in a `<dt>`, and what they do in a `<dd>`.
+For keys that are not one combo, such as a range, use the `<:keys>` block.
+
+```gjs live preview no-shadow
+import { Key, Shortcuts } from "nvp.ui";
+
+<template>
+  <h2 id="shortcuts-title">Keys</h2>
+  <Shortcuts aria-labelledby="shortcuts-title" as |s|>
+    <s.Item>
+      <:keys><Key>1</Key> to <Key>9</Key></:keys>
+      <:default>Go back that many seconds</:default>
+    </s.Item>
+    <s.Item @keys="0">Go back 10 seconds</s.Item>
+    <s.Item>
+      <:keys><Key>[</Key> and <Key>]</Key></:keys>
+      <:default>Set the loop start or end to now</:default>
+    </s.Item>
+    <s.Item @keys="K">Play or pause</s.Item>
+    <s.Item @keys="Ctrl+Z" @mac="⌘+Z">Undo a marker move</s.Item>
+    <s.Item @keys="Ctrl+Shift+Z" @mac="⌘+Shift+Z">Redo a marker move</s.Item>
+  </Shortcuts>
+</template>
+```
+
+## In a menu or a tooltip
+
+The keys take their size from the text around them,
+so they fit in a small tooltip too.
+
+```gjs live preview no-shadow
+import { Button, KeyCombo, Menu } from "nvp.ui";
+
+const noop = () => {};
+
+const Hint = <template>Undo the last change (<KeyCombo @keys="Ctrl+Z" @mac="⌘+Z" />)</template>;
+
+<template>
+  <div style="display: flex; gap: 1rem; align-items: start;">
+    <Button aria-label="Undo" @tooltip={{Hint}}>↩️</Button>
+
+    <Menu as |menu|>
+      <menu.Trigger>Edit</menu.Trigger>
+      <menu.Content as |Items|>
+        <Items.Item @onSelect={{noop}}>
+          Undo
+          <KeyCombo @keys="Ctrl+Z" @mac="⌘+Z" />
+        </Items.Item>
+        <Items.Item @onSelect={{noop}}>
+          Redo
+          <KeyCombo @keys="Ctrl+Shift+Z" @mac="⌘+Shift+Z" />
+        </Items.Item>
+      </menu.Content>
+    </Menu>
+  </div>
+</template>
+```
+
+## Installation
+
+```bash
+pnpm add nvp.ui
+```
+
+## Accessibility
+
+- Each key is a `<kbd>` element, which is the HTML element for keyboard input
+- The `+` between the keys of a combo is text, so a screen reader reads "Ctrl plus Z"
+- `Shortcuts` is a `<dl>`, so a screen reader announces a list and the number of items
+  - each item is a `<div>` with one `<dt>` and one `<dd>`, which HTML allows in a `<dl>`
+  - give the list a name with `aria-labelledby` or `aria-label`, for example from a heading above it
+- The keys only show a shortcut. They do not add a key handler
+
+## API Reference
+
+### Key
+
+```gjs live no-shadow
+import { ComponentSignature } from "kolay";
+
+<template>
+  <ComponentSignature @package="." @module="declarations/components/keys" @name="KeySignature" />
+</template>
+```
+
+### KeyCombo
+
+```gjs live no-shadow
+import { ComponentSignature } from "kolay";
+
+<template>
+  <ComponentSignature
+    @package="."
+    @module="declarations/components/keys"
+    @name="KeyComboSignature"
+  />
+</template>
+```
+
+### Shortcuts
+
+```gjs live no-shadow
+import { ComponentSignature } from "kolay";
+
+<template>
+  <ComponentSignature
+    @package="."
+    @module="declarations/components/keys"
+    @name="ShortcutsSignature"
+  />
+</template>
+```
+
+### ShortcutSignature
+
+The signature of `Item`, which `Shortcuts` yields.
+
+```gjs live no-shadow
+import { ComponentSignature } from "kolay";
+
+<template>
+  <ComponentSignature
+    @package="."
+    @module="declarations/components/keys"
+    @name="ShortcutSignature"
+  />
+</template>
+```
+
+### Styling
+
+A parent element can set these variables for all the keys in it.
+
+| CSS variable             | default                                |
+| :----------------------- | :------------------------------------- |
+| `--key-font-size`        | `0.8em`                                |
+| `--key-font-weight`      | `600`                                  |
+| `--key-padding`          | `0.2em 0.4em`                          |
+| `--key-radius`           | `0.3em`                                |
+| `--key-text-transform`   | `none`                                 |
+| `--key-background-color` | `--color-text` at 12% over the surface |
+| `--key-border-color`     | `--color-text` at 35%                  |
+| `--key-shadow-color`     | `--color-text` at 20%                  |
+| `--key-color`            | `--color-text` at 80%                  |
+
+| class                   | element                    |
+| :---------------------- | :------------------------- |
+| `.nvp__key`             | the `<kbd>` of `Key`       |
+| `.nvp__key-combo`       | the `<span>` of `KeyCombo` |
+| `.nvp__shortcuts`       | the `<dl>` of `Shortcuts`  |
+| `.nvp__shortcuts__item` | the `<div>` of each `Item` |

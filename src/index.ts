@@ -6,6 +6,13 @@ export { Button } from "./components/button.gts";
 export { ExternalLink } from "./components/external-link.gts";
 export { FileDrop } from "./components/file-drop.gts";
 export { Header } from "./components/header.gts";
+export type {
+  KeyComboSignature,
+  KeySignature,
+  ShortcutSignature,
+  ShortcutsSignature,
+} from "./components/keys.gts";
+export { Key, KeyCombo, Shortcuts } from "./components/keys.gts";
 export { Menu } from "./components/menu.gts";
 export { Navigation } from "./components/navigation.gts";
 export { NavigationList } from "./components/navigation-list.gts";

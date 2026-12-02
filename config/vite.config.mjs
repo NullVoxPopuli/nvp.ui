@@ -21,6 +21,7 @@ export default defineConfig({
       "nvp.ui/button": `${process.cwd()}/src/components/button.gts`,
       "nvp.ui/file-drop": `${process.cwd()}/src/components/file-drop.gts`,
       "nvp.ui/header": `${process.cwd()}/src/components/header.gts`,
+      "nvp.ui/keys": `${process.cwd()}/src/components/keys.gts`,
       "nvp.ui/pagination": `${process.cwd()}/src/components/pagination.gts`,
       "nvp.ui/table": `${process.cwd()}/src/components/table.gts`,
       "nvp.ui/polite-sticky": `${process.cwd()}/src/components/polite-sticky.gts`,
