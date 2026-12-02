@@ -75,6 +75,21 @@ module("StatusBar", function (hooks) {
     assert.dom("[role=alert]").hasText("", "the caller removed the message");
   });
 
+  test("the dismiss button does not make the bar taller", async function (assert) {
+    const noop = () => {};
+
+    await render(
+      <template>
+        <StatusBar id="plain" @variant="info">Compiled</StatusBar>
+        <StatusBar id="dismissable" @variant="error" @onDismiss={{noop}}>Failed</StatusBar>
+      </template>,
+    );
+
+    const height = (id: string) => document.getElementById(id)?.getBoundingClientRect().height;
+
+    assert.strictEqual(height("dismissable"), height("plain"));
+  });
+
   test("@fadeAfter fades the bar, and new content shows it again", async function (assert) {
     const state = new TrackedObject({ message: "Compiling" });
 

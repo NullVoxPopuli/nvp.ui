@@ -61,12 +61,17 @@
 }
 
 /**
- * No vertical padding, so the button is one line tall
- * and a bar with a button is as tall as a bar without one.
+ * A bar with a button must be as tall as a bar without one.
+ *
+ * No vertical padding makes the button one line tall.
+ * Its border still adds to that, so a negative margin
+ * lets the border overlap the bar's padding.
  */
 .nvp__status-bar__dismiss {
   --button-padding-y: 0;
   --button-padding-x: var(--padding-1);
+
+  margin-block: calc(-1 * var(--button-border-width, var(--border-width)));
 }
 
 @keyframes nvp__status-bar__spin {
