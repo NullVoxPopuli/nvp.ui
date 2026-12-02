@@ -22,6 +22,7 @@ export default defineConfig({
       "nvp.ui/file-drop": `${process.cwd()}/src/components/file-drop.gts`,
       "nvp.ui/header": `${process.cwd()}/src/components/header.gts`,
       "nvp.ui/pagination": `${process.cwd()}/src/components/pagination.gts`,
+      "nvp.ui/status-bar": `${process.cwd()}/src/components/status-bar.gts`,
       "nvp.ui/table": `${process.cwd()}/src/components/table.gts`,
       "nvp.ui/polite-sticky": `${process.cwd()}/src/components/polite-sticky.gts`,
       "nvp.ui/theme-toggle": `${process.cwd()}/src/components/theme-toggle.gts`,
@@ -31,6 +32,7 @@ export default defineConfig({
       "nvp.ui/tabs": `${process.cwd()}/src/components/tabs.gts`,
       "nvp.ui/theme": `${process.cwd()}/src/components/theme.gts`,
       "nvp.ui/timeline": `${process.cwd()}/src/components/timeline.gts`,
+      "nvp.ui/toast": `${process.cwd()}/src/components/toast.gts`,
       "nvp.ui": `${process.cwd()}/src/index.ts`,
 
       // All of this goes away when these addons are converted to V2
