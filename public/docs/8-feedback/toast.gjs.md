@@ -58,6 +58,35 @@ const hide = () => (copied.current = false);
 
 `@onDismiss` gets the reason: `"timeout"` when the time is over, and `"dismiss"` when the user closed the toast.
 
+## Repeated messages
+
+Toasts with the same variant and message show as one stack, with a count on the toast in front.
+The stack moves to the place of its newest toast.
+Each toast keeps its own time, so the stack gets smaller as the toasts go away.
+
+```gjs live preview no-shadow
+import { Toast, Toaster, Button } from "nvp.ui";
+import { fn } from "@ember/helper";
+import { trackedArray } from "@ember/reactive/collections";
+
+const toasts = trackedArray();
+let count = 0;
+
+const add = (text, variant) => toasts.push({ id: ++count, text, variant });
+const remove = (toast) => toasts.splice(toasts.indexOf(toast), 1);
+
+<template>
+  <Button @onClick={{fn add "Copied to the clipboard" "info"}}>Copy</Button>
+  <Button @onClick={{fn add "Saved" "success"}}>Save</Button>
+
+  <Toaster>
+    {{#each toasts as |toast|}}
+      <Toast @variant={{toast.variant}} @onDismiss={{fn remove toast}}>{{toast.text}}</Toast>
+    {{/each}}
+  </Toaster>
+</template>
+```
+
 ## Installation
 
 ```bash
@@ -70,6 +99,7 @@ pnpm add nvp.ui
 - A toast stops its time while the pointer is on it, or while the focus is in it. Escape, or the dismiss button, closes it.
 - A toast is not for errors: an error must stay until the user reads it. Use a `StatusBar` with `@variant="error"`.
 - With reduced motion, a new toast does not slide in.
+- In a stack, only the toast in front takes the focus and the pointer. The toasts behind it are `inert`.
 
 ## API Reference
 
@@ -107,19 +137,22 @@ import { APIDocs } from "kolay";
 
 ### State Attributes
 
-|        key        | description                                            |
-| :---------------: | :----------------------------------------------------- |
-| `[data-position]` | the corner of the `.nvp__toaster`                      |
-| `[data-variant]`  | the variant of a `.nvp__toast`                         |
-|  `[data-paused]`  | present on a toast while the pointer or focus is on it |
+|         key          | description                                            |
+| :------------------: | :----------------------------------------------------- |
+|  `[data-position]`   | the corner of the `.nvp__toaster`                      |
+|   `[data-variant]`   | the variant of a `.nvp__toast`                         |
+|   `[data-paused]`    | present on a toast while the pointer or focus is on it |
+|   `[data-stacked]`   | present on a toast behind the front toast of a stack   |
+| `[data-stack-count]` | the number of toasts in the stack, on the front toast  |
 
 ### Styling
 
-| CSS variable         | default                        |
-| :------------------- | :----------------------------- |
-| `--toaster-offset`   | `--padding-4`                  |
-| `--toaster-width`    | `22rem`                        |
-| `--toaster-gap`      | `--gap-2`                      |
-| `--toast-color`      | `--color-primary`, per variant |
-| `--toast-background` | `--reason-background-color`    |
-| `--toast-padding`    | `--padding-2` `--padding-3`    |
+| CSS variable             | default                                                 |
+| :----------------------- | :------------------------------------------------------ |
+| `--toaster-offset`       | `--padding-4`                                           |
+| `--toaster-width`        | `22rem`                                                 |
+| `--toaster-gap`          | `--gap-2`                                               |
+| `--toaster-stack-offset` | `0.375rem`, the edge of each toast behind the front one |
+| `--toast-color`          | `--color-primary`, per variant                          |
+| `--toast-background`     | `--reason-background-color`                             |
+| `--toast-padding`        | `--padding-2` `--padding-3`                             |
