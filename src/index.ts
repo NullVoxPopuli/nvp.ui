@@ -26,4 +26,6 @@ export { Timeline } from "./components/timeline.gts";
 export type { DismissReason } from "./components/toast.gts";
 export { Toast, Toaster } from "./components/toast.gts";
 export { ToggleButton } from "./components/toggle-button.gts";
+export type { WindowSignature } from "./components/window.gts";
+export { Window } from "./components/window.gts";
 export type { Column, Row } from "@universal-ember/table";
