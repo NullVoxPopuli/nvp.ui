@@ -72,6 +72,29 @@ ApplicationShell handles all of the following so you don't have to:
 - **Hamburger toggle** — Automatically shown in the header on screens below 768px, hidden on desktop
 - **Responsive grid** — Sidebar + main content in a CSS grid. The sidebar hides below 768px (use the mobile menu instead).
 
+## Swipe to open
+
+On touch screens, a swipe to the right from the left edge opens the mobile menu.
+The swipe must start in the first 24px of the shell.
+That is the side padding of the content, so the zone covers no content.
+Change this width with `@swipeEdgeWidth`.
+
+A wider zone is easier to hit, but it reaches into the content.
+Then a swipe that starts on a code block or a range slider near the left edge does not scroll the code block or move the slider.
+
+In iOS Safari, a swipe that starts in the outer 15px of the screen goes to the browser back gesture.
+
+```gjs
+import { ApplicationShell } from "nvp.ui";
+
+<template>
+  <ApplicationShell @swipeEdgeWidth={{48}}>
+    <:nav>...</:nav>
+    <:default>{{outlet}}</:default>
+  </ApplicationShell>
+</template>
+```
+
 ## Minimal example
 
 ```gjs
