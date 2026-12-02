@@ -54,6 +54,9 @@ importers:
       ember-resources:
         specifier: '>= 7.0.4'
         version: 7.0.7(e46f14758177b29adb88383f2d4cb96d)
+      tabster:
+        specifier: ^8.7.0
+        version: 8.7.0
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.1

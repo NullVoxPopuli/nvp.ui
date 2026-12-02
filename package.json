@@ -76,7 +76,8 @@
     "ember-mobile-menu": "^6.1.0",
     "ember-modifier": ">= 4.2.0",
     "ember-primitives": "^0.64.0",
-    "ember-resources": ">= 7.0.4"
+    "ember-resources": ">= 7.0.4",
+    "tabster": "^8.7.0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.1",
