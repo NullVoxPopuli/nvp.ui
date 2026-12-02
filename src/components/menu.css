@@ -200,7 +200,8 @@
   /** Smaller keys than in text, so the hints stay quiet */
   --key-font-size: 0.55rem;
   --key-font-weight: 700;
-  --key-padding: 1px 3px;
+  --key-padding-block: 0.25em;
+  --key-padding-inline: 0.35em;
   --key-radius: 2px;
   --key-text-transform: uppercase;
 }

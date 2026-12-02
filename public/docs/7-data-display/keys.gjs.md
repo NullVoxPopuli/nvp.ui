@@ -174,7 +174,8 @@ A parent element can set these variables for all the keys in it.
 | :----------------------- | :------------------------------------- |
 | `--key-font-size`        | `0.8em`                                |
 | `--key-font-weight`      | `600`                                  |
-| `--key-padding`          | `0.2em 0.4em`                          |
+| `--key-padding-block`    | `0.35em`                               |
+| `--key-padding-inline`   | `0.4em`                                |
 | `--key-radius`           | `0.3em`                                |
 | `--key-text-transform`   | `none`                                 |
 | `--key-background-color` | `--color-text` at 12% over the surface |

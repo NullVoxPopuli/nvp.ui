@@ -48,6 +48,46 @@ module("Key", function (hooks) {
 
     assert.dom("kbd").hasStyle({ fontSize: "10px", textTransform: "uppercase" });
   });
+
+  test("uses the font of the text, and a narrow letter makes a square cap", async function (assert) {
+    await render(
+      <template>
+        <p style="font-family: serif">Press <Key>I</Key> to see the info.</p>
+      </template>,
+    );
+
+    /**
+     * Not the monospace font of the browser default for kbd.
+     */
+    assert.dom("kbd").hasStyle({ fontFamily: "serif" });
+
+    const box = document.querySelector("kbd")?.getBoundingClientRect() ?? new DOMRect();
+
+    assert.true(
+      Math.abs(box.width - box.height) < 0.5,
+      `width ${box.width} is the height ${box.height}`,
+    );
+  });
+
+  test("does not make the line taller", async function (assert) {
+    await render(
+      <template>
+        <p data-plain style="font-size: 16px; line-height: 1.5">Press Z to undo.</p>
+        <p data-key style="font-size: 16px; line-height: 1.5">Press <Key>Z</Key> to undo.</p>
+        <p data-combo style="font-size: 16px; line-height: 1.5">
+          Press
+          <KeyCombo @keys="Ctrl+Shift+Z" />
+          to redo.
+        </p>
+      </template>,
+    );
+
+    const height = (selector: string) =>
+      document.querySelector(selector)?.getBoundingClientRect().height;
+
+    assert.strictEqual(height("[data-key]"), height("[data-plain]"));
+    assert.strictEqual(height("[data-combo]"), height("[data-plain]"));
+  });
 });
 
 module("KeyCombo", function (hooks) {
@@ -80,7 +120,7 @@ module("KeyCombo", function (hooks) {
     await render(<template><KeyCombo @keys="Ctrl+Z" /></template>);
 
     for (const kbd of document.querySelectorAll(".nvp__key-combo kbd")) {
-      assert.dom(kbd).hasStyle({ display: "inline-block" });
+      assert.dom(kbd).hasStyle({ borderTopStyle: "solid", textAlign: "center" });
     }
   });
 });

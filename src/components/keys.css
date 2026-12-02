@@ -10,10 +10,19 @@
  */
 .nvp__key,
 .nvp__key-combo .ember-primitives__key {
+  /**
+   * The cap is as tall as a capital letter plus the block padding,
+   * and never narrower than that, so a single letter makes a square.
+   */
+  --_key-border-width: 1px;
+
   display: inline-block;
-  min-width: 1.6em;
-  padding: var(--key-padding, 0.2em 0.4em);
-  border: 1px solid var(--key-border-color, color-mix(in oklab, var(--color-text) 35%, transparent));
+  box-sizing: border-box;
+  min-inline-size: calc(1cap + 2 * var(--key-padding-block, 0.35em) + 2 * var(--_key-border-width));
+  padding-block: var(--key-padding-block, 0.35em);
+  padding-inline: var(--key-padding-inline, 0.4em);
+  border: var(--_key-border-width) solid
+    var(--key-border-color, color-mix(in oklab, var(--color-text) 35%, transparent));
   border-radius: var(--key-radius, 0.3em);
   box-shadow: 0 1px 1px
     var(--key-shadow-color, color-mix(in oklab, var(--color-text) 20%, transparent));
@@ -26,6 +35,13 @@
     )
   );
   color: var(--key-color, color-mix(in oklab, var(--color-text) 80%, transparent));
+
+  /**
+   * The browser default for kbd is the generic monospace font,
+   * which shrinks the size to 13/16 and has other metrics on each platform.
+   * The key uses the font of the text around it.
+   */
+  font-family: inherit;
   font-size: var(--key-font-size, 0.8em);
   font-weight: var(--key-font-weight, 600);
   line-height: 1;
@@ -35,15 +51,70 @@
 }
 
 /**
+ * Trim the text box to the cap height and the baseline.
+ *
+ * Then the equal block padding puts the label in the middle of the cap,
+ * and the key's baseline stays on the baseline of the text around it.
+ *
+ * Without the trim, the text box is 1em tall, with room for accents and descenders.
+ * The fallback takes that extra room out of the padding, so the cap keeps its size,
+ * and centers the cap on the middle of the lowercase letters.
+ */
+@supports (text-box: trim-both cap alphabetic) {
+  .nvp__key,
+  .nvp__key-combo .ember-primitives__key {
+    text-box: trim-both cap alphabetic;
+  }
+
+  .nvp__key-combo .ember-primitives__key-combination__separator {
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+@supports not (text-box: trim-both cap alphabetic) {
+  .nvp__key,
+  .nvp__key-combo .ember-primitives__key {
+    padding-block: max(0px, var(--key-padding-block, 0.35em) - (1em - 1cap) / 2);
+  }
+
+  .nvp__key {
+    vertical-align: middle;
+  }
+}
+
+/**
  * The keys of a combo stay on one line,
  * so a line break never splits a shortcut.
+ *
+ * As a flex container, the combo also drops the white space
+ * around the keys in the ember-primitives template.
+ * The gap is the only space between a key and a separator.
+ *
+ * The baseline of the combo is the baseline of its first key.
  */
 .nvp__key-combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
   white-space: nowrap;
 }
 
+/**
+ * Without the trim, the combo cannot share a baseline with the text,
+ * so it is centered like a single key.
+ */
+@supports not (text-box: trim-both cap alphabetic) {
+  .nvp__key-combo {
+    vertical-align: middle;
+  }
+}
+
+/**
+ * A line height of 1 keeps the separator shorter than the keys,
+ * so the combo does not make the line taller.
+ */
 .nvp__key-combo .ember-primitives__key-combination__separator {
-  margin-inline: 0.2em;
+  line-height: 1;
   color: color-mix(in oklab, var(--color-text) 60%, transparent);
 }
 
