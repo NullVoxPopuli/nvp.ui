@@ -1,0 +1,272 @@
+import { blur, click, find, render, settled, triggerKeyEvent } from "@ember/test-helpers";
+import { module, test } from "qunit";
+import { setupRenderingTest } from "ember-qunit";
+
+import { InlineConfirmButton } from "#src/index.ts";
+
+const TRIGGER = ".nvp__inline-confirm-button__trigger";
+const GROUP = ".nvp__inline-confirm-button__confirm";
+const CONFIRM = "[data-confirm]";
+const CANCEL = "[data-cancel]";
+
+function deferred() {
+  let resolve!: () => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<void>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+
+  return { promise, resolve, reject };
+}
+
+module("InlineConfirmButton", function (hooks) {
+  setupRenderingTest(hooks);
+
+  test("the first click asks, and the confirm button runs @onConfirm", async function (assert) {
+    const remove = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <InlineConfirmButton @question="Delete?" @confirmLabel="Delete" @onConfirm={{remove}}>Delete
+          file</InlineConfirmButton>
+      </template>,
+    );
+
+    assert.dom(TRIGGER).hasText("Delete file");
+    assert.dom(GROUP).doesNotExist();
+
+    await click(TRIGGER);
+
+    assert.verifySteps([]);
+    assert.dom(GROUP).hasAttribute("role", "group");
+    assert.dom(".nvp__inline-confirm-button__question").hasText("Delete?");
+
+    const questionId = find(".nvp__inline-confirm-button__question")?.id;
+
+    assert.dom(GROUP).hasAttribute("aria-labelledby", questionId ?? "");
+    assert.dom(CONFIRM).hasText("Delete");
+    assert.dom(CONFIRM).hasAttribute("data-variant", "danger");
+    assert.dom(CANCEL).hasText("Cancel");
+
+    await click(CONFIRM);
+
+    assert.verifySteps(["confirmed"]);
+    assert.dom(GROUP).doesNotExist();
+    assert.dom(TRIGGER).isFocused();
+  });
+
+  test("the focus moves to the cancel button, and comes back on cancel", async function (assert) {
+    const remove = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <InlineConfirmButton @onConfirm={{remove}}>Clear all</InlineConfirmButton>
+      </template>,
+    );
+
+    await click(TRIGGER);
+
+    assert.dom(CANCEL).isFocused();
+
+    await click(CANCEL);
+
+    assert.verifySteps([]);
+    assert.dom(GROUP).doesNotExist();
+    assert.dom(TRIGGER).isFocused();
+  });
+
+  test("Escape goes back to the first state", async function (assert) {
+    const remove = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <InlineConfirmButton @onConfirm={{remove}}>Clear all</InlineConfirmButton>
+      </template>,
+    );
+
+    await click(TRIGGER);
+    await triggerKeyEvent(CANCEL, "keydown", "Escape");
+
+    assert.verifySteps([]);
+    assert.dom(GROUP).doesNotExist();
+    assert.dom(TRIGGER).isFocused();
+  });
+
+  test("the timeout waits while the focus is inside, and does not take the focus", async function (assert) {
+    const remove = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <button type="button" id="elsewhere">Elsewhere</button>
+        <InlineConfirmButton @timeout={{20}} @onConfirm={{remove}}>Clear all</InlineConfirmButton>
+      </template>,
+    );
+
+    await click(TRIGGER);
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    await settled();
+
+    assert.dom(GROUP).exists("the focus is in the confirm step, so the time stops");
+
+    await blur(CANCEL);
+    (find("#elsewhere") as HTMLElement).focus();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    await settled();
+
+    assert.verifySteps([]);
+    assert.dom(GROUP).doesNotExist();
+    assert.dom("#elsewhere").isFocused();
+  });
+
+  test("a promise from @onConfirm disables both buttons until it settles", async function (assert) {
+    const request = deferred();
+    const remove = () => {
+      assert.step("confirmed");
+
+      return request.promise;
+    };
+
+    await render(
+      <template>
+        <InlineConfirmButton @pendingLabel="Deleting…" @onConfirm={{remove}}>Delete file</InlineConfirmButton>
+      </template>,
+    );
+
+    await click(TRIGGER);
+
+    /**
+     * The promise is still pending, so settled() would wait for it.
+     */
+    void click(CONFIRM);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    assert.dom(GROUP).hasAttribute("data-pending");
+    assert.dom(GROUP).hasAttribute("aria-busy", "true");
+    assert.dom(".nvp__inline-confirm-button__question").hasText("Deleting…");
+    assert.dom(CONFIRM).hasAttribute("aria-disabled");
+    assert.dom(CANCEL).hasAttribute("aria-disabled");
+
+    void click(CONFIRM);
+    void click(CANCEL);
+    (find(CONFIRM) as HTMLElement).dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    assert.dom(GROUP).exists("cancel and Escape do nothing while pending");
+
+    (find(CONFIRM) as HTMLElement).focus();
+    request.resolve();
+    await settled();
+
+    assert.verifySteps(["confirmed"]);
+    assert.dom(GROUP).doesNotExist();
+    assert.dom(TRIGGER).isFocused();
+  });
+
+  test("a rejected promise goes back to the first state", async function (assert) {
+    const request = deferred();
+    const remove = () => request.promise;
+
+    await render(
+      <template>
+        <InlineConfirmButton @onConfirm={{remove}}>Delete file</InlineConfirmButton>
+      </template>,
+    );
+
+    await click(TRIGGER);
+    void click(CONFIRM);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    assert.dom(GROUP).hasAttribute("data-pending");
+
+    request.reject(new Error("offline"));
+    await settled();
+
+    assert.dom(GROUP).doesNotExist();
+    assert.dom(TRIGGER).exists();
+  });
+
+  test("an icon-only button takes its name from @label", async function (assert) {
+    const remove = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <InlineConfirmButton
+          @label="Remove file"
+          @question="Remove?"
+          @confirmLabel="Remove"
+          @onConfirm={{remove}}
+        >🗑</InlineConfirmButton>
+      </template>,
+    );
+
+    assert.dom(TRIGGER).hasAttribute("aria-label", "Remove file");
+
+    await click(TRIGGER);
+    await click(CONFIRM);
+
+    assert.verifySteps(["confirmed"]);
+  });
+
+  test("the first-state button keeps its place, so the content next to it does not move", async function (assert) {
+    const remove = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <div style="display: flex; gap: 4px">
+          <InlineConfirmButton @label="Remove file" @onConfirm={{remove}}>🗑</InlineConfirmButton>
+          <span id="next">next</span>
+        </div>
+      </template>,
+    );
+
+    const before = find("#next")?.getBoundingClientRect();
+
+    await click(TRIGGER);
+
+    const after = find("#next")?.getBoundingClientRect();
+
+    assert.strictEqual(after?.left, before?.left);
+    assert.strictEqual(after?.top, before?.top);
+    assert.dom(".nvp__inline-confirm-button").hasAttribute("data-confirming");
+  });
+
+  test("a disabled button does not ask", async function (assert) {
+    const remove = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <InlineConfirmButton @disabled="Nothing to clear" @onConfirm={{remove}}>Clear all</InlineConfirmButton>
+      </template>,
+    );
+
+    await click(TRIGGER);
+
+    assert.dom(GROUP).doesNotExist();
+    assert.verifySteps([]);
+  });
+
+  test("forwards @variant, @confirmVariant and attributes", async function (assert) {
+    const remove = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <InlineConfirmButton
+          @variant="danger"
+          @confirmVariant="primary"
+          @onConfirm={{remove}}
+          data-test-clear
+        >Clear all</InlineConfirmButton>
+      </template>,
+    );
+
+    assert.dom(TRIGGER).hasAttribute("data-variant", "danger");
+    assert.dom(TRIGGER).hasAttribute("data-test-clear");
+
+    await click(TRIGGER);
+
+    assert.dom(CONFIRM).hasAttribute("data-variant", "primary");
+  });
+});

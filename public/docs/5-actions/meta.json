@@ -1,3 +1,11 @@
 {
-  "order": ["button", "toggle-button", "menu", "button-group", "menu-button", "theme-toggle"]
+  "order": [
+    "button",
+    "toggle-button",
+    "inline-confirm-button",
+    "menu",
+    "button-group",
+    "menu-button",
+    "theme-toggle"
+  ]
 }
