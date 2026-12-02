@@ -17,6 +17,8 @@ export type {
 } from "./components/keys.gts";
 export { Key, KeyCombo, Shortcuts } from "./components/keys.gts";
 export { Menu } from "./components/menu.gts";
+export type { MenuButtonAction } from "./components/menu-button.gts";
+export { MenuButton } from "./components/menu-button.gts";
 export { Navigation } from "./components/navigation.gts";
 export { NavigationList } from "./components/navigation-list.gts";
 export { Pagination } from "./components/pagination.gts";

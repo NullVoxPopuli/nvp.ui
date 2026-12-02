@@ -197,4 +197,26 @@ module("Menu", function (hooks) {
     assert.dom("a.nvp__menu__link-item").hasAttribute("href", "/somewhere");
     assert.dom("a.nvp__menu__link-item").hasText("Somewhere");
   });
+
+  test("the trigger modifier makes any button the trigger", async function (assert) {
+    await render(
+      <template>
+        <Menu as |menu|>
+          <button type="button" class="custom-trigger" {{menu.trigger}}>Open</button>
+          <menu.Content as |Items|>
+            <Items.Item>Item 1</Items.Item>
+          </menu.Content>
+        </Menu>
+      </template>,
+    );
+
+    assert.dom(".custom-trigger").hasAttribute("aria-haspopup", "menu");
+    assert.dom(".custom-trigger").hasAttribute("aria-expanded", "false");
+    assert.dom(".custom-trigger").doesNotHaveClass("nvp__menu__trigger");
+
+    await click(".custom-trigger");
+
+    assert.dom(".custom-trigger").hasAttribute("aria-expanded", "true");
+    assert.dom(".nvp__menu__item").hasText("Item 1");
+  });
 });

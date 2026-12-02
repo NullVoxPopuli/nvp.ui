@@ -12,7 +12,7 @@ import { Menu as PrimitiveMenu } from "ember-primitives/components/menu";
 import { Key } from "./keys.gts";
 
 import type { TOC } from "@ember/component/template-only";
-import type { ComponentLike } from "@glint/template";
+import type { ComponentLike, ModifierLike } from "@glint/template";
 
 export interface Signature {
   Element: null;
@@ -37,6 +37,14 @@ export interface Signature {
     default: [
       {
         Trigger: ComponentLike<{ Element: HTMLButtonElement; Blocks: { default: [] } }>;
+        /**
+         * Makes any button the trigger, for example a `<Button>`
+         * that is one part of a larger control.
+         *
+         * The button gets no menu trigger styles,
+         * so it keeps its own look.
+         */
+        trigger: ModifierLike<{ Element: HTMLElement }>;
         Content: ComponentLike<{
           Element: HTMLDivElement;
           Blocks: {
@@ -71,6 +79,7 @@ export const Menu: TOC<Signature> = <template>
     {{yield
       (hash
         Trigger=(component StyledTrigger Trigger=menu.Trigger variant=@variant)
+        trigger=menu.trigger
         Content=(component StyledContent Content=menu.Content isOpen=menu.isOpen)
       )
     }}
