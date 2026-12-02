@@ -91,21 +91,4 @@ module("ApplicationShell", function (hooks) {
 
     assert.dom(".mobile-menu--open").doesNotExist();
   });
-
-  test("@swipeEdgeWidth changes the width of the edge zone", async function (assert) {
-    await render(
-      <template>
-        <div style="width: 400px; height: 600px">
-          <ApplicationShell @swipeEdgeWidth={{60}}>
-            <:nav><a href="#home">Home</a></:nav>
-            <:default><p>Page</p></:default>
-          </ApplicationShell>
-        </div>
-      </template>,
-    );
-
-    await swipeRight(45);
-
-    assert.dom(".mobile-menu--open").exists();
-  });
 });

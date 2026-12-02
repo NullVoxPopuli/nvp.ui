@@ -30,25 +30,10 @@ function menuProgress(position: number) {
  * Then the menu takes swipes that start on a code block or a range slider.
  * The code block does not scroll, and the slider does not move.
  */
-const DEFAULT_SWIPE_EDGE_WIDTH = 24;
-
-function swipeEdgeWidth(width: number | undefined): number {
-  return width ?? DEFAULT_SWIPE_EDGE_WIDTH;
-}
+const SWIPE_EDGE_WIDTH = 24;
 
 export interface ApplicationShellSignature {
   Element: HTMLDivElement;
-  Args: {
-    /**
-     * Width in pixels of the strip at the left edge
-     * where a swipe to the right opens the mobile menu.
-     *
-     * Defaults to 24, the side padding of the content.
-     *
-     * Use -1 to let a swipe start anywhere.
-     */
-    swipeEdgeWidth?: number;
-  };
   Blocks: {
     headerLeft: [];
     headerRight: [];
@@ -59,7 +44,7 @@ export interface ApplicationShellSignature {
 
 export const ApplicationShell: TOC<ApplicationShellSignature> = <template>
   <Shell>
-    <MenuWrapper @embed={{true}} @openDetectionWidth={{swipeEdgeWidth @swipeEdgeWidth}} as |mmw|>
+    <MenuWrapper @embed={{true}} @openDetectionWidth={{SWIPE_EDGE_WIDTH}} as |mmw|>
       <mmw.MobileMenu @mode="push" @maxWidth={{200}} as |mm|>
         {{! template-lint-disable no-invalid-interactive }}
         <div role="presentation" {{on "click" mm.actions.close}}>
