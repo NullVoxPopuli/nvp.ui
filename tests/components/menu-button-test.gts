@@ -1,8 +1,7 @@
+import { trackedObject } from "@ember/reactive/collections";
 import { click, focus, render, triggerKeyEvent, waitUntil } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
-
-import { TrackedObject } from "tracked-built-ins";
 
 import { MenuButton } from "#src/index.ts";
 
@@ -136,7 +135,7 @@ module("MenuButton", function (hooks) {
   });
 
   test("picking an item changes the current action and does not run it", async function (assert) {
-    const state = new TrackedObject({ selected: "merge" });
+    const state = trackedObject({ selected: "merge" });
     const select = (action: Picked) => {
       assert.step(`select ${action.id}`);
       state.selected = action.id;
