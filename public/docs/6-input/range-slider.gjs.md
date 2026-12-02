@@ -7,9 +7,9 @@ so each thumb is a native `<input type="range">`.
 
 ```gjs live preview no-shadow
 import { RangeSlider } from "nvp.ui";
-import { TrackedObject } from "tracked-built-ins";
+import { trackedObject } from "@ember/reactive/collections";
 
-const loop = new TrackedObject({ start: 12, end: 18 });
+const loop = trackedObject({ start: 12, end: 18 });
 const update = (start, end) => {
   loop.start = start;
   loop.end = end;
@@ -40,10 +40,10 @@ for example to show a playhead.
 
 ```gjs live preview no-shadow
 import { RangeSlider } from "nvp.ui";
-import { TrackedObject } from "tracked-built-ins";
+import { trackedObject } from "@ember/reactive/collections";
 import { htmlSafe } from "@ember/template";
 
-const loop = new TrackedObject({ start: 20, end: 70 });
+const loop = trackedObject({ start: 20, end: 70 });
 const update = (start, end) => {
   loop.start = start;
   loop.end = end;

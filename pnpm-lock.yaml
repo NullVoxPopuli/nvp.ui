@@ -247,9 +247,6 @@ importers:
       testem:
         specifier: ^3.17.0
         version: 3.17.0(handlebars@4.7.9)(underscore@1.13.7)
-      tracked-built-ins:
-        specifier: ^4.1.0
-        version: 4.1.0(@babel/core@7.28.5)
       typedoc:
         specifier: ^0.28.20
         version: 0.28.20(typescript@5.9.3)

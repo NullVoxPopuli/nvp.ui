@@ -144,7 +144,6 @@
     "rollup-plugin-copy": "^3.5.0",
     "shiki": "^3.21.0",
     "testem": "^3.17.0",
-    "tracked-built-ins": "^4.1.0",
     "typedoc": "^0.28.20",
     "typescript": "^5.9.3",
     "unplugin-info": "^1.2.2",
