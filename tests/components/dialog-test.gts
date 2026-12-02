@@ -24,6 +24,14 @@ function element(selector: string) {
 /**
  * The browser fires `close` in a later task, not during `close()`.
  */
+/**
+ * The DOM types have `requestClose()` from TypeScript 5.9 on.
+ * CI also type-checks with TypeScript 5.7 and 5.8.
+ */
+interface RequestCloseDialog extends HTMLDialogElement {
+  requestClose(returnValue?: string): void;
+}
+
 async function closeOf(dialog: HTMLDialogElement, action: () => unknown) {
   const closed = new Promise((resolve) => {
     dialog.addEventListener("close", resolve, { once: true });
@@ -150,7 +158,7 @@ module("Dialog", function (hooks) {
      * Escape runs the "request close" steps of the dialog.
      * A synthetic keydown does not, so the test starts them directly.
      */
-    const dialog = dialogElement();
+    const dialog = dialogElement() as RequestCloseDialog;
 
     await closeOf(dialog, () => dialog.requestClose());
 
