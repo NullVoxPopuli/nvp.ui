@@ -1,8 +1,6 @@
 import "./variables.css";
 import "./keys.css";
 
-import { hash } from "@ember/helper";
-
 import {
   Key as PrimitiveKey,
   KeyCombo as PrimitiveKeyCombo,

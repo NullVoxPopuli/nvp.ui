@@ -1,7 +1,6 @@
 import "ember-mobile-menu/themes/android";
 import "./application-shell.css";
 
-import { on } from "@ember/modifier";
 import { htmlSafe } from "@ember/template";
 
 // @ts-expect-error no types for the mobile-menu

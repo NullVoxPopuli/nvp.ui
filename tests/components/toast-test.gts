@@ -1,4 +1,3 @@
-import { fn } from "@ember/helper";
 import { trackedArray } from "@ember/reactive/collections";
 import {
   click,

@@ -12,7 +12,6 @@ The `Toaster` is in the top layer, so no parent clips the toasts.
 
 ```gjs live preview no-shadow
 import { Toast, Toaster, Button } from "nvp.ui";
-import { fn } from "@ember/helper";
 import { trackedArray } from "@ember/reactive/collections";
 
 const toasts = trackedArray();
@@ -39,17 +38,17 @@ For a short message such as "URL copied", keep one value, and clear it in `@onDi
 
 ```gjs live preview no-shadow
 import { Toast, Toaster, Button } from "nvp.ui";
-import { cell } from "ember-resources";
+import { tracked } from "@glimmer/tracking";
 
-const copied = cell(false);
-const copy = () => (copied.current = true);
-const hide = () => (copied.current = false);
+const copied = tracked(false);
+const copy = () => (copied.value = true);
+const hide = () => (copied.value = false);
 
 <template>
   <Button @onClick={{copy}}>Copy the URL</Button>
 
   <Toaster @position="top-end">
-    {{#if copied.current}}
+    {{#if copied.value}}
       <Toast @duration={{2000}} @onDismiss={{hide}}>URL copied to the clipboard</Toast>
     {{/if}}
   </Toaster>
@@ -66,7 +65,6 @@ Each toast keeps its own time, so the stack gets smaller as the toasts go away.
 
 ```gjs live preview no-shadow
 import { Toast, Toaster, Button } from "nvp.ui";
-import { fn } from "@ember/helper";
 import { trackedArray } from "@ember/reactive/collections";
 
 const toasts = trackedArray();

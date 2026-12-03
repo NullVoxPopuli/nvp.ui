@@ -1,7 +1,7 @@
 import "./variables.css";
 import "./menu-button.css";
 
-import { fn, hash, uniqueId } from "@ember/helper";
+import { uniqueId } from "@ember/helper";
 
 import { currentAction } from "./-private/menu-button.ts";
 import { Button } from "./button.gts";

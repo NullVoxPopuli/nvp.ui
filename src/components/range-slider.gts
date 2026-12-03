@@ -3,7 +3,6 @@ import "./focus.css";
 import "./range-slider.css";
 
 import Component from "@glimmer/component";
-import { on } from "@ember/modifier";
 
 import { Slider } from "ember-primitives/components/slider";
 

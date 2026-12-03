@@ -152,11 +152,6 @@ export const Tabs: TOC<{
     data-variant={{or @variant "primary"}}
     as |Tab|
   >
-    {{! @glint-expect-error }}
     {{yield (component StyledTab tab=Tab)}}
   </PrimitiveTabs>
 </template>;
-
-function or(x: string | undefined, y: string) {
-  return x ?? y;
-}

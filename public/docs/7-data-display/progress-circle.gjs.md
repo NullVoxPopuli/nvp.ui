@@ -4,14 +4,15 @@ A circular progress indicator
 
 ```gjs live preview
 import { ProgressCircle } from "nvp.ui/progress-circle";
-import { cell, resource } from "ember-resources";
+import { tracked } from "@glimmer/tracking";
+import { resource } from "ember-resources";
 
 const randomValue = resource(({ on }) => {
-  let value = cell(randomPercent());
-  let interval = setInterval(() => (value.current = randomPercent()), 3000);
+  let value = tracked(randomPercent());
+  let interval = setInterval(() => (value.value = randomPercent()), 3000);
   on.cleanup(() => clearInterval(interval));
 
-  return value;
+  return () => value.value;
 });
 
 const randomPercent = () => Math.random() * 100;

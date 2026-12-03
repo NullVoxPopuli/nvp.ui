@@ -27,19 +27,19 @@ Progress fades 1 second after the last change.
 
 ```gjs live preview no-shadow
 import { StatusBar, Button } from "nvp.ui";
-import { cell } from "ember-resources";
+import { tracked } from "@glimmer/tracking";
 
-const error = cell();
-const progress = cell("Ready");
+const error = tracked(undefined);
+const progress = tracked("Ready");
 let step = 0;
 
 const compile = () => {
-  error.current = undefined;
+  error.value = undefined;
   step += 1;
-  progress.current = `Compiled ${step} time(s)`;
+  progress.value = `Compiled ${step} time(s)`;
 };
-const fail = () => (error.current = "Unexpected token on line 4");
-const dismiss = () => (error.current = undefined);
+const fail = () => (error.value = "Unexpected token on line 4");
+const dismiss = () => (error.value = undefined);
 
 <template>
   <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
@@ -52,12 +52,12 @@ const dismiss = () => (error.current = undefined);
   >
     <StatusBar
       style="position: absolute; inset: auto 0 0 0;"
-      @variant={{if error.current "error" "info"}}
+      @variant={{if error.value "error" "info"}}
       @fadeAfter={{1000}}
-      @onDismiss={{if error.current dismiss}}
+      @onDismiss={{if error.value dismiss}}
       @dismissLabel="Dismiss the error"
     >
-      {{if error.current error.current progress.current}}
+      {{if error.value error.value progress.value}}
     </StatusBar>
   </div>
 </template>

@@ -10,7 +10,6 @@ For a question that the user must answer before they continue, use a [Dialog](/D
 
 ```gjs live preview no-shadow
 import { Button, Window } from "nvp.ui";
-import { fn } from "@ember/helper";
 import { trackedArray } from "@ember/reactive/collections";
 
 const windows = trackedArray();
@@ -44,16 +43,16 @@ The `:footer` block puts actions at the bottom of the window.
 
 ```gjs live preview no-shadow
 import { Button, Window } from "nvp.ui";
-import { cell } from "ember-resources";
+import { tracked } from "@glimmer/tracking";
 
-const isOpen = cell(false);
-const show = () => (isOpen.current = true);
-const hide = () => (isOpen.current = false);
+const isOpen = tracked(false);
+const show = () => (isOpen.value = true);
+const hide = () => (isOpen.value = false);
 
 <template>
   <Button @onClick={{show}}>Show the color picker</Button>
 
-  {{#if isOpen.current}}
+  {{#if isOpen.value}}
     <Window @title="Colors" @onClose={{hide}}>
       <:default>
         <input type="color" aria-label="Color" value="#3b82f6" />

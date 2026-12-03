@@ -1,4 +1,3 @@
-import { on } from "@ember/modifier";
 import { click, find, render, settled, triggerEvent } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";

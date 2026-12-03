@@ -4,8 +4,6 @@ import "./variables.css";
 import "./focus.css";
 import "./menu.css";
 
-import { hash } from "@ember/helper";
-
 import { modifier } from "ember-modifier";
 import { Menu as PrimitiveMenu } from "ember-primitives/components/menu";
 

@@ -2,8 +2,7 @@ import "./variables.css";
 import "./focus.css";
 import "./button.css";
 
-import { fn, uniqueId } from "@ember/helper";
-import { on } from "@ember/modifier";
+import { uniqueId } from "@ember/helper";
 
 import { modifier } from "ember-modifier";
 import { Popover } from "ember-primitives/components/popover";
@@ -96,7 +95,6 @@ export interface Signature {
   };
 }
 
-const or = (a: unknown, b: unknown) => a || b;
 const isString = (x: unknown) => typeof x === "string";
 
 function handleClick(

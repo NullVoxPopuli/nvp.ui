@@ -11,12 +11,10 @@ own `<nav>`) to form a navigation landmark -- this very docs site's sidebar is
 
 ```gjs live no-shadow
 import { NavigationList } from "nvp.ui";
-import { cell } from "ember-resources";
-import { fn } from "@ember/helper";
-import { on } from "@ember/modifier";
+import { tracked } from "@glimmer/tracking";
 
-const current = cell("#intro");
-const ariaCurrent = (href) => (current.current === href ? "page" : undefined);
+const current = tracked("#intro");
+const ariaCurrent = (href) => (current.value === href ? "page" : undefined);
 const goTo = (href, event) => {
   event.preventDefault();
   current.set(href);

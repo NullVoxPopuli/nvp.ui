@@ -5,7 +5,7 @@ function scenarios() {
     scenarios: [
       // emberSource("4.12.0"),
       // emberSource("5.12.0"),
-      emberSource("6.4.0"),
+      emberSource("7.3.0"),
       emberSource("latest"),
       emberSource("beta"),
       emberSource("alpha"),

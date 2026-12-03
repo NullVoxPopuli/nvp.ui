@@ -8,16 +8,16 @@ that toggle is currently on.
 
 ```gjs live no-shadow
 import { ToggleButton } from "nvp.ui";
-import { cell } from "ember-resources";
+import { tracked } from "@glimmer/tracking";
 
-const muted = cell(false);
-const toggleMuted = () => (muted.current = !muted.current);
-const mirrored = cell(false);
-const toggleMirrored = () => (mirrored.current = !mirrored.current);
+const muted = tracked(false);
+const toggleMuted = () => (muted.value = !muted.value);
+const mirrored = tracked(false);
+const toggleMirrored = () => (mirrored.value = !mirrored.value);
 
 <template>
-  <ToggleButton @pressed={{muted.current}} @onClick={{toggleMuted}}>
-    {{if muted.current "Muted 🔇" "Mute 🔊"}}
+  <ToggleButton @pressed={{muted.value}} @onClick={{toggleMuted}}>
+    {{if muted.value "Muted 🔇" "Mute 🔊"}}
   </ToggleButton>
 
   <br /><br />
@@ -33,7 +33,7 @@ const toggleMirrored = () => (mirrored.current = !mirrored.current);
   <br /><br />
   <ToggleButton
     aria-label="Mirror"
-    @pressed={{mirrored.current}}
+    @pressed={{mirrored.value}}
     @onClick={{toggleMirrored}}
     @tooltip="Mirror the video (H)"
   >🪞</ToggleButton>
