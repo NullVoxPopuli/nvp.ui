@@ -2,7 +2,7 @@
 
 A button for a destructive or important action.
 The first click does not run the action.
-It unfolds a confirm step over the content next to it: a short question, a confirm button and a cancel button, joined in one [ButtonGroup](/Docs/5-actions/button-group).
+The button stays where it is, and a confirm button and a cancel button slide out from behind it, joined in one [ButtonGroup](/Docs/5-actions/button-group).
 Nothing next to the button moves.
 
 ```gjs live preview no-shadow
@@ -13,7 +13,7 @@ const cleared = cell(0);
 const clear = () => cleared.current++;
 
 <template>
-  <InlineConfirmButton @question="Clear all?" @confirmLabel="Clear" @onConfirm={{clear}}>Clear all</InlineConfirmButton>
+  <InlineConfirmButton @confirmLabel="Clear" @onConfirm={{clear}}>Clear all</InlineConfirmButton>
 
   <p>Cleared {{cleared.current}} times.</p>
 </template>
@@ -23,7 +23,7 @@ const clear = () => cleared.current++;
 
 A button that shows only an icon gets its accessible name from `@label`.
 This is the "remove file" button of a file list.
-The confirm step lines up with the end of the icon and unfolds over the file name,
+The confirm and cancel buttons slide out from the icon over the file name,
 so the other rows do not move.
 
 `@onConfirm` returns a promise here.
@@ -53,7 +53,6 @@ const reset = () => files.splice(0, files.length, "index.gjs", "styles.css", "RE
           @variant="bare"
           @label="Remove {{name}}"
           @tooltip="Remove {{name}}"
-          @question="Remove?"
           @confirmLabel="Remove"
           @pendingLabel="Removing…"
           @onConfirm={{remove name}}
@@ -86,8 +85,8 @@ const reset = () => files.splice(0, files.length, "index.gjs", "styles.css", "RE
 
 The first-state button keeps its place while the confirm step shows.
 The buttons next to it do not move.
-`@align="start"` unfolds the confirm step over the buttons after it.
-If there is no room on the `@align` side, the confirm step unfolds the other way.
+With `@align="start"`, the confirm and cancel buttons slide out over the buttons after it.
+If there is no room on that side, they slide the other way.
 
 ```gjs live preview no-shadow
 import { Button, InlineConfirmButton } from "nvp.ui";
@@ -96,12 +95,8 @@ const discard = () => {};
 
 <template>
   <div style="display: flex; gap: 0.5rem; align-items: center;">
-    <InlineConfirmButton
-      @align="start"
-      @question="Discard?"
-      @confirmLabel="Discard"
-      @onConfirm={{discard}}
-    >Discard changes</InlineConfirmButton>
+    <InlineConfirmButton @align="start" @confirmLabel="Discard" @onConfirm={{discard}}>Discard
+      changes</InlineConfirmButton>
     <Button>Preview</Button>
     <Button @variant="primary">Save</Button>
   </div>
@@ -125,7 +120,6 @@ const publish = () => {};
     @align="start"
     @variant="primary"
     @confirmVariant="primary"
-    @question="Publish now?"
     @confirmLabel="Publish"
     @onConfirm={{publish}}
   >Publish</InlineConfirmButton>
@@ -143,12 +137,15 @@ pnpm add nvp.ui
 
 ## Behavior
 
-- The first click unfolds the confirm step. It does not run `@onConfirm`.
-- The confirm step unfolds toward `@align`, or the other way if the nearest clipping ancestor or the viewport has no room on that side.
+- The first click shows the confirm step. It does not run `@onConfirm`.
+- The confirm step starts with a copy of the button, with the same content. The confirm and cancel buttons slide out from behind it.
+- They slide away from the `@align` edge, over the content next to the button. If the nearest clipping ancestor or the viewport has no room on that side, they slide the other way.
 - With `prefers-reduced-motion: reduce`, the confirm step shows without the animation.
 - The confirm step is in the top layer, so it is on top of everything near it, with an opaque background.
   CSS anchor positioning keeps it on the first-state button. Without anchor positioning, it stays in the page with a high `z-index`.
-- A "press esc to cancel" hint shows under the confirm step, as under a [Menu](/Docs/5-actions/menu). It does not show on touch screens.
+- A "press esc to cancel" hint shows under the corner of the copy, as under a [Menu](/Docs/5-actions/menu).
+  A "confirm:" tab rises from behind the opposite corner. While `@onConfirm` runs, the tab shows `@pendingLabel`.
+  The hint and the tab do not show on touch screens.
 - The confirm button runs `@onConfirm`.
 - The cancel button, Escape, or `@timeout` (5 seconds by default) bring back the first state.
 - The time stops while the focus or the pointer is in the confirm step.
@@ -159,11 +156,11 @@ pnpm add nvp.ui
 
 - After the first click, the focus moves to the cancel button.
   A second press of Enter or Space, or a quick double click, then does not run the action.
-- The confirm and cancel buttons are in a group. The question is the name of the group,
-  so screen readers read "Delete?, group, Cancel, button".
+- The confirm and cancel buttons are in a group. The name of the first-state button is the name of the group,
+  so screen readers read "Delete file, group, Cancel, button". The copy of the button is `inert` and hidden from screen readers.
 - After cancel, Escape or the end of `@onConfirm`, the focus goes back to the first-state button.
 - After a timeout, the focus stays where the user put it.
-- The question is a polite live region. Screen readers announce `@pendingLabel` while `@onConfirm` runs.
+- The "confirm:" tab is a polite live region. Screen readers announce `@pendingLabel` while `@onConfirm` runs.
 - If `@onConfirm` removes the button (for example the row of a deleted file), move the focus to a related element in your app.
 
 ## API Reference
@@ -196,8 +193,9 @@ import { ComponentSignature } from "kolay";
 | `--inline-confirm-button-background` | `--color-page-background` |
 | `--inline-confirm-button-padding-x`  | `--padding-2`             |
 
-| class                                    | description                     |
-| :--------------------------------------- | :------------------------------ |
-| `.nvp__inline-confirm-button__confirm`   | the confirm step, a ButtonGroup |
-| `.nvp__inline-confirm-button__question`  | the question                    |
-| `.nvp__inline-confirm-button__kbd-hints` | the "press esc" hint            |
+| class                                    | description                        |
+| :--------------------------------------- | :--------------------------------- |
+| `.nvp__inline-confirm-button__confirm`   | the confirm step, a ButtonGroup    |
+| `.nvp__inline-confirm-button__echo`      | the copy of the first-state button |
+| `.nvp__inline-confirm-button__tab`       | the "confirm:" tab                 |
+| `.nvp__inline-confirm-button__kbd-hints` | the "press esc" hint               |

@@ -44,14 +44,6 @@ export interface Signature {
     label?: string;
 
     /**
-     * The question in the confirm step. Default: "Are you sure?".
-     *
-     * It is also the name of the group around the confirm and cancel buttons,
-     * so screen readers read it when the focus moves into the confirm step.
-     */
-    question?: string;
-
-    /**
      * The text of the confirm button. Default: "Confirm".
      */
     confirmLabel?: string;
@@ -62,8 +54,8 @@ export interface Signature {
     cancelLabel?: string;
 
     /**
-     * The text that replaces the question while `@onConfirm` runs.
-     * Default: "Working…".
+     * The text that replaces "confirm:" in the tab above the confirm step
+     * while `@onConfirm` runs. Default: "Working…".
      *
      * Screen readers announce it.
      */
@@ -121,7 +113,7 @@ const DEFAULT_TIMEOUT = 5000;
 let instances = 0;
 
 const supportsAnchors = () => CSS.supports("anchor-name: --nvp-inline-confirm-button");
-const UNFOLD_DURATION = 180;
+const SLIDE_DURATION = 220;
 
 type Side = "start" | "end";
 
@@ -166,23 +158,56 @@ function sideThatFits(anchor: HTMLElement, width: number, preferred: Side): Side
 }
 
 /**
- * The confirm step starts as a clip of the first-state button,
- * and opens to its full width away from the side it lines up with.
+ * Room for the drop shadow around the confirm step,
+ * which a clip would otherwise cut off.
  */
-function unfold(element: HTMLElement, triggerWidth: number) {
+const SHADOW_ROOM = "1rem";
+
+/**
+ * The confirm step starts as only the copy of the first-state button.
+ * The confirm and cancel buttons slide out from behind that copy,
+ * while the clip opens at the same speed, so they seem to come out of the button.
+ */
+function slideOut(element: HTMLElement, echo: HTMLElement) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const rtl = getComputedStyle(element).direction === "rtl";
   const onRight = (element.dataset["side"] === "end") !== rtl;
-  const hidden = Math.max(0, element.getBoundingClientRect().width - triggerWidth);
-  const from = onRight
-    ? `inset(0 0 0 ${hidden}px round var(--radius))`
-    : `inset(0 ${hidden}px 0 0 round var(--radius))`;
+  const hidden = Math.max(
+    0,
+    element.getBoundingClientRect().width - echo.getBoundingClientRect().width,
+  );
+  const timing = { duration: SLIDE_DURATION, easing: "cubic-bezier(0.2, 0, 0, 1)" };
 
-  element.animate([{ clipPath: from }, { clipPath: "inset(0 0 0 0 round var(--radius))" }], {
-    duration: UNFOLD_DURATION,
-    easing: "cubic-bezier(0.2, 0, 0, 1)",
-  });
+  /**
+   * The sides stay clipped at the edges, so that no button shows past them
+   * while it slides. The clip ends when the animation ends.
+   */
+  const room = SHADOW_ROOM;
+  const from = onRight
+    ? `inset(-${room} 0 -${room} ${hidden}px)`
+    : `inset(-${room} ${hidden}px -${room} 0)`;
+  const to = `inset(-${room} 0 -${room} 0)`;
+
+  /**
+   * The shadow fades in, so the clip does not cut it with a hard edge.
+   */
+  const shadow = getComputedStyle(element).filter;
+
+  element.animate(
+    [
+      { clipPath: from, filter: "drop-shadow(0px 0px 0px rgba(0, 0, 0, 0))" },
+      { clipPath: to, filter: shadow },
+    ],
+    timing,
+  );
+
+  for (const option of element.querySelectorAll<HTMLElement>("[data-confirm], [data-cancel]")) {
+    option.animate(
+      [{ translate: `${onRight ? hidden : -hidden}px 0` }, { translate: "0 0" }],
+      timing,
+    );
+  }
 }
 
 function isPromise(value: unknown): value is Promise<unknown> {
@@ -213,12 +238,8 @@ export class InlineConfirmButton extends Component<Signature> {
     return this.request ? getPromiseState(this.request).isLoading : false;
   }
 
-  get question() {
-    return this.args.question ?? "Are you sure?";
-  }
-
   get status() {
-    return this.isPending ? (this.args.pendingLabel ?? "Working…") : this.question;
+    return this.isPending ? (this.args.pendingLabel ?? "Working…") : "confirm:";
   }
 
   get confirmLabel() {
@@ -329,7 +350,7 @@ export class InlineConfirmButton extends Component<Signature> {
   };
 
   /**
-   * The hint joins the top layer after the confirm step,
+   * The hints join the top layer after the confirm step,
    * because an anchor is usable only when it is earlier in the top layer.
    */
   registerHints = modifier((element: HTMLElement) => {
@@ -372,24 +393,15 @@ export class InlineConfirmButton extends Component<Signature> {
       element.removeAttribute("popover");
     }
 
-    if (this.trigger) {
-      const triggerWidth = this.trigger.getBoundingClientRect().width;
+    const echo = element.querySelector<HTMLElement>("[data-echo]");
 
-      /**
-       * Buttons use the font size of the browser, not of the page.
-       * The question uses the same size, so it reads as part of the buttons.
-       */
-      element.style.setProperty(
-        "--inline-confirm-button-font-size",
-        getComputedStyle(this.trigger).fontSize,
-      );
-
+    if (this.trigger && echo) {
       element.dataset["side"] = sideThatFits(
         this.trigger.parentElement ?? this.trigger,
         element.getBoundingClientRect().width,
         this.align,
       );
-      unfold(element, triggerWidth);
+      slideOut(element, echo);
     }
 
     element.addEventListener("keydown", this.handleKeydown);
@@ -435,21 +447,29 @@ export class InlineConfirmButton extends Component<Signature> {
       </Button>
 
       {{#if this.confirming}}
-        {{#let (uniqueId) as |questionId|}}
+        {{#let (uniqueId) as |echoId|}}
+          {{! The copy of the first-state button names the group,
+              so screen readers read "Delete file, group, Cancel, button". }}
           <ButtonGroup
             class="nvp__inline-confirm-button__confirm"
-            aria-labelledby={{questionId}}
+            aria-labelledby={{echoId}}
             aria-busy={{if this.isPending "true"}}
             data-pending={{this.isPending}}
             data-side={{this.align}}
             popover="manual"
             {{this.registerGroup}}
           >
-            <span
-              id={{questionId}}
-              class="nvp__inline-confirm-button__question"
-              aria-live="polite"
-            >{{this.status}}</span>
+            <Button
+              id={{echoId}}
+              class="nvp__inline-confirm-button__echo"
+              aria-label={{@label}}
+              aria-hidden="true"
+              inert
+              data-echo
+              @variant={{@variant}}
+            >
+              {{yield}}
+            </Button>
             <Button
               class="nvp__inline-confirm-button__action"
               aria-disabled={{if this.isPending "true"}}
@@ -478,6 +498,12 @@ export class InlineConfirmButton extends Component<Signature> {
             <Key>esc</Key>
             to cancel
           </div>
+          <div
+            class="nvp__kbd-hints nvp__inline-confirm-button__tab surface elevation-lg"
+            popover="manual"
+            aria-live="polite"
+            {{this.registerHints}}
+          >{{this.status}}</div>
         {{/let}}
       {{/if}}
     </span>

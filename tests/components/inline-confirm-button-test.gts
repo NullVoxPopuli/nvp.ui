@@ -8,6 +8,8 @@ const TRIGGER = ".nvp__inline-confirm-button__trigger";
 const GROUP = ".nvp__inline-confirm-button__confirm";
 const CONFIRM = "[data-confirm]";
 const CANCEL = "[data-cancel]";
+const ECHO = "[data-echo]";
+const TAB = ".nvp__inline-confirm-button__tab";
 
 function deferred() {
   let resolve!: () => void;
@@ -28,8 +30,7 @@ module("InlineConfirmButton", function (hooks) {
 
     await render(
       <template>
-        <InlineConfirmButton @question="Delete?" @confirmLabel="Delete" @onConfirm={{remove}}>Delete
-          file</InlineConfirmButton>
+        <InlineConfirmButton @confirmLabel="Delete" @onConfirm={{remove}}>Delete file</InlineConfirmButton>
       </template>,
     );
 
@@ -40,11 +41,11 @@ module("InlineConfirmButton", function (hooks) {
 
     assert.verifySteps([]);
     assert.dom(GROUP).hasAttribute("role", "group");
-    assert.dom(".nvp__inline-confirm-button__question").hasText("Delete?");
-
-    const questionId = find(".nvp__inline-confirm-button__question")?.id;
-
-    assert.dom(GROUP).hasAttribute("aria-labelledby", questionId ?? "");
+    assert.dom(ECHO).hasText("Delete file", "the copy keeps the text of the button");
+    assert.dom(ECHO).hasAttribute("inert");
+    assert.dom(ECHO).hasAttribute("aria-hidden", "true");
+    assert.dom(GROUP).hasAttribute("aria-labelledby", find(ECHO)?.id ?? "");
+    assert.dom(TAB).hasText("confirm:");
     assert.dom(CONFIRM).hasText("Delete");
     assert.dom(CONFIRM).hasAttribute("data-variant", "danger");
     assert.dom(CANCEL).hasText("Cancel");
@@ -143,7 +144,7 @@ module("InlineConfirmButton", function (hooks) {
 
     assert.dom(GROUP).hasAttribute("data-pending");
     assert.dom(GROUP).hasAttribute("aria-busy", "true");
-    assert.dom(".nvp__inline-confirm-button__question").hasText("Deleting…");
+    assert.dom(TAB).hasText("Deleting…");
     assert.dom(CONFIRM).hasAttribute("aria-disabled");
     assert.dom(CANCEL).hasAttribute("aria-disabled");
 
@@ -195,7 +196,6 @@ module("InlineConfirmButton", function (hooks) {
       <template>
         <InlineConfirmButton
           @label="Remove file"
-          @question="Remove?"
           @confirmLabel="Remove"
           @onConfirm={{remove}}
         >🗑</InlineConfirmButton>
