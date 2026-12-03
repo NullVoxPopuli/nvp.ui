@@ -6,7 +6,7 @@ They are styled [`Key` and `KeyCombo` from ember-primitives](https://ember-primi
 so each key is a `<kbd>` element.
 
 ```gjs live preview no-shadow
-import { Key, KeyCombo } from "nvp.ui";
+import { Key, KeyCombo } from "nvp.ui/keys";
 
 <template>
   <p>Press <Key>Esc</Key> to close the dialog.</p>
@@ -24,7 +24,7 @@ VoiceOver reads ⌘ as "command".
 A string splits on `+`. To show the `+` key, give an array:
 
 ```gjs live preview no-shadow
-import { KeyCombo } from "nvp.ui";
+import { KeyCombo } from "nvp.ui/keys";
 
 const zoomIn = ["Ctrl", "+"];
 const zoomInMac = ["⌘", "+"];
@@ -41,7 +41,7 @@ Each `Item` puts the keys in a `<dt>`, and what they do in a `<dd>`.
 For keys that are not one combo, such as a range, use the `<:keys>` block.
 
 ```gjs live preview no-shadow
-import { Key, Shortcuts } from "nvp.ui";
+import { Key, Shortcuts } from "nvp.ui/keys";
 
 <template>
   <h2 id="shortcuts-title">Keys</h2>
@@ -68,7 +68,9 @@ The keys take their size from the text around them,
 so they fit in a small tooltip too.
 
 ```gjs live preview no-shadow
-import { Button, KeyCombo, Menu } from "nvp.ui";
+import { Button } from "nvp.ui/button";
+import { KeyCombo } from "nvp.ui/keys";
+import { Menu } from "nvp.ui/menu";
 
 const noop = () => {};
 

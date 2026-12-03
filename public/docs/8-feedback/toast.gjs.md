@@ -11,7 +11,8 @@ Put each `Toast` in it.
 The `Toaster` is in the top layer, so no parent clips the toasts.
 
 ```gjs live preview no-shadow
-import { Toast, Toaster, Button } from "nvp.ui";
+import { Toast, Toaster } from "nvp.ui/toast";
+import { Button } from "nvp.ui/button";
 import { trackedArray } from "@ember/reactive/collections";
 
 const toasts = trackedArray();
@@ -37,7 +38,8 @@ For a short message such as "URL copied", keep one value, and clear it in `@onDi
 `@duration` sets the time in milliseconds. The default is 5000.
 
 ```gjs live preview no-shadow
-import { Toast, Toaster, Button } from "nvp.ui";
+import { Toast, Toaster } from "nvp.ui/toast";
+import { Button } from "nvp.ui/button";
 import { tracked } from "@glimmer/tracking";
 
 const copied = tracked(false);
@@ -64,7 +66,8 @@ The stack moves to the place of its newest toast.
 Each toast keeps its own time, so the stack gets smaller as the toasts go away.
 
 ```gjs live preview no-shadow
-import { Toast, Toaster, Button } from "nvp.ui";
+import { Toast, Toaster } from "nvp.ui/toast";
+import { Button } from "nvp.ui/button";
 import { trackedArray } from "@ember/reactive/collections";
 
 const toasts = trackedArray();

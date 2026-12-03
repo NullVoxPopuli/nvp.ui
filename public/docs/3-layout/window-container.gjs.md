@@ -11,7 +11,9 @@ Each [Window](/Docs/9-overlays/window) fills a tile, and the tiles fill the cont
 You own the list of windows. The container renders its block once for each item, and you remove an item in `@onClose`.
 
 ```gjs live preview no-shadow
-import { Button, Window, WindowContainer } from "nvp.ui";
+import { Button } from "nvp.ui/button";
+import { Window } from "nvp.ui/window";
+import { WindowContainer } from "nvp.ui/window-container";
 import { trackedArray } from "@ember/reactive/collections";
 
 const NAMES = ["Editor", "Terminal", "Logs", "Notes", "Preview", "Tests"];

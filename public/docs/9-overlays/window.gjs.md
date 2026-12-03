@@ -11,7 +11,8 @@ For a question that the user must answer before they continue, use a [Dialog](/D
 To tile windows instead of floating them, put them in a [Window Container](/Docs/3-layout/window-container).
 
 ```gjs live preview no-shadow
-import { Button, Window } from "nvp.ui";
+import { Button } from "nvp.ui/button";
+import { Window } from "nvp.ui/window";
 import { trackedArray } from "@ember/reactive/collections";
 
 const windows = trackedArray();
@@ -44,7 +45,8 @@ const close = (note) => windows.splice(windows.indexOf(note), 1);
 The `:footer` block puts actions at the bottom of the window.
 
 ```gjs live preview no-shadow
-import { Button, Window } from "nvp.ui";
+import { Button } from "nvp.ui/button";
+import { Window } from "nvp.ui/window";
 import { tracked } from "@glimmer/tracking";
 
 const isOpen = tracked(false);

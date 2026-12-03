@@ -77,11 +77,11 @@ components:
     states: "hover/pressed/disabled are color-mix() derivations; disabled via [aria-disabled] with a reason tooltip"
     cssApi: "--button-*"
   toggle-button:
-    import: "nvp.ui"
+    import: "nvp.ui/toggle-button"
     extends: "{components.button}"
     states: "[aria-pressed='true'] renders held-down (mixes toward black)"
   menu:
-    import: "nvp.ui"
+    import: "nvp.ui/menu"
     trigger: "{components.button}"
     surface: "nested .surface with {shadows.md}"
     cssApi: "--menu-border-color"
@@ -96,7 +96,7 @@ components:
     zIndex: "{z-index.site-nav}"
     position: "auto | top | bottom (container-aware)"
   application-shell:
-    import: "nvp.ui"
+    import: "nvp.ui/application-shell"
     regions: "header, navigation, main; built-in mobile menu"
   card:
     pattern: "a composition, not a component — there is deliberately no Card in the kit"
@@ -107,10 +107,10 @@ components:
     bodyText: "color-mix(in oklab, {colors.text} 80%, transparent)"
     grid: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr)) with {spacing.gap-4} gutters"
   navigation:
-    import: "nvp.ui"
+    import: "nvp.ui/navigation"
     cssApi: "--navigation-*"
   navigation-list:
-    import: "nvp.ui"
+    import: "nvp.ui/navigation-list"
     current: "accent-derived background from {colors.primary}"
     cssApi: "--navigation-list-*"
   polite-sticky:
@@ -131,7 +131,7 @@ components:
     import: "nvp.ui/progress-circle"
     stroke: "{colors.primary}"
   external-link:
-    import: "nvp.ui"
+    import: "nvp.ui/external-link"
     behavior: "external-indicator icon, safe rel defaults"
   theme:
     import: "nvp.ui/theme"
@@ -641,7 +641,10 @@ not framework-specific args.
 Composed together, the pieces read as one system:
 
 ```gjs live preview no-shadow
-import { Avatar, BrowserWindow, Button, ToggleButton } from "nvp.ui";
+import { Avatar } from "nvp.ui/avatar";
+import { BrowserWindow } from "nvp.ui/browser-window";
+import { Button } from "nvp.ui/button";
+import { ToggleButton } from "nvp.ui/toggle-button";
 import { tracked } from "@glimmer/tracking";
 
 const starred = tracked(false);

@@ -18,42 +18,43 @@ export default defineConfig({
   },
   resolve: {
     extensions,
-    alias: {
-      "nvp.ui/browser-window": `${process.cwd()}/src/components/browser-window.gts`,
-      "nvp.ui/button": `${process.cwd()}/src/components/button.gts`,
-      "nvp.ui/dialog": `${process.cwd()}/src/components/dialog.gts`,
-      "nvp.ui/file-drop": `${process.cwd()}/src/components/file-drop.gts`,
-      "nvp.ui/header": `${process.cwd()}/src/components/header.gts`,
-      "nvp.ui/aberration": `${process.cwd()}/src/components/aberration.gts`,
-      "nvp.ui/glitch": `${process.cwd()}/src/components/glitch.gts`,
-      "nvp.ui/keys": `${process.cwd()}/src/components/keys.gts`,
-      "nvp.ui/menu-button": `${process.cwd()}/src/components/menu-button.gts`,
-      "nvp.ui/inline-confirm-button": `${process.cwd()}/src/components/inline-confirm-button.gts`,
-      "nvp.ui/pagination": `${process.cwd()}/src/components/pagination.gts`,
-      "nvp.ui/status-bar": `${process.cwd()}/src/components/status-bar.gts`,
-      "nvp.ui/table": `${process.cwd()}/src/components/table.gts`,
-      "nvp.ui/polite-sticky": `${process.cwd()}/src/components/polite-sticky.gts`,
-      "nvp.ui/theme-toggle": `${process.cwd()}/src/components/theme-toggle.gts`,
-      "nvp.ui/progress-circle": `${process.cwd()}/src/components/progress-circle.gts`,
-      "nvp.ui/range-slider": `${process.cwd()}/src/components/range-slider.gts`,
-      "nvp.ui/sparkles": `${process.cwd()}/src/components/sparkles.gts`,
-      "nvp.ui/tabbed-shell-script": `${process.cwd()}/src/components/tabbed-shell-script.gts`,
-      "nvp.ui/tabs": `${process.cwd()}/src/components/tabs.gts`,
-      "nvp.ui/theme": `${process.cwd()}/src/components/theme.gts`,
-      "nvp.ui/timeline": `${process.cwd()}/src/components/timeline.gts`,
-      "nvp.ui/window": `${process.cwd()}/src/components/window.gts`,
-      "nvp.ui/toast": `${process.cwd()}/src/components/toast.gts`,
-      "nvp.ui": `${process.cwd()}/src/index.ts`,
+    alias: [
+      /**
+       * Each `nvp.ui/<name>` subpath maps to its component module.
+       */
+      {
+        find: /^nvp\.ui\/([\w-]+)$/,
+        replacement: `${process.cwd()}/src/components/$1.gts`,
+      },
+      { find: "nvp.ui", replacement: `${process.cwd()}/src/index.ts` },
 
       // All of this goes away when these addons are converted to V2
       // HOWEVER -- @ember/render-modifiers should be killed
-      "ember-a11y-testing/test-support": `${nm}/ember-a11y-testing/addon-test-support`,
-      "@ember/render-modifiers/modifiers/did-insert": `${nm}/@ember/render-modifiers/addon/modifiers/did-insert`,
-      "@ember/render-modifiers/modifiers/did-update": `${nm}/@ember/render-modifiers/addon/modifiers/did-update`,
-      "@ember/render-modifiers/modifiers/will-destroy": `${nm}/@ember/render-modifiers/addon/modifiers/will-destroy`,
-      "ember-set-body-class/helpers/set-body-class": `${nm}/ember-set-body-class/addon/helpers/set-body-class`,
-      "ember-on-resize-modifier/modifiers/on-resize": `${nm}/ember-on-resize-modifier/addon/modifiers/on-resize`,
-    },
+      {
+        find: "ember-a11y-testing/test-support",
+        replacement: `${nm}/ember-a11y-testing/addon-test-support`,
+      },
+      {
+        find: "@ember/render-modifiers/modifiers/did-insert",
+        replacement: `${nm}/@ember/render-modifiers/addon/modifiers/did-insert`,
+      },
+      {
+        find: "@ember/render-modifiers/modifiers/did-update",
+        replacement: `${nm}/@ember/render-modifiers/addon/modifiers/did-update`,
+      },
+      {
+        find: "@ember/render-modifiers/modifiers/will-destroy",
+        replacement: `${nm}/@ember/render-modifiers/addon/modifiers/will-destroy`,
+      },
+      {
+        find: "ember-set-body-class/helpers/set-body-class",
+        replacement: `${nm}/ember-set-body-class/addon/helpers/set-body-class`,
+      },
+      {
+        find: "ember-on-resize-modifier/modifiers/on-resize",
+        replacement: `${nm}/ember-on-resize-modifier/addon/modifiers/on-resize`,
+      },
+    ],
   },
   plugins: [
     ember(),

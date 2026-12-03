@@ -42,7 +42,8 @@ export interface Signature {
  *
  * @example
  * ```gts
- * import { Navigation, NavigationList } from "nvp.ui";
+ * import { Navigation } from "nvp.ui/navigation";
+ * import { NavigationList } from "nvp.ui/navigation-list";
  *
  * <template>
  *   <Navigation aria-label="Documentation">

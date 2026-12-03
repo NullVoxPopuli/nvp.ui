@@ -6,7 +6,8 @@ It is a styled [`Modal` from ember-primitives](https://ember-primitives.pages.de
 so it is a native `<dialog>` that opens with `showModal()`.
 
 ```gjs live preview no-shadow
-import { Button, Dialog } from "nvp.ui";
+import { Button } from "nvp.ui/button";
+import { Dialog } from "nvp.ui/dialog";
 
 const url = "https://share.glimdown.com/f8b2c1";
 
@@ -68,7 +69,8 @@ The body scrolls when the dialog is too tall for the viewport.
 The title bar and the footer stay in view.
 
 ```gjs live preview no-shadow
-import { Button, Dialog } from "nvp.ui";
+import { Button } from "nvp.ui/button";
+import { Dialog } from "nvp.ui/dialog";
 
 const lines = Array.from({ length: 40 }, (_, i) => `Line ${i + 1}`);
 
@@ -99,7 +101,8 @@ A `<form method="dialog">` closes the dialog when it is submitted.
 `@onClose` gets the `value` of the button that submitted the form.
 
 ```gjs live preview no-shadow
-import { Button, Dialog } from "nvp.ui";
+import { Button } from "nvp.ui/button";
+import { Dialog } from "nvp.ui/dialog";
 import { trackedObject } from "@ember/reactive/collections";
 
 const state = trackedObject({ answer: "none yet" });

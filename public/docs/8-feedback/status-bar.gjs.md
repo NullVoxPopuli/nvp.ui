@@ -8,7 +8,7 @@ You own the message. The bar shows it, and calls `@onDismiss` when the user dism
 For news that the user can miss, such as "Saved", use a [Toast](/Docs/8-feedback/toast) instead.
 
 ```gjs live preview no-shadow
-import { StatusBar } from "nvp.ui";
+import { StatusBar } from "nvp.ui/status-bar";
 
 <template>
   <div style="display: grid; gap: 0.5rem;">
@@ -26,7 +26,8 @@ An error stays until the user dismisses it, or until the next compile.
 Progress fades 1 second after the last change.
 
 ```gjs live preview no-shadow
-import { StatusBar, Button } from "nvp.ui";
+import { StatusBar } from "nvp.ui/status-bar";
+import { Button } from "nvp.ui/button";
 import { tracked } from "@glimmer/tracking";
 
 const error = tracked(undefined);
