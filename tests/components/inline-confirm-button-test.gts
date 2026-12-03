@@ -7,6 +7,7 @@ import {
   settled,
   triggerEvent,
   triggerKeyEvent,
+  waitUntil,
 } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
@@ -62,8 +63,85 @@ module("InlineConfirmButton", function (hooks) {
     await click(CONFIRM);
 
     assert.verifySteps(["confirmed"]);
-    assert.dom(GROUP).doesNotExist();
+    assert.dom(GROUP).hasAttribute("data-succeeded");
+    assert.dom(TAB).hasText("Done");
+
+    /**
+     * The success message stays for a second.
+     */
+    await waitUntil(() => !find(GROUP), { timeout: 3000 });
+    await settled();
+
     assert.dom(TRIGGER).isFocused();
+  });
+
+  test("the confirm button is the farthest from the copy, on both sides", async function (assert) {
+    const clear = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <div style="display: flex; justify-content: space-between; width: 40rem">
+          <InlineConfirmButton id="first" @onConfirm={{clear}}>Clear</InlineConfirmButton>
+          <InlineConfirmButton id="last" @onConfirm={{clear}}>Clear</InlineConfirmButton>
+        </div>
+      </template>,
+    );
+
+    /**
+     * The names of the buttons, from left to right on the screen.
+     */
+    const onScreen = (scope: string) => {
+      /**
+       * The buttons slide out from under the copy. The end positions matter here.
+       */
+      for (const animation of document.getAnimations()) animation.finish();
+
+      return Object.entries({ copy: ECHO, cancel: CANCEL, confirm: CONFIRM })
+        .map(([name, selector]) => ({
+          name,
+          left: find(`${scope} ${selector}`)?.getBoundingClientRect().left ?? 0,
+        }))
+        .sort((a, b) => a.left - b.left)
+        .map(({ name }) => name);
+    };
+
+    const first = ".nvp__inline-confirm-button:has(#first)";
+    const last = ".nvp__inline-confirm-button:has(#last)";
+
+    await click("#first");
+
+    assert.dom(`${first} ${GROUP}`).hasAttribute("data-side", "start");
+    assert.deepEqual(onScreen(first), ["copy", "cancel", "confirm"]);
+
+    await triggerKeyEvent(CANCEL, "keydown", "Escape");
+    await click("#last");
+
+    assert.dom(`${last} ${GROUP}`).hasAttribute("data-side", "end");
+    assert.deepEqual(onScreen(last), ["confirm", "cancel", "copy"]);
+    assert.verifySteps([]);
+  });
+
+  test("cancel during the success message goes back at once", async function (assert) {
+    const clear = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <InlineConfirmButton @successLabel="Cleared" @onConfirm={{clear}}>Clear all</InlineConfirmButton>
+      </template>,
+    );
+
+    await click(TRIGGER);
+    await click(CONFIRM);
+
+    assert.dom(TAB).hasText("Cleared");
+    assert.dom(CONFIRM).hasAttribute("aria-disabled", "true", "a second confirm does nothing");
+    assert.dom(CANCEL).doesNotHaveAttribute("aria-disabled");
+
+    await click(CONFIRM);
+    await click(CANCEL);
+
+    assert.dom(GROUP).doesNotExist();
+    assert.verifySteps(["confirmed"]);
   });
 
   test("the focus moves to the cancel button, and comes back on cancel", async function (assert) {
@@ -171,7 +249,15 @@ module("InlineConfirmButton", function (hooks) {
     await settled();
 
     assert.verifySteps(["confirmed"]);
-    assert.dom(GROUP).doesNotExist();
+    assert.dom(GROUP).doesNotHaveAttribute("data-pending");
+    assert.dom(TAB).hasText("Done");
+
+    /**
+     * The success message stays for a second.
+     */
+    await waitUntil(() => !find(GROUP), { timeout: 3000 });
+    await settled();
+
     assert.dom(TRIGGER).isFocused();
   });
 

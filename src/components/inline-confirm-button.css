@@ -13,6 +13,7 @@
     var(--color-text) 25%,
     transparent
   );
+  --inline-confirm-button-success-color: light-dark(#1a7f37, #3fb950);
 
   position: relative;
   display: inline-grid;
@@ -20,6 +21,16 @@
   &[data-confirming] > .nvp__inline-confirm-button__trigger {
     visibility: hidden;
   }
+}
+
+/**
+ * Button transitions all properties. A transition of visibility
+ * keeps the first-state button hidden for a frame after the confirm step,
+ * and a hidden button cannot take the focus back.
+ */
+.nvp__button.nvp__inline-confirm-button__trigger {
+  transition-property: all, visibility;
+  transition-duration: 0.2s, 0s;
 }
 
 /**
@@ -106,8 +117,8 @@
   }
 
   /**
-   * The copy is first in the DOM, so ButtonGroup joins the corners
-   * for the "start" side. On the "end" side the copy shows last,
+   * The DOM order is copy, cancel, confirm, so ButtonGroup joins the corners
+   * for the "start" side. On the "end" side the order shows reversed,
    * and these rules join the corners in that order.
    */
   &[data-side="end"] {
@@ -119,14 +130,10 @@
     }
 
     > [data-confirm] {
+      order: -1;
       margin-inline-start: 0;
-      border-start-start-radius: var(--button-border-radius, var(--radius));
-      border-end-start-radius: var(--button-border-radius, var(--radius));
-    }
-
-    > [data-cancel] {
-      border-start-end-radius: 0;
-      border-end-end-radius: 0;
+      border-radius: var(--button-border-radius, var(--radius)) 0 0
+        var(--button-border-radius, var(--radius));
     }
   }
 }
@@ -205,6 +212,18 @@
 
   [data-side="start"] > & {
     inset-inline-end: 0.25rem;
+  }
+
+  /**
+   * The check mark is decoration. Screen readers read only the label.
+   */
+  [data-succeeded] > & {
+    color: var(--inline-confirm-button-success-color);
+    border-color: var(--inline-confirm-button-success-color);
+
+    &::before {
+      content: "✓ " / "";
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

@@ -2,7 +2,8 @@
 
 A button for a destructive or important action.
 The first click does not run the action.
-The button stays where it is, and a confirm button and a cancel button slide out from behind it, joined in one [ButtonGroup](/Docs/5-actions/button-group).
+The button stays where it is, and a cancel button and a confirm button slide out from behind it, joined in one [ButtonGroup](/Docs/5-actions/button-group).
+The confirm button is the farthest from the first click.
 Nothing next to the button moves.
 
 ```gjs live preview no-shadow
@@ -28,6 +29,7 @@ so the other rows do not move.
 
 `@onConfirm` returns a promise here.
 Both buttons are disabled, and `@pendingLabel` shows, until the promise settles.
+The row then goes away, so there is no success message.
 
 ```gjs live preview no-shadow
 import { on } from "@ember/modifier";
@@ -103,6 +105,60 @@ const discard = () => {};
 </template>
 ```
 
+## After success
+
+When `@onConfirm` succeeds, the tab shows `@successLabel` ("Done" by default) with a check mark for one second.
+Then the first state comes back.
+For a result that the user must see, show a [Toast](/Docs/8-feedback/toast) too.
+
+```gjs live preview no-shadow
+import { fn } from "@ember/helper";
+import { InlineConfirmButton, Toast, Toaster } from "nvp.ui";
+import { trackedArray } from "@ember/reactive/collections";
+
+const toasts = trackedArray();
+let count = 0;
+
+const notify = (text) => toasts.push({ id: ++count, text });
+const remove = (toast) => toasts.splice(toasts.indexOf(toast), 1);
+
+const merge = async () => {
+  await new Promise((resolve) => setTimeout(resolve, 800));
+
+  notify("Pull request #140 merged into main");
+};
+
+const archive = () => notify("12 notifications archived");
+
+<template>
+  <div style="display: flex; gap: 0.5rem; align-items: center;">
+    <InlineConfirmButton
+      @align="start"
+      @variant="primary"
+      @confirmVariant="primary"
+      @confirmLabel="Merge"
+      @pendingLabel="Merging…"
+      @successLabel="Merged"
+      @onConfirm={{merge}}
+    >Merge pull request</InlineConfirmButton>
+
+    <InlineConfirmButton
+      @align="start"
+      @confirmVariant="primary"
+      @confirmLabel="Archive"
+      @successLabel="Archived"
+      @onConfirm={{archive}}
+    >Archive all</InlineConfirmButton>
+  </div>
+
+  <Toaster>
+    {{#each toasts as |toast|}}
+      <Toast @variant="success" @onDismiss={{fn remove toast}}>{{toast.text}}</Toast>
+    {{/each}}
+  </Toaster>
+</template>
+```
+
 ## Variants
 
 `@variant` colors the first-state button.
@@ -138,7 +194,9 @@ pnpm add nvp.ui
 ## Behavior
 
 - The first click shows the confirm step. It does not run `@onConfirm`.
-- The confirm step starts with a copy of the button, with the same content. The confirm and cancel buttons slide out from behind it.
+- The confirm step starts with a copy of the button, with the same content. The cancel and confirm buttons slide out from behind it.
+- The cancel button is next to the copy, and the confirm button is the farthest from it.
+  A click a little to the side of the first click does not run the action.
 - They slide away from the `@align` edge, over the content next to the button. If the nearest clipping ancestor or the viewport has no room on that side, they slide the other way.
 - With `prefers-reduced-motion: reduce`, the confirm step shows without the animation.
 - The confirm step is in the top layer, so it is on top of everything near it, with an opaque background.
@@ -151,7 +209,9 @@ pnpm add nvp.ui
   After a press outside, the focus stays where the user pressed.
 - The time stops while the focus or the pointer is in the confirm step.
 - If `@onConfirm` returns a promise, the confirm step stays, with both buttons disabled, until the promise settles.
-- A rejected promise also brings back the first state. Handle the error in `@onConfirm`.
+- After success, the tab shows `@successLabel` for one second, then the first state comes back.
+  The confirm button is disabled during this time. Cancel, Escape or a press outside close the step at once.
+- A rejected promise brings back the first state at once. Handle the error in `@onConfirm`.
 
 ## Accessibility
 
@@ -161,7 +221,7 @@ pnpm add nvp.ui
   so screen readers read "Delete file, group, Cancel, button". The copy of the button is `inert` and hidden from screen readers.
 - After cancel, Escape or the end of `@onConfirm`, the focus goes back to the first-state button.
 - After a timeout, the focus stays where the user put it.
-- The "confirm:" tab is a polite live region. Screen readers announce `@pendingLabel` while `@onConfirm` runs.
+- The "confirm:" tab is a polite live region. Screen readers announce `@pendingLabel` while `@onConfirm` runs, and `@successLabel` after it succeeds.
 - If `@onConfirm` removes the button (for example the row of a deleted file), move the focus to a related element in your app.
 
 ## API Reference
@@ -184,6 +244,7 @@ import { ComponentSignature } from "kolay";
 | :-----------------: | :------------------------------------- | :---------------------------------------------- |
 | `[data-confirming]` | `.nvp__inline-confirm-button`          | present while the confirm step shows            |
 |  `[data-pending]`   | `.nvp__inline-confirm-button__confirm` | present while `@onConfirm` runs                 |
+| `[data-succeeded]`  | `.nvp__inline-confirm-button__confirm` | present while the success message shows         |
 |    `[data-side]`    | `.nvp__inline-confirm-button__confirm` | `"start"` or `"end"`: the side it lines up with |
 |    `[aria-busy]`    | `.nvp__inline-confirm-button__confirm` | `"true"` while `@onConfirm` runs                |
 
@@ -194,6 +255,7 @@ import { ComponentSignature } from "kolay";
 | `--inline-confirm-button-background`        | `--color-page-background` |
 | `--inline-confirm-button-padding-x`         | `--padding-2`             |
 | `--inline-confirm-button-hint-border-color` | `--color-text` at 25%     |
+| `--inline-confirm-button-success-color`     | green                     |
 
 | class                                    | description                        |
 | :--------------------------------------- | :--------------------------------- |

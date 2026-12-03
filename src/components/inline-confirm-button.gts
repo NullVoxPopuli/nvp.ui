@@ -30,8 +30,9 @@ export interface Signature {
      * If it returns a promise, both buttons are disabled
      * and `@pendingLabel` shows until the promise settles.
      *
-     * After that, the first state comes back.
-     * A rejected promise also brings back the first state:
+     * After success, `@successLabel` shows for a moment,
+     * then the first state comes back.
+     * A rejected promise brings back the first state at once:
      * handle the error in `@onConfirm`.
      */
     onConfirm: () => unknown;
@@ -60,6 +61,14 @@ export interface Signature {
      * Screen readers announce it.
      */
     pendingLabel?: string;
+
+    /**
+     * The text that replaces "confirm:" in the tab after `@onConfirm` succeeds.
+     * Default: "Done".
+     *
+     * Screen readers announce it.
+     */
+    successLabel?: string;
 
     /**
      * Milliseconds before the confirm step goes back to the first state.
@@ -109,6 +118,11 @@ export interface Signature {
 }
 
 const DEFAULT_TIMEOUT = 5000;
+
+/**
+ * Long enough to read "Done", short enough to not be in the way.
+ */
+const SUCCESS_DURATION = 1000;
 
 let instances = 0;
 
@@ -235,20 +249,44 @@ export class InlineConfirmButton extends Component<Signature> {
   anchor = `--nvp-inline-confirm-button-${++instances}`;
   group: HTMLElement | undefined;
   timer: ReturnType<typeof setTimeout> | undefined;
+  /**
+   * Separate from the timeout, so the pointer or the focus
+   * in the confirm step does not stop it.
+   */
+  successTimer: ReturnType<typeof setTimeout> | undefined;
   pointerInside = false;
   returnFocus = false;
 
   constructor(owner: Owner, args: Signature["Args"]) {
     super(owner, args);
-    registerDestructor(this, () => this.stopTimer());
+    registerDestructor(this, () => this.stopTimers());
   }
 
   get isPending() {
     return this.request ? getPromiseState(this.request).isLoading : false;
   }
 
+  get succeeded() {
+    if (!this.request) return false;
+
+    const state = getPromiseState(this.request);
+
+    return !state.isLoading && !state.error;
+  }
+
   get status() {
-    return this.isPending ? (this.args.pendingLabel ?? "Working…") : "confirm:";
+    if (this.isPending) return this.args.pendingLabel ?? "Working…";
+    if (this.succeeded) return this.args.successLabel ?? "Done";
+
+    return "confirm:";
+  }
+
+  /**
+   * The confirm button does nothing while the request runs,
+   * and after it succeeds.
+   */
+  get locked() {
+    return this.isPending || this.succeeded;
   }
 
   get confirmLabel() {
@@ -277,13 +315,19 @@ export class InlineConfirmButton extends Component<Signature> {
     this.timer = undefined;
   };
 
+  stopTimers = () => {
+    this.stopTimer();
+    clearTimeout(this.successTimer);
+    this.successTimer = undefined;
+  };
+
   /**
    * The focus goes back to the first-state button only if it was in the confirm step.
    *
    * After a timeout the focus is somewhere else, and it stays there.
    */
   leave = () => {
-    this.stopTimer();
+    this.stopTimers();
     this.returnFocus = Boolean(this.group?.contains(document.activeElement));
     this.pointerInside = false;
     this.request = undefined;
@@ -317,28 +361,29 @@ export class InlineConfirmButton extends Component<Signature> {
   };
 
   confirm = () => {
-    if (this.isPending) return;
+    if (this.locked) return;
 
     this.stopTimer();
 
     const result = this.args.onConfirm();
-
-    if (!isPromise(result)) {
-      this.leave();
-
-      return;
-    }
+    const request = isPromise(result) ? result : Promise.resolve(result);
 
     /**
      * The confirm action often removes this component,
      * for example the row of a deleted file.
+     * A cancel during the success message also ends this request.
      */
-    const settle = () => {
-      if (!isDestroying(this)) this.leave();
-    };
+    const isCurrent = () => !isDestroying(this) && this.request === request;
 
-    this.request = result;
-    void result.then(settle, settle);
+    this.request = request;
+    void request.then(
+      () => {
+        if (isCurrent()) this.successTimer = setTimeout(() => this.leave(), SUCCESS_DURATION);
+      },
+      () => {
+        if (isCurrent()) this.leave();
+      },
+    );
   };
 
   handleKeydown = (event: KeyboardEvent) => {
@@ -365,7 +410,7 @@ export class InlineConfirmButton extends Component<Signature> {
   };
 
   resume = () => {
-    if (this.isPending || this.pointerInside) return;
+    if (this.isPending || this.succeeded || this.pointerInside) return;
     if (this.group?.contains(document.activeElement)) return;
 
     this.startTimer();
@@ -467,6 +512,7 @@ export class InlineConfirmButton extends Component<Signature> {
             aria-labelledby={{echoId}}
             aria-busy={{if this.isPending "true"}}
             data-pending={{this.isPending}}
+            data-succeeded={{this.succeeded}}
             data-side={{this.align}}
             popover="manual"
             {{this.registerGroup}}
@@ -482,15 +528,7 @@ export class InlineConfirmButton extends Component<Signature> {
             >
               {{yield}}
             </Button>
-            <Button
-              class="nvp__inline-confirm-button__action"
-              aria-disabled={{if this.isPending "true"}}
-              data-confirm
-              @variant={{this.confirmVariant}}
-              @onClick={{this.confirm}}
-            >
-              {{this.confirmLabel}}
-            </Button>
+            {{! Confirm is the farthest from the copy, where the first click was. }}
             <Button
               class="nvp__inline-confirm-button__action"
               aria-disabled={{if this.isPending "true"}}
@@ -498,6 +536,15 @@ export class InlineConfirmButton extends Component<Signature> {
               @onClick={{this.cancel}}
             >
               {{this.cancelLabel}}
+            </Button>
+            <Button
+              class="nvp__inline-confirm-button__action"
+              aria-disabled={{if this.locked "true"}}
+              data-confirm
+              @variant={{this.confirmVariant}}
+              @onClick={{this.confirm}}
+            >
+              {{this.confirmLabel}}
             </Button>
             {{! The hints are inside the group, behind its buttons. }}
             <div class="nvp__kbd-hints nvp__inline-confirm-button__kbd-hints" aria-hidden="true">
