@@ -3,6 +3,7 @@
 A window that does not block the page.
 Many windows can be open at the same time, and the page behind them stays usable.
 Drag a title bar to move a window.
+Drag an edge or a corner to resize it. The edge or corner lights up when the pointer gets near it.
 A click or the focus in a window brings it to the front.
 
 The window is open while it renders: you own the list of windows, and you remove a window in `@onClose`.
@@ -99,17 +100,24 @@ import { ComponentSignature } from "kolay";
 | :---------------: | :------------------------------------------ |
 |  `[data-active]`  | the window is in front of the other windows |
 | `[data-dragging]` | a pointer drags the window now              |
+| `[data-resizing]` | a pointer resizes the window now            |
+| `[data-resized]`  | the window has the size of the last resize  |
 
 ### CSS Variables
 
-|                variable                | description                                                    |
-| :------------------------------------: | :------------------------------------------------------------- |
-|            `--window-width`            | the width of the window. Default `24rem`                       |
-|           `--window-z-index`           | the z-index of the back window. Default `100`                  |
-|        `--window-cascade-step`         | how far each new window moves down and right. Default `1.5rem` |
-|         `--window-background`          | the color of the window                                        |
-|        `--window-border-color`         | the color of the border and the title bar line                 |
-|    `--window-title-bar-background`     | the color of the title bar                                     |
-| `--window-active-title-bar-background` | the color of the title bar of the front window                 |
-|           `--window-shadow`            | the shadow                                                     |
-|        `--window-active-shadow`        | the shadow of the front window                                 |
+|                variable                | description                                                            |
+| :------------------------------------: | :--------------------------------------------------------------------- |
+|            `--window-width`            | the width of the window. Default `24rem`                               |
+|          `--window-min-width`          | the smallest width of a resize. Default `12rem`                        |
+|         `--window-min-height`          | the smallest height of a resize. Default `8rem`                        |
+|        `--window-resize-reach`         | how far from the edge the pointer can start a resize. Default `0.5rem` |
+|   `--window-resize-highlight-color`    | the color of the edge or corner under the pointer                      |
+|   `--window-resize-highlight-width`    | the width of that highlight. Default `3px`                             |
+|           `--window-z-index`           | the z-index of the back window. Default `100`                          |
+|        `--window-cascade-step`         | how far each new window moves down and right. Default `1.5rem`         |
+|         `--window-background`          | the color of the window                                                |
+|        `--window-border-color`         | the color of the border and the title bar line                         |
+|    `--window-title-bar-background`     | the color of the title bar                                             |
+| `--window-active-title-bar-background` | the color of the title bar of the front window                         |
+|           `--window-shadow`            | the shadow                                                             |
+|        `--window-active-shadow`        | the shadow of the front window                                         |

@@ -26,6 +26,13 @@
   --window-active-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 0.35);
   --window-cascade-step: 1.5rem;
   --window-z-index: 100;
+  --window-min-width: 12rem;
+  --window-min-height: 8rem;
+  --window-resize-reach: 0.5rem;
+  --window-resize-corner: calc(var(--window-radius) + 0.75rem);
+  --window-resize-highlight-color: var(--color-primary);
+  --window-resize-highlight-width: 3px;
+  --window-inner-radius: calc(var(--window-radius) - var(--border-width));
 
   position: fixed;
   inset: 0;
@@ -36,6 +43,8 @@
   height: fit-content;
   max-width: none;
   max-height: calc(100% - 2 * var(--window-gutter));
+  min-width: var(--window-min-width);
+  min-height: var(--window-min-height);
   margin: auto;
   padding: 0;
   border: var(--border-width) var(--border-style) var(--window-border-color);
@@ -43,7 +52,6 @@
   background: var(--window-background);
   color: var(--color-text);
   box-shadow: var(--window-shadow);
-  overflow: hidden;
 
   &[open] {
     display: flex;
@@ -54,8 +62,16 @@
     box-shadow: var(--window-active-shadow);
   }
 
-  &[data-dragging] {
+  &[data-dragging],
+  &[data-resizing] {
     user-select: none;
+  }
+
+  /**
+   * After a resize, the inline size wins, up to the viewport.
+   */
+  &[data-resized] {
+    max-height: none;
   }
 }
 
@@ -70,6 +86,8 @@
   padding: var(--padding-1) var(--padding-2) var(--padding-1) var(--padding-3);
   border-bottom: var(--border-width) var(--border-style) var(--window-border-color);
   background: var(--window-title-bar-background);
+  border-start-start-radius: var(--window-inner-radius);
+  border-start-end-radius: var(--window-inner-radius);
   cursor: grab;
   touch-action: none;
 
@@ -107,6 +125,15 @@
   overflow: auto;
   padding: var(--padding-3);
 
+  /**
+   * The window does not clip its content, so that the resize handles
+   * can reach outside of it. The body clips to the rounded corners.
+   */
+  &:last-child {
+    border-end-start-radius: var(--window-inner-radius);
+    border-end-end-radius: var(--window-inner-radius);
+  }
+
   > :first-child {
     margin-top: 0;
   }
@@ -123,4 +150,156 @@
   gap: var(--gap-2);
   padding: var(--padding-2) var(--padding-3);
   border-top: var(--border-width) var(--border-style) var(--window-border-color);
+}
+
+/**
+ * Each handle is a strip that reaches out of the window and into it,
+ * so the pointer finds the edge before it is on the 1px border.
+ * The `::after` draws the highlight on the border of the window.
+ * `[data-lit]`, not `:hover`, shows it, so that only one handle is lit.
+ */
+.nvp__window__resize {
+  --reach: var(--window-resize-reach);
+  --out: calc(var(--reach) + var(--border-width));
+
+  position: absolute;
+  z-index: 1;
+  touch-action: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+    border: 0 solid var(--window-resize-highlight-color);
+    opacity: 0;
+    transition: opacity 0.1s;
+    pointer-events: none;
+  }
+
+  &[data-lit]::after {
+    opacity: 1;
+  }
+
+  &[data-edge="top"],
+  &[data-edge="bottom"] {
+    inset-inline: calc(-1 * var(--border-width));
+    height: calc(2 * var(--reach));
+    cursor: ns-resize;
+
+    &::after {
+      inset-inline: 0;
+      height: var(--window-radius);
+    }
+  }
+
+  &[data-edge="left"],
+  &[data-edge="right"] {
+    inset-block: calc(-1 * var(--border-width));
+    width: calc(2 * var(--reach));
+    cursor: ew-resize;
+
+    &::after {
+      inset-block: 0;
+      width: var(--window-radius);
+    }
+  }
+
+  &[data-edge="top left"],
+  &[data-edge="top right"],
+  &[data-edge="bottom right"],
+  &[data-edge="bottom left"] {
+    width: calc(var(--reach) + var(--window-resize-corner));
+    height: calc(var(--reach) + var(--window-resize-corner));
+
+    &::after {
+      width: var(--window-resize-corner);
+      height: var(--window-resize-corner);
+    }
+  }
+
+  &[data-edge="top left"],
+  &[data-edge="bottom right"] {
+    cursor: nwse-resize;
+  }
+
+  &[data-edge="top right"],
+  &[data-edge="bottom left"] {
+    cursor: nesw-resize;
+  }
+
+  &[data-edge~="top"] {
+    top: calc(-1 * var(--out));
+
+    &::after {
+      top: var(--reach);
+      border-top-width: var(--window-resize-highlight-width);
+      border-top-left-radius: var(--window-radius);
+      border-top-right-radius: var(--window-radius);
+    }
+  }
+
+  &[data-edge~="bottom"] {
+    bottom: calc(-1 * var(--out));
+
+    &::after {
+      bottom: var(--reach);
+      border-bottom-width: var(--window-resize-highlight-width);
+      border-bottom-left-radius: var(--window-radius);
+      border-bottom-right-radius: var(--window-radius);
+    }
+  }
+
+  &[data-edge~="left"] {
+    left: calc(-1 * var(--out));
+
+    &::after {
+      left: var(--reach);
+      border-left-width: var(--window-resize-highlight-width);
+      border-top-left-radius: var(--window-radius);
+      border-bottom-left-radius: var(--window-radius);
+    }
+  }
+
+  &[data-edge~="right"] {
+    right: calc(-1 * var(--out));
+
+    &::after {
+      right: var(--reach);
+      border-right-width: var(--window-resize-highlight-width);
+      border-top-right-radius: var(--window-radius);
+      border-bottom-right-radius: var(--window-radius);
+    }
+  }
+
+  /**
+   * A corner rounds only its own corner.
+   */
+  &[data-edge="top left"]::after {
+    border-top-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  &[data-edge="top right"]::after {
+    border-top-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  &[data-edge="bottom right"]::after {
+    border-top-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  &[data-edge="bottom left"]::after {
+    border-top-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}
+
+/**
+ * A finger is less exact than a mouse.
+ */
+@media (pointer: coarse) {
+  .nvp__window__resize {
+    --reach: calc(2 * var(--window-resize-reach));
+  }
 }

@@ -1,5 +1,7 @@
 import { modifier } from "ember-modifier";
 
+import { moveDialog, offsetOf } from "./dialog-offset.ts";
+
 interface Signature {
   Element: HTMLElement;
 }
@@ -30,8 +32,6 @@ export const dragDialog = modifier<Signature>((handle) => {
 
   if (!dialog) return;
 
-  let x = 0;
-  let y = 0;
   let drag:
     | {
         pointerId: number;
@@ -46,10 +46,6 @@ export const dragDialog = modifier<Signature>((handle) => {
       }
     | undefined;
 
-  const place = () => {
-    dialog.style.translate = x === 0 && y === 0 ? "" : `${x}px ${y}px`;
-  };
-
   const start = (event: PointerEvent) => {
     if (event.button !== 0) return;
     if ((event.target as Element).closest(CONTROLS)) return;
@@ -59,6 +55,7 @@ export const dragDialog = modifier<Signature>((handle) => {
      * The rect already has the current offset in it.
      */
     const rect = dialog.getBoundingClientRect();
+    const { x, y } = offsetOf(dialog);
     const width = document.documentElement.clientWidth;
     const height = document.documentElement.clientHeight;
 
@@ -85,9 +82,11 @@ export const dragDialog = modifier<Signature>((handle) => {
   const move = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.pointerId) return;
 
-    x = clamp(drag.originX + event.clientX - drag.startX, drag.minX, drag.maxX);
-    y = clamp(drag.originY + event.clientY - drag.startY, drag.minY, drag.maxY);
-    place();
+    moveDialog(
+      dialog,
+      clamp(drag.originX + event.clientX - drag.startX, drag.minX, drag.maxX),
+      clamp(drag.originY + event.clientY - drag.startY, drag.minY, drag.maxY),
+    );
   };
 
   const end = (event: PointerEvent) => {
@@ -103,9 +102,7 @@ export const dragDialog = modifier<Signature>((handle) => {
 
   const recenter = () => {
     drag = undefined;
-    x = 0;
-    y = 0;
-    place();
+    moveDialog(dialog, 0, 0);
     dialog.removeAttribute("data-dragging");
   };
 
