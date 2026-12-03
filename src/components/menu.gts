@@ -12,7 +12,24 @@ import { Menu as PrimitiveMenu } from "ember-primitives/components/menu";
 import { Key } from "./keys.gts";
 
 import type { TOC } from "@ember/component/template-only";
-import type { ComponentLike } from "@glint/template";
+import type { ComponentLike, ModifierLike } from "@glint/template";
+
+/**
+ * The items that `<menu.Content>` yields.
+ */
+export interface MenuItems {
+  Item: ComponentLike<{
+    Element: HTMLButtonElement;
+    Args: { onSelect?: (event: Event) => void };
+    Blocks: { default: [] };
+  }>;
+  LinkItem: ComponentLike<{
+    Element: HTMLAnchorElement;
+    Args: { href: string };
+    Blocks: { default: [] };
+  }>;
+  Separator: ComponentLike<{ Element: HTMLDivElement }>;
+}
 
 export interface Signature {
   Element: null;
@@ -37,24 +54,18 @@ export interface Signature {
     default: [
       {
         Trigger: ComponentLike<{ Element: HTMLButtonElement; Blocks: { default: [] } }>;
+        /**
+         * Makes any button the trigger, for example a `<Button>`
+         * that is one part of a larger control.
+         *
+         * The button gets no menu trigger styles,
+         * so it keeps its own look.
+         */
+        trigger: ModifierLike<{ Element: HTMLElement }>;
         Content: ComponentLike<{
           Element: HTMLDivElement;
           Blocks: {
-            default: [
-              {
-                Item: ComponentLike<{
-                  Element: HTMLButtonElement;
-                  Args: { onSelect?: (event: Event) => void };
-                  Blocks: { default: [] };
-                }>;
-                LinkItem: ComponentLike<{
-                  Element: HTMLAnchorElement;
-                  Args: { href: string };
-                  Blocks: { default: [] };
-                }>;
-                Separator: ComponentLike<{ Element: HTMLDivElement }>;
-              },
-            ];
+            default: [MenuItems];
           };
         }>;
       },
@@ -71,6 +82,7 @@ export const Menu: TOC<Signature> = <template>
     {{yield
       (hash
         Trigger=(component StyledTrigger Trigger=menu.Trigger variant=@variant)
+        trigger=menu.trigger
         Content=(component StyledContent Content=menu.Content isOpen=menu.isOpen)
       )
     }}

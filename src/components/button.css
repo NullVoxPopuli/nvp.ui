@@ -149,6 +149,11 @@
 
   padding: var(--padding);
   width: max-content;
+  /**
+   * A reason can be a full sentence. It wraps, so it stays readable
+   * and does not go past the edge of the page.
+   */
+  max-width: min(20rem, 90vw);
   position: absolute;
   text-align: left;
   background: var(--reason-background-color);
