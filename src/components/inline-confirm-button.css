@@ -184,15 +184,14 @@
   top: 100%;
 
   /**
-   * The hints show after the step is at its full width.
+   * The hint is for keyboard users. After a click, the cancel button
+   * takes the focus without a focus ring, and the hint stays hidden.
+   *
+   * While Tab moves the focus, no button has it for a moment.
+   * The delay keeps the hint from going away in that moment.
    */
-  @media (prefers-reduced-motion: no-preference) {
-    transition: opacity 150ms ease-out 200ms;
-
-    @starting-style {
-      opacity: 0;
-    }
-  }
+  opacity: 0;
+  transition: opacity 150ms ease-out 50ms;
 
   [data-side="end"] > & {
     inset-inline-end: 0.25rem;
@@ -204,12 +203,15 @@
 }
 
 /**
- * The hint is for keyboard users. After a click, the cancel button
- * takes the focus without a focus ring, and the hint stays hidden.
+ * The hint shows after the step is at its full width.
  */
-.nvp__inline-confirm-button__confirm:not(:has(:focus-visible))
-  > .nvp__inline-confirm-button__kbd-hints {
-  display: none;
+.nvp__inline-confirm-button__confirm:has(:focus-visible) > .nvp__inline-confirm-button__kbd-hints {
+  opacity: 1;
+  transition-delay: 200ms;
+
+  @starting-style {
+    opacity: 0;
+  }
 }
 
 /**

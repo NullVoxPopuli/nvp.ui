@@ -381,15 +381,22 @@ module("InlineConfirmButton", function (hooks) {
 
       cancel.blur();
       cancel.focus({ focusVisible } as FocusOptions);
+
+      /**
+       * The hint fades. The end value matters here.
+       */
+      void getComputedStyle(find(HINT) as Element).opacity;
+
+      for (const animation of document.getAnimations()) animation.finish();
     };
 
     focusCancel(false);
 
-    assert.dom(HINT).hasStyle({ display: "none" }, "after a click, there is no focus ring");
+    assert.dom(HINT).hasStyle({ opacity: "0" }, "after a click, there is no focus ring");
 
     focusCancel(true);
 
-    assert.dom(HINT).doesNotHaveStyle({ display: "none" }, "a keyboard user sees the hint");
+    assert.dom(HINT).hasStyle({ opacity: "1" }, "a keyboard user sees the hint");
 
     for (const hint of document.querySelectorAll<HTMLElement>(
       ".nvp__inline-confirm-button__kbd-hints, .nvp__inline-confirm-button__tab",
