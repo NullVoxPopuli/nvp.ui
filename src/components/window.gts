@@ -6,8 +6,10 @@ import { uniqueId } from "@ember/helper";
 
 import { DismissButton } from "./-private/dismiss-button.gts";
 import { dragDialog } from "./-private/drag-dialog.ts";
+import { resizeDialog } from "./-private/resize-dialog.ts";
 import { windowStack } from "./-private/window-stack.ts";
 
+import type { ResizeEdge } from "./-private/resize-dialog.ts";
 import type { TOC } from "@ember/component/template-only";
 
 export interface WindowSignature {
@@ -61,12 +63,27 @@ export interface WindowSignature {
 const pageBody = () => document.body;
 
 /**
+ * The corners come last, so that they are above the edges where the two meet.
+ */
+const EDGES: ResizeEdge[] = [
+  "top",
+  "right",
+  "bottom",
+  "left",
+  "top left",
+  "top right",
+  "bottom right",
+  "bottom left",
+];
+
+/**
  * A window that does not block the page.
  * Many windows can be open at the same time.
  *
  * The window is open while it renders, so wrap it in an `{{#if}}` or an `{{#each}}`.
  * It renders at the end of `<body>`, above the page.
  * A pointer drag on the title bar moves it, inside the viewport.
+ * A pointer drag on an edge or a corner resizes it.
  * The window that last got the focus, or a click, is in front.
  */
 export const Window: TOC<WindowSignature> = <template>
@@ -99,6 +116,10 @@ export const Window: TOC<WindowSignature> = <template>
             {{yield to="footer"}}
           </div>
         {{/if}}
+
+        {{#each EDGES as |edge|}}
+          <div class="nvp__window__resize" data-edge={{edge}} {{resizeDialog edge}}></div>
+        {{/each}}
       </dialog>
     {{/let}}
   {{/in-element}}

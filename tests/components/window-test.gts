@@ -181,6 +181,101 @@ module("Window", function (hooks) {
     assert.dom(element).doesNotHaveAttribute("data-dragging");
   });
 
+  test("a drag on an edge or a corner resizes the window", async function (assert) {
+    await render(
+      <template>
+        <Window @title="Notes">Body</Window>
+      </template>,
+    );
+
+    const element = windowNamed("Notes");
+    const pointer = { pointerId: 1, button: 0, isPrimary: true };
+
+    async function drag(edge: string, dx: number, dy: number) {
+      const handle = body(`.nvp__window__resize[data-edge="${edge}"]`);
+      const box = handle.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+
+      await triggerEvent(handle, "pointerdown", { ...pointer, clientX: x, clientY: y });
+      assert.dom(element).hasAttribute("data-resizing");
+      await triggerEvent(handle, "pointermove", { ...pointer, clientX: x + dx, clientY: y + dy });
+      await triggerEvent(handle, "pointerup", { ...pointer, clientX: x + dx, clientY: y + dy });
+      assert.dom(element).doesNotHaveAttribute("data-resizing");
+    }
+
+    assert.dom(".nvp__window__resize", document.body).exists({ count: 8 });
+
+    const start = element.getBoundingClientRect();
+
+    await drag("right", 40, 0);
+
+    const wider = element.getBoundingClientRect();
+
+    assert.strictEqual(wider.width, start.width + 40, "the right edge follows the pointer");
+    assert.strictEqual(wider.left, start.left, "the left edge stays");
+    assert.strictEqual(wider.top, start.top);
+    assert.strictEqual(wider.height, start.height);
+
+    await drag("top left", -20, -10);
+
+    const bigger = element.getBoundingClientRect();
+
+    assert.strictEqual(bigger.left, wider.left - 20);
+    assert.strictEqual(bigger.top, wider.top - 10);
+    assert.strictEqual(bigger.right, wider.right, "the right edge stays");
+    assert.strictEqual(bigger.bottom, wider.bottom, "the bottom edge stays");
+
+    await drag("bottom", -10_000, 0);
+    await drag("bottom", 0, -10_000);
+
+    assert.strictEqual(
+      element.getBoundingClientRect().height,
+      parseFloat(getComputedStyle(element).minHeight),
+      "the window does not get smaller than its min-height",
+    );
+  });
+
+  test("a drag after a resize starts from where the window is", async function (assert) {
+    await render(
+      <template>
+        <Window @title="Notes">Body</Window>
+      </template>,
+    );
+
+    const element = windowNamed("Notes");
+    const pointer = { pointerId: 1, button: 0, isPrimary: true };
+    const handle = body('.nvp__window__resize[data-edge="left"]');
+    const box = handle.getBoundingClientRect();
+
+    await triggerEvent(handle, "pointerdown", { ...pointer, clientX: box.left, clientY: box.top });
+    await triggerEvent(handle, "pointermove", {
+      ...pointer,
+      clientX: box.left - 30,
+      clientY: box.top,
+    });
+    await triggerEvent(handle, "pointerup", {
+      ...pointer,
+      clientX: box.left - 30,
+      clientY: box.top,
+    });
+
+    const resized = element.getBoundingClientRect();
+    const bar = body(".nvp__window__title-bar");
+    const x = resized.left + 40;
+    const y = resized.top + 10;
+
+    await triggerEvent(bar, "pointerdown", { ...pointer, clientX: x, clientY: y });
+    await triggerEvent(bar, "pointermove", { ...pointer, clientX: x + 5, clientY: y + 5 });
+    await triggerEvent(bar, "pointerup", { ...pointer, clientX: x + 5, clientY: y + 5 });
+
+    const moved = element.getBoundingClientRect();
+
+    assert.strictEqual(moved.left, resized.left + 5);
+    assert.strictEqual(moved.top, resized.top + 5);
+    assert.strictEqual(moved.width, resized.width);
+  });
+
   test("the footer block", async function (assert) {
     await render(
       <template>
