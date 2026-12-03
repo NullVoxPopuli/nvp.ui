@@ -1,4 +1,6 @@
 export { pageSlots } from "./components/-private/page-slots.ts";
+export type { AberrationSignature } from "./components/aberration.gts";
+export { Aberration } from "./components/aberration.gts";
 export { ApplicationShell } from "./components/application-shell.gts";
 export { Avatar, AvatarGroup } from "./components/avatar.gts";
 export { BrowserWindow } from "./components/browser-window.gts";
@@ -8,6 +10,8 @@ export type { DialogContentSignature } from "./components/dialog.gts";
 export { Dialog } from "./components/dialog.gts";
 export { ExternalLink } from "./components/external-link.gts";
 export { FileDrop } from "./components/file-drop.gts";
+export type { GlitchSignature } from "./components/glitch.gts";
+export { Glitch } from "./components/glitch.gts";
 export { Header } from "./components/header.gts";
 export type {
   KeyComboSignature,

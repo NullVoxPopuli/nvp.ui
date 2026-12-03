@@ -22,6 +22,8 @@ export default defineConfig({
       "nvp.ui/dialog": `${process.cwd()}/src/components/dialog.gts`,
       "nvp.ui/file-drop": `${process.cwd()}/src/components/file-drop.gts`,
       "nvp.ui/header": `${process.cwd()}/src/components/header.gts`,
+      "nvp.ui/aberration": `${process.cwd()}/src/components/aberration.gts`,
+      "nvp.ui/glitch": `${process.cwd()}/src/components/glitch.gts`,
       "nvp.ui/keys": `${process.cwd()}/src/components/keys.gts`,
       "nvp.ui/menu-button": `${process.cwd()}/src/components/menu-button.gts`,
       "nvp.ui/pagination": `${process.cwd()}/src/components/pagination.gts`,
