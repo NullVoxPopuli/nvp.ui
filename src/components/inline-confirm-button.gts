@@ -11,6 +11,7 @@ import { modifier } from "ember-modifier";
 import { getPromiseState } from "reactiveweb/get-promise-state";
 
 import { Button } from "./button.gts";
+import { ButtonGroup } from "./button-group.gts";
 
 import type { Signature as ButtonSignature } from "./button.gts";
 import type Owner from "@ember/owner";
@@ -78,8 +79,9 @@ export interface Signature {
      * Which edge of the first-state button the confirm step lines up with.
      * Default: "end".
      *
-     * The confirm step grows away from this edge,
+     * The confirm step unfolds away from this edge,
      * over the content next to it, so nothing next to it moves.
+     * If there is no room on that side, it unfolds the other way.
      */
     align?: "start" | "end";
 
@@ -113,6 +115,69 @@ export interface Signature {
 }
 
 const DEFAULT_TIMEOUT = 5000;
+const UNFOLD_DURATION = 180;
+
+type Side = "start" | "end";
+
+/**
+ * The box the confirm step can show in:
+ * the nearest ancestor that clips its overflow, or else the viewport.
+ */
+function visibleBounds(element: HTMLElement) {
+  let parent = element.parentElement;
+
+  while (parent && parent !== document.body) {
+    if (getComputedStyle(parent).overflowX !== "visible") {
+      const rect = parent.getBoundingClientRect();
+
+      return { left: rect.left, right: rect.right };
+    }
+
+    parent = parent.parentElement;
+  }
+
+  return { left: 0, right: document.documentElement.clientWidth };
+}
+
+/**
+ * The preferred side, unless the other side hides less of the confirm step.
+ */
+function sideThatFits(anchor: HTMLElement, width: number, preferred: Side): Side {
+  const rtl = getComputedStyle(anchor).direction === "rtl";
+  const box = anchor.getBoundingClientRect();
+  const bounds = visibleBounds(anchor);
+
+  const hidden = (side: Side) => {
+    const onRight = (side === "end") !== rtl;
+    const left = onRight ? box.right - width : box.left;
+
+    return Math.max(0, bounds.left - left) + Math.max(0, left + width - bounds.right);
+  };
+
+  const other = preferred === "end" ? "start" : "end";
+
+  return hidden(other) < hidden(preferred) ? other : preferred;
+}
+
+/**
+ * The confirm step starts as a clip of the first-state button,
+ * and opens to its full width away from the side it lines up with.
+ */
+function unfold(element: HTMLElement, triggerWidth: number) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const rtl = getComputedStyle(element).direction === "rtl";
+  const onRight = (element.dataset["side"] === "end") !== rtl;
+  const hidden = Math.max(0, element.getBoundingClientRect().width - triggerWidth);
+  const from = onRight
+    ? `inset(0 0 0 ${hidden}px round var(--radius))`
+    : `inset(0 ${hidden}px 0 0 round var(--radius))`;
+
+  element.animate([{ clipPath: from }, { clipPath: "inset(0 0 0 0 round var(--radius))" }], {
+    duration: UNFOLD_DURATION,
+    easing: "cubic-bezier(0.2, 0, 0, 1)",
+  });
+}
 
 function isPromise(value: unknown): value is Promise<unknown> {
   return typeof (value as Promise<unknown> | undefined)?.then === "function";
@@ -264,9 +329,33 @@ export class InlineConfirmButton extends Component<Signature> {
    *
    * When the confirm step goes away, Glimmer has already shown the first-state button,
    * so it can take the focus back.
+   *
+   * The side is set here, not in the template,
+   * because it depends on the room around the button.
    */
   registerGroup = modifier((element: HTMLElement) => {
     this.group = element;
+
+    if (this.trigger) {
+      const triggerWidth = this.trigger.getBoundingClientRect().width;
+
+      /**
+       * Buttons use the font size of the browser, not of the page.
+       * The question uses the same size, so it reads as part of the buttons.
+       */
+      element.style.setProperty(
+        "--inline-confirm-button-font-size",
+        getComputedStyle(this.trigger).fontSize,
+      );
+
+      element.dataset["side"] = sideThatFits(
+        this.trigger.parentElement ?? this.trigger,
+        element.getBoundingClientRect().width,
+        this.align,
+      );
+      unfold(element, triggerWidth);
+    }
+
     element.addEventListener("keydown", this.handleKeydown);
     element.addEventListener("focusin", this.stopTimer);
     element.addEventListener("focusout", this.handleFocusOut);
@@ -311,12 +400,12 @@ export class InlineConfirmButton extends Component<Signature> {
 
       {{#if this.confirming}}
         {{#let (uniqueId) as |questionId|}}
-          <span
+          <ButtonGroup
             class="nvp__inline-confirm-button__confirm"
-            role="group"
             aria-labelledby={{questionId}}
             aria-busy={{if this.isPending "true"}}
             data-pending={{this.isPending}}
+            data-side={{this.align}}
             {{this.registerGroup}}
           >
             <span
@@ -341,7 +430,7 @@ export class InlineConfirmButton extends Component<Signature> {
             >
               {{this.cancelLabel}}
             </Button>
-          </span>
+          </ButtonGroup>
         {{/let}}
       {{/if}}
     </span>

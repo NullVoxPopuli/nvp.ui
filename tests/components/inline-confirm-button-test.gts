@@ -233,6 +233,30 @@ module("InlineConfirmButton", function (hooks) {
     assert.dom(".nvp__inline-confirm-button").hasAttribute("data-confirming");
   });
 
+  test("the confirm step unfolds toward the side with room", async function (assert) {
+    const clear = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <div id="no-room" style="overflow: hidden; width: 40rem">
+          <InlineConfirmButton @onConfirm={{clear}}>Clear</InlineConfirmButton>
+        </div>
+        <div id="room" style="overflow: hidden; width: 40rem; padding-inline-start: 30rem">
+          <InlineConfirmButton @onConfirm={{clear}}>Clear</InlineConfirmButton>
+        </div>
+      </template>,
+    );
+
+    await click(`#no-room ${TRIGGER}`);
+
+    assert.dom(`#no-room ${GROUP}`).hasAttribute("data-side", "start", "no room before the button");
+
+    await click(`#room ${TRIGGER}`);
+
+    assert.dom(`#room ${GROUP}`).hasAttribute("data-side", "end", "room before the button");
+    assert.verifySteps([]);
+  });
+
   test("a disabled button does not ask", async function (assert) {
     const remove = () => assert.step("confirmed");
 

@@ -2,51 +2,76 @@
  * The first-state button stays in the flow while the confirm step shows,
  * so the box keeps its size and nothing next to it moves.
  *
- * The confirm step sits on top, at least as wide as that button.
+ * The confirm step is one ButtonGroup on top of that button:
+ * the question, then the confirm and cancel buttons, joined.
  */
 .nvp__inline-confirm-button {
   --inline-confirm-button-background: var(--color-page-background);
-  --inline-confirm-button-gap: var(--gap);
   --inline-confirm-button-padding-x: var(--padding-2);
 
   position: relative;
   display: inline-grid;
 
+  > .nvp__inline-confirm-button__trigger {
+    transition:
+      opacity 150ms ease-out,
+      visibility 0s;
+  }
+
   &[data-confirming] > .nvp__inline-confirm-button__trigger {
+    opacity: 0;
     visibility: hidden;
   }
 }
 
-.nvp__inline-confirm-button__confirm {
+/**
+ * Two class names, so these win over the single class of .nvp__button-group.
+ */
+.nvp__inline-confirm-button__confirm.nvp__button-group {
   position: absolute;
   inset-block: 0;
   z-index: var(--z-hover);
-  display: inline-flex;
-  align-items: stretch;
-  gap: var(--inline-confirm-button-gap);
-  min-inline-size: 100%;
   white-space: nowrap;
-  background: var(--inline-confirm-button-background);
-  border-radius: var(--button-border-radius, var(--radius));
 
-  [data-align="end"] > & {
+  /**
+   * The shadow color of a ButtonGroup follows its first button,
+   * which here is the danger color. The question is not a button.
+   */
+  box-shadow: 0 1px 1px 0 var(--button-color);
+
+  &[data-side="end"] {
     inset-inline-end: 0;
-    justify-content: end;
   }
 
-  [data-align="start"] > & {
+  &[data-side="start"] {
     inset-inline-start: 0;
-    justify-content: start;
   }
 
   &[data-pending] {
     cursor: progress;
   }
+
+  > [data-confirm] {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
 }
 
+/**
+ * The question looks like the first segment of the group,
+ * and covers the content under it.
+ */
 .nvp__inline-confirm-button__question {
-  align-self: center;
-  padding-inline: var(--padding-1);
+  display: flex;
+  align-items: center;
+  padding-inline: var(--inline-confirm-button-padding-x);
+  font-size: var(--inline-confirm-button-font-size, inherit);
+  margin-inline-end: calc(-1 * var(--button-border-width, var(--border-width)));
+  background: var(--inline-confirm-button-background);
+  border: var(--button-border-width, var(--border-width)) var(--border-style)
+    color-mix(in oklab, var(--color-text) 25%, transparent);
+  border-start-start-radius: var(--button-border-radius, var(--radius));
+  border-end-start-radius: var(--button-border-radius, var(--radius));
 }
 
 /**

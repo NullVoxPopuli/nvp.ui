@@ -2,7 +2,8 @@
 
 A button for a destructive or important action.
 The first click does not run the action.
-It shows a confirm step in the same place: a short question, a confirm button and a cancel button.
+It unfolds a confirm step over the content next to it: a short question, a confirm button and a cancel button, joined in one [ButtonGroup](/Docs/5-actions/button-group).
+Nothing next to the button moves.
 
 ```gjs live preview no-shadow
 import { InlineConfirmButton } from "nvp.ui";
@@ -22,7 +23,7 @@ const clear = () => cleared.current++;
 
 A button that shows only an icon gets its accessible name from `@label`.
 This is the "remove file" button of a file list.
-The confirm step lines up with the end of the icon and grows over the file name,
+The confirm step lines up with the end of the icon and unfolds over the file name,
 so the other rows do not move.
 
 `@onConfirm` returns a promise here.
@@ -85,7 +86,8 @@ const reset = () => files.splice(0, files.length, "index.gjs", "styles.css", "RE
 
 The first-state button keeps its place while the confirm step shows.
 The buttons next to it do not move.
-Use `@align="start"` when the button is at the start of a row.
+`@align="start"` unfolds the confirm step over the buttons after it.
+If there is no room on the `@align` side, the confirm step unfolds the other way.
 
 ```gjs live preview no-shadow
 import { Button, InlineConfirmButton } from "nvp.ui";
@@ -141,7 +143,9 @@ pnpm add nvp.ui
 
 ## Behavior
 
-- The first click shows the confirm step. It does not run `@onConfirm`.
+- The first click unfolds the confirm step. It does not run `@onConfirm`.
+- The confirm step unfolds toward `@align`, or the other way if the nearest clipping ancestor or the viewport has no room on that side.
+- With `prefers-reduced-motion: reduce`, the confirm step shows without the animation.
 - The confirm button runs `@onConfirm`.
 - The cancel button, Escape, or `@timeout` (5 seconds by default) bring back the first state.
 - The time stops while the focus or the pointer is in the confirm step.
@@ -175,16 +179,16 @@ import { ComponentSignature } from "kolay";
 
 ### State Attributes
 
-|         key         | element                                | description                          |
-| :-----------------: | :------------------------------------- | :----------------------------------- |
-| `[data-confirming]` | `.nvp__inline-confirm-button`          | present while the confirm step shows |
-|  `[data-pending]`   | `.nvp__inline-confirm-button__confirm` | present while `@onConfirm` runs      |
-|    `[aria-busy]`    | `.nvp__inline-confirm-button__confirm` | `"true"` while `@onConfirm` runs     |
+|         key         | element                                | description                                     |
+| :-----------------: | :------------------------------------- | :---------------------------------------------- |
+| `[data-confirming]` | `.nvp__inline-confirm-button`          | present while the confirm step shows            |
+|  `[data-pending]`   | `.nvp__inline-confirm-button__confirm` | present while `@onConfirm` runs                 |
+|    `[data-side]`    | `.nvp__inline-confirm-button__confirm` | `"start"` or `"end"`: the side it lines up with |
+|    `[aria-busy]`    | `.nvp__inline-confirm-button__confirm` | `"true"` while `@onConfirm` runs                |
 
 ### Styling
 
 | CSS variable                         | default                   |
 | :----------------------------------- | :------------------------ |
 | `--inline-confirm-button-background` | `--color-page-background` |
-| `--inline-confirm-button-gap`        | `--gap`                   |
 | `--inline-confirm-button-padding-x`  | `--padding-2`             |
