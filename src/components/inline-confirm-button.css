@@ -36,7 +36,7 @@
   white-space: nowrap;
   background: var(--inline-confirm-button-background);
   color: inherit;
-  filter: var(--shadow-xl2);
+  filter: var(--shadow-md);
 
   &[data-side="end"] {
     inset-inline-end: 0;

@@ -161,7 +161,7 @@ function sideThatFits(anchor: HTMLElement, width: number, preferred: Side): Side
  * Room for the drop shadow around the confirm step,
  * which a clip would otherwise cut off.
  */
-const SHADOW_ROOM = "2rem";
+const SHADOW_ROOM = "1rem";
 
 /**
  * The confirm step starts as only the copy of the first-state button.
