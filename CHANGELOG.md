@@ -1,5 +1,40 @@
 # Changelog
 
+## Release (2026-12-03)
+
+* nvp.ui 0.16.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#140](https://github.com/NullVoxPopuli/nvp.ui/pull/140) Add InlineConfirmButton ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#153](https://github.com/NullVoxPopuli/nvp.ui/pull/153) Add WindowContainer: tile windows in a split tree ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#150](https://github.com/NullVoxPopuli/nvp.ui/pull/150) Resize a Window from any edge or corner ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#149](https://github.com/NullVoxPopuli/nvp.ui/pull/149) [BREAKING] Use built-in template keywords and tracked() values - changes min ember-source to 7.3 ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#148](https://github.com/NullVoxPopuli/nvp.ui/pull/148) Add Glitch and Aberration ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#138](https://github.com/NullVoxPopuli/nvp.ui/pull/138) Add MenuButton, a button with a menu of other actions ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#143](https://github.com/NullVoxPopuli/nvp.ui/pull/143) Add ButtonGroup and Toolbar ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#147](https://github.com/NullVoxPopuli/nvp.ui/pull/147) Add Window: a non-modal dialog that moves, many at a time ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#145](https://github.com/NullVoxPopuli/nvp.ui/pull/145) Stack toasts that have the same message ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#141](https://github.com/NullVoxPopuli/nvp.ui/pull/141) Add Sparkles ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#136](https://github.com/NullVoxPopuli/nvp.ui/pull/136) Add Key, KeyCombo and Shortcuts components ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#137](https://github.com/NullVoxPopuli/nvp.ui/pull/137) Add Dialog: a styled modal dialog that can move ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#146](https://github.com/NullVoxPopuli/nvp.ui/pull/146) Remove the Glint template registry ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#139](https://github.com/NullVoxPopuli/nvp.ui/pull/139) Add StatusBar and Toast ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#142](https://github.com/NullVoxPopuli/nvp.ui/pull/142) Widen the swipe-to-open edge zone of ApplicationShell ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :memo: Documentation
+* `nvp.ui`
+  * [#152](https://github.com/NullVoxPopuli/nvp.ui/pull/152) Docs: fill in Tabs and Progress Circle, add an Effects group ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#151](https://github.com/NullVoxPopuli/nvp.ui/pull/151) Docs: show or hide demo code, globally and per demo ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#144](https://github.com/NullVoxPopuli/nvp.ui/pull/144) Use Ember's built-in tracked collections in docs and tests ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#134](https://github.com/NullVoxPopuli/nvp.ui/pull/134) Split the Components nav group into sections ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-01)
 
 * nvp.ui 0.15.0 (minor)
