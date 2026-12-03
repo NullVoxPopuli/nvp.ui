@@ -125,7 +125,7 @@ const StyledTab: TOC<BlocksTab | LabelTab | LabelContentTab> = <template>
   </@tab>
 </template>;
 
-export const Tabs: TOC<{
+export interface Signature {
   Args: {
     /**
      * Override the default tab orientation relative to the tabpanel content
@@ -143,9 +143,14 @@ export const Tabs: TOC<{
     variant?: "primary" | "secondary" | "danger";
   };
   Blocks: {
+    /**
+     * Yields the `Tab` component. Render one `Tab` for each tab.
+     */
     default: [Tab];
   };
-}> = <template>
+}
+
+export const Tabs: TOC<Signature> = <template>
   <PrimitiveTabs
     class="nvp__tabs"
     data-orientation={{or @orientation "top"}}
