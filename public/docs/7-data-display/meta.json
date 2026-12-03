@@ -1,13 +1,3 @@
 {
-  "order": [
-    "table",
-    "timeline",
-    "avatar",
-    "progress-circle",
-    "tabbed-shell-script",
-    "keys",
-    "sparkles",
-    "aberration",
-    "glitch"
-  ]
+  "order": ["table", "timeline", "avatar", "progress-circle", "tabbed-shell-script", "keys"]
 }

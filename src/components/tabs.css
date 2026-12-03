@@ -12,8 +12,25 @@
   --tabpanel-border-width: var(--border-width);
   --tabpanel-background-color: var(--surface);
 
-  > [role="tablist"] {
-    min-width: 100%;
+  display: flex;
+  flex-direction: column;
+
+  &[data-variant="secondary"] {
+    --highlight-color: var(--color-secondary);
+  }
+  &[data-variant="danger"] {
+    --highlight-color: var(--color-danger);
+  }
+
+  &:is([data-orientation="left"], [data-orientation="right"]) > [role="tablist"] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  > .ember-primitives__tabs__tabpanel {
+    flex: 1;
+    min-width: 0;
   }
 
   [aria-selected="true"] {
@@ -55,6 +72,8 @@
     }
   }
   &[data-orientation="bottom"] {
+    flex-direction: column-reverse;
+
     .nvp__tabs__tab {
       border-top-left-radius: 0;
       border-top-right-radius: 0;
@@ -70,6 +89,8 @@
     }
   }
   &[data-orientation="left"] {
+    flex-direction: row;
+
     .nvp__tabs__tab {
       border-top-right-radius: 0;
       border-bottom-right-radius: 0;
@@ -86,6 +107,8 @@
     }
   }
   &[data-orientation="right"] {
+    flex-direction: row-reverse;
+
     .nvp__tabs__tab {
       border-top-left-radius: 0;
       border-bottom-left-radius: 0;

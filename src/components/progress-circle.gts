@@ -9,9 +9,21 @@ const size = Math.PI * 2 * r;
 const toOffset = (x: number) => ((100 - x) / 100) * size;
 
 export interface Signature {
+  /**
+   * The `role="progressbar"` element.
+   *
+   * Give it a name with `aria-label` or `aria-labelledby`.
+   */
   Element: HTMLElement;
   Args: {
+    /**
+     * How far along the progress is, from 0 to 100.
+     * A value out of that range shows as 0 or 100.
+     */
     value: number;
+    /**
+     * The CSS color of the filled part of the ring.
+     */
     color: string;
   };
 }
