@@ -7,7 +7,7 @@ settings:
 
 overrides:
   '@glimmer/component': ^2.2.1
-  '@glint/template': ^1.7.7
+  '@glint/template': ^1.11.1
   ember-modifier: '>= 4.2.0'
 
 packageExtensionsChecksum: sha256-N5gr6fWTUXLCxP7pn0oZueTB0ypA5X1iAqKxiLeM+4I=
@@ -1364,7 +1364,7 @@ packages:
     resolution: {integrity: sha512-gJztS8dI7Jt8ohFQptEDJAgpl9DG84IpqwQoR1JDpVIBy2uLbf8KFD6S3h3LfyMsgJce6G38cOvyQv6BDgcnsA==}
     engines: {node: '>= 18'}
     peerDependencies:
-      '@glint/template': ^1.7.7
+      '@glint/template': ^1.11.1
       ember-source: '>= 4.0.0'
     peerDependenciesMeta:
       '@glint/template':
@@ -1417,7 +1417,7 @@ packages:
     resolution: {integrity: sha512-WJWSkG9vIL0s93vKwtNFqqAOCOflNkWNpqsC7VAqXeeTKNpCc7wtdOhPkNGJpb52CEt7vlQ5R/zMyCfGAB7MEA==}
     engines: {node: 12.* || 14.* || >= 16}
     peerDependencies:
-      '@glint/template': ^1.7.7
+      '@glint/template': ^1.11.1
     peerDependenciesMeta:
       '@glint/template':
         optional: true
@@ -2568,7 +2568,7 @@ packages:
       '@ember/test-helpers': '>= 2.6.0'
       '@ember/test-waiters': ^2.4.5 || >= 3.0.0
       '@glimmer/component': '*'
-      '@glint/template': ^1.7.7
+      '@glint/template': ^1.11.1
       ember-source: ^3.28.0 || ^4.0.0 || >= 5.0.0
     peerDependenciesMeta:
       '@ember/test-helpers':
@@ -4038,7 +4038,7 @@ packages:
     resolution: {integrity: sha512-7zN8oYZ3gudnEzNH7bL/Rs+l4rSnIXLMMaRvqbDc+wMfkhfsetZ1wlGLjK76Rc1YA0vHrneyl8zC/crHm/ncoA==}
     engines: {node: 16.* || >= 18}
     peerDependencies:
-      '@glint/template': ^1.7.7
+      '@glint/template': ^1.11.1
     peerDependenciesMeta:
       '@glint/template':
         optional: true
@@ -4106,7 +4106,7 @@ packages:
       '@ember/test-helpers': '>= 3.2.0'
       '@ember/test-waiters': '>= 3.0.2'
       '@glimmer/component': ^2.2.1
-      '@glint/template': ^1.7.7
+      '@glint/template': ^1.11.1
       ember-modifier: '>= 4.2.0'
       ember-resources: '>= 6.1.0'
     peerDependenciesMeta:
@@ -4122,7 +4122,7 @@ packages:
       '@ember/test-helpers': '>= 3.2.0'
       '@ember/test-waiters': '>= 3.0.2'
       '@glimmer/component': ^2.2.1
-      '@glint/template': ^1.7.7
+      '@glint/template': ^1.11.1
       ember-modifier: '>= 4.2.0'
       ember-resources: '>= 6.1.0'
     peerDependenciesMeta:
@@ -4138,7 +4138,7 @@ packages:
       '@ember/test-helpers': '>= 3.2.0'
       '@ember/test-waiters': '>= 3.0.2'
       '@glimmer/component': ^2.2.1
-      '@glint/template': ^1.7.7
+      '@glint/template': ^1.11.1
       ember-modifier: '>= 4.2.0'
       ember-resources: '>= 6.1.0'
     peerDependenciesMeta:
@@ -4154,7 +4154,7 @@ packages:
       '@ember/test-helpers': '>= 3.2.0'
       '@ember/test-waiters': '>= 3.0.2'
       '@glimmer/component': ^2.2.1
-      '@glint/template': ^1.7.7
+      '@glint/template': ^1.11.1
       ember-modifier: '>= 4.2.0'
       ember-resources: '>= 6.1.0'
     peerDependenciesMeta:
@@ -4170,7 +4170,7 @@ packages:
       '@ember/test-helpers': '>= 3.2.0'
       '@ember/test-waiters': '>= 3.0.2'
       '@glimmer/component': ^2.2.1
-      '@glint/template': ^1.7.7
+      '@glint/template': ^1.11.1
       ember-modifier: '>= 4.2.0'
       ember-resources: '>= 6.1.0'
     peerDependenciesMeta:
@@ -4188,7 +4188,7 @@ packages:
   ember-repl@8.0.2:
     resolution: {integrity: sha512-VC8EbLbkO9MY6etm3v2mRHKTE1dCy6GbcpAWJu9zGdmMebOO45d1XelgtAi9QJZBWvnLo0KrkRNFRhLrJNcD0Q==}
     peerDependencies:
-      '@glint/template': ^1.7.7
+      '@glint/template': ^1.11.1
     peerDependenciesMeta:
       '@glint/template':
         optional: true
@@ -4196,7 +4196,7 @@ packages:
   ember-repl@8.2.3:
     resolution: {integrity: sha512-sHvrleqx3rBrU1+AjAmxB1ShKPAJGcGAIJhAMdNa2amDbuJ7f7Z7ej5E2QuWD0GJt/OVg3nWU90bafvgLK3A9w==}
     peerDependencies:
-      '@glint/template': ^1.7.7
+      '@glint/template': ^1.11.1
     peerDependenciesMeta:
       '@glint/template':
         optional: true
@@ -4213,7 +4213,7 @@ packages:
     resolution: {integrity: sha512-0tEfLTi9hHNwZaBsTjLf+by+YXHL4Zj2VITLfFkcqJiwHIIsBnOddxtTSrjRmYLJd6L3JXfaMcVdUwT+B050Ww==}
     peerDependencies:
       '@glimmer/component': ^2.2.1
-      '@glint/template': ^1.7.7
+      '@glint/template': ^1.11.1
     peerDependenciesMeta:
       '@glimmer/component':
         optional: true
@@ -4222,7 +4222,7 @@ packages:
     resolution: {integrity: sha512-3Pt/bhXeG6ACHgsDi03R00BH29Tso4j08yFNnQB/h/SZr06zjByQdatlB1YmCI0ebRDU1Z0wZA6c3EtiSQKkkA==}
     peerDependencies:
       '@glimmer/component': ^2.2.1
-      '@glint/template': ^1.7.7
+      '@glint/template': ^1.11.1
     peerDependenciesMeta:
       '@glimmer/component':
         optional: true
