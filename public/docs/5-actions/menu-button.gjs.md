@@ -173,7 +173,7 @@ const actions = [
   {
     id: "rebase",
     title: "Rebase and merge",
-    description: "Not allowed on this repository.",
+    description: "Rebase merging is turned off in the settings of this repository.",
     disabled: true,
   },
 ];
@@ -191,7 +191,7 @@ export default class Demo extends Component {
         @actions={{actions}}
         @onClick={{noop}}
         @variant="primary"
-        @disabled="Required checks have not passed"
+        @disabled="The required check 'test (ubuntu-latest)' failed, and 1 more approving review is required."
         @label="Merge"
         @menuLabel="Choose merge method"
       />
