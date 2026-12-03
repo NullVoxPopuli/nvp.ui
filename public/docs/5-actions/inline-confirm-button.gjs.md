@@ -56,6 +56,7 @@ const reset = () => files.splice(0, files.length, "index.gjs", "styles.css", "RE
       <li>
         {{name}}
         <InlineConfirmButton
+          class="demo-remove"
           @variant="bare"
           @label="Remove {{name}}"
           @tooltip="Remove {{name}}"
@@ -78,13 +79,23 @@ const reset = () => files.splice(0, files.length, "index.gjs", "styles.css", "RE
       list-style: none;
     }
 
+    /* The remove button is a smaller pill inside the end of the chip,
+       so its hover and focus styles follow the round end. */
     .demo-files li {
+      --button-border-radius: 999px;
+
       display: inline-flex;
       align-items: center;
       gap: 0.25rem;
+      padding: 0.125rem;
       padding-inline-start: 0.75rem;
       border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
       border-radius: 999px;
+    }
+
+    /* The focus ring uses --radius. */
+    .demo-remove {
+      --radius: 999px;
     }
   </style>
 </template>
