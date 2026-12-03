@@ -95,8 +95,7 @@
  * page background keeps the same "elevated surface" color, but opaque.
  * (The extra .surface class wins over the .theme-light .surface variables.)
  */
-.nvp__menu__content.surface,
-.nvp__menu__kbd-hints.surface {
+.nvp__menu__content.surface {
   background-color: color-mix(
     in oklab,
     var(--color-page-background),
@@ -176,40 +175,12 @@
 }
 
 .nvp__menu__kbd-hints {
-  /* undo the browser styles for [popover] */
-  inset: auto;
-  margin: 0;
-  overflow: visible;
-
   position: fixed;
   position-anchor: --nvp-menu;
   top: anchor(bottom);
   left: anchor(right);
   translate: calc(-100% - 0.25rem) 0;
-  width: max-content;
   z-index: calc(var(--z-hover) - 1);
-  border: var(--border-width) var(--border-style)
-    color-mix(in oklab, var(--surface-background-color) 100%, black 30%);
-  border-top: none;
-  border-radius: 0 0 var(--radius) var(--radius);
-  padding: 0.15rem 0.5rem 0.25rem 0.5rem;
-  font-size: 0.6rem;
-  color: color-mix(in oklab, var(--color-text) 60%, transparent);
-  pointer-events: none;
-
-  /** Smaller keys than in text, so the hints stay quiet */
-  --key-font-size: 0.55rem;
-  --key-font-weight: 700;
-  --key-padding-block: 0.25em;
-  --key-padding-inline: 0.35em;
-  --key-radius: 2px;
-  --key-text-transform: uppercase;
-}
-
-@media (pointer: coarse) {
-  .nvp__menu__kbd-hints {
-    display: none;
-  }
 }
 
 /* The hints are positioned with CSS anchor positioning */

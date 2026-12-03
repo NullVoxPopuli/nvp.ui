@@ -54,6 +54,9 @@ importers:
       ember-resources:
         specifier: '>= 7.0.4'
         version: 7.0.7(d9a65d822b1da6b8a0e95d45deba6f2d)
+      reactiveweb:
+        specifier: ^1.9.1
+        version: 1.9.1(afcecbef47066f9f8cd4316af48902e4)
       tabster:
         specifier: ^8.7.0
         version: 8.7.0
@@ -229,9 +232,6 @@ importers:
       qunit-dom:
         specifier: ^3.4.0
         version: 3.5.0
-      reactiveweb:
-        specifier: ^1.9.1
-        version: 1.9.1(afcecbef47066f9f8cd4316af48902e4)
       release-plan:
         specifier: ^0.18.0
         version: 0.18.0

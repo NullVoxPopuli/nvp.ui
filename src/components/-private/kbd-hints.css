@@ -1,0 +1,47 @@
+/**
+ * The small "press esc to …" bar next to a popup.
+ * Each component places it.
+ */
+.nvp__kbd-hints {
+  /* undo the browser styles for [popover] */
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+
+  width: max-content;
+  border: var(--border-width) var(--border-style)
+    color-mix(in oklab, var(--surface-background-color) 100%, black 30%);
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 0.15rem 0.5rem 0.25rem 0.5rem;
+  font-size: 0.6rem;
+  color: color-mix(in oklab, var(--color-text) 60%, transparent);
+  pointer-events: none;
+
+  /** Smaller keys than in text, so the hints stay quiet */
+  --key-font-size: 0.55rem;
+  --key-font-weight: 700;
+  --key-padding-block: 0.25em;
+  --key-padding-inline: 0.35em;
+  --key-radius: 2px;
+  --key-text-transform: uppercase;
+}
+
+/**
+ * The surface background has alpha. In the top layer, a mix with the
+ * page background keeps the same "elevated surface" color, but opaque.
+ * (The extra .surface class wins over the .theme-light .surface variables.)
+ */
+.nvp__kbd-hints.surface {
+  background-color: color-mix(
+    in oklab,
+    var(--color-page-background),
+    var(--surface-nesting-color-mix) var(--surface-nesting)
+  );
+}
+
+@media (pointer: coarse) {
+  .nvp__kbd-hints {
+    display: none;
+  }
+}

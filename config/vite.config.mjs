@@ -28,6 +28,7 @@ export default defineConfig({
       "nvp.ui/glitch": `${process.cwd()}/src/components/glitch.gts`,
       "nvp.ui/keys": `${process.cwd()}/src/components/keys.gts`,
       "nvp.ui/menu-button": `${process.cwd()}/src/components/menu-button.gts`,
+      "nvp.ui/inline-confirm-button": `${process.cwd()}/src/components/inline-confirm-button.gts`,
       "nvp.ui/pagination": `${process.cwd()}/src/components/pagination.gts`,
       "nvp.ui/status-bar": `${process.cwd()}/src/components/status-bar.gts`,
       "nvp.ui/table": `${process.cwd()}/src/components/table.gts`,
