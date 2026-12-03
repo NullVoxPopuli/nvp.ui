@@ -30,7 +30,10 @@ function clamp(value: number, low: number, high: number) {
 export const dragDialog = modifier<Signature>((handle) => {
   const dialog = handle.closest("dialog");
 
-  if (!dialog) return;
+  /**
+   * A tiled window does not float. `dragTile` moves it.
+   */
+  if (!dialog || dialog.hasAttribute("data-tiled")) return;
 
   let drag:
     | {

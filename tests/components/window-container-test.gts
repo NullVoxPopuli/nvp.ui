@@ -1,0 +1,280 @@
+import { trackedArray } from "@ember/reactive/collections";
+import {
+  click,
+  fillIn,
+  find,
+  findAll,
+  render,
+  rerender,
+  triggerEvent,
+  triggerKeyEvent,
+} from "@ember/test-helpers";
+import { module, test } from "qunit";
+import { setupRenderingTest } from "ember-qunit";
+
+import { Window, WindowContainer } from "#src/index.ts";
+
+const pointer = { pointerId: 1, button: 0, isPrimary: true };
+
+function windowNamed(title: string) {
+  const found = Array.from(document.querySelectorAll("dialog.nvp__window")).find(
+    (element) => element.querySelector("h2")?.textContent === title,
+  );
+
+  if (!(found instanceof HTMLDialogElement)) throw new Error(`No window named ${title}`);
+
+  return found;
+}
+
+/**
+ * The titles in the order of the page: left to right, then top to bottom.
+ */
+function the<T extends Element>(element: T | null | undefined): T {
+  if (!element) throw new Error("Not found");
+
+  return element;
+}
+
+const titles = () => findAll(".nvp__window__title").map((title) => title.textContent);
+
+/**
+ * `null` is a window, and an array is a split, with its orientation first.
+ */
+type Shape = null | ["horizontal" | "vertical", Shape, Shape];
+
+function shapeOf(element: Element): Shape {
+  const split = element.querySelector(":scope > .nvp__window-container__split");
+
+  if (!split) return null;
+
+  const [first, second] = Array.from(
+    split.querySelectorAll(".nvp__window-container__panel"),
+  ).filter((panel) => panel.parentElement?.closest(".nvp__window-container__split") === split);
+
+  if (!first || !second) throw new Error("A split has two panels");
+
+  return [
+    split.getAttribute("data-orientation") as "horizontal" | "vertical",
+    shapeOf(first),
+    shapeOf(second),
+  ];
+}
+
+const shape = () => shapeOf(the(find(".nvp__window-container")));
+
+/**
+ * Drags the title bar of a window to a point in another window.
+ * `x` and `y` are parts of the width and the height of that window.
+ */
+async function dragTo(title: string, onto: string, x: number, y: number) {
+  const bar = the(windowNamed(title).querySelector(".nvp__window__title-bar"));
+  const from = bar.getBoundingClientRect();
+  const to = windowNamed(onto).getBoundingClientRect();
+  const start = { clientX: from.left + 20, clientY: from.top + 5 };
+  const end = { clientX: to.left + to.width * x, clientY: to.top + to.height * y };
+
+  await triggerEvent(bar, "pointerdown", { ...pointer, ...start });
+  await triggerEvent(bar, "pointermove", { ...pointer, ...end });
+  await triggerEvent(bar, "pointerup", { ...pointer, ...end });
+}
+
+module("WindowContainer", function (hooks) {
+  setupRenderingTest(hooks);
+
+  test("windows in a container fill tiles, and do not float", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Window @title={{note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    assert.dom(".nvp__window-container dialog[data-tiled]").exists({ count: 2 });
+    assert.dom(".nvp__window__resize").doesNotExist("the handles between the tiles resize");
+    assert.deepEqual(shape(), ["horizontal", null, null]);
+    assert.deepEqual(titles(), ["One", "Two"]);
+    assert
+      .dom(".nvp__window-container__handle")
+      .hasAttribute("role", "separator")
+      .hasAttribute("aria-label", "Resize windows");
+
+    const one = windowNamed("One").getBoundingClientRect();
+    const two = windowNamed("Two").getBoundingClientRect();
+
+    assert.strictEqual(one.top, two.top, "side by side");
+    assert.true(one.right < two.left);
+    assert.strictEqual(Math.round(one.width), Math.round(two.width), "half each");
+  });
+
+  test("a new window splits the window with the focus, along its longer side", async function (assert) {
+    const notes = trackedArray(["One"]);
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 600px; height: 400px" as |note|>
+          <Window @title={{note}}><input aria-label={{note}} /></Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    assert.deepEqual(shape(), null);
+
+    notes.push("Two");
+    await rerender();
+
+    assert.deepEqual(shape(), ["horizontal", null, null], "a wide tile splits left and right");
+    assert.dom("[aria-label=Two]").isFocused("the new window has the focus");
+
+    notes.push("Three");
+    await rerender();
+
+    assert.deepEqual(
+      shape(),
+      ["horizontal", null, ["vertical", null, null]],
+      "the tall tile of Two splits top and bottom",
+    );
+
+    await click("[aria-label=One]");
+    notes.push("Four");
+    await rerender();
+
+    assert.deepEqual(shape(), ["horizontal", ["vertical", null, null], ["vertical", null, null]]);
+    assert.deepEqual(titles(), ["One", "Four", "Two", "Three"]);
+  });
+
+  test("the other half of a split takes the space of a closed window", async function (assert) {
+    const notes = trackedArray(["One", "Two", "Three"]);
+    const close = (note: string) => notes.splice(notes.indexOf(note), 1);
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Window @title={{note}} @onClose={{fn close note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    assert.deepEqual(shape(), ["horizontal", null, ["vertical", null, null]]);
+
+    await click(the(windowNamed("Two").querySelector(".nvp__window__close")));
+
+    assert.deepEqual(shape(), ["horizontal", null, null]);
+    assert.deepEqual(titles(), ["One", "Three"]);
+
+    await click(the(windowNamed("One").querySelector(".nvp__window__close")));
+
+    assert.deepEqual(shape(), null);
+    assert.dom(".nvp__window-container__handle").doesNotExist();
+  });
+
+  test("a drag on the title bar moves the window to the nearest side of another tile", async function (assert) {
+    const notes = trackedArray(["One", "Two", "Three"]);
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Window @title={{note}}><input aria-label={{note}} /></Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    await fillIn("[aria-label=Three]", "kept");
+
+    await dragTo("Three", "One", 0.1, 0.5);
+
+    assert.deepEqual(shape(), ["horizontal", ["horizontal", null, null], null]);
+    assert.deepEqual(titles(), ["Three", "One", "Two"], "Three is on the left of One");
+    assert.dom("[aria-label=Three]").hasValue("kept", "the window moved, it did not render again");
+    assert.dom(".nvp__window-container__drop").isNotVisible();
+
+    await dragTo("Two", "One", 0.5, 0.9);
+
+    assert.deepEqual(shape(), ["horizontal", null, ["vertical", null, null]]);
+    assert.deepEqual(titles(), ["Three", "One", "Two"], "Two is below One");
+  });
+
+  test("the drop preview shows the half that the window takes", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+    const close = (note: string) => assert.step(`close ${note}`);
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Window @title={{note}} @onClose={{fn close note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    const bar = the(windowNamed("Two").querySelector(".nvp__window__title-bar"));
+    const from = bar.getBoundingClientRect();
+    const tile = the(find(".nvp__window-container__slot")).getBoundingClientRect();
+
+    await triggerEvent(bar, "pointerdown", {
+      ...pointer,
+      clientX: from.left + 20,
+      clientY: from.top + 5,
+    });
+    await triggerEvent(bar, "pointermove", {
+      ...pointer,
+      clientX: tile.left + tile.width / 2,
+      clientY: tile.top + tile.height * 0.1,
+    });
+
+    const drop = the(find(".nvp__window-container__drop"));
+    const box = drop.getBoundingClientRect();
+
+    assert.dom(drop).isVisible().hasAttribute("data-zone", "top");
+    assert.dom(windowNamed("Two")).hasAttribute("data-dragging");
+    assert.strictEqual(Math.round(box.top), Math.round(tile.top));
+    assert.strictEqual(Math.round(box.height), Math.round(tile.height / 2));
+
+    await triggerKeyEvent(windowNamed("Two"), "keydown", "Escape");
+
+    assert.dom(drop).isNotVisible("Escape stops the drag");
+    assert.dom(windowNamed("Two")).doesNotHaveAttribute("data-dragging");
+    assert.verifySteps([], "and does not close the window");
+
+    await triggerEvent(bar, "pointerup", { ...pointer, clientX: tile.left, clientY: tile.top });
+
+    assert.deepEqual(titles(), ["One", "Two"], "the windows stay where they were");
+  });
+
+  test("the focus stays in a window that moves", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Window @title={{note}}><input aria-label={{note}} /></Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    await click("[aria-label=Two]");
+    await dragTo("Two", "One", 0.5, 0.1);
+
+    assert.deepEqual(shape(), ["vertical", null, null]);
+    assert.dom("[aria-label=Two]").isFocused();
+  });
+
+  test("a window inside a tiled window floats", async function (assert) {
+    const notes = trackedArray(["One"]);
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Window @title={{note}}>
+            <Window @title="Inner">Inner</Window>
+          </Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    assert.dom(windowNamed("One")).hasAttribute("data-tiled");
+    assert.dom(windowNamed("Inner")).doesNotHaveAttribute("data-tiled");
+    assert.strictEqual(windowNamed("Inner").parentElement, document.body);
+  });
+});
