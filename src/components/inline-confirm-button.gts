@@ -1,5 +1,6 @@
 import "./variables.css";
 import "./focus.css";
+import "./-private/kbd-hints.css";
 import "./inline-confirm-button.css";
 
 import Component from "@glimmer/component";
@@ -12,6 +13,7 @@ import { getPromiseState } from "reactiveweb/get-promise-state";
 
 import { Button } from "./button.gts";
 import { ButtonGroup } from "./button-group.gts";
+import { Key } from "./keys.gts";
 
 import type { Signature as ButtonSignature } from "./button.gts";
 import type Owner from "@ember/owner";
@@ -115,6 +117,10 @@ export interface Signature {
 }
 
 const DEFAULT_TIMEOUT = 5000;
+
+let instances = 0;
+
+const supportsAnchors = () => CSS.supports("anchor-name: --nvp-inline-confirm-button");
 const UNFOLD_DURATION = 180;
 
 type Side = "start" | "end";
@@ -188,6 +194,11 @@ export class InlineConfirmButton extends Component<Signature> {
   @tracked request: Promise<unknown> | undefined;
 
   trigger: HTMLButtonElement | undefined;
+
+  /**
+   * Anchor names are global, so each instance needs its own.
+   */
+  anchor = `--nvp-inline-confirm-button-${++instances}`;
   group: HTMLElement | undefined;
   timer: ReturnType<typeof setTimeout> | undefined;
   pointerInside = false;
@@ -317,6 +328,17 @@ export class InlineConfirmButton extends Component<Signature> {
     this.startTimer();
   };
 
+  /**
+   * The hint joins the top layer after the confirm step,
+   * because an anchor is usable only when it is earlier in the top layer.
+   */
+  registerHints = modifier((element: HTMLElement) => {
+    if (!supportsAnchors()) return;
+
+    element.style.setProperty("position-anchor", `${this.anchor}-step`);
+    element.showPopover();
+  });
+
   registerTrigger = modifier((element: HTMLButtonElement) => {
     this.trigger = element;
   });
@@ -335,6 +357,20 @@ export class InlineConfirmButton extends Component<Signature> {
    */
   registerGroup = modifier((element: HTMLElement) => {
     this.group = element;
+
+    /**
+     * In the top layer, the confirm step is on top of everything near it,
+     * and no ancestor clips it. CSS anchor positioning keeps it on the
+     * first-state button. Without anchor positioning it stays in the page.
+     */
+    if (supportsAnchors() && this.trigger?.parentElement) {
+      this.trigger.parentElement.style.setProperty("anchor-name", this.anchor);
+      element.style.setProperty("position-anchor", this.anchor);
+      element.style.setProperty("anchor-name", `${this.anchor}-step`);
+      element.showPopover();
+    } else {
+      element.removeAttribute("popover");
+    }
 
     if (this.trigger) {
       const triggerWidth = this.trigger.getBoundingClientRect().width;
@@ -406,6 +442,7 @@ export class InlineConfirmButton extends Component<Signature> {
             aria-busy={{if this.isPending "true"}}
             data-pending={{this.isPending}}
             data-side={{this.align}}
+            popover="manual"
             {{this.registerGroup}}
           >
             <span
@@ -431,6 +468,16 @@ export class InlineConfirmButton extends Component<Signature> {
               {{this.cancelLabel}}
             </Button>
           </ButtonGroup>
+          <div
+            class="nvp__kbd-hints nvp__inline-confirm-button__kbd-hints surface elevation-lg"
+            popover="manual"
+            aria-hidden="true"
+            {{this.registerHints}}
+          >
+            press
+            <Key>esc</Key>
+            to cancel
+          </div>
         {{/let}}
       {{/if}}
     </span>

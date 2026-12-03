@@ -146,6 +146,9 @@ pnpm add nvp.ui
 - The first click unfolds the confirm step. It does not run `@onConfirm`.
 - The confirm step unfolds toward `@align`, or the other way if the nearest clipping ancestor or the viewport has no room on that side.
 - With `prefers-reduced-motion: reduce`, the confirm step shows without the animation.
+- The confirm step is in the top layer, so it is on top of everything near it, with an opaque background.
+  CSS anchor positioning keeps it on the first-state button. Without anchor positioning, it stays in the page with a high `z-index`.
+- A "press esc to cancel" hint shows under the confirm step, as under a [Menu](/Docs/5-actions/menu). It does not show on touch screens.
 - The confirm button runs `@onConfirm`.
 - The cancel button, Escape, or `@timeout` (5 seconds by default) bring back the first state.
 - The time stops while the focus or the pointer is in the confirm step.
@@ -192,3 +195,9 @@ import { ComponentSignature } from "kolay";
 | :----------------------------------- | :------------------------ |
 | `--inline-confirm-button-background` | `--color-page-background` |
 | `--inline-confirm-button-padding-x`  | `--padding-2`             |
+
+| class                                    | description                     |
+| :--------------------------------------- | :------------------------------ |
+| `.nvp__inline-confirm-button__confirm`   | the confirm step, a ButtonGroup |
+| `.nvp__inline-confirm-button__question`  | the question                    |
+| `.nvp__inline-confirm-button__kbd-hints` | the "press esc" hint            |

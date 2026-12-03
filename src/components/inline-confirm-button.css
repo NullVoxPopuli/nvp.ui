@@ -26,12 +26,17 @@
 
 /**
  * Two class names, so these win over the single class of .nvp__button-group.
+ *
+ * The buttons have see-through backgrounds,
+ * so the group has an opaque background under them.
  */
 .nvp__inline-confirm-button__confirm.nvp__button-group {
   position: absolute;
   inset-block: 0;
-  z-index: var(--z-hover);
+  z-index: calc(var(--z-focused) + 1);
   white-space: nowrap;
+  background: var(--inline-confirm-button-background);
+  color: inherit;
 
   /**
    * The shadow color of a ButtonGroup follows its first button,
@@ -47,6 +52,30 @@
     inset-inline-start: 0;
   }
 
+  /**
+   * In the top layer, anchored to the first-state button.
+   * The first lines undo the browser styles for [popover].
+   */
+  &[popover] {
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    overflow: visible;
+    height: auto;
+    position: fixed;
+    top: anchor(top);
+    bottom: anchor(bottom);
+  }
+
+  &[popover][data-side="end"] {
+    inset-inline-end: anchor(end);
+  }
+
+  &[popover][data-side="start"] {
+    inset-inline-start: anchor(start);
+  }
+
   &[data-pending] {
     cursor: progress;
   }
@@ -54,6 +83,23 @@
   > [data-confirm] {
     border-start-start-radius: 0;
     border-end-start-radius: 0;
+  }
+}
+
+.nvp__inline-confirm-button__kbd-hints {
+  top: anchor(bottom);
+  transition: opacity 180ms ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  [data-side="end"] + & {
+    inset-inline-end: calc(anchor(end) + 0.25rem);
+  }
+
+  [data-side="start"] + & {
+    inset-inline-start: calc(anchor(start) + 0.25rem);
   }
 }
 

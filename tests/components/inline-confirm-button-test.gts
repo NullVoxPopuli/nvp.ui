@@ -257,6 +257,28 @@ module("InlineConfirmButton", function (hooks) {
     assert.verifySteps([]);
   });
 
+  test("the confirm step is in the top layer, with an Escape hint", async function (assert) {
+    const clear = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <InlineConfirmButton @onConfirm={{clear}}>Clear</InlineConfirmButton>
+      </template>,
+    );
+
+    await click(TRIGGER);
+
+    assert.dom(GROUP).matchesSelector(":popover-open");
+    assert.dom(".nvp__inline-confirm-button__kbd-hints").matchesSelector(":popover-open");
+    assert.dom(".nvp__inline-confirm-button__kbd-hints kbd").hasText("esc");
+
+    await triggerKeyEvent(CANCEL, "keydown", "Escape");
+
+    assert.dom(GROUP).doesNotExist();
+    assert.dom(".nvp__inline-confirm-button__kbd-hints").doesNotExist();
+    assert.verifySteps([]);
+  });
+
   test("a disabled button does not ask", async function (assert) {
     const remove = () => assert.step("confirmed");
 

@@ -2,6 +2,7 @@
 // @ts-nocheck
 import "./variables.css";
 import "./focus.css";
+import "./-private/kbd-hints.css";
 import "./menu.css";
 
 import { modifier } from "ember-modifier";
@@ -111,7 +112,11 @@ const StyledContent = <template>
     {{! The menu content is in the top layer, and the hints anchor to it.
         An anchor is usable only when it is earlier in the top layer,
         so the hints join the top layer after the content. }}
-    <div popover="manual" class="nvp__menu__kbd-hints surface elevation-lg" {{showPopover}}>
+    <div
+      popover="manual"
+      class="nvp__kbd-hints nvp__menu__kbd-hints surface elevation-lg"
+      {{showPopover}}
+    >
       press
       <Key>esc</Key>
       to close
