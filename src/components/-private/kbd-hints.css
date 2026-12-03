@@ -1,6 +1,6 @@
 /**
- * The small "press esc to …" bar under a popup.
- * Each component places it with CSS anchor positioning.
+ * The small "press esc to …" bar next to a popup.
+ * Each component places it.
  */
 .nvp__kbd-hints {
   /* undo the browser styles for [popover] */
@@ -8,7 +8,6 @@
   margin: 0;
   overflow: visible;
 
-  position: fixed;
   width: max-content;
   border: var(--border-width) var(--border-style)
     color-mix(in oklab, var(--surface-background-color) 100%, black 30%);
@@ -42,12 +41,6 @@
 }
 
 @media (pointer: coarse) {
-  .nvp__kbd-hints {
-    display: none;
-  }
-}
-
-@supports not (anchor-name: --nvp-kbd-hints) {
   .nvp__kbd-hints {
     display: none;
   }

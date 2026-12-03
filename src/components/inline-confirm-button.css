@@ -114,22 +114,33 @@
 }
 
 /**
+ * The hints are children of the confirm step, so they share its shadow,
+ * and z-index -1 keeps them behind its buttons.
+ * The ButtonGroup isolates its z-indexes, so the hints stay in the group.
+ */
+.nvp__inline-confirm-button__kbd-hints,
+.nvp__inline-confirm-button__tab {
+  position: absolute;
+  z-index: -1;
+}
+
+/**
  * The "press esc" hint is under the corner of the copy.
  */
 .nvp__inline-confirm-button__kbd-hints {
-  top: anchor(bottom);
+  top: 100%;
   transition: opacity 180ms ease-out;
 
   @starting-style {
     opacity: 0;
   }
 
-  [data-side="end"] + & {
-    inset-inline-end: calc(anchor(end) + 0.25rem);
+  [data-side="end"] > & {
+    inset-inline-end: 0.25rem;
   }
 
-  [data-side="start"] + & {
-    inset-inline-start: calc(anchor(start) + 0.25rem);
+  [data-side="start"] > & {
+    inset-inline-start: 0.25rem;
   }
 }
 
@@ -139,7 +150,7 @@
  * hidden below the top edge of the step while it moves up.
  */
 .nvp__inline-confirm-button__tab {
-  bottom: anchor(top);
+  bottom: 100%;
   border-top: var(--border-width) var(--border-style)
     color-mix(in oklab, var(--surface-background-color) 100%, black 30%);
   border-bottom: none;
@@ -150,12 +161,12 @@
    */
   clip-path: inset(0);
 
-  [data-side="end"] ~ & {
-    inset-inline-start: calc(anchor(start) + 0.25rem);
+  [data-side="end"] > & {
+    inset-inline-start: 0.25rem;
   }
 
-  [data-side="start"] ~ & {
-    inset-inline-end: calc(anchor(end) + 0.25rem);
+  [data-side="start"] > & {
+    inset-inline-end: 0.25rem;
   }
 
   @media (prefers-reduced-motion: no-preference) {

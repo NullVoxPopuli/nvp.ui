@@ -257,7 +257,7 @@ module("InlineConfirmButton", function (hooks) {
     assert.verifySteps([]);
   });
 
-  test("the confirm step is in the top layer, with an Escape hint", async function (assert) {
+  test("the confirm step is in the top layer, with hints behind its buttons", async function (assert) {
     const clear = () => assert.step("confirmed");
 
     await render(
@@ -269,8 +269,19 @@ module("InlineConfirmButton", function (hooks) {
     await click(TRIGGER);
 
     assert.dom(GROUP).matchesSelector(":popover-open");
-    assert.dom(".nvp__inline-confirm-button__kbd-hints").matchesSelector(":popover-open");
-    assert.dom(".nvp__inline-confirm-button__kbd-hints kbd").hasText("esc");
+    assert.dom(`${GROUP} > .nvp__inline-confirm-button__kbd-hints kbd`).hasText("esc");
+
+    /**
+     * The hints are in the step, under its buttons.
+     * The top layer ignores z-index, so separate popovers would paint on top.
+     */
+    assert.dom(`${GROUP} > .nvp__inline-confirm-button__tab`).exists();
+
+    for (const hint of document.querySelectorAll<HTMLElement>(
+      ".nvp__inline-confirm-button__kbd-hints, .nvp__inline-confirm-button__tab",
+    )) {
+      assert.strictEqual(getComputedStyle(hint).zIndex, "-1");
+    }
 
     await triggerKeyEvent(CANCEL, "keydown", "Escape");
 

@@ -349,17 +349,6 @@ export class InlineConfirmButton extends Component<Signature> {
     this.startTimer();
   };
 
-  /**
-   * The hints join the top layer after the confirm step,
-   * because an anchor is usable only when it is earlier in the top layer.
-   */
-  registerHints = modifier((element: HTMLElement) => {
-    if (!supportsAnchors()) return;
-
-    element.style.setProperty("position-anchor", `${this.anchor}-step`);
-    element.showPopover();
-  });
-
   registerTrigger = modifier((element: HTMLButtonElement) => {
     this.trigger = element;
   });
@@ -387,7 +376,6 @@ export class InlineConfirmButton extends Component<Signature> {
     if (supportsAnchors() && this.trigger?.parentElement) {
       this.trigger.parentElement.style.setProperty("anchor-name", this.anchor);
       element.style.setProperty("position-anchor", this.anchor);
-      element.style.setProperty("anchor-name", `${this.anchor}-step`);
       element.showPopover();
     } else {
       element.removeAttribute("popover");
@@ -487,23 +475,20 @@ export class InlineConfirmButton extends Component<Signature> {
             >
               {{this.cancelLabel}}
             </Button>
+            {{! The hints are inside the group, behind its buttons. }}
+            <div
+              class="nvp__kbd-hints nvp__inline-confirm-button__kbd-hints surface"
+              aria-hidden="true"
+            >
+              press
+              <Key>esc</Key>
+              to cancel
+            </div>
+            <div
+              class="nvp__kbd-hints nvp__inline-confirm-button__tab surface"
+              aria-live="polite"
+            >{{this.status}}</div>
           </ButtonGroup>
-          <div
-            class="nvp__kbd-hints nvp__inline-confirm-button__kbd-hints surface elevation-lg"
-            popover="manual"
-            aria-hidden="true"
-            {{this.registerHints}}
-          >
-            press
-            <Key>esc</Key>
-            to cancel
-          </div>
-          <div
-            class="nvp__kbd-hints nvp__inline-confirm-button__tab surface elevation-lg"
-            popover="manual"
-            aria-live="polite"
-            {{this.registerHints}}
-          >{{this.status}}</div>
         {{/let}}
       {{/if}}
     </span>
