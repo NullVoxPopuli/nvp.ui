@@ -156,6 +156,7 @@
  * Each handle is a strip that reaches out of the window and into it,
  * so the pointer finds the edge before it is on the 1px border.
  * The `::after` draws the highlight on the border of the window.
+ * `[data-lit]`, not `:hover`, shows it, so that only one handle is lit.
  */
 .nvp__window__resize {
   --reach: var(--window-resize-reach);
@@ -175,8 +176,7 @@
     pointer-events: none;
   }
 
-  &:hover::after,
-  &[data-resizing]::after {
+  &[data-lit]::after {
     opacity: 1;
   }
 

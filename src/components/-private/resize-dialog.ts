@@ -27,6 +27,42 @@ function clamp(value: number, low: number, high: number) {
 }
 
 /**
+ * The handle that shows its highlight. A page has one mouse, so at most one.
+ *
+ * CSS `:hover` can stay on a handle after a drag with pointer capture,
+ * and Firefox can skip the `pointerleave` after a capture.
+ * So a lit handle watches the pointer on the whole document instead.
+ */
+let litHandle: HTMLElement | undefined;
+
+function light(handle: HTMLElement | undefined) {
+  if (litHandle === handle) return;
+
+  litHandle?.removeAttribute("data-lit");
+  litHandle = handle;
+
+  if (handle) {
+    handle.setAttribute("data-lit", "");
+    document.addEventListener("pointermove", watch, { passive: true });
+    document.addEventListener("pointerout", watch, { passive: true });
+  } else {
+    document.removeEventListener("pointermove", watch);
+    document.removeEventListener("pointerout", watch);
+  }
+}
+
+/**
+ * A `pointerout` with no `relatedTarget` means that the pointer left the page.
+ */
+function watch(event: PointerEvent) {
+  if (!litHandle || litHandle.hasAttribute("data-resizing")) return;
+
+  const away = event.type === "pointerout" ? !event.relatedTarget : event.target !== litHandle;
+
+  if (away) light(undefined);
+}
+
+/**
  * A pointer drag on the element moves one edge or corner
  * of the `<dialog>` that holds the element.
  * The opposite edges stay where they are, and the dialog stays in the viewport.
@@ -74,10 +110,23 @@ export const resizeDialog = modifier<Signature>((handle, [edge]) => {
     handle.setPointerCapture(event.pointerId);
     handle.setAttribute("data-resizing", "");
     dialog.setAttribute("data-resizing", "");
+    light(handle);
+  };
+
+  const hover = (event: PointerEvent) => {
+    if (event.pointerType === "touch" || litHandle?.hasAttribute("data-resizing")) return;
+
+    light(handle);
   };
 
   const move = (event: PointerEvent) => {
-    if (!resize || event.pointerId !== resize.pointerId) return;
+    if (!resize) {
+      hover(event);
+
+      return;
+    }
+
+    if (event.pointerId !== resize.pointerId) return;
 
     const { rect, minWidth, minHeight } = resize;
     const dx = event.clientX - resize.startX;
@@ -109,13 +158,24 @@ export const resizeDialog = modifier<Signature>((handle, [edge]) => {
   const end = (event: PointerEvent) => {
     if (!resize || event.pointerId !== resize.pointerId) return;
 
+    resize = undefined;
+
     if (handle.hasPointerCapture(event.pointerId)) {
       handle.releasePointerCapture(event.pointerId);
     }
 
-    resize = undefined;
     handle.removeAttribute("data-resizing");
     dialog.removeAttribute("data-resizing");
+
+    /**
+     * The pointer can end the drag away from the handle.
+     * A finger has no hover, so nothing stays lit after it lifts.
+     */
+    const under = document.elementFromPoint(event.clientX, event.clientY);
+    const next =
+      event.pointerType !== "touch" && under?.matches(".nvp__window__resize") ? under : undefined;
+
+    light(next instanceof HTMLElement ? next : undefined);
   };
 
   const reset = () => {
@@ -123,6 +183,7 @@ export const resizeDialog = modifier<Signature>((handle, [edge]) => {
     handle.removeAttribute("data-resizing");
     dialog.removeAttribute("data-resizing");
     dialog.removeAttribute("data-resized");
+    if (litHandle === handle) light(undefined);
     dialog.style.width = "";
     dialog.style.height = "";
   };
@@ -131,6 +192,8 @@ export const resizeDialog = modifier<Signature>((handle, [edge]) => {
   handle.addEventListener("pointermove", move);
   handle.addEventListener("pointerup", end);
   handle.addEventListener("pointercancel", end);
+  handle.addEventListener("lostpointercapture", end);
+  handle.addEventListener("pointerover", hover);
   dialog.addEventListener("close", reset);
 
   return () => {
@@ -138,6 +201,8 @@ export const resizeDialog = modifier<Signature>((handle, [edge]) => {
     handle.removeEventListener("pointermove", move);
     handle.removeEventListener("pointerup", end);
     handle.removeEventListener("pointercancel", end);
+    handle.removeEventListener("lostpointercapture", end);
+    handle.removeEventListener("pointerover", hover);
     dialog.removeEventListener("close", reset);
     reset();
   };

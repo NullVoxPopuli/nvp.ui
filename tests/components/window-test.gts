@@ -236,6 +236,52 @@ module("Window", function (hooks) {
     );
   });
 
+  test("only one edge or corner is lit at a time", async function (assert) {
+    await render(
+      <template>
+        <Window @title="Notes">Body</Window>
+      </template>,
+    );
+
+    const pointer = { pointerId: 1, button: 0, isPrimary: true, pointerType: "mouse" };
+    const lit = () =>
+      Array.from(document.body.querySelectorAll(".nvp__window__resize[data-lit]")).map(
+        (handle) => (handle as HTMLElement).dataset["edge"],
+      );
+    const right = body('.nvp__window__resize[data-edge="right"]');
+    const top = body('.nvp__window__resize[data-edge="top"]');
+
+    await triggerEvent(right, "pointerover", pointer);
+    assert.deepEqual(lit(), ["right"], "the pointer near the right edge lights it");
+
+    const box = right.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+
+    await triggerEvent(right, "pointerdown", { ...pointer, clientX: x, clientY: y });
+    await triggerEvent(right, "pointermove", { ...pointer, clientX: x + 30, clientY: y });
+    await triggerEvent(right, "pointerup", { ...pointer, clientX: x + 30, clientY: y });
+    assert.deepEqual(lit(), ["right"], "the right edge moved with the pointer, so it stays lit");
+
+    await triggerEvent(top, "pointerover", pointer);
+    assert.deepEqual(lit(), ["top"], "the top edge takes the highlight");
+
+    const topBox = top.getBoundingClientRect();
+    const tx = topBox.left + topBox.width / 2;
+    const ty = topBox.top + topBox.height / 2;
+
+    await triggerEvent(top, "pointerdown", { ...pointer, clientX: tx, clientY: ty });
+    await triggerEvent(right, "pointerover", pointer);
+    assert.deepEqual(lit(), ["top"], "a resize keeps the highlight on its own edge");
+
+    await triggerEvent(top, "pointerup", { ...pointer, clientX: 1, clientY: 1 });
+    assert.deepEqual(lit(), [], "a resize that ends away from the window lights nothing");
+
+    await triggerEvent(right, "pointerover", pointer);
+    await triggerEvent(document.body, "pointermove", pointer);
+    assert.deepEqual(lit(), [], "the pointer on anything else turns the highlight off");
+  });
+
   test("a drag after a resize starts from where the window is", async function (assert) {
     await render(
       <template>
