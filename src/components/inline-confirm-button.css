@@ -111,9 +111,22 @@
 
   /**
    * The copy is on top, so the other buttons slide out from behind it.
+   *
+   * It looks pressed and its text is dimmer, so it does not look like
+   * a third choice next to the cancel button, which has the same colors.
    */
   > .nvp__inline-confirm-button__echo {
+    --button-hover-mix: 30%;
+    --button-hover-color-mix: var(--button-pressed-color-mix);
+
     z-index: 3;
+    box-shadow: inset 0 1px 3px
+      color-mix(in oklab, var(--button-pressed-color-mix) 35%, transparent);
+    color: color-mix(in oklab, var(--color-text) 60%, transparent);
+
+    &[data-variant="bare"] {
+      background: color-mix(in oklab, var(--color-primary) 30%, transparent);
+    }
   }
 
   /**
@@ -226,6 +239,17 @@
   /**
    * The check mark is decoration. Screen readers read only the label.
    */
+  /**
+   * After a click on the copy, the tab tells the user what to do.
+   */
+  [data-nudged] > & {
+    color: var(--color-text);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: nvp-inline-confirm-button-nudge 300ms ease-in-out;
+    }
+  }
+
   [data-succeeded] > & {
     color: var(--inline-confirm-button-success-color);
     border-color: var(--inline-confirm-button-success-color);
@@ -244,5 +268,15 @@
       translate: 0 100%;
       clip-path: inset(0 0 100% 0);
     }
+  }
+}
+
+@keyframes nvp-inline-confirm-button-nudge {
+  25% {
+    translate: -3px 0;
+  }
+
+  75% {
+    translate: 3px 0;
   }
 }

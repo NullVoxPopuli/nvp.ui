@@ -431,6 +431,39 @@ module("InlineConfirmButton", function (hooks) {
     assert.dom(TRIGGER).isNotFocused();
   });
 
+  test("a click on the copy asks the user to confirm or cancel", async function (assert) {
+    const remove = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <InlineConfirmButton @onConfirm={{remove}}>Delete file</InlineConfirmButton>
+      </template>,
+    );
+
+    await click(TRIGGER);
+
+    assert.notStrictEqual(
+      getComputedStyle(find(ECHO) as Element).boxShadow,
+      "none",
+      "the copy looks pressed",
+    );
+
+    /**
+     * The copy is inert, so a real click on it lands on the group.
+     */
+    const echo = (find(ECHO) as HTMLElement).getBoundingClientRect();
+
+    await triggerEvent(GROUP, "click", {
+      clientX: echo.left + echo.width / 2,
+      clientY: echo.top + echo.height / 2,
+    });
+    await waitUntil(() => find(GROUP)?.hasAttribute("data-nudged"));
+
+    assert.dom(TAB).hasText("please confirm or cancel");
+    assert.dom(GROUP).exists("the click does not cancel");
+    assert.verifySteps([]);
+  });
+
   test("a disabled button does not ask", async function (assert) {
     const remove = () => assert.step("confirmed");
 

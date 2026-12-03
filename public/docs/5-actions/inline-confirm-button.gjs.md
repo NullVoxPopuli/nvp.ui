@@ -201,6 +201,8 @@ pnpm add nvp.ui
 
 - The first click shows the confirm step. It does not run `@onConfirm`.
 - The confirm step starts with a copy of the button, with the same content. The cancel and confirm buttons slide out from behind it.
+- The copy looks pressed, with dimmer text, so it does not look like a third choice.
+  A click on it does not run anything: the tab says "please confirm or cancel" for two seconds.
 - The cancel button is next to the copy, and the confirm button is the farthest from it.
   A click a little to the side of the first click does not run the action.
 - They slide away from the `@align` edge, over the content next to the button. If the nearest clipping ancestor or the viewport has no room on that side, they slide the other way.
@@ -251,6 +253,7 @@ import { ComponentSignature } from "kolay";
 | :-----------------: | :------------------------------------- | :---------------------------------------------- |
 | `[data-confirming]` | `.nvp__inline-confirm-button`          | present while the confirm step shows            |
 |  `[data-pending]`   | `.nvp__inline-confirm-button__confirm` | present while `@onConfirm` runs                 |
+|   `[data-nudged]`   | `.nvp__inline-confirm-button__confirm` | present after a click on the copy               |
 | `[data-succeeded]`  | `.nvp__inline-confirm-button__confirm` | present while the success message shows         |
 |    `[data-side]`    | `.nvp__inline-confirm-button__confirm` | `"start"` or `"end"`: the side it lines up with |
 |    `[aria-busy]`    | `.nvp__inline-confirm-button__confirm` | `"true"` while `@onConfirm` runs                |

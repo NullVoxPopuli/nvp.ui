@@ -124,6 +124,11 @@ const DEFAULT_TIMEOUT = 5000;
  */
 const SUCCESS_DURATION = 1000;
 
+/**
+ * How long "please confirm or cancel" shows after a click on the copy.
+ */
+const NUDGE_DURATION = 2000;
+
 let instances = 0;
 
 const supportsAnchors = () => CSS.supports("anchor-name: --nvp-inline-confirm-button");
@@ -240,6 +245,7 @@ function isPromise(value: unknown): value is Promise<unknown> {
 export class InlineConfirmButton extends Component<Signature> {
   @tracked confirming = false;
   @tracked request: Promise<unknown> | undefined;
+  @tracked nudged = false;
 
   trigger: HTMLButtonElement | undefined;
 
@@ -254,6 +260,7 @@ export class InlineConfirmButton extends Component<Signature> {
    * in the confirm step does not stop it.
    */
   successTimer: ReturnType<typeof setTimeout> | undefined;
+  nudgeTimer: ReturnType<typeof setTimeout> | undefined;
   pointerInside = false;
   returnFocus = false;
 
@@ -277,6 +284,7 @@ export class InlineConfirmButton extends Component<Signature> {
   get status() {
     if (this.isPending) return this.args.pendingLabel ?? "Working…";
     if (this.succeeded) return this.args.successLabel ?? "Done";
+    if (this.nudged) return "please confirm or cancel";
 
     return "confirm:";
   }
@@ -319,6 +327,8 @@ export class InlineConfirmButton extends Component<Signature> {
     this.stopTimer();
     clearTimeout(this.successTimer);
     this.successTimer = undefined;
+    clearTimeout(this.nudgeTimer);
+    this.nudgeTimer = undefined;
   };
 
   /**
@@ -331,6 +341,7 @@ export class InlineConfirmButton extends Component<Signature> {
     this.returnFocus = Boolean(this.group?.contains(document.activeElement));
     this.pointerInside = false;
     this.request = undefined;
+    this.nudged = false;
     this.confirming = false;
   };
 
@@ -384,6 +395,33 @@ export class InlineConfirmButton extends Component<Signature> {
         if (isCurrent()) this.leave();
       },
     );
+  };
+
+  /**
+   * The copy is inert, so a click on it lands on the confirm step.
+   * The user likely tried to click the first-state button again.
+   */
+  handleClick = (event: MouseEvent) => {
+    if (this.locked || !this.group) return;
+    if (event.target !== this.group) return;
+
+    const echo = this.group.querySelector("[data-echo]")?.getBoundingClientRect();
+
+    if (!echo) return;
+    if (event.clientX < echo.left || event.clientX > echo.right) return;
+    if (event.clientY < echo.top || event.clientY > echo.bottom) return;
+
+    /**
+     * A new value each time, so a second click shakes the tab again.
+     */
+    this.nudged = false;
+    clearTimeout(this.nudgeTimer);
+    requestAnimationFrame(() => {
+      if (isDestroying(this) || !this.confirming) return;
+
+      this.nudged = true;
+      this.nudgeTimer = setTimeout(() => (this.nudged = false), NUDGE_DURATION);
+    });
   };
 
   handleKeydown = (event: KeyboardEvent) => {
@@ -460,6 +498,7 @@ export class InlineConfirmButton extends Component<Signature> {
     }
 
     element.addEventListener("keydown", this.handleKeydown);
+    element.addEventListener("click", this.handleClick);
     element.addEventListener("focusin", this.stopTimer);
     element.addEventListener("focusout", this.handleFocusOut);
     element.addEventListener("pointerenter", this.handlePointerEnter);
@@ -469,6 +508,7 @@ export class InlineConfirmButton extends Component<Signature> {
 
     return () => {
       element.removeEventListener("keydown", this.handleKeydown);
+      element.removeEventListener("click", this.handleClick);
       element.removeEventListener("focusin", this.stopTimer);
       element.removeEventListener("focusout", this.handleFocusOut);
       element.removeEventListener("pointerenter", this.handlePointerEnter);
@@ -513,6 +553,7 @@ export class InlineConfirmButton extends Component<Signature> {
             aria-busy={{if this.isPending "true"}}
             data-pending={{this.isPending}}
             data-succeeded={{this.succeeded}}
+            data-nudged={{this.nudged}}
             data-side={{this.align}}
             popover="manual"
             {{this.registerGroup}}
