@@ -82,7 +82,7 @@ module("Glitch", function (hooks) {
   test("it is read once and does not change the layout", async function (assert) {
     await render(
       <template>
-        <p><span data-test-plain>Error</span></p>
+        <p><span data-test-plain style="display: inline-block">Error</span></p>
         <p><Glitch data-test-glitch>Error</Glitch></p>
       </template>,
     );
@@ -132,6 +132,17 @@ module("Glitch", function (hooks) {
 
     assert.dom('[data-test-glitch] [data-at="before"]').hasStyle({ color: "rgb(1, 2, 3)" });
     assert.dom('[data-test-glitch] [data-at="after"]').hasStyle({ color: "rgb(4, 5, 6)" });
+  });
+
+  test("it is inline-block, so the transforms apply", async function (assert) {
+    await render(
+      <template>
+        <Glitch data-test-glitch>Error</Glitch>
+      </template>,
+    );
+
+    assert.dom("[data-test-glitch]").hasStyle({ display: "inline-block" });
+    assert.dom("[data-test-glitch] .nvp__glitch__content").hasStyle({ display: "inline-block" });
   });
 
   test("all motion is behind prefers-reduced-motion: no-preference", async function (assert) {

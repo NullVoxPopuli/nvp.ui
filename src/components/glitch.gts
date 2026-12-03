@@ -5,7 +5,7 @@ import type { TOC } from "@ember/component/template-only";
 
 export interface GlitchSignature {
   /**
-   * An inline `<span>` around the content.
+   * An `inline-block` `<span>` around the content.
    */
   Element: HTMLSpanElement;
   Blocks: {
@@ -26,7 +26,8 @@ const Copy: TOC<{ Args: { at: string }; Blocks: { default: [] } }> = <template>
 </template>;
 
 /**
- * Content that splits into colored, shifted slices, like a bad video signal.
+ * Content that tears into skewed, colored slices, like a broken video signal.
+ * On hover or focus, it glitches without a pause.
  *
  * The copies are `aria-hidden`, `inert`, and absolutely positioned,
  * so screen readers and the layout only see the content.

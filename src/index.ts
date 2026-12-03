@@ -1,4 +1,6 @@
 export { pageSlots } from "./components/-private/page-slots.ts";
+export type { AberrationSignature } from "./components/aberration.gts";
+export { Aberration } from "./components/aberration.gts";
 export { ApplicationShell } from "./components/application-shell.gts";
 export { Avatar, AvatarGroup } from "./components/avatar.gts";
 export { BrowserWindow } from "./components/browser-window.gts";
