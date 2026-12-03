@@ -1,4 +1,3 @@
-import { on } from "@ember/modifier";
 import {
   blur,
   click,
@@ -20,6 +19,7 @@ const CONFIRM = "[data-confirm]";
 const CANCEL = "[data-cancel]";
 const ECHO = "[data-echo]";
 const TAB = ".nvp__inline-confirm-button__tab";
+const HINT = ".nvp__inline-confirm-button__kbd-hints";
 
 function deferred() {
   let resolve!: () => void;
@@ -371,6 +371,25 @@ module("InlineConfirmButton", function (hooks) {
      * The top layer ignores z-index, so separate popovers would paint on top.
      */
     assert.dom(`${GROUP} > .nvp__inline-confirm-button__tab`).exists();
+
+    /**
+     * Synthetic clicks do not count as pointer input for :focus-visible,
+     * so the test sets the focus ring of each case.
+     */
+    const focusCancel = (focusVisible: boolean) => {
+      const cancel = find(CANCEL) as HTMLElement;
+
+      cancel.blur();
+      cancel.focus({ focusVisible } as FocusOptions);
+    };
+
+    focusCancel(false);
+
+    assert.dom(HINT).hasStyle({ display: "none" }, "after a click, there is no focus ring");
+
+    focusCancel(true);
+
+    assert.dom(HINT).doesNotHaveStyle({ display: "none" }, "a keyboard user sees the hint");
 
     for (const hint of document.querySelectorAll<HTMLElement>(
       ".nvp__inline-confirm-button__kbd-hints, .nvp__inline-confirm-button__tab",

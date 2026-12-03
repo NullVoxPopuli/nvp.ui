@@ -8,32 +8,36 @@ Nothing next to the button moves.
 
 ```gjs live preview no-shadow
 import { InlineConfirmButton } from "nvp.ui";
-import { cell } from "ember-resources";
+import { tracked } from "@glimmer/tracking";
 
-const cleared = cell(0);
-const clear = () => cleared.current++;
+const count = tracked(0);
+const increment = () => count.value++;
 
 <template>
-  <InlineConfirmButton @confirmLabel="Clear" @onConfirm={{clear}}>Clear all</InlineConfirmButton>
+  <InlineConfirmButton
+    @confirmVariant="primary"
+    @confirmLabel="Increment"
+    @successLabel="Incremented"
+    @onConfirm={{increment}}
+  >Increment</InlineConfirmButton>
 
-  <p>Cleared {{cleared.current}} times.</p>
+  <p>The count is {{count.value}}.</p>
 </template>
 ```
 
 ## Icon-only button
 
 A button that shows only an icon gets its accessible name from `@label`.
-This is the "remove file" button of a file list.
-The confirm and cancel buttons slide out from the icon over the file name,
-so the other rows do not move.
+Each file is a chip, with its remove button right after its name.
+The cancel and confirm buttons slide out from the icon over the name,
+so the other chips do not move.
 
 `@onConfirm` returns a promise here.
 Both buttons are disabled, and `@pendingLabel` shows, until the promise settles.
-The row then goes away, so there is no success message.
+The chip then goes away, so there is no success message.
 
 ```gjs live preview no-shadow
-import { on } from "@ember/modifier";
-import { InlineConfirmButton } from "nvp.ui";
+import { Button, InlineConfirmButton } from "nvp.ui";
 import { trackedArray } from "@ember/reactive/collections";
 
 const files = trackedArray(["index.gjs", "styles.css", "README.md"]);
@@ -50,7 +54,7 @@ const reset = () => files.splice(0, files.length, "index.gjs", "styles.css", "RE
   <ul class="demo-files">
     {{#each files as |name|}}
       <li>
-        <span>{{name}}</span>
+        {{name}}
         <InlineConfirmButton
           @variant="bare"
           @label="Remove {{name}}"
@@ -63,21 +67,24 @@ const reset = () => files.splice(0, files.length, "index.gjs", "styles.css", "RE
     {{/each}}
   </ul>
 
-  <button type="button" {{on "click" reset}}>Reset the demo</button>
+  <Button @onClick={{reset}}>Reset the demo</Button>
 
   <style>
     .demo-files {
-      display: grid;
-      gap: 0.25rem;
-      max-width: 20rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
       padding: 0;
       list-style: none;
     }
 
     .demo-files li {
-      display: flex;
-      justify-content: space-between;
+      display: inline-flex;
       align-items: center;
+      gap: 0.25rem;
+      padding-inline-start: 0.75rem;
+      border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+      border-radius: 999px;
     }
   </style>
 </template>
@@ -112,7 +119,6 @@ Then the first state comes back.
 For a result that the user must see, show a [Toast](/Docs/8-feedback/toast) too.
 
 ```gjs live preview no-shadow
-import { fn } from "@ember/helper";
 import { InlineConfirmButton, Toast, Toaster } from "nvp.ui";
 import { trackedArray } from "@ember/reactive/collections";
 
@@ -202,6 +208,7 @@ pnpm add nvp.ui
 - The confirm step is in the top layer, so it is on top of everything near it, with an opaque background.
   CSS anchor positioning keeps it on the first-state button. Without anchor positioning, it stays in the page with a high `z-index`.
 - A "press esc to cancel" hint shows under the corner of the copy, as under a [Menu](/Docs/5-actions/menu).
+  It shows only while a button in the confirm step has a keyboard focus ring, so a mouse click does not show it.
   A "confirm:" tab rises from behind the opposite corner. While `@onConfirm` runs, the tab shows `@pendingLabel`.
   The hint and the tab do not show on touch screens.
 - The confirm button runs `@onConfirm`.

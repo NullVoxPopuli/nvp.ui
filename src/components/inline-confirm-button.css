@@ -191,6 +191,15 @@
 }
 
 /**
+ * The hint is for keyboard users. After a click, the cancel button
+ * takes the focus without a focus ring, and the hint stays hidden.
+ */
+.nvp__inline-confirm-button__confirm:not(:has(:focus-visible))
+  > .nvp__inline-confirm-button__kbd-hints {
+  display: none;
+}
+
+/**
  * The "confirm:" tab is above the opposite corner.
  * It rises from behind the confirm step: the clip keeps it
  * hidden below the top edge of the step while it moves up.
