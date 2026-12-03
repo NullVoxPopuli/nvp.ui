@@ -8,6 +8,7 @@ A click or the focus in a window brings it to the front.
 
 The window is open while it renders: you own the list of windows, and you remove a window in `@onClose`.
 For a question that the user must answer before they continue, use a [Dialog](/Docs/9-overlays/dialog).
+To tile windows instead of floating them, put them in a [Window Container](/Docs/3-layout/window-container).
 
 ```gjs live preview no-shadow
 import { Button, Window } from "nvp.ui";

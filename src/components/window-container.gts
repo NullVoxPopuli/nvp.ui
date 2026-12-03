@@ -1,0 +1,367 @@
+import "./variables.css";
+import "./window-container.css";
+
+import Component from "@glimmer/component";
+import { cached, tracked } from "@glimmer/tracking";
+
+import { modifier } from "ember-modifier";
+import { Handle, Panel, Resizable } from "ember-primitives/components/resizable";
+
+import { isSplit, itemsOf, move, shapeOf, splitAt, without } from "./-private/tile-tree.ts";
+import { createSlot, tileOf } from "./-private/window-tiles.ts";
+
+import type { Split, Tile, Zone } from "./-private/tile-tree.ts";
+import type { TileHost } from "./-private/window-tiles.ts";
+import type { TOC } from "@ember/component/template-only";
+
+export interface WindowContainerSignature<T> {
+  /**
+   * The box that the tiles fill. Give it a height.
+   */
+  Element: HTMLDivElement;
+  Args: {
+    /**
+     * One tile for each item, in a tree of splits.
+     * A new item splits the tile that last had the focus.
+     * When an item goes away, the other half of its split takes the space.
+     */
+    windows: readonly T[];
+
+    /**
+     * Accessible name of the handles between the tiles.
+     * Default: `"Resize windows"`.
+     */
+    resizeLabel?: string;
+  };
+  Blocks: {
+    /**
+     * Renders once for each item.
+     * Put a `<Window>` in it: the window fills its tile, and does not float.
+     */
+    default: [item: T];
+  };
+}
+
+/**
+ * In percent of the split, so that a drag on a handle cannot hide a tile.
+ */
+const MIN_SIZE = 10;
+
+/**
+ * The aspect of a container that is not on the page yet.
+ */
+const DEFAULT_SHAPE = { width: 16, height: 9 };
+
+/**
+ * Glint does not narrow a union with a type guard in a template.
+ */
+const splitOf = (tile: Tile<unknown>): Split<unknown> | undefined =>
+  isSplit(tile) ? tile : undefined;
+
+const itemOf = (tile: Tile<unknown>): unknown => (isSplit(tile) ? undefined : tile.item);
+
+/**
+ * What the tiles need from their container.
+ * The container has a type parameter, and the tiles do not need it.
+ */
+interface Tiles {
+  resizeLabel: string;
+  slotFor(item: unknown): HTMLElement;
+  restoreFocus(slot: HTMLElement): void;
+}
+
+/**
+ * The slot of a window stays the same when its tile moves.
+ * Only the tile around it changes.
+ */
+const hostSlot = modifier<{
+  Element: HTMLElement;
+  Args: { Positional: [slot: HTMLElement, container: Tiles] };
+}>((host, [slot, container]) => {
+  host.append(slot);
+  container.restoreFocus(slot);
+
+  return () => {
+    if (slot.parentElement === host) slot.remove();
+  };
+});
+
+const TileView: TOC<{
+  Args: { tile: Tile<unknown>; container: Tiles };
+}> = <template>
+  {{#let (splitOf @tile) as |split|}}
+    {{#if split}}
+      <Resizable class="nvp__window-container__split" @orientation={{split.orientation}}>
+        <Panel class="nvp__window-container__panel" @minSize={{MIN_SIZE}}>
+          <TileView @tile={{split.first}} @container={{@container}} />
+        </Panel>
+        <Handle class="nvp__window-container__handle" aria-label={{@container.resizeLabel}} />
+        <Panel class="nvp__window-container__panel" @minSize={{MIN_SIZE}}>
+          <TileView @tile={{split.second}} @container={{@container}} />
+        </Panel>
+      </Resizable>
+    {{else}}
+      <div
+        class="nvp__window-container__tile"
+        {{hostSlot (@container.slotFor (itemOf @tile)) @container}}
+      ></div>
+    {{/if}}
+  {{/let}}
+</template>;
+
+/**
+ * Tiles the windows in it, as a tiling window manager does.
+ *
+ * Each window fills a tile of a tree of splits.
+ * A drag on a handle between two tiles resizes them.
+ * A drag on the title bar of a window, onto another tile,
+ * moves the window to the side of that tile that is nearest to the pointer.
+ */
+export class WindowContainer<T> extends Component<WindowContainerSignature<T>> implements TileHost {
+  /**
+   * The tree after the last move of a tile.
+   * New and removed windows change the tree from there.
+   */
+  @tracked arranged: Tile<unknown> | null | undefined;
+
+  /**
+   * Not tracked: the tree changes from what the last render showed,
+   * and the window that last had the focus does not change the page.
+   */
+  #shown: {
+    arranged: Tile<unknown> | null | undefined;
+    tree: Tile<unknown> | null;
+    active: unknown;
+  } = { arranged: undefined, tree: null, active: undefined };
+
+  #slots = new Map<unknown, HTMLElement>();
+  #focused = new WeakMap<HTMLElement, HTMLElement>();
+  #element: HTMLElement | undefined;
+  #drop: HTMLElement | undefined;
+
+  get resizeLabel() {
+    return this.args.resizeLabel ?? "Resize windows";
+  }
+
+  /**
+   * The tree has a tile for each window, and only those.
+   * It changes from the tree of the last render, so a new window
+   * does not move the tiles that are already on the page.
+   */
+  @cached
+  get tree(): Tile<unknown> | null {
+    const shown = this.#shown;
+    const arranged = this.arranged;
+    let tree = arranged === shown.arranged ? shown.tree : (arranged ?? null);
+    const windows = new Set<unknown>(this.args.windows);
+
+    for (const item of itemsOf(tree)) {
+      if (windows.has(item)) continue;
+
+      tree = without(tree, item);
+      this.#slots.delete(item);
+    }
+
+    const placed = new Set(itemsOf(tree));
+
+    for (const item of windows) {
+      if (placed.has(item)) continue;
+
+      tree = tree ? this.#split(tree, item) : { item };
+
+      /**
+       * The new window gets the focus, so the next one splits it.
+       */
+      shown.active = item;
+    }
+
+    shown.arranged = arranged;
+    shown.tree = tree;
+
+    return tree;
+  }
+
+  /**
+   * The tile that last had the focus splits along its longer side.
+   */
+  #split(tree: Tile<unknown>, item: unknown) {
+    const items = itemsOf(tree);
+    const target = items.includes(this.#shown.active) ? this.#shown.active : items.at(-1);
+    const slot = this.#slots.get(target);
+    const box = this.#element?.getBoundingClientRect() ?? DEFAULT_SHAPE;
+    const measured = slot?.isConnected ? slot.getBoundingClientRect() : undefined;
+    const shape =
+      measured && measured.width > 0
+        ? measured
+        : (shapeOf(
+            tree,
+            target,
+            box.width || DEFAULT_SHAPE.width,
+            box.height || DEFAULT_SHAPE.height,
+          ) ?? DEFAULT_SHAPE);
+    const zone: Zone = shape.width >= shape.height ? "right" : "bottom";
+
+    return splitAt(tree, target, item, zone);
+  }
+
+  slotFor = (item: unknown) => {
+    let slot = this.#slots.get(item);
+
+    if (!slot) {
+      slot = createSlot(this, item);
+      this.#slots.set(item, slot);
+    }
+
+    return slot;
+  };
+
+  /**
+   * A tile that moves takes its slot out of the page for a moment,
+   * and the focus in it goes to `<body>`. This puts the focus back.
+   */
+  restoreFocus(slot: HTMLElement) {
+    const focused = this.#focused.get(slot);
+    const active = document.activeElement;
+
+    if (!focused || !slot.contains(focused)) return;
+    if (active && active !== document.body) return;
+
+    focused.focus({ preventScroll: true });
+  }
+
+  #itemOf(target: EventTarget | null) {
+    if (!(target instanceof Element)) return;
+
+    const tile = tileOf(target);
+
+    return tile?.host === this ? tile : undefined;
+  }
+
+  attach = modifier((element: HTMLElement) => {
+    this.#element = element;
+
+    const focusIn = (event: FocusEvent) => {
+      const found = this.#itemOf(event.target);
+
+      if (!found || !(event.target instanceof HTMLElement)) return;
+
+      this.#shown.active = found.item;
+      this.#focused.set(found.slot, event.target);
+    };
+
+    const press = (event: PointerEvent) => {
+      const found = this.#itemOf(event.target);
+
+      if (found) this.#shown.active = found.item;
+    };
+
+    element.addEventListener("focusin", focusIn);
+    element.addEventListener("pointerdown", press, { capture: true });
+
+    return () => {
+      element.removeEventListener("focusin", focusIn);
+      element.removeEventListener("pointerdown", press, { capture: true });
+      this.#element = undefined;
+    };
+  });
+
+  attachDrop = modifier((element: HTMLElement) => {
+    this.#drop = element;
+
+    return () => {
+      this.#drop = undefined;
+    };
+  });
+
+  /**
+   * The tile under the pointer, other than the one that moves,
+   * and the side of it that is nearest to the pointer.
+   * The sides count in parts of the width and the height,
+   * so a long tile has four sides of equal reach.
+   */
+  #targetAt(moving: unknown, x: number, y: number) {
+    for (const [item, slot] of this.#slots) {
+      if (item === moving || !slot.isConnected) continue;
+
+      const rect = slot.getBoundingClientRect();
+
+      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) continue;
+
+      const reach: [Zone, number][] = [
+        ["left", (x - rect.left) / rect.width],
+        ["right", (rect.right - x) / rect.width],
+        ["top", (y - rect.top) / rect.height],
+        ["bottom", (rect.bottom - y) / rect.height],
+      ];
+      const [zone] = reach.reduce((nearest, each) => (each[1] < nearest[1] ? each : nearest));
+
+      return { item, zone, rect };
+    }
+  }
+
+  preview(item: unknown, x: number, y: number) {
+    const drop = this.#drop;
+    const element = this.#element;
+    const target = this.#targetAt(item, x, y);
+
+    if (!drop || !element) return;
+
+    if (!target) {
+      drop.hidden = true;
+
+      return;
+    }
+
+    /**
+     * The box of the container can be scaled, as in a test.
+     * The styles of the preview are in its own pixels.
+     */
+    const box = element.getBoundingClientRect();
+    const scale = box.width / element.offsetWidth || 1;
+    const { rect, zone } = target;
+    const half = {
+      left: zone === "right" ? rect.left + rect.width / 2 : rect.left,
+      top: zone === "bottom" ? rect.top + rect.height / 2 : rect.top,
+      width: zone === "left" || zone === "right" ? rect.width / 2 : rect.width,
+      height: zone === "top" || zone === "bottom" ? rect.height / 2 : rect.height,
+    };
+
+    drop.style.left = `${(half.left - box.left) / scale - element.clientLeft}px`;
+    drop.style.top = `${(half.top - box.top) / scale - element.clientTop}px`;
+    drop.style.width = `${half.width / scale}px`;
+    drop.style.height = `${half.height / scale}px`;
+    drop.dataset["zone"] = zone;
+    drop.hidden = false;
+  }
+
+  drop(item: unknown, x: number, y: number) {
+    const target = this.#targetAt(item, x, y);
+
+    this.cancel();
+
+    if (!target) return;
+
+    this.#shown.active = item;
+    this.arranged = move(this.#shown.tree, item, target.item, target.zone);
+  }
+
+  cancel() {
+    if (this.#drop) this.#drop.hidden = true;
+  }
+
+  <template>
+    <div class="nvp__window-container" {{this.attach}} ...attributes>
+      {{#if this.tree}}
+        <TileView @tile={{this.tree}} @container={{this}} />
+      {{/if}}
+
+      <div class="nvp__window-container__drop" hidden {{this.attachDrop}}></div>
+    </div>
+
+    {{#each @windows as |item|}}
+      {{#in-element (this.slotFor item) insertBefore=null}}
+        {{yield item}}
+      {{/in-element}}
+    {{/each}}
+  </template>
+}

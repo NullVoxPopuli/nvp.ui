@@ -1,3 +1,10 @@
 {
-  "order": ["application-shell", "header", "sticky-footer", "polite-sticky", "browser-window"]
+  "order": [
+    "application-shell",
+    "header",
+    "sticky-footer",
+    "polite-sticky",
+    "browser-window",
+    "window-container"
+  ]
 }

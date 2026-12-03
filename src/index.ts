@@ -50,4 +50,6 @@ export { ToggleButton } from "./components/toggle-button.gts";
 export { Toolbar } from "./components/toolbar.gts";
 export type { WindowSignature } from "./components/window.gts";
 export { Window } from "./components/window.gts";
+export type { WindowContainerSignature } from "./components/window-container.gts";
+export { WindowContainer } from "./components/window-container.gts";
 export type { Column, Row } from "@universal-ember/table";

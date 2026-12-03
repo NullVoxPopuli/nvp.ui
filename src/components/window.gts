@@ -6,8 +6,10 @@ import { uniqueId } from "@ember/helper";
 
 import { DismissButton } from "./-private/dismiss-button.gts";
 import { dragDialog } from "./-private/drag-dialog.ts";
+import { dragTile } from "./-private/drag-tile.ts";
 import { resizeDialog } from "./-private/resize-dialog.ts";
 import { windowStack } from "./-private/window-stack.ts";
+import { slotOf } from "./-private/window-tiles.ts";
 
 import type { ResizeEdge } from "./-private/resize-dialog.ts";
 import type { TOC } from "@ember/component/template-only";
@@ -63,6 +65,12 @@ export interface WindowSignature {
 const pageBody = () => document.body;
 
 /**
+ * The marker stays where the window renders.
+ * Inside a `WindowContainer`, it finds the slot of the tile.
+ */
+const marker = () => document.createTextNode("");
+
+/**
  * The corners come last, so that they are above the edges where the two meet.
  */
 const EDGES: ResizeEdge[] = [
@@ -85,42 +93,53 @@ const EDGES: ResizeEdge[] = [
  * A pointer drag on the title bar moves it, inside the viewport.
  * A pointer drag on an edge or a corner resizes it.
  * The window that last got the focus, or a click, is in front.
+ *
+ * Inside a `WindowContainer`, the window fills its tile and does not float.
+ * A drag on the title bar moves it to another tile.
  */
 export const Window: TOC<WindowSignature> = <template>
-  {{#in-element (pageBody) insertBefore=null}}
-    {{#let (uniqueId) as |titleId|}}
-      <dialog
-        class="nvp__window"
-        aria-labelledby={{titleId}}
-        {{windowStack @onClose}}
-        ...attributes
-      >
-        <div class="nvp__window__title-bar" {{dragDialog}}>
-          <h2 id={{titleId}} class="nvp__window__title">{{@title}}</h2>
+  {{#let (marker) as |here|}}
+    {{here}}
+    {{#let (slotOf here) as |slot|}}
+      {{#in-element (if slot slot (pageBody)) insertBefore=null}}
+        {{#let (uniqueId) as |titleId|}}
+          <dialog
+            class="nvp__window"
+            aria-labelledby={{titleId}}
+            data-tiled={{if slot true}}
+            {{windowStack @onClose}}
+            ...attributes
+          >
+            <div class="nvp__window__title-bar" {{dragDialog}} {{dragTile}}>
+              <h2 id={{titleId}} class="nvp__window__title">{{@title}}</h2>
 
-          {{#if @onClose}}
-            <DismissButton
-              class="nvp__window__close"
-              @label={{if @closeLabel @closeLabel "Close"}}
-              @onClick={{@onClose}}
-            />
-          {{/if}}
-        </div>
+              {{#if @onClose}}
+                <DismissButton
+                  class="nvp__window__close"
+                  @label={{if @closeLabel @closeLabel "Close"}}
+                  @onClick={{@onClose}}
+                />
+              {{/if}}
+            </div>
 
-        <div class="nvp__window__body">
-          {{yield}}
-        </div>
+            <div class="nvp__window__body">
+              {{yield}}
+            </div>
 
-        {{#if (has-block "footer")}}
-          <div class="nvp__window__footer">
-            {{yield to="footer"}}
-          </div>
-        {{/if}}
+            {{#if (has-block "footer")}}
+              <div class="nvp__window__footer">
+                {{yield to="footer"}}
+              </div>
+            {{/if}}
 
-        {{#each EDGES as |edge|}}
-          <div class="nvp__window__resize" data-edge={{edge}} {{resizeDialog edge}}></div>
-        {{/each}}
-      </dialog>
+            {{#unless slot}}
+              {{#each EDGES as |edge|}}
+                <div class="nvp__window__resize" data-edge={{edge}} {{resizeDialog edge}}></div>
+              {{/each}}
+            {{/unless}}
+          </dialog>
+        {{/let}}
+      {{/in-element}}
     {{/let}}
-  {{/in-element}}
+  {{/let}}
 </template>;

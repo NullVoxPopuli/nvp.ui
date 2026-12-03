@@ -1,0 +1,107 @@
+/**
+ * The gap between two tiles is the handle that resizes them.
+ */
+.nvp__window-container {
+  --window-container-gap: var(--gap-2);
+  --window-container-handle-color: var(--color-primary);
+  --window-container-drop-color: var(--color-primary);
+
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--window-container-gap);
+
+  > .nvp__window-container__split,
+  > .nvp__window-container__tile {
+    flex: 1 1 auto;
+  }
+}
+
+.nvp__window-container__tile,
+.nvp__window-container__slot {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/**
+ * The panels clip, so the border of a window must be inside its tile.
+ */
+.nvp__window-container__panel {
+  display: flex;
+}
+
+/**
+ * The line in the middle of the gap shows under the pointer,
+ * with the focus, and while a drag resizes the tiles.
+ * Two classes, so that the size of the gap wins over the primitive.
+ */
+.nvp__window-container .nvp__window-container__handle {
+  position: relative;
+  outline: none;
+
+  &[data-orientation="horizontal"] {
+    width: var(--window-container-gap);
+  }
+
+  &[data-orientation="vertical"] {
+    height: var(--window-container-gap);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    border-radius: var(--radius);
+    background: var(--window-container-handle-color);
+    opacity: 0;
+    transition: opacity var(--fade-duration);
+  }
+
+  &[data-orientation="horizontal"]::after {
+    width: 3px;
+  }
+
+  &[data-orientation="vertical"]::after {
+    height: 3px;
+  }
+
+  &:hover::after,
+  &:focus-visible::after,
+  &[data-resizing]::after {
+    opacity: 1;
+  }
+}
+
+/**
+ * Where a moved window goes, while a drag is over a tile.
+ */
+.nvp__window-container__drop {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 2px solid var(--window-container-drop-color);
+  border-radius: calc(var(--radius) * 2);
+  background: color-mix(in srgb, var(--window-container-drop-color) 20%, transparent);
+  pointer-events: none;
+  transition:
+    left 0.1s,
+    top 0.1s,
+    width 0.1s,
+    height 0.1s;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nvp__window-container__drop {
+    transition: none;
+  }
+}
