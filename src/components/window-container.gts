@@ -3,14 +3,26 @@ import "./window-container.css";
 
 import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
+import { assert } from "@ember/debug";
+import { isDestroying } from "@ember/destroyable";
+import { buildWaiter } from "@ember/test-waiters";
 
 import { modifier } from "ember-modifier";
 import { Handle, Panel, Resizable } from "ember-primitives/components/resizable";
 
-import { isSplit, itemsOf, move, shapeOf, splitAt, without } from "./-private/tile-tree.ts";
+import {
+  isSplit,
+  itemsOf,
+  move,
+  restore,
+  save,
+  shapeOf,
+  splitAt,
+  without,
+} from "./-private/tile-tree.ts";
 import { createSlot, tileOf } from "./-private/window-tiles.ts";
 
-import type { Split, Tile, Zone } from "./-private/tile-tree.ts";
+import type { Split, Tile, WindowLayout, Zone } from "./-private/tile-tree.ts";
 import type { TileHost } from "./-private/window-tiles.ts";
 import type { TOC } from "@ember/component/template-only";
 
@@ -32,6 +44,28 @@ export interface WindowContainerSignature<T> {
      * Default: `"Resize windows"`.
      */
     resizeLabel?: string;
+
+    /**
+     * A string for each item that stays the same after a reload,
+     * such as an id. `@layout` and `@onLayoutChange` need it.
+     */
+    key?: (item: T) => string;
+
+    /**
+     * The layout to start with, such as one that `@onLayoutChange` saved.
+     * The container reads it once, when it renders the first time.
+     * Items that are not in it split a tile, as new items do.
+     * Keys in it that have no item leave no tile.
+     */
+    layout?: WindowLayout | null;
+
+    /**
+     * Called after a window opens, closes, or moves,
+     * and after a drag on a handle resizes the tiles.
+     * Save the layout and give it to `@layout` to keep it after a reload.
+     * It is `null` when there are no windows.
+     */
+    onLayoutChange?: (layout: WindowLayout | null) => void;
   };
   Blocks: {
     /**
@@ -41,6 +75,11 @@ export interface WindowContainerSignature<T> {
     default: [item: T];
   };
 }
+
+/**
+ * Tests wait for the layout to go out.
+ */
+const saving = buildWaiter("nvp.ui:window-container-layout");
 
 /**
  * In percent of the split, so that a drag on a handle cannot hide a tile.
@@ -66,6 +105,8 @@ const itemOf = (tile: Tile<unknown>): unknown => (isSplit(tile) ? undefined : ti
  */
 interface Tiles {
   resizeLabel: string;
+  sizeOf(split: Split<unknown>, half: 0 | 1): number | undefined;
+  sizesChanged(split: Split<unknown>, sizes: number[]): void;
   slotFor(item: unknown): HTMLElement;
   restoreFocus(slot: HTMLElement): void;
 }
@@ -91,15 +132,30 @@ const TileView: TOC<{
 }> = <template>
   {{#let (splitOf @tile) as |split|}}
     {{#if split}}
-      <Resizable class="nvp__window-container__split" @orientation={{split.orientation}}>
-        <Panel class="nvp__window-container__panel" @minSize={{MIN_SIZE}}>
-          <TileView @tile={{split.first}} @container={{@container}} />
-        </Panel>
-        <Handle class="nvp__window-container__handle" aria-label={{@container.resizeLabel}} />
-        <Panel class="nvp__window-container__panel" @minSize={{MIN_SIZE}}>
-          <TileView @tile={{split.second}} @container={{@container}} />
-        </Panel>
-      </Resizable>
+      {{! A new id is a new split. It gets new panels, with its own sizes. }}
+      {{#each (array split) key="id" as |current|}}
+        <Resizable
+          class="nvp__window-container__split"
+          @orientation={{current.orientation}}
+          @onLayoutChange={{fn @container.sizesChanged current}}
+        >
+          <Panel
+            class="nvp__window-container__panel"
+            @minSize={{MIN_SIZE}}
+            @size={{@container.sizeOf current 0}}
+          >
+            <TileView @tile={{current.first}} @container={{@container}} />
+          </Panel>
+          <Handle class="nvp__window-container__handle" aria-label={{@container.resizeLabel}} />
+          <Panel
+            class="nvp__window-container__panel"
+            @minSize={{MIN_SIZE}}
+            @size={{@container.sizeOf current 1}}
+          >
+            <TileView @tile={{current.second}} @container={{@container}} />
+          </Panel>
+        </Resizable>
+      {{/each}}
     {{else}}
       <div
         class="nvp__window-container__tile"
@@ -132,7 +188,15 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
     arranged: Tile<unknown> | null | undefined;
     tree: Tile<unknown> | null;
     active: unknown;
-  } = { arranged: undefined, tree: null, active: undefined };
+    restored: boolean;
+  } = { arranged: undefined, tree: null, active: undefined, restored: false };
+
+  /**
+   * The sizes of the halves of each split, by its id, in percent.
+   * The panels keep the sizes on the page. These are for `@onLayoutChange`,
+   * and for a split that renders again, such as after a move.
+   */
+  #sizes = new Map<number, [number, number]>();
 
   #slots = new Map<unknown, HTMLElement>();
   #focused = new WeakMap<HTMLElement, HTMLElement>();
@@ -155,6 +219,11 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
     let tree = arranged === shown.arranged ? shown.tree : (arranged ?? null);
     const windows = new Set<unknown>(this.args.windows);
 
+    if (!shown.restored) {
+      shown.restored = true;
+      tree = this.#restore(windows);
+    }
+
     for (const item of itemsOf(tree)) {
       if (windows.has(item)) continue;
 
@@ -175,11 +244,92 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
       shown.active = item;
     }
 
+    if (tree !== shown.tree) this.#queueSave();
+
     shown.arranged = arranged;
     shown.tree = tree;
 
     return tree;
   }
+
+  #restore(windows: Set<unknown>) {
+    const { key, layout } = this.args;
+
+    if (!layout || !key) return null;
+
+    const byKey = new Map<string, unknown>();
+
+    for (const item of windows) byKey.set(key(item as T), item);
+
+    return restore(
+      layout,
+      (saved) => byKey.get(saved),
+      (split, sizes) => this.#sizes.set(split.id, sizes),
+    );
+  }
+
+  #saveQueued = false;
+
+  /**
+   * Many changes in one task, such as each panel of a new split,
+   * send the layout out once, after the render.
+   */
+  #queueSave() {
+    if (this.#saveQueued) return;
+
+    this.#saveQueued = true;
+
+    const token = saving.beginAsync();
+
+    queueMicrotask(() => {
+      this.#saveQueued = false;
+
+      try {
+        this.#save();
+      } finally {
+        saving.endAsync(token);
+      }
+    });
+  }
+
+  #save() {
+    const { key, onLayoutChange } = this.args;
+
+    if (!onLayoutChange || isDestroying(this)) return;
+
+    assert("<WindowContainer> needs @key to save the layout", key);
+
+    const tree = this.#shown.tree;
+    const live = new Set<number>();
+    const layout = tree
+      ? save(
+          tree,
+          (item) => key(item as T),
+          (split) => {
+            live.add(split.id);
+
+            return this.#sizes.get(split.id) ?? [50, 50];
+          },
+        )
+      : null;
+
+    for (const id of this.#sizes.keys()) {
+      if (!live.has(id)) this.#sizes.delete(id);
+    }
+
+    onLayoutChange(layout);
+  }
+
+  sizeOf = (split: Split<unknown>, half: 0 | 1) => this.#sizes.get(split.id)?.[half];
+
+  sizesChanged = (split: Split<unknown>, sizes: number[]) => {
+    const [first, second] = sizes;
+
+    if (first === undefined || second === undefined) return;
+
+    this.#sizes.set(split.id, [first, second]);
+    this.#queueSave();
+  };
 
   /**
    * The tile that last had the focus splits along its longer side.

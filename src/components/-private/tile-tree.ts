@@ -17,12 +17,21 @@ export interface Leaf<T> {
  * A tile that leaves gives its space to the other half.
  */
 export interface Split<T> {
+  /**
+   * Stays the same when a change deeper in the tree copies the split,
+   * so that the sizes of its two halves stay with it.
+   */
+  id: number;
   orientation: Orientation;
   first: Tile<T>;
   second: Tile<T>;
 }
 
 export type Tile<T> = Leaf<T> | Split<T>;
+
+let lastId = 0;
+
+const nextId = () => ++lastId;
 
 export function isSplit<T>(tile: Tile<T>): tile is Split<T> {
   return "orientation" in tile;
@@ -55,7 +64,7 @@ export function without<T>(tile: Tile<T> | null, item: T): Tile<T> | null {
   if (!second) return first;
   if (first === tile.first && second === tile.second) return tile;
 
-  return { orientation: tile.orientation, first, second };
+  return { ...tile, first, second };
 }
 
 /**
@@ -68,9 +77,11 @@ export function splitAt<T>(tile: Tile<T>, target: T, item: T, zone: Zone): Tile<
     const orientation = zone === "left" || zone === "right" ? "horizontal" : "vertical";
     const added = { item };
 
+    const id = nextId();
+
     return zone === "left" || zone === "top"
-      ? { orientation, first: added, second: tile }
-      : { orientation, first: tile, second: added };
+      ? { id, orientation, first: added, second: tile }
+      : { id, orientation, first: tile, second: added };
   }
 
   const first = splitAt(tile.first, target, item, zone);
@@ -78,7 +89,7 @@ export function splitAt<T>(tile: Tile<T>, target: T, item: T, zone: Zone): Tile<
 
   if (first === tile.first && second === tile.second) return tile;
 
-  return { orientation: tile.orientation, first, second };
+  return { ...tile, first, second };
 }
 
 /**
@@ -114,4 +125,79 @@ export function shapeOf<T>(
     shapeOf(tile.first, item, half.width, half.height) ??
     shapeOf(tile.second, item, half.width, half.height)
   );
+}
+
+/**
+ * The tiles and their sizes, as JSON.
+ * A window is the string that `@key` gives for its item.
+ * A split has its orientation, and the sizes of its two halves in percent.
+ */
+export type WindowLayout =
+  | string
+  | {
+      orientation: Orientation;
+      sizes: [number, number];
+      first: WindowLayout;
+      second: WindowLayout;
+    };
+
+export function save<T>(
+  tile: Tile<T>,
+  keyOf: (item: T) => string,
+  sizesOf: (split: Split<T>) => [number, number],
+): WindowLayout {
+  if (!isSplit(tile)) return keyOf(tile.item);
+
+  return {
+    orientation: tile.orientation,
+    sizes: sizesOf(tile),
+    first: save(tile.first, keyOf, sizesOf),
+    second: save(tile.second, keyOf, sizesOf),
+  };
+}
+
+function isSize(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
+}
+
+/**
+ * A saved layout can come from storage that an older version wrote,
+ * so anything that is not a layout is no tile.
+ * A key with no item is no tile, and the other half of its split takes its place.
+ */
+export function restore<T>(
+  saved: unknown,
+  itemFor: (key: string) => T | undefined,
+  setSizes: (split: Split<T>, sizes: [number, number]) => void,
+): Tile<T> | null {
+  if (typeof saved === "string") {
+    const item = itemFor(saved);
+
+    return item === undefined ? null : { item };
+  }
+
+  if (typeof saved !== "object" || saved === null) return null;
+
+  const { orientation, sizes, first, second } = saved as Record<string, unknown>;
+
+  if (orientation !== "horizontal" && orientation !== "vertical") return null;
+
+  const restoredFirst = restore(first, itemFor, setSizes);
+  const restoredSecond = restore(second, itemFor, setSizes);
+
+  if (!restoredFirst) return restoredSecond;
+  if (!restoredSecond) return restoredFirst;
+
+  const split: Split<T> = {
+    id: nextId(),
+    orientation,
+    first: restoredFirst,
+    second: restoredSecond,
+  };
+
+  if (Array.isArray(sizes) && sizes.length === 2 && isSize(sizes[0]) && isSize(sizes[1])) {
+    setSizes(split, [sizes[0], sizes[1]]);
+  }
+
+  return split;
 }

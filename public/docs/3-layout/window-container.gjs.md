@@ -10,34 +10,120 @@ Each [Window](/Docs/9-overlays/window) fills a tile, and the tiles fill the cont
 
 You own the list of windows. The container renders its block once for each item, and you remove an item in `@onClose`.
 
+This demo keeps its windows, their text, and the layout after a reload.
+"Full screen" gives the tiles the whole screen.
+
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
 import { Window } from "nvp.ui/window";
 import { WindowContainer } from "nvp.ui/window-container";
 import { trackedArray } from "@ember/reactive/collections";
+import { tracked } from "@glimmer/tracking";
 
+const STORAGE_KEY = "nvp.ui/window-container-demo";
 const NAMES = ["Editor", "Terminal", "Logs", "Notes", "Preview", "Tests"];
-let count = 0;
 
-const next = () => ({ title: NAMES[count++ % NAMES.length] });
-const windows = trackedArray([next(), next()]);
+function load() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") ?? {};
+  } catch {
+    return {};
+  }
+}
+
+const saved = load();
+let count = saved.count ?? 0;
+let layout = saved.layout ?? null;
+
+const next = () => ({ id: String(count), title: NAMES[count++ % NAMES.length], text: "" });
+const windows = trackedArray(saved.windows ?? [next(), next()]);
+
+function store() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ count, layout, windows: Array.from(windows) }),
+    );
+  } catch {
+    /* Private windows can block storage. The demo still works. */
+  }
+}
+
+const keyOf = (item) => item.id;
+const saveLayout = (changed) => {
+  layout = changed;
+  store();
+};
+const saveText = (item, event) => {
+  item.text = event.target.value;
+  store();
+};
 
 const open = () => windows.push(next());
 const close = (item) => windows.splice(windows.indexOf(item), 1);
+const reset = () => windows.splice(0, windows.length, next(), next());
+
+const isFullScreen = tracked(false);
+const syncFullScreen = (event) =>
+  (isFullScreen.value = document.fullscreenElement === event.currentTarget);
+const toggleFullScreen = (event) => {
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else {
+    event.currentTarget.closest(".tiles-demo").requestFullscreen();
+  }
+};
 
 <template>
-  <Button @onClick={{open}}>New window</Button>
+  <div class="tiles-demo" {{on "fullscreenchange" syncFullScreen}}>
+    <div class="tiles-demo__bar">
+      <Button @onClick={{open}}>New window</Button>
+      <Button @onClick={{reset}}>Reset</Button>
+      <Button @onClick={{toggleFullScreen}}>
+        {{if isFullScreen.value "Exit full screen" "Full screen"}}
+      </Button>
+    </div>
 
-  <WindowContainer @windows={{windows}} class="tiles-demo" as |item|>
-    <Window @title={{item.title}} @onClose={{fn close item}}>
-      <textarea aria-label="Text of {{item.title}}"></textarea>
-    </Window>
-  </WindowContainer>
+    <WindowContainer
+      @windows={{windows}}
+      @key={{keyOf}}
+      @layout={{layout}}
+      @onLayoutChange={{saveLayout}}
+      class="tiles-demo__tiles"
+      as |item|
+    >
+      <Window @title={{item.title}} @onClose={{fn close item}}>
+        <textarea
+          aria-label="Text of {{item.title}}"
+          value={{item.text}}
+          {{on "input" (fn saveText item)}}
+        ></textarea>
+      </Window>
+    </WindowContainer>
+  </div>
 
   <style>
     .tiles-demo {
-      height: 24rem;
-      margin-top: var(--gap-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-2);
+      height: 28rem;
+    }
+
+    .tiles-demo:fullscreen {
+      box-sizing: border-box;
+      height: 100%;
+      padding: var(--padding-2);
+      background: var(--color-page-background);
+    }
+
+    .tiles-demo__bar {
+      display: flex;
+      gap: var(--gap-2);
+    }
+
+    .tiles-demo__tiles {
+      flex: 1 1 auto;
       border: var(--border-width) var(--border-style) var(--border-color);
       border-radius: var(--radius);
     }
@@ -52,6 +138,19 @@ const close = (item) => windows.splice(windows.indexOf(item), 1);
   </style>
 </template>
 ```
+
+## Keep the layout after a reload
+
+`@onLayoutChange` gets the layout as JSON after each change: a window opens, closes, or moves, or a drag on a gap resizes the tiles.
+Save it, and give it back to `@layout` after a reload.
+`@key` gives each item a string that stays the same after a reload, such as an id.
+
+- The container reads `@layout` once, when it renders the first time.
+- An item that is not in the layout splits a tile, as a new window does.
+- A key in the layout with no item leaves no tile. The other half of its split takes the space.
+- A layout that the container cannot read, such as one from an older version, is ignored.
+
+You keep the list of windows yourself, as the demo does.
 
 ## Installation
 
