@@ -11,7 +11,7 @@ The element type is detected automatically from the tag name (`<header>` vs `<fo
 
 Scroll down inside the box — the header slides away. Scroll back up — it reappears.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { politeSticky } from "nvp.ui/polite-sticky";
 
 <template>
@@ -65,7 +65,7 @@ import { politeSticky } from "nvp.ui/polite-sticky";
 
 ### With the Header component
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Header } from "nvp.ui/header";
 import { politeSticky } from "nvp.ui/polite-sticky";
 
@@ -116,7 +116,7 @@ import { politeSticky } from "nvp.ui/polite-sticky";
 
 Scroll up inside the box — the footer slides away. Scroll back down — it reappears.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { politeSticky } from "nvp.ui/polite-sticky";
 
 <template>

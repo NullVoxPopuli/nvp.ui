@@ -6,7 +6,7 @@ A timeline component built on CSS grid + subgrid. Supports vertical activity fee
 
 Use `@indicator` for a compact syntax with the default block for content.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
 
 <template>
@@ -58,7 +58,7 @@ import { Timeline } from "nvp.ui/timeline";
 
 For more control, use `<:indicator>` and `<:summary>` named blocks instead.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
 
 <template>
@@ -85,7 +85,7 @@ import { Timeline } from "nvp.ui/timeline";
 
 Omit `@indicator` and the `<:indicator>` block for a simple dot style.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
 
 <template>
@@ -102,7 +102,7 @@ import { Timeline } from "nvp.ui/timeline";
 
 Use the `<:content>` named block for expanded detail (comments, cards). It aligns to the summary column via CSS subgrid.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
 
 <template>
@@ -165,7 +165,7 @@ import { Timeline } from "nvp.ui/timeline";
 
 Use `@horizontal={{true}}` for a stepper or progress tracker layout.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
 
 <template>
@@ -214,7 +214,7 @@ They're independent. You can combine any status color with any icon, or omit the
 
 ### Timeline
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -228,7 +228,7 @@ import { ComponentSignature } from "kolay";
 
 ### Item (yielded)
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

@@ -9,7 +9,7 @@ Wrap one or more lists in [Navigation](/Docs/4-navigation/navigation) (or your
 own `<nav>`) to form a navigation landmark -- this very docs site's sidebar is
 `<Navigation>` + one `<NavigationList>` per group.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { NavigationList } from "nvp.ui";
 import { tracked } from "@glimmer/tracking";
 
@@ -56,7 +56,7 @@ accessible way to convey "you are here" _and_ the styling hook. Links with an
 `active` class are highlighted too, for link components that set one
 (ember's `<LinkTo>`, ...).
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { NavigationList } from "nvp.ui";
 
 <template>
@@ -113,7 +113,7 @@ the component _is_ the list.
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

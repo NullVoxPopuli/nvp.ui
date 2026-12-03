@@ -2,7 +2,7 @@
 
 tabs do x y z
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Tabs } from "nvp.ui/tabs";
 
 <template>

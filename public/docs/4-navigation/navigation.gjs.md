@@ -6,7 +6,7 @@ independent of what renders it. Its content is typically one or more
 sidebar (and its mobile tray) is a `<Navigation>` built from kolay's docs
 manifest, with kolay providing only data.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Navigation, NavigationList } from "nvp.ui";
 
 <template>
@@ -82,7 +82,7 @@ pnpm add nvp.ui
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

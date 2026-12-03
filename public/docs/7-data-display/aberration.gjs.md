@@ -59,7 +59,7 @@ import { Aberration } from "nvp.ui/aberration";
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

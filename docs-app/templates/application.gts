@@ -5,6 +5,7 @@ import { service } from "@ember/service";
 
 import { pascalCase, sentenceCase } from "change-case";
 import { pageTitle } from "ember-page-title";
+import { castToBoolean, qp, withQP } from "ember-primitives/qp";
 import Route from "ember-route-template";
 import { docsManager, isIndex, isPageTree } from "kolay";
 
@@ -78,12 +79,17 @@ export default Route(
   <template>
     {{pageTitle "nvp.ui"}}
 
-    <div class="app-root">
+    <div class="app-root" data-show-code={{castToBoolean (qp "code")}}>
       <ApplicationShell>
         <:headerLeft>
           <a class="docs-brand" href="/">nvp.ui</a>
         </:headerLeft>
         <:headerRight>
+          {{#if (castToBoolean (qp "code"))}}
+            <a class="nvp__button docs-show-code" href={{withQP "code" "0"}}>Hide code</a>
+          {{else}}
+            <a class="nvp__button docs-show-code" href={{withQP "code" "1"}}>Show code</a>
+          {{/if}}
           <ExternalLink href="https://github.com/NullVoxPopuli/nvp.ui">GitHub</ExternalLink>
           <ThemeToggle />
         </:headerRight>

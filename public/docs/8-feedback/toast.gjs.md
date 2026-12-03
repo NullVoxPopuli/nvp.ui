@@ -103,7 +103,7 @@ pnpm add nvp.ui
 
 ### Toaster
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -117,7 +117,7 @@ import { ComponentSignature } from "kolay";
 
 ### Toast
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -125,7 +125,7 @@ import { ComponentSignature } from "kolay";
 </template>
 ```
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { APIDocs } from "kolay";
 
 <template>

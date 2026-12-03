@@ -59,7 +59,7 @@ import { Glitch } from "nvp.ui/glitch";
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

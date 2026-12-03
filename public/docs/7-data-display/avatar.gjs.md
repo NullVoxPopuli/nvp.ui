@@ -67,7 +67,7 @@ pnpm add nvp.ui
 
 ### Avatar
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -81,7 +81,7 @@ import { ComponentSignature } from "kolay";
 
 ### AvatarGroup
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

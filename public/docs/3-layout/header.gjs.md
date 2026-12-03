@@ -11,7 +11,7 @@ Drag the frame's resize handle (bottom-right corner): make it narrow or taller
 than it is wide, and the header moves to the bottom. Widen it back out and the
 header returns to the top.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Header } from "nvp.ui";
 
 <template>
@@ -95,7 +95,7 @@ above shows the minimal standalone setup.
 
 `@position="top"` always sticks to the top, no matter the container:
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Header } from "nvp.ui";
 
 <template>
@@ -145,7 +145,7 @@ import { Header } from "nvp.ui";
 Use `@position="bottom"` to always stick the header to the bottom. Scroll this
 container to see it stay anchored:
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Header } from "nvp.ui";
 
 <template>
@@ -198,7 +198,7 @@ pnpm add nvp.ui
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

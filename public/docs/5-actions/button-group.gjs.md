@@ -196,7 +196,7 @@ export default class ApplicationRoute extends Route {
 
 ### ButtonGroup
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -210,7 +210,7 @@ import { ComponentSignature } from "kolay";
 
 ### Toolbar
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

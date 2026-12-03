@@ -227,7 +227,7 @@ pnpm add nvp.ui
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -243,7 +243,7 @@ import { ComponentSignature } from "kolay";
 
 The items in the `<:menu>` block.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { APIDocs } from "kolay";
 
 <template>
@@ -253,7 +253,7 @@ import { APIDocs } from "kolay";
 
 ### Choice
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -267,7 +267,7 @@ import { ComponentSignature } from "kolay";
 
 ### MenuButtonAction
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { APIDocs } from "kolay";
 
 <template>

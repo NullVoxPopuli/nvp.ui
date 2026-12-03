@@ -163,7 +163,7 @@ At phone width, the dialog uses the full width of the screen.
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -173,7 +173,7 @@ import { ComponentSignature } from "kolay";
 
 ### The yielded `Dialog`
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
