@@ -75,6 +75,30 @@
   }
 
   /**
+   * On the "end" side the step grows toward the start,
+   * so its content stays against the end, where the copy is.
+   */
+  &[data-side="end"] {
+    justify-content: flex-end;
+  }
+
+  /**
+   * While the step grows, its content keeps its width and is clipped
+   * at the sides, and the focus ring waits until the buttons are in place.
+   */
+  &[data-sliding] {
+    overflow-x: clip;
+
+    > * {
+      flex-shrink: 0;
+    }
+
+    > :focus-visible {
+      box-shadow: none;
+    }
+  }
+
+  /**
    * The copy is on top, so the other buttons slide out from behind it.
    */
   > .nvp__inline-confirm-button__echo {
@@ -138,10 +162,16 @@
  */
 .nvp__inline-confirm-button__kbd-hints {
   top: 100%;
-  transition: opacity 180ms ease-out;
 
-  @starting-style {
-    opacity: 0;
+  /**
+   * The hints show after the step is at its full width.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 150ms ease-out 200ms;
+
+    @starting-style {
+      opacity: 0;
+    }
   }
 
   [data-side="end"] > & {
@@ -179,8 +209,8 @@
 
   @media (prefers-reduced-motion: no-preference) {
     transition:
-      translate 180ms cubic-bezier(0.2, 0, 0, 1) 120ms,
-      clip-path 180ms cubic-bezier(0.2, 0, 0, 1) 120ms;
+      translate 180ms cubic-bezier(0.2, 0, 0, 1) 200ms,
+      clip-path 180ms cubic-bezier(0.2, 0, 0, 1) 200ms;
 
     @starting-style {
       translate: 0 100%;

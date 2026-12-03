@@ -18,6 +18,13 @@
   /* Behaviors */
   transition: all 0.2s;
 
+  /**
+   * The focus styles make the outline transparent. Without this,
+   * the transition above fades the outline from the text color on focus,
+   * which shows a dark border for a moment.
+   */
+  outline-color: transparent;
+
   /* Layout */
   position: relative;
   display: inline-grid;

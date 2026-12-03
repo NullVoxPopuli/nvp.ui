@@ -158,66 +158,53 @@ function sideThatFits(anchor: HTMLElement, width: number, preferred: Side): Side
 }
 
 /**
- * Room for the drop shadow and the hints around the confirm step,
- * which a clip would otherwise cut off.
- */
-const SHADOW_ROOM = "2rem";
-
-/**
- * The confirm step starts as only the copy of the first-state button.
- * The confirm and cancel buttons slide out from behind that copy,
- * while the clip opens at the same speed, so they seem to come out of the button.
+ * The confirm step starts as wide as the copy of the first-state button,
+ * and grows to its full width, so its background, corners and shadow
+ * grow with it. The confirm and cancel buttons slide out from under the
+ * copy at the same speed.
+ *
+ * `data-sliding` clips the step sideways, keeps its content on the side
+ * of the copy, and hides the focus ring until the buttons are in place.
  */
 function slideOut(element: HTMLElement, echo: HTMLElement) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const rtl = getComputedStyle(element).direction === "rtl";
   const onRight = (element.dataset["side"] === "end") !== rtl;
-  const hidden = Math.max(
-    0,
-    element.getBoundingClientRect().width - echo.getBoundingClientRect().width,
-  );
+  const full = element.getBoundingClientRect().width;
+  const echoBox = echo.getBoundingClientRect();
+  const hidden = Math.max(0, full - echoBox.width);
   const timing = { duration: SLIDE_DURATION, easing: "cubic-bezier(0.2, 0, 0, 1)" };
-
-  /**
-   * The sides stay clipped at the edges, so that no button shows past them
-   * while it slides. The clip ends when the animation ends.
-   */
-  const room = SHADOW_ROOM;
-  const from = onRight
-    ? `inset(-${room} 0 -${room} ${hidden}px)`
-    : `inset(-${room} ${hidden}px -${room} 0)`;
-  const to = `inset(-${room} 0 -${room} 0)`;
-
-  /**
-   * The shadow fades in, so the clip does not cut it with a hard edge.
-   */
-  const shadow = getComputedStyle(element).filter;
-
-  element.animate(
-    [
-      { clipPath: from, filter: "drop-shadow(0px 0px 0px rgba(0, 0, 0, 0))" },
-      { clipPath: to, filter: shadow },
-    ],
-    timing,
-  );
 
   /**
    * Each button is clipped at the inner edge of the copy, so it shows
    * only after it comes out from under the copy. The copy can be see-through,
    * for example a bare icon button, so being behind it is not enough.
-   * The clip moves with the button at the same speed.
+   * The measures come before the width changes.
    */
-  const echoBox = echo.getBoundingClientRect();
+  const options = Array.from(
+    element.querySelectorAll<HTMLElement>("[data-confirm], [data-cancel]"),
+    (option) => {
+      const box = option.getBoundingClientRect();
 
-  for (const option of element.querySelectorAll<HTMLElement>("[data-confirm], [data-cancel]")) {
-    const box = option.getBoundingClientRect();
-    const under = onRight ? box.right - echoBox.left : echoBox.right - box.left;
-    const clip = (px: number) =>
-      onRight
-        ? `inset(-${room} ${px}px -${room} -${room})`
-        : `inset(-${room} -${room} -${room} ${px}px)`;
+      return { option, under: onRight ? box.right - echoBox.left : echoBox.right - box.left };
+    },
+  );
 
+  element.dataset["sliding"] = "";
+
+  const grow = element.animate(
+    [
+      { width: `${echoBox.width}px`, filter: "drop-shadow(0px 0px 0px rgba(0, 0, 0, 0))" },
+      { width: `${full}px`, filter: getComputedStyle(element).filter },
+    ],
+    timing,
+  );
+
+  const clip = (px: number) =>
+    onRight ? `inset(-1rem ${px}px -1rem -1rem)` : `inset(-1rem -1rem -1rem ${px}px)`;
+
+  for (const { option, under } of options) {
     option.animate(
       [
         { translate: `${onRight ? hidden : -hidden}px 0`, clipPath: clip(under + hidden) },
@@ -226,6 +213,10 @@ function slideOut(element: HTMLElement, echo: HTMLElement) {
       timing,
     );
   }
+
+  const done = () => delete element.dataset["sliding"];
+
+  void grow.finished.then(done, done);
 }
 
 function isPromise(value: unknown): value is Promise<unknown> {
