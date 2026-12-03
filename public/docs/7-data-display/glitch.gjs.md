@@ -1,6 +1,7 @@
 # Glitch
 
 `<Glitch>` tears some content into skewed, colored slices, like a broken video signal.
+The effect is only CSS. It runs no JavaScript.
 The content is calm for about a second, then it tears. On hover or focus, it glitches without a pause.
 For a quieter effect, use [Aberration](/Docs/7-data-display/aberration).
 

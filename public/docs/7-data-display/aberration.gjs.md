@@ -1,6 +1,7 @@
 # Aberration
 
 `<Aberration>` gives some content colored fringes, like the color edges of a cheap camera lens.
+The effect is only CSS. It runs no JavaScript.
 Every few seconds, the fringes flicker for a moment. For a stronger effect, use [Glitch](/Docs/7-data-display/glitch).
 
 ```gjs live preview no-shadow
