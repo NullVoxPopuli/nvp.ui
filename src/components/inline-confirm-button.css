@@ -8,6 +8,11 @@
 .nvp__inline-confirm-button {
   --inline-confirm-button-background: var(--color-page-background);
   --inline-confirm-button-padding-x: var(--padding-2);
+  --inline-confirm-button-hint-border-color: color-mix(
+    in oklab,
+    var(--color-text) 25%,
+    transparent
+  );
 
   position: relative;
   display: inline-grid;
@@ -31,7 +36,7 @@
   white-space: nowrap;
   background: var(--inline-confirm-button-background);
   color: inherit;
-  filter: var(--shadow-lg);
+  filter: var(--shadow-xl2);
 
   &[data-side="end"] {
     inset-inline-end: 0;
@@ -118,10 +123,14 @@
  * and z-index -1 keeps them behind its buttons.
  * The ButtonGroup isolates its z-indexes, so the hints stay in the group.
  */
-.nvp__inline-confirm-button__kbd-hints,
-.nvp__inline-confirm-button__tab {
+/**
+ * Two class names, so these win over the single class of .nvp__kbd-hints.
+ */
+.nvp__kbd-hints:is(.nvp__inline-confirm-button__kbd-hints, .nvp__inline-confirm-button__tab) {
   position: absolute;
   z-index: -1;
+  background: var(--inline-confirm-button-background);
+  border-color: var(--inline-confirm-button-hint-border-color);
 }
 
 /**
@@ -151,8 +160,7 @@
  */
 .nvp__inline-confirm-button__tab {
   bottom: 100%;
-  border-top: var(--border-width) var(--border-style)
-    color-mix(in oklab, var(--surface-background-color) 100%, black 30%);
+  border-top: var(--border-width) var(--border-style) var(--inline-confirm-button-hint-border-color);
   border-bottom: none;
   border-radius: var(--radius) var(--radius) 0 0;
 

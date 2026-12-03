@@ -161,7 +161,7 @@ function sideThatFits(anchor: HTMLElement, width: number, preferred: Side): Side
  * Room for the drop shadow around the confirm step,
  * which a clip would otherwise cut off.
  */
-const SHADOW_ROOM = "1rem";
+const SHADOW_ROOM = "2rem";
 
 /**
  * The confirm step starts as only the copy of the first-state button.
@@ -294,6 +294,19 @@ export class InlineConfirmButton extends Component<Signature> {
     this.leave();
   };
 
+  /**
+   * A press outside the confirm step cancels it, like a click outside a menu.
+   * The press goes on to its target, and the focus goes there too,
+   * not back to the first-state button.
+   */
+  handlePointerDownOutside = (event: PointerEvent) => {
+    if (this.isPending) return;
+    if (this.group?.contains(event.target as Node | null)) return;
+
+    this.leave();
+    this.returnFocus = false;
+  };
+
   confirm = () => {
     if (this.isPending) return;
 
@@ -397,6 +410,7 @@ export class InlineConfirmButton extends Component<Signature> {
     element.addEventListener("focusout", this.handleFocusOut);
     element.addEventListener("pointerenter", this.handlePointerEnter);
     element.addEventListener("pointerleave", this.handlePointerLeave);
+    document.addEventListener("pointerdown", this.handlePointerDownOutside, true);
     element.querySelector<HTMLElement>("[data-cancel]")?.focus();
 
     return () => {
@@ -405,6 +419,7 @@ export class InlineConfirmButton extends Component<Signature> {
       element.removeEventListener("focusout", this.handleFocusOut);
       element.removeEventListener("pointerenter", this.handlePointerEnter);
       element.removeEventListener("pointerleave", this.handlePointerLeave);
+      document.removeEventListener("pointerdown", this.handlePointerDownOutside, true);
       this.group = undefined;
 
       if (this.returnFocus && this.trigger?.isConnected) {
@@ -476,16 +491,13 @@ export class InlineConfirmButton extends Component<Signature> {
               {{this.cancelLabel}}
             </Button>
             {{! The hints are inside the group, behind its buttons. }}
-            <div
-              class="nvp__kbd-hints nvp__inline-confirm-button__kbd-hints surface"
-              aria-hidden="true"
-            >
+            <div class="nvp__kbd-hints nvp__inline-confirm-button__kbd-hints" aria-hidden="true">
               press
               <Key>esc</Key>
               to cancel
             </div>
             <div
-              class="nvp__kbd-hints nvp__inline-confirm-button__tab surface"
+              class="nvp__kbd-hints nvp__inline-confirm-button__tab"
               aria-live="polite"
             >{{this.status}}</div>
           </ButtonGroup>

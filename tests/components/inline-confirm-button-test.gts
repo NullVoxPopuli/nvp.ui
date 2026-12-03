@@ -1,4 +1,13 @@
-import { blur, click, find, render, settled, triggerKeyEvent } from "@ember/test-helpers";
+import { on } from "@ember/modifier";
+import {
+  blur,
+  click,
+  find,
+  render,
+  settled,
+  triggerEvent,
+  triggerKeyEvent,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
@@ -288,6 +297,33 @@ module("InlineConfirmButton", function (hooks) {
     assert.dom(GROUP).doesNotExist();
     assert.dom(".nvp__inline-confirm-button__kbd-hints").doesNotExist();
     assert.verifySteps([]);
+  });
+
+  test("a press outside the confirm step cancels it", async function (assert) {
+    const remove = () => assert.step("confirmed");
+    const other = () => assert.step("other");
+
+    await render(
+      <template>
+        <InlineConfirmButton @onConfirm={{remove}}>Delete file</InlineConfirmButton>
+        <button id="other" type="button" {{on "click" other}}>Other</button>
+      </template>,
+    );
+
+    await click(TRIGGER);
+    await triggerEvent(ECHO, "pointerdown");
+
+    assert.dom(GROUP).exists("a press on the step itself does not cancel");
+
+    /**
+     * The click helper fires no pointerdown, but browsers do.
+     */
+    await triggerEvent("#other", "pointerdown");
+    await click("#other");
+
+    assert.dom(GROUP).doesNotExist();
+    assert.verifySteps(["other"], "the press still reaches its target");
+    assert.dom(TRIGGER).isNotFocused();
   });
 
   test("a disabled button does not ask", async function (assert) {

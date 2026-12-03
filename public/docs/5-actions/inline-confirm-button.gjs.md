@@ -147,7 +147,8 @@ pnpm add nvp.ui
   A "confirm:" tab rises from behind the opposite corner. While `@onConfirm` runs, the tab shows `@pendingLabel`.
   The hint and the tab do not show on touch screens.
 - The confirm button runs `@onConfirm`.
-- The cancel button, Escape, or `@timeout` (5 seconds by default) bring back the first state.
+- The cancel button, Escape, a press outside the confirm step, or `@timeout` (5 seconds by default) bring back the first state.
+  After a press outside, the focus stays where the user pressed.
 - The time stops while the focus or the pointer is in the confirm step.
 - If `@onConfirm` returns a promise, the confirm step stays, with both buttons disabled, until the promise settles.
 - A rejected promise also brings back the first state. Handle the error in `@onConfirm`.
@@ -188,10 +189,11 @@ import { ComponentSignature } from "kolay";
 
 ### Styling
 
-| CSS variable                         | default                   |
-| :----------------------------------- | :------------------------ |
-| `--inline-confirm-button-background` | `--color-page-background` |
-| `--inline-confirm-button-padding-x`  | `--padding-2`             |
+| CSS variable                                | default                   |
+| :------------------------------------------ | :------------------------ |
+| `--inline-confirm-button-background`        | `--color-page-background` |
+| `--inline-confirm-button-padding-x`         | `--padding-2`             |
+| `--inline-confirm-button-hint-border-color` | `--color-text` at 25%     |
 
 | class                                    | description                        |
 | :--------------------------------------- | :--------------------------------- |
