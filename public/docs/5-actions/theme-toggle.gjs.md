@@ -3,7 +3,7 @@
 Switches between light mode and dark mode
 
 ```gjs live preview no-shadow
-import { ThemeToggle } from "nvp.ui";
+import { ThemeToggle } from "nvp.ui/theme-toggle";
 
 <template>
   <div class="demo">
@@ -45,7 +45,7 @@ pnpm add nvp.ui
 ## Anatomy
 
 ```js
-import { ThemeToggle } from "nvp.ui";
+import { ThemeToggle } from "nvp.ui/theme-toggle";
 ```
 
 or for non-tree-shaking environments:
@@ -55,7 +55,7 @@ import { ThemeToggle } from "nvp.ui/theme-toggle";
 ```
 
 ```gjs
-import { ThemeToggle } from "nvp.ui";
+import { ThemeToggle } from "nvp.ui/theme-toggle";
 
 <template><ThemeToggle /></template>
 ```

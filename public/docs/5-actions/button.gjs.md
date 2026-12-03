@@ -3,7 +3,8 @@
 The accessible button is an improvement on the native `<button>` by providing additional information when disabled, tooltips, etc
 
 ```gjs live preview no-shadow
-import { Button, ExternalLink } from "nvp.ui";
+import { Button } from "nvp.ui/button";
+import { ExternalLink } from "nvp.ui/external-link";
 
 const Reasoning = <template>
   You are missing the following permissions:
@@ -57,7 +58,7 @@ A button with only an icon does not say what it does. `@tooltip` shows a short h
 Put the shortcut key in it, so that people find the shortcut too.
 
 ```gjs live preview no-shadow
-import { Button } from "nvp.ui";
+import { Button } from "nvp.ui/button";
 
 const Hint = <template>
   Undo the last change (<kbd>Ctrl</kbd> + <kbd>Z</kbd>)

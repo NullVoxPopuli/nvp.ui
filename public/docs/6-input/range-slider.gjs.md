@@ -6,7 +6,7 @@ It is a styled [`Slider` from ember-primitives](https://ember-primitives.pages.d
 so each thumb is a native `<input type="range">`.
 
 ```gjs live preview no-shadow
-import { RangeSlider } from "nvp.ui";
+import { RangeSlider } from "nvp.ui/range-slider";
 import { trackedObject } from "@ember/reactive/collections";
 
 const loop = trackedObject({ start: 12, end: 18 });
@@ -39,7 +39,7 @@ The default block renders inside the track, under the thumbs.
 for example to show a playhead.
 
 ```gjs live preview no-shadow
-import { RangeSlider } from "nvp.ui";
+import { RangeSlider } from "nvp.ui/range-slider";
 import { trackedObject } from "@ember/reactive/collections";
 import { htmlSafe } from "@ember/template";
 

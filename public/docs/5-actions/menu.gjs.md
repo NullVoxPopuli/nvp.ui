@@ -3,7 +3,7 @@
 A dropdown menu with full keyboard navigation, variant theming, and keyboard shortcut hints. Built on `ember-primitives` Menu.
 
 ```gjs live preview no-shadow
-import { Menu } from "nvp.ui";
+import { Menu } from "nvp.ui/menu";
 
 const noop = () => {};
 
@@ -55,7 +55,9 @@ the navigation around it, and `LinkItem` keeps switching as plain
 navigation — the current account is marked with `aria-current`.
 
 ```gjs live preview no-shadow
-import { Menu, Navigation, NavigationList } from "nvp.ui";
+import { Menu } from "nvp.ui/menu";
+import { Navigation } from "nvp.ui/navigation";
+import { NavigationList } from "nvp.ui/navigation-list";
 
 const accounts = [
   { slug: "nullvoxp", name: "NullVoxPopuli", current: true },

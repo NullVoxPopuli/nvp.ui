@@ -7,7 +7,7 @@ which is what tells assistive technology that the button is a toggle, and whethe
 that toggle is currently on.
 
 ```gjs live preview no-shadow
-import { ToggleButton } from "nvp.ui";
+import { ToggleButton } from "nvp.ui/toggle-button";
 import { tracked } from "@glimmer/tracking";
 
 const muted = tracked(false);

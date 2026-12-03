@@ -11,7 +11,8 @@ scroll, so that a phone can hide its browser bars on scroll.
 [primitive]: https://ember-primitives.pages.dev/4-layouts/sticky-footer
 
 ```gjs live preview no-shadow
-import { ExternalLink, StickyFooter } from "nvp.ui";
+import { ExternalLink } from "nvp.ui/external-link";
+import { StickyFooter } from "nvp.ui/sticky-footer";
 
 <template>
   <div class="demo-frame">
@@ -61,7 +62,8 @@ scrolls, such as this demo, set `--sticky-footer-min-height` to the height of
 the box.
 
 ```gjs live preview no-shadow
-import { ExternalLink, StickyFooter } from "nvp.ui";
+import { ExternalLink } from "nvp.ui/external-link";
+import { StickyFooter } from "nvp.ui/sticky-footer";
 
 <template>
   <div class="demo-scroll" tabindex="0" role="region" aria-label="Long content demo">
@@ -122,7 +124,9 @@ A header with [`politeSticky`](/Docs/3-layout/polite-sticky) goes in the
 scroll up. The footer stays after the content.
 
 ```gjs live preview no-shadow
-import { ExternalLink, Header, StickyFooter } from "nvp.ui";
+import { ExternalLink } from "nvp.ui/external-link";
+import { Header } from "nvp.ui/header";
+import { StickyFooter } from "nvp.ui/sticky-footer";
 import { politeSticky } from "nvp.ui/polite-sticky";
 
 <template>

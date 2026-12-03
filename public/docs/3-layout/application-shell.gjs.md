@@ -5,7 +5,7 @@ A full application layout that combines theme management, a sticky header, a res
 Internally includes [`Shell`](/Docs/5-actions/theme-toggle) (theme sync), [`Header`](/Docs/3-layout/header), and a push-style mobile menu (via [ember-mobile-menu](https://github.com/nickschot/ember-mobile-menu)).
 
 ```gjs live preview no-shadow
-import { ApplicationShell } from "nvp.ui";
+import { ApplicationShell } from "nvp.ui/application-shell";
 
 <template>
   <div class="demo-container">
@@ -86,7 +86,7 @@ In iOS Safari, a swipe that starts in the outer 15px of the screen goes to the b
 ## Minimal example
 
 ```gjs
-import { ApplicationShell } from "nvp.ui";
+import { ApplicationShell } from "nvp.ui/application-shell";
 
 <template>
   <ApplicationShell>

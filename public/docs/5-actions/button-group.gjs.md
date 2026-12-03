@@ -4,7 +4,8 @@
 `Toolbar` puts groups in a row with a line between them, and makes the row one tab stop.
 
 ```gjs live preview no-shadow
-import { ButtonGroup, ToggleButton } from "nvp.ui";
+import { ButtonGroup } from "nvp.ui/button-group";
+import { ToggleButton } from "nvp.ui/toggle-button";
 import { tracked } from "@glimmer/tracking";
 
 const bold = tracked(true);
@@ -34,7 +35,9 @@ A `Toolbar` puts groups in a row, with a line between them.
 Press Tab to go into the toolbar, then use the arrow keys.
 
 ```gjs live preview no-shadow
-import { Button, ButtonGroup, Toolbar } from "nvp.ui";
+import { Button } from "nvp.ui/button";
+import { ButtonGroup } from "nvp.ui/button-group";
+import { Toolbar } from "nvp.ui/toolbar";
 
 <template>
   <Toolbar aria-label="Editor">
@@ -58,7 +61,8 @@ Each button stays a tab stop of its own.
 With `ToggleButton`s, the pressed button shows which option is on.
 
 ```gjs live preview no-shadow
-import { ButtonGroup, ToggleButton } from "nvp.ui";
+import { ButtonGroup } from "nvp.ui/button-group";
+import { ToggleButton } from "nvp.ui/toggle-button";
 import { tracked } from "@glimmer/tracking";
 
 const view = tracked("week");
@@ -81,7 +85,8 @@ All the `@variant`s of Button work in a group.
 Members of a group can have different variants.
 
 ```gjs live preview no-shadow
-import { Button, ButtonGroup } from "nvp.ui";
+import { Button } from "nvp.ui/button";
+import { ButtonGroup } from "nvp.ui/button-group";
 
 <template>
   <div style="display: grid; gap: 1rem; justify-items: start;">
@@ -123,7 +128,8 @@ A disabled member keeps its place in the group.
 Like every Button, it stays focusable and tells why it is disabled.
 
 ```gjs live preview no-shadow
-import { Button, ButtonGroup } from "nvp.ui";
+import { Button } from "nvp.ui/button";
+import { ButtonGroup } from "nvp.ui/button-group";
 
 <template>
   <ButtonGroup aria-label="History">
@@ -140,7 +146,9 @@ Set `@orientation="vertical"` to join the buttons from top to bottom.
 On a `Toolbar`, it also changes the arrow keys to Up and Down.
 
 ```gjs live preview no-shadow
-import { Button, ButtonGroup, Toolbar } from "nvp.ui";
+import { Button } from "nvp.ui/button";
+import { ButtonGroup } from "nvp.ui/button-group";
+import { Toolbar } from "nvp.ui/toolbar";
 
 <template>
   <div style="display: flex; gap: 2rem; align-items: start;">

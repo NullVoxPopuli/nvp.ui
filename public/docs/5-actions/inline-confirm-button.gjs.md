@@ -7,7 +7,7 @@ The confirm button is the farthest from the first click.
 Nothing next to the button moves.
 
 ```gjs live preview no-shadow
-import { InlineConfirmButton } from "nvp.ui";
+import { InlineConfirmButton } from "nvp.ui/inline-confirm-button";
 import { tracked } from "@glimmer/tracking";
 
 const count = tracked(0);
@@ -37,7 +37,8 @@ Both buttons are disabled, and `@pendingLabel` shows, until the promise settles.
 The chip then goes away, so there is no success message.
 
 ```gjs live preview no-shadow
-import { Button, InlineConfirmButton } from "nvp.ui";
+import { Button } from "nvp.ui/button";
+import { InlineConfirmButton } from "nvp.ui/inline-confirm-button";
 import { trackedArray } from "@ember/reactive/collections";
 
 const files = trackedArray(["index.gjs", "styles.css", "README.md"]);
@@ -109,7 +110,8 @@ With `@align="start"`, the confirm and cancel buttons slide out over the buttons
 If there is no room on that side, they slide the other way.
 
 ```gjs live preview no-shadow
-import { Button, InlineConfirmButton } from "nvp.ui";
+import { Button } from "nvp.ui/button";
+import { InlineConfirmButton } from "nvp.ui/inline-confirm-button";
 
 const discard = () => {};
 
@@ -130,7 +132,8 @@ Then the first state comes back.
 For a result that the user must see, show a [Toast](/Docs/8-feedback/toast) too.
 
 ```gjs live preview no-shadow
-import { InlineConfirmButton, Toast, Toaster } from "nvp.ui";
+import { InlineConfirmButton } from "nvp.ui/inline-confirm-button";
+import { Toast, Toaster } from "nvp.ui/toast";
 import { trackedArray } from "@ember/reactive/collections";
 
 const toasts = trackedArray();
@@ -183,7 +186,7 @@ const archive = () => notify("12 notifications archived");
 `@disabled` works as on [Button](/Docs/5-actions/button): the reason shows, and the confirm step does not open.
 
 ```gjs live preview no-shadow
-import { InlineConfirmButton } from "nvp.ui";
+import { InlineConfirmButton } from "nvp.ui/inline-confirm-button";
 
 const publish = () => {};
 

@@ -7,7 +7,7 @@ The `<ExternalLink />` component is a light wrapper around the [Anchor element][
 This component always has `target=_blank` and `rel='noreferrer noopener'`.
 
 ```gjs live preview
-import { ExternalLink } from "nvp.ui";
+import { ExternalLink } from "nvp.ui/external-link";
 
 <template>
   <ExternalLink href="https://github.com/universal-ember/preem">

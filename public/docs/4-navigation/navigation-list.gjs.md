@@ -10,7 +10,7 @@ own `<nav>`) to form a navigation landmark -- this very docs site's sidebar is
 `<Navigation>` + one `<NavigationList>` per group.
 
 ```gjs live preview no-shadow
-import { NavigationList } from "nvp.ui";
+import { NavigationList } from "nvp.ui/navigation-list";
 import { tracked } from "@glimmer/tracking";
 
 const current = tracked("#intro");
@@ -57,7 +57,7 @@ accessible way to convey "you are here" _and_ the styling hook. Links with an
 (ember's `<LinkTo>`, ...).
 
 ```gjs live preview no-shadow
-import { NavigationList } from "nvp.ui";
+import { NavigationList } from "nvp.ui/navigation-list";
 
 <template>
   <NavigationList aria-label="Demo: current page">

@@ -7,7 +7,8 @@ sidebar (and its mobile tray) is a `<Navigation>` built from kolay's docs
 manifest, with kolay providing only data.
 
 ```gjs live preview no-shadow
-import { Navigation, NavigationList } from "nvp.ui";
+import { Navigation } from "nvp.ui/navigation";
+import { NavigationList } from "nvp.ui/navigation-list";
 
 <template>
   <Navigation aria-label="Demo: documentation">

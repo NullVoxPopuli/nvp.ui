@@ -8,7 +8,7 @@ It is a styled [`FileDrop` from ember-primitives](https://ember-primitives.pages
 To take files dropped anywhere on the page, use `DocumentFileDrop` from the same page.
 
 ```gjs live preview no-shadow
-import { FileDrop } from "nvp.ui";
+import { FileDrop } from "nvp.ui/file-drop";
 import { tracked } from "@glimmer/tracking";
 
 const picked = tracked([]);
@@ -34,7 +34,7 @@ The default block replaces the text in the zone.
 `isDragging` is `true` while files are over the zone.
 
 ```gjs live preview no-shadow
-import { FileDrop } from "nvp.ui";
+import { FileDrop } from "nvp.ui/file-drop";
 import { tracked } from "@glimmer/tracking";
 
 const video = tracked(undefined);

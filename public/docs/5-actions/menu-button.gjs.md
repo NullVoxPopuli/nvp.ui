@@ -13,7 +13,7 @@ So the choice can live in the URL, in local storage, or in a tracked property.
 ```gjs live preview no-shadow
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { MenuButton } from "nvp.ui";
+import { MenuButton } from "nvp.ui/menu-button";
 
 const actions = [
   {
@@ -74,7 +74,7 @@ It has `@checked`, `@description`, `@disabled` and `@onSelect`.
 ```gjs live preview no-shadow
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { MenuButton } from "nvp.ui";
+import { MenuButton } from "nvp.ui/menu-button";
 
 export default class Demo extends Component {
   @tracked format = "pdf";
@@ -114,7 +114,7 @@ export default class Demo extends Component {
 Every `<Button>` variant works. The two buttons get the same colors.
 
 ```gjs live preview no-shadow
-import { MenuButton } from "nvp.ui";
+import { MenuButton } from "nvp.ui/menu-button";
 
 const actions = [
   { id: "delete", title: "Delete branch", description: "Delete this branch on the remote." },
@@ -165,7 +165,7 @@ It shows in the menu, but it cannot become the current action.
 ```gjs live preview no-shadow
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { MenuButton } from "nvp.ui";
+import { MenuButton } from "nvp.ui/menu-button";
 
 const actions = [
   { id: "merge", title: "Create a merge commit", label: "Merge pull request" },
