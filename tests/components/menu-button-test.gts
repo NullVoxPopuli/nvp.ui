@@ -74,8 +74,8 @@ module("MenuButton", function (hooks) {
     assert.dom(ACTION).hasText("Merge pull request");
   });
 
-  test("the main button runs the current action", async function (assert) {
-    const run = (action: Picked) => assert.step(`run ${action.id}`);
+  test("the main button calls @onClick, and shows the current action", async function (assert) {
+    const run = () => assert.step("run");
 
     await render(
       <template>
@@ -93,7 +93,7 @@ module("MenuButton", function (hooks) {
 
     await click(ACTION);
 
-    assert.verifySteps(["run squash"]);
+    assert.verifySteps(["run"]);
   });
 
   test("the menu lists the actions as radio items", async function (assert) {
@@ -140,7 +140,7 @@ module("MenuButton", function (hooks) {
       assert.step(`select ${action.id}`);
       state.selected = action.id;
     };
-    const run = (action: Picked) => assert.step(`run ${action.id}`);
+    const run = () => assert.step(`run ${state.selected}`);
 
     await render(
       <template>
@@ -224,7 +224,7 @@ module("MenuButton", function (hooks) {
   });
 
   test("a disabled control does not run and does not open the menu", async function (assert) {
-    const run = (action: Picked) => assert.step(`run ${action.id}`);
+    const run = () => assert.step("run");
 
     await render(
       <template>
@@ -265,5 +265,61 @@ module("MenuButton", function (hooks) {
 
     assert.dom(ACTION).hasAttribute("data-variant", "danger");
     assert.dom(TOGGLE).hasAttribute("data-variant", "danger");
+  });
+
+  test("the default and menu blocks replace the label and the items", async function (assert) {
+    const state = trackedObject({ selected: "squash" });
+    const run = () => assert.step(`run ${state.selected}`);
+    const pickMerge = () => {
+      assert.step("choose merge");
+      state.selected = "merge";
+    };
+    const pickSquash = () => assert.step("choose squash");
+    const edit = () => assert.step("edit settings");
+    const isMerge = () => state.selected === "merge";
+    const isSquash = () => state.selected === "squash";
+
+    await render(
+      <template>
+        <MenuButton @onClick={{run}} @label="Merge" @menuLabel="Choose merge method">
+          <:default>Merge: <strong>{{state.selected}}</strong></:default>
+          <:menu as |Items|>
+            <Items.Choice @checked={{(isMerge)}} @onSelect={{pickMerge}}>Merge commit</Items.Choice>
+            <Items.Choice
+              @checked={{(isSquash)}}
+              @description="One commit"
+              @onSelect={{pickSquash}}
+            >Squash</Items.Choice>
+            <Items.Choice @checked={{false}} @disabled={{true}}>Rebase</Items.Choice>
+            <Items.Separator />
+            <Items.Item @onSelect={{edit}}>Merge settings</Items.Item>
+          </:menu>
+        </MenuButton>
+      </template>,
+    );
+
+    assert.dom(ACTION).hasText("Merge: squash");
+
+    await click(TOGGLE);
+
+    assert.dom(ITEM).exists({ count: 3 });
+    assert.dom(`${ITEM}:nth-child(2)`).hasAttribute("aria-checked", "true");
+    assert.dom(`${ITEM}:nth-child(2) .nvp__menu-button__description`).hasText("One commit");
+    assert.dom(".nvp__menu__separator").exists();
+
+    await click(`${ITEM}:nth-child(3)`);
+
+    assert.dom(ITEM).exists("a disabled choice keeps the menu open");
+
+    await click(`${ITEM}:nth-child(1)`);
+    await click(ACTION);
+
+    assert.verifySteps(["choose merge", "run merge"]);
+    assert.dom(ACTION).hasText("Merge: merge");
+
+    await click(TOGGLE);
+    await click(".nvp__menu__item:not(.nvp__menu-button__item)");
+
+    assert.verifySteps(["edit settings"]);
   });
 });

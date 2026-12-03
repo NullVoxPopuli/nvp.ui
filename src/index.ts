@@ -16,8 +16,13 @@ export type {
   ShortcutsSignature,
 } from "./components/keys.gts";
 export { Key, KeyCombo, Shortcuts } from "./components/keys.gts";
+export type { MenuItems } from "./components/menu.gts";
 export { Menu } from "./components/menu.gts";
-export type { MenuButtonAction } from "./components/menu-button.gts";
+export type {
+  MenuButtonAction,
+  ChoiceSignature as MenuButtonChoiceSignature,
+  MenuButtonItems,
+} from "./components/menu-button.gts";
 export { MenuButton } from "./components/menu-button.gts";
 export { Navigation } from "./components/navigation.gts";
 export { NavigationList } from "./components/navigation-list.gts";

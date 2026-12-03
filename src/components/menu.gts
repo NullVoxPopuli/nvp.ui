@@ -14,6 +14,23 @@ import { Key } from "./keys.gts";
 import type { TOC } from "@ember/component/template-only";
 import type { ComponentLike, ModifierLike } from "@glint/template";
 
+/**
+ * The items that `<menu.Content>` yields.
+ */
+export interface MenuItems {
+  Item: ComponentLike<{
+    Element: HTMLButtonElement;
+    Args: { onSelect?: (event: Event) => void };
+    Blocks: { default: [] };
+  }>;
+  LinkItem: ComponentLike<{
+    Element: HTMLAnchorElement;
+    Args: { href: string };
+    Blocks: { default: [] };
+  }>;
+  Separator: ComponentLike<{ Element: HTMLDivElement }>;
+}
+
 export interface Signature {
   Element: null;
   Args: {
@@ -48,21 +65,7 @@ export interface Signature {
         Content: ComponentLike<{
           Element: HTMLDivElement;
           Blocks: {
-            default: [
-              {
-                Item: ComponentLike<{
-                  Element: HTMLButtonElement;
-                  Args: { onSelect?: (event: Event) => void };
-                  Blocks: { default: [] };
-                }>;
-                LinkItem: ComponentLike<{
-                  Element: HTMLAnchorElement;
-                  Args: { href: string };
-                  Blocks: { default: [] };
-                }>;
-                Separator: ComponentLike<{ Element: HTMLDivElement }>;
-              },
-            ];
+            default: [MenuItems];
           };
         }>;
       },

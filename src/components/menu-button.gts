@@ -1,7 +1,7 @@
 import "./variables.css";
 import "./menu-button.css";
 
-import { fn, uniqueId } from "@ember/helper";
+import { fn, hash, uniqueId } from "@ember/helper";
 
 import { currentAction } from "./-private/menu-button.ts";
 import { Button } from "./button.gts";
@@ -9,7 +9,9 @@ import { ButtonGroup } from "./button-group.gts";
 import { Menu } from "./menu.gts";
 
 import type { Signature as ButtonSignature } from "./button.gts";
+import type { MenuItems } from "./menu.gts";
 import type { TOC } from "@ember/component/template-only";
+import type { ComponentLike } from "@glint/template";
 
 /**
  * One action that a MenuButton can run.
@@ -54,8 +56,12 @@ export interface Signature {
   Args: {
     /**
      * All actions, in menu order.
+     *
+     * The short form: MenuButton renders the main button text
+     * and one menu item per action.
+     * Leave it out and use the `default` and `menu` blocks for full control.
      */
-    actions: MenuButtonAction[];
+    actions?: MenuButtonAction[];
 
     /**
      * The `id` of the current action, which the main button runs.
@@ -74,10 +80,12 @@ export interface Signature {
     onSelect?: (action: MenuButtonAction) => void;
 
     /**
-     * Called when the user clicks the main button,
-     * with the current action.
+     * Called when the user clicks the main button.
+     *
+     * The caller owns the current action (`@selected`),
+     * so it already knows which action to run.
      */
-    onClick?: (action: MenuButtonAction, event: Event) => void;
+    onClick?: (event: Event) => void;
 
     /**
      * Accessible name of the group, for example "Merge".
@@ -105,35 +113,83 @@ export interface Signature {
      */
     disabled?: ButtonSignature["Args"]["disabled"];
   };
+  Blocks: {
+    /**
+     * The content of the main button.
+     *
+     * Defaults to the `label` or `title` of the current action.
+     */
+    default: [];
+
+    /**
+     * The menu items, in place of the items made from `@actions`.
+     *
+     * The same items as `<Menu>`, plus `Choice`:
+     * an item with a check mark, a title and a description.
+     */
+    menu: [MenuButtonItems];
+  };
+}
+
+export interface ChoiceSignature {
+  Element: HTMLButtonElement;
+  Args: {
+    /**
+     * Shows the check mark, and sets `aria-checked`.
+     */
+    checked: boolean;
+
+    /**
+     * One short sentence under the title.
+     */
+    description?: string;
+
+    /**
+     * Keeps the item in the menu, but a click on it does nothing,
+     * and the menu stays open.
+     */
+    disabled?: boolean;
+
+    /**
+     * Called when the user picks the item.
+     */
+    onSelect?: () => void;
+  };
+  Blocks: {
+    /**
+     * The title of the item, which is also its accessible name.
+     */
+    default: [];
+  };
+}
+
+export interface MenuButtonItems extends MenuItems {
+  Choice: ComponentLike<ChoiceSignature>;
 }
 
 const labelOf = (action: MenuButtonAction | undefined) => action?.label ?? action?.title;
 
-const checked = (action: MenuButtonAction, current: MenuButtonAction | undefined) =>
-  action.id === current?.id ? "true" : "false";
+const isCurrent = (action: MenuButtonAction, current: MenuButtonAction | undefined) =>
+  action.id === current?.id;
 
-function run(
-  action: MenuButtonAction | undefined,
-  onClick: Signature["Args"]["onClick"],
-  event: Event,
-) {
-  if (!action) return;
+const ariaChecked = (checked: boolean) => (checked ? "true" : "false");
 
-  onClick?.(action, event);
+function select(action: MenuButtonAction, onSelect: Signature["Args"]["onSelect"]) {
+  onSelect?.(action);
 }
 
-function pick(action: MenuButtonAction, onSelect: Signature["Args"]["onSelect"], event: Event) {
+function choose(disabled: boolean | undefined, onSelect: (() => void) | undefined, event: Event) {
   /**
    * The menu closes on a click listener that comes after this one.
    * A disabled item keeps the menu open, as the APG asks.
    */
-  if (action.disabled) {
+  if (disabled) {
     event.stopImmediatePropagation();
 
     return;
   }
 
-  onSelect?.(action);
+  onSelect?.();
 }
 
 const Caret = <template>
@@ -162,6 +218,32 @@ const Check = <template>
     /></svg>
 </template>;
 
+const Choice: TOC<ChoiceSignature & { Args: { Item: MenuItems["Item"] } }> = <template>
+  {{#let (uniqueId) (uniqueId) as |titleId descriptionId|}}
+    {{! The menu role is on <menu.Content>, which the linter cannot see.
+        The check icon is aria-hidden, so the item has no semantic children. }}
+    {{! template-lint-disable require-context-role require-presentational-children }}
+    <@Item
+      class="nvp__menu-button__item"
+      role="menuitemradio"
+      aria-checked={{ariaChecked @checked}}
+      aria-disabled={{if @disabled "true"}}
+      aria-labelledby={{titleId}}
+      aria-describedby={{if @description descriptionId}}
+      @onSelect={{fn choose @disabled @onSelect}}
+      ...attributes
+    >
+      <Check />
+      <span id={{titleId}} class="nvp__menu-button__title">{{yield}}</span>
+      {{#if @description}}
+        <span id={{descriptionId}} class="nvp__menu-button__description">
+          {{@description}}
+        </span>
+      {{/if}}
+    </@Item>
+  {{/let}}
+</template>;
+
 export const MenuButton: TOC<Signature> = <template>
   {{#let (currentAction @actions @selected) as |current|}}
     <ButtonGroup
@@ -174,9 +256,13 @@ export const MenuButton: TOC<Signature> = <template>
         class="nvp__menu-button__action"
         @variant={{@variant}}
         @disabled={{@disabled}}
-        @onClick={{fn run current @onClick}}
+        @onClick={{@onClick}}
       >
-        {{labelOf current}}
+        {{#if (has-block)}}
+          {{yield}}
+        {{else}}
+          {{labelOf current}}
+        {{/if}}
       </Button>
 
       <Menu @placement="bottom-end" as |menu|>
@@ -194,30 +280,28 @@ export const MenuButton: TOC<Signature> = <template>
         </Button>
 
         <menu.Content class="nvp__menu-button__menu" as |Items|>
-          {{#each @actions as |choice|}}
-            {{#let (uniqueId) (uniqueId) as |titleId descriptionId|}}
-              {{! The menu role is on <menu.Content>, which the linter cannot see.
-                  The check icon is aria-hidden, so the item has no semantic children. }}
-              {{! template-lint-disable require-context-role require-presentational-children }}
-              <Items.Item
-                class="nvp__menu-button__item"
-                role="menuitemradio"
-                aria-checked={{checked choice current}}
-                aria-disabled={{if choice.disabled "true"}}
-                aria-labelledby={{titleId}}
-                aria-describedby={{if choice.description descriptionId}}
-                @onSelect={{fn pick choice @onSelect}}
-              >
-                <Check />
-                <span id={{titleId}} class="nvp__menu-button__title">{{choice.title}}</span>
-                {{#if choice.description}}
-                  <span id={{descriptionId}} class="nvp__menu-button__description">
-                    {{choice.description}}
-                  </span>
-                {{/if}}
-              </Items.Item>
-            {{/let}}
-          {{/each}}
+          {{#let
+            (hash
+              Item=Items.Item
+              LinkItem=Items.LinkItem
+              Separator=Items.Separator
+              Choice=(component Choice Item=Items.Item)
+            )
+            as |items|
+          }}
+            {{#if (has-block "menu")}}
+              {{yield items to="menu"}}
+            {{else}}
+              {{#each @actions as |choice|}}
+                <items.Choice
+                  @checked={{isCurrent choice current}}
+                  @description={{choice.description}}
+                  @disabled={{choice.disabled}}
+                  @onSelect={{fn select choice @onSelect}}
+                >{{choice.title}}</items.Choice>
+              {{/each}}
+            {{/if}}
+          {{/let}}
         </menu.Content>
       </Menu>
     </ButtonGroup>
