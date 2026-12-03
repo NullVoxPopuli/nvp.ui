@@ -1,0 +1,102 @@
+/**
+ * They are on the theme classes, like the --color-* tokens,
+ * so the nearest Theme wins.
+ */
+:root,
+.theme-light {
+  --glitch-color: #0a8fa8;
+  --glitch-accent-color: #c2255c;
+}
+
+.theme-dark {
+  --glitch-color: #3fd8f5;
+  --glitch-accent-color: #ff5c93;
+}
+
+.nvp__glitch {
+  position: relative;
+  isolation: isolate;
+}
+
+.nvp__glitch__content {
+  position: relative;
+}
+
+.nvp__glitch__copy {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+
+  &[data-at="before"] {
+    color: var(--glitch-color);
+    inset-inline-start: -0.04em;
+  }
+
+  &[data-at="after"] {
+    color: var(--glitch-accent-color);
+    inset-inline-start: 0.04em;
+  }
+}
+
+/**
+ * All motion is in here.
+ * With `prefers-reduced-motion: reduce`, the copies hold still.
+ *
+ * Only transforms and clip paths move, so the layout never changes.
+ * Most of each loop is calm, then a short burst of slices.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .nvp__glitch__content {
+    animation: nvp-glitch-jitter 3s steps(1) infinite;
+  }
+
+  .nvp__glitch__copy {
+    animation: nvp-glitch-slice 3s steps(1) infinite;
+
+    &[data-at="after"] {
+      animation-direction: reverse;
+    }
+  }
+}
+
+@keyframes nvp-glitch-jitter {
+  0%,
+  86%,
+  100% {
+    translate: 0;
+  }
+  88% {
+    translate: 0.03em 0;
+  }
+  92% {
+    translate: -0.03em 0;
+  }
+}
+
+@keyframes nvp-glitch-slice {
+  0%,
+  84%,
+  100% {
+    clip-path: inset(0);
+    translate: 0;
+  }
+  86% {
+    clip-path: inset(10% 0 60% 0);
+    translate: -0.08em 0;
+  }
+  89% {
+    clip-path: inset(55% 0 15% 0);
+    translate: 0.1em 0;
+  }
+  92% {
+    clip-path: inset(30% 0 45% 0);
+    translate: -0.05em 0;
+  }
+  95% {
+    clip-path: inset(75% 0 5% 0);
+    translate: 0.07em 0;
+  }
+}
