@@ -7,6 +7,8 @@ import remarkFrontmatter from "remark-frontmatter";
 import info from "unplugin-info/vite";
 import { defineConfig } from "vite";
 
+import { rehypeCodeToggle } from "./rehype-code-toggle.mjs";
+
 const nm = `${process.cwd()}/node_modules`;
 
 export default defineConfig({
@@ -64,6 +66,7 @@ export default defineConfig({
       // DESIGN.md carries a machine-readable token map as YAML frontmatter
       remarkPlugins: [remarkFrontmatter],
       rehypePlugins: [
+        rehypeCodeToggle,
         [
           rehypeShiki,
           {

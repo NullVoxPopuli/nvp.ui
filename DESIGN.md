@@ -154,7 +154,7 @@ When this document and that CSS disagree, the CSS wins.
 > [view this document rendered on the docs site](https://nullui.vercel.app/Docs/1-get-started/design).
 > On GitHub they read as source.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
 
 <template>
@@ -249,7 +249,7 @@ Accents are cool and saturated (cyan / periwinkle / pink) against a near-neutral
 Don't introduce new hues — derive with `color-mix()` from these tokens.
 The palette follows the active theme — flip the site's theme toggle and every swatch re-keys:
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 <template>
   <div class="palette">
     <div class="swatch">
@@ -323,7 +323,7 @@ Theme is driven by `color-scheme`, overridable at any DOM level via the `Theme` 
 `theme-light` / `theme-dark` classes — nestable indefinitely. Because class-based theming is in
 play, `light-dark()` cannot be used for anything that must respond to those classes.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Theme } from "nvp.ui/theme";
 import { Button } from "nvp.ui/button";
 
@@ -363,7 +363,7 @@ import { Button } from "nvp.ui/button";
 - Code: the browser's default monospace stack; there is no mono token (yet).
 - Baseline rhythm: `--line-height`.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 <template>
   <div class="specimens">
     <div class="row">
@@ -448,7 +448,7 @@ and `--padding` to step 2.
 Off-scale spacing is computed from the scale (e.g. `calc(2 * var(--padding-4))`), never written
 as a new literal.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 <template>
   <div class="steps">
     <span style="padding: var(--padding-1)">padding-1</span>
@@ -497,7 +497,7 @@ Each nesting level is assumed closer to the viewer and mixes a few percent more 
 `--color-page-background` via `color-mix(in oklab, …)`. Elevation classes add the _feeling of
 distance_ — the further apart two layers, the bigger the shadow.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 <template>
   <div class="surface">
     surface
@@ -530,7 +530,7 @@ distance_ — the further apart two layers, the bigger the shadow.
 
 The same component under three values of `--radius` — reshaping is a one-token decision:
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
 
 <template>
@@ -572,7 +572,7 @@ import { Button } from "nvp.ui/button";
 
 Hover for the color shift, Tab through for the focus ring, and hover the disabled button for its reason:
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
 
 <template>
@@ -605,7 +605,7 @@ import { Button } from "nvp.ui/button";
 Two exist, for hero/marketing moments only: `--gradient-hero` (blue → violet sweep) and
 `--gradient-featured` (violet → indigo). Everything else is flat color.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 <template>
   <div class="bars">
     <div style="background: var(--gradient-hero)">--gradient-hero</div>
@@ -640,7 +640,7 @@ not framework-specific args.
 
 Composed together, the pieces read as one system:
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Avatar, BrowserWindow, Button, ToggleButton } from "nvp.ui";
 import { tracked } from "@glimmer/tracking";
 
@@ -719,7 +719,7 @@ should float), a hairline border, `--radius` corners, and padding from the scale
 inside a card softens by mixing `--color-text` toward transparent. Card grids use
 `auto-fit` / `minmax` columns with `--gap-4` gutters — cards reflow rather than shrink.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 <template>
   <ul class="cards">
     <li class="surface elevation-sm">

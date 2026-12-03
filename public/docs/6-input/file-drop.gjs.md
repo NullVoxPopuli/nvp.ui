@@ -69,7 +69,7 @@ pnpm add nvp.ui
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

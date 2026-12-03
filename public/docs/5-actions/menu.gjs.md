@@ -66,7 +66,7 @@ const accounts = [
   <div style="max-width: 14rem;">
     <Navigation aria-label="Example sidebar">
       <Menu @variant="bare" as |menu|>
-        <menu.Trigger style="width: 100%" aria-label="Switch account">
+        <menu.Trigger style="width: 100%" aria-label="NullVoxPopuli, switch account">
           NullVoxPopuli
         </menu.Trigger>
 
@@ -103,7 +103,7 @@ pnpm add nvp.ui
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

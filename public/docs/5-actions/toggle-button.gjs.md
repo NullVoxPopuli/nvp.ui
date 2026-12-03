@@ -6,7 +6,7 @@ still explain _why_ they are disabled, and adds the `aria-pressed` attribute --
 which is what tells assistive technology that the button is a toggle, and whether
 that toggle is currently on.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ToggleButton } from "nvp.ui";
 import { tracked } from "@glimmer/tracking";
 
@@ -54,7 +54,7 @@ pnpm add nvp.ui
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

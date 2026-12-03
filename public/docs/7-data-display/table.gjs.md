@@ -127,7 +127,7 @@ const none = [];
 
 ### Table
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -139,7 +139,7 @@ The sort is not an argument. It comes from the `sort` query param.
 
 ### TableColumn
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { APIDocs } from "kolay";
 
 <template>
@@ -149,7 +149,7 @@ import { APIDocs } from "kolay";
 
 ### Align
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { APIDocs } from "kolay";
 
 <template><APIDocs @package="." @module="declarations/components/table" @name="Align" /></template>
@@ -157,7 +157,7 @@ import { APIDocs } from "kolay";
 
 ### CellSignature
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { APIDocs } from "kolay";
 
 <template>

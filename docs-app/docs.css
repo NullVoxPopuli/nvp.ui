@@ -119,6 +119,7 @@
 
 .nvp__application-shell__content > .repl-sdk__demo,
 .nvp__application-shell__content > .repl-sdk__snippet,
+.nvp__application-shell__content > .docs-code,
 .nvp__application-shell__content > table {
   max-width: var(--docs-measure-wide);
 }
@@ -131,6 +132,15 @@
 
 .nvp__application-shell__layout:has(.docs-landing) .nvp__application-shell__sidebar {
   display: none;
+}
+
+/* The landing page has no demos, so it has no code to show */
+.app-root:has(.docs-landing) .docs-show-code {
+  display: none;
+}
+
+.docs-show-code.nvp__button {
+  text-decoration: none;
 }
 
 .nvp__application-shell__content > .docs-landing {
@@ -262,19 +272,52 @@
   border-radius: var(--docs-radius);
 }
 
-/* When a demo is immediately followed by its source snippet,
-   join the two into a single preview + code card */
-.nvp__application-shell__content .repl-sdk__demo:has(+ .repl-sdk__snippet) {
+/* A demo and its code toggle join into a single preview + code card */
+.nvp__application-shell__content .repl-sdk__demo:has(+ .docs-code) {
   margin-bottom: 0;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
-  border-bottom: none;
 }
 
-.nvp__application-shell__content .repl-sdk__demo + .repl-sdk__snippet {
-  margin-top: 0;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+.nvp__application-shell__content .docs-code {
+  margin-block: 0 1.25rem;
+  border: var(--docs-border);
+  border-top: none;
+  border-bottom-left-radius: var(--docs-radius);
+  border-bottom-right-radius: var(--docs-radius);
+  overflow: hidden;
+}
+
+.nvp__application-shell__content .docs-code > summary {
+  padding: 0.375rem 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--docs-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.nvp__application-shell__content .docs-code > summary:hover {
+  color: var(--color-text);
+}
+
+.nvp__application-shell__content .docs-code > .repl-sdk__snippet {
+  margin: 0;
+  border: none;
+  border-top: var(--docs-border);
+  border-radius: 0;
+}
+
+/* ?code=1 (the header's "Show code" link) opens every demo's code at once */
+.app-root[data-show-code] .docs-code > summary {
+  display: none;
+}
+
+.app-root[data-show-code] .docs-code::details-content {
+  content-visibility: visible;
+}
+
+.app-root[data-show-code] .docs-code > .repl-sdk__snippet {
+  border-top: none;
 }
 
 /* ────────────────────────────────────────────

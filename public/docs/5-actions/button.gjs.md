@@ -2,7 +2,7 @@
 
 The accessible button is an improvement on the native `<button>` by providing additional information when disabled, tooltips, etc
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Button, ExternalLink } from "nvp.ui";
 
 const Reasoning = <template>
@@ -98,7 +98,7 @@ pnpm add nvp.ui
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

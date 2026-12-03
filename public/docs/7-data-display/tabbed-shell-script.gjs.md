@@ -58,7 +58,7 @@ const scripts = [
 
 #### With `@scripts`
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -72,7 +72,7 @@ import { ComponentSignature } from "kolay";
 
 #### With a block
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -86,7 +86,7 @@ import { ComponentSignature } from "kolay";
 
 ### Tab (yielded)
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -100,7 +100,7 @@ import { ComponentSignature } from "kolay";
 
 ### ShellScript
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { APIDocs } from "kolay";
 
 <template>

@@ -114,7 +114,7 @@ pnpm add nvp.ui
 
 ### Key
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -124,7 +124,7 @@ import { ComponentSignature } from "kolay";
 
 ### KeyCombo
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -138,7 +138,7 @@ import { ComponentSignature } from "kolay";
 
 ### Shortcuts
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
@@ -154,7 +154,7 @@ import { ComponentSignature } from "kolay";
 
 The signature of `Item`, which `Shortcuts` yields.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

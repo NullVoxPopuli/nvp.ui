@@ -2,7 +2,7 @@
 
 Switches between light mode and dark mode
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ThemeToggle } from "nvp.ui";
 
 <template>
@@ -62,7 +62,7 @@ import { ThemeToggle } from "nvp.ui";
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

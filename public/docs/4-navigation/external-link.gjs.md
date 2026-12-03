@@ -6,7 +6,7 @@ The `<ExternalLink />` component is a light wrapper around the [Anchor element][
 
 This component always has `target=_blank` and `rel='noreferrer noopener'`.
 
-```gjs live
+```gjs live preview
 import { ExternalLink } from "nvp.ui";
 
 <template>
@@ -24,7 +24,7 @@ pnpm add nvp.ui
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

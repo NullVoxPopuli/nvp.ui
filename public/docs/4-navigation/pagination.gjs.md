@@ -8,7 +8,7 @@ The links are plain anchors, and the router is the click handler. Each href is t
 
 The links never move. The four edge links are always rendered, and at the ends they go nowhere. The row of five page numbers slides with the current page but never changes size.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { Pagination } from "nvp.ui/pagination";
 import { qp } from "ember-primitives/qp";
 

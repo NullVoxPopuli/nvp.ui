@@ -4,7 +4,7 @@ A full application layout that combines theme management, a sticky header, a res
 
 Internally includes [`Shell`](/Docs/5-actions/theme-toggle) (theme sync), [`Header`](/Docs/3-layout/header), and a push-style mobile menu (via [ember-mobile-menu](https://github.com/nickschot/ember-mobile-menu)).
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ApplicationShell } from "nvp.ui";
 
 <template>
@@ -116,7 +116,7 @@ pnpm add nvp.ui
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

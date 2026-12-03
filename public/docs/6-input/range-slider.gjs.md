@@ -100,7 +100,7 @@ The thumbs cannot pass each other. They stay at least `@minGap` apart.
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>

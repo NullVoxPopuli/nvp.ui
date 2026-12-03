@@ -6,7 +6,7 @@ A browser window mockup for demos, documentation, and screenshots. Inspired by [
 
 Use `@os` to choose a browser chrome style. The default is macOS.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
 
 <template>
@@ -50,7 +50,7 @@ Pass `@tabs` with an array of strings to render a tab bar. The first tab is acti
 
 The `@tabStyle` defaults to `"safari"` on macOS and `"firefox"` on other OS styles.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
 
 <template>
@@ -93,7 +93,7 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 Omit `@url` to show just the header chrome.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
 
 <template>
@@ -131,7 +131,7 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 Use `@shadow` to add a layered drop shadow for a floating effect.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
 
 <template>
@@ -165,7 +165,7 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 Use `@grayscale` to render the macOS traffic-light circles in neutral tones.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
 
 <template>
@@ -179,7 +179,7 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 Use `@flush` to remove body padding — useful for images or iframes that should fill edge-to-edge.
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
 
 <template>
@@ -240,7 +240,7 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 ## API Reference
 
-```gjs live no-shadow
+```gjs live preview no-shadow
 import { ComponentSignature } from "kolay";
 
 <template>
