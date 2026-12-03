@@ -158,10 +158,10 @@ function sideThatFits(anchor: HTMLElement, width: number, preferred: Side): Side
 }
 
 /**
- * Room for the drop shadow around the confirm step,
+ * Room for the drop shadow and the hints around the confirm step,
  * which a clip would otherwise cut off.
  */
-const SHADOW_ROOM = "1rem";
+const SHADOW_ROOM = "2rem";
 
 /**
  * The confirm step starts as only the copy of the first-state button.
@@ -202,9 +202,27 @@ function slideOut(element: HTMLElement, echo: HTMLElement) {
     timing,
   );
 
+  /**
+   * Each button is clipped at the inner edge of the copy, so it shows
+   * only after it comes out from under the copy. The copy can be see-through,
+   * for example a bare icon button, so being behind it is not enough.
+   * The clip moves with the button at the same speed.
+   */
+  const echoBox = echo.getBoundingClientRect();
+
   for (const option of element.querySelectorAll<HTMLElement>("[data-confirm], [data-cancel]")) {
+    const box = option.getBoundingClientRect();
+    const under = onRight ? box.right - echoBox.left : echoBox.right - box.left;
+    const clip = (px: number) =>
+      onRight
+        ? `inset(-${room} ${px}px -${room} -${room})`
+        : `inset(-${room} -${room} -${room} ${px}px)`;
+
     option.animate(
-      [{ translate: `${onRight ? hidden : -hidden}px 0` }, { translate: "0 0" }],
+      [
+        { translate: `${onRight ? hidden : -hidden}px 0`, clipPath: clip(under + hidden) },
+        { translate: "0 0", clipPath: clip(under) },
+      ],
       timing,
     );
   }
