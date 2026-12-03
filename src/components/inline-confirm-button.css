@@ -112,19 +112,46 @@
   /**
    * The copy is on top, so the other buttons slide out from behind it.
    *
-   * It looks pressed and darker, in both themes, so it does not look like
-   * a third choice next to the cancel button, which has the same colors.
+   * It looks pushed in: darker, with a deep inner shadow, and its content
+   * sits a little lower and smaller. So it does not look like a third
+   * choice next to the cancel button, which has the same colors.
+   * It sinks while the other buttons slide out.
    */
   > .nvp__inline-confirm-button__echo {
     --button-hover-mix: 30%;
     --button-hover-color-mix: black;
 
     z-index: 3;
-    box-shadow: inset 0 1px 3px color-mix(in oklab, black 35%, transparent);
-    color: color-mix(in oklab, var(--color-text) 60%, transparent);
+    box-shadow:
+      inset 0 2px 6px color-mix(in oklab, black 55%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, black 15%, transparent);
+    color: color-mix(in oklab, var(--color-text) 55%, transparent);
+
+    > * {
+      translate: 0 1px;
+      scale: 0.96;
+    }
 
     &[data-variant="bare"] {
       background: color-mix(in oklab, black 20%, transparent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      > * {
+        transition:
+          translate 0.2s,
+          scale 0.2s;
+      }
+
+      @starting-style {
+        box-shadow: none;
+        color: var(--color-text);
+
+        > * {
+          translate: 0 0;
+          scale: 1;
+        }
+      }
     }
   }
 
