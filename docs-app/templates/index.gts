@@ -1,14 +1,13 @@
-import { fn } from "@ember/helper";
+import { tracked } from "@glimmer/tracking";
 
-import { cell } from "ember-resources";
 import Route from "ember-route-template";
 
 import { BrowserWindow, Button, Menu, ToggleButton } from "#src/index.ts";
 
-const starred = cell(false);
-const lastAction = cell("nothing yet");
+const starred = tracked(false);
+const lastAction = tracked("nothing yet");
 
-const toggleStarred = () => starred.set(!starred.current);
+const toggleStarred = () => starred.set(!starred.value);
 const setLastAction = (action: string) => lastAction.set(action);
 
 export default Route(
@@ -67,14 +66,14 @@ export default Route(
                 </menu.Content>
               </Menu>
 
-              <ToggleButton @pressed={{starred.current}} @onClick={{toggleStarred}}>
-                {{if starred.current "★ Starred" "☆ Star"}}
+              <ToggleButton @pressed={{starred.value}} @onClick={{toggleStarred}}>
+                {{if starred.value "★ Starred" "☆ Star"}}
               </ToggleButton>
             </div>
 
             <p class="docs-showcase__status" aria-live="polite">
               Last action:
-              {{lastAction.current}}
+              {{lastAction.value}}
             </p>
           </div>
         </BrowserWindow>

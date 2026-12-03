@@ -3,8 +3,6 @@ import "./focus.css";
 import "./theme-toggle.css";
 import "./button.css";
 
-import { on } from "@ember/modifier";
-
 import { colorScheme } from "ember-primitives/color-scheme";
 import { Switch } from "ember-primitives/components/switch";
 

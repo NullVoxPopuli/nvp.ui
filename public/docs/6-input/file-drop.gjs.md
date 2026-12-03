@@ -9,16 +9,16 @@ To take files dropped anywhere on the page, use `DocumentFileDrop` from the same
 
 ```gjs live preview no-shadow
 import { FileDrop } from "nvp.ui";
-import { cell } from "ember-resources";
+import { tracked } from "@glimmer/tracking";
 
-const picked = cell([]);
-const take = (files) => (picked.current = files);
+const picked = tracked([]);
+const take = (files) => (picked.value = files);
 
 <template>
   <FileDrop @multiple={{true}} @onFiles={{take}} />
 
   <ul>
-    {{#each picked.current as |file|}}
+    {{#each picked.value as |file|}}
       <li>{{file.name}} ({{file.size}} bytes)</li>
     {{/each}}
   </ul>
@@ -35,10 +35,10 @@ The default block replaces the text in the zone.
 
 ```gjs live preview no-shadow
 import { FileDrop } from "nvp.ui";
-import { cell } from "ember-resources";
+import { tracked } from "@glimmer/tracking";
 
-const video = cell();
-const take = (files) => (video.current = files[0]);
+const video = tracked(undefined);
+const take = (files) => (video.value = files[0]);
 
 <template>
   <FileDrop @accept="video/*" @onFiles={{take}} as |zone|>
@@ -49,8 +49,8 @@ const take = (files) => (video.current = files[0]);
     {{/if}}
   </FileDrop>
 
-  {{#if video.current}}
-    <p>Loaded {{video.current.name}}</p>
+  {{#if video.value}}
+    <p>Loaded {{video.value.name}}</p>
   {{/if}}
 </template>
 ```

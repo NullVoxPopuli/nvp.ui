@@ -3,7 +3,6 @@ import "./timeline.css";
 import type { TOC } from "@ember/component/template-only";
 import type { ComponentLike } from "@glint/template";
 
-const or = (a: unknown, b: unknown) => a || b;
 const isString = (x: unknown) => typeof x === "string";
 
 /**

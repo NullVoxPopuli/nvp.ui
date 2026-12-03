@@ -1,8 +1,7 @@
+import { tracked } from "@glimmer/tracking";
 import { click, find, render } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
-
-import { cell } from "ember-resources";
 
 import { Button, ButtonGroup, Menu, ToggleButton } from "#src/index.ts";
 
@@ -143,21 +142,20 @@ module("ButtonGroup", function (hooks) {
   });
 
   test("a pressed ToggleButton looks pushed in", async function (assert) {
-    const view = cell("week");
-    const show = (value: string) => () => (view.current = value);
-    const is = (a: string, b: string) => a === b;
+    const view = tracked("week");
+    const show = (value: string) => () => (view.value = value);
 
     await render(
       <template>
         <ButtonGroup aria-label="Calendar view">
           <ToggleButton
             data-test="day"
-            @pressed={{is view.current "day"}}
+            @pressed={{eq view.value "day"}}
             @onClick={{show "day"}}
           >Day</ToggleButton>
           <ToggleButton
             data-test="week"
-            @pressed={{is view.current "week"}}
+            @pressed={{eq view.value "week"}}
             @onClick={{show "week"}}
           >Week</ToggleButton>
         </ButtonGroup>

@@ -1,4 +1,3 @@
-import { on } from "@ember/modifier";
 import { trackedObject } from "@ember/reactive/collections";
 import {
   click,

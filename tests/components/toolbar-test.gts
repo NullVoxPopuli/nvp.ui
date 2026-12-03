@@ -1,15 +1,14 @@
+import { tracked } from "@glimmer/tracking";
 import { click, focus, render, tab, triggerKeyEvent } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
-
-import { cell } from "ember-resources";
 
 import { Button, ButtonGroup, Menu, ToggleButton, Toolbar } from "#src/index.ts";
 
 import { setupTabster } from "ember-primitives/test-support";
 
-const bold = cell(false);
-const toggleBold = () => (bold.current = !bold.current);
+const bold = tracked(false);
+const toggleBold = () => (bold.value = !bold.value);
 
 const Editor = <template>
   <button type="button" data-test="before">Before</button>
@@ -17,7 +16,7 @@ const Editor = <template>
     <ButtonGroup aria-label="Style">
       <ToggleButton
         data-test="bold"
-        @pressed={{bold.current}}
+        @pressed={{bold.value}}
         @onClick={{toggleBold}}
       >Bold</ToggleButton>
       <ToggleButton data-test="italic" @pressed={{false}}>Italic</ToggleButton>
@@ -52,7 +51,7 @@ module("Toolbar", function (hooks) {
   setupTabster(hooks);
 
   hooks.beforeEach(function () {
-    bold.current = false;
+    bold.value = false;
   });
 
   test("is a toolbar with a name and an orientation", async function (assert) {

@@ -642,10 +642,10 @@ Composed together, the pieces read as one system:
 
 ```gjs live no-shadow
 import { Avatar, BrowserWindow, Button, ToggleButton } from "nvp.ui";
-import { cell } from "ember-resources";
+import { tracked } from "@glimmer/tracking";
 
-const starred = cell(false);
-const toggle = () => starred.set(!starred.current);
+const starred = tracked(false);
+const toggle = () => starred.set(!starred.value);
 
 <template>
   <BrowserWindow @os="mac" @url="https://your-app.example">
@@ -658,8 +658,8 @@ const toggle = () => starred.set(!starred.current);
         <Button>Save</Button>
         <Button @variant="primary">Publish</Button>
         <Button @variant="danger">Delete</Button>
-        <ToggleButton @pressed={{starred.current}} @onClick={{toggle}}>
-          {{if starred.current "★ Starred" "☆ Star"}}
+        <ToggleButton @pressed={{starred.value}} @onClick={{toggle}}>
+          {{if starred.value "★ Starred" "☆ Star"}}
         </ToggleButton>
       </div>
     </div>

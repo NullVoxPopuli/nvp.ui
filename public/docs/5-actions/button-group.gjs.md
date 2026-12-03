@@ -5,27 +5,23 @@
 
 ```gjs live preview no-shadow
 import { ButtonGroup, ToggleButton } from "nvp.ui";
-import { cell } from "ember-resources";
+import { tracked } from "@glimmer/tracking";
 
-const bold = cell(true);
-const italic = cell(false);
-const underline = cell(false);
+const bold = tracked(true);
+const italic = tracked(false);
+const underline = tracked(false);
 
-const toggle = (state) => () => (state.current = !state.current);
+const toggle = (state) => () => (state.value = !state.value);
 
 <template>
   <ButtonGroup aria-label="Text style">
-    <ToggleButton aria-label="Bold" @pressed={{bold.current}} @onClick={{toggle bold}}>
+    <ToggleButton aria-label="Bold" @pressed={{bold.value}} @onClick={{toggle bold}}>
       <b aria-hidden="true">B</b>
     </ToggleButton>
-    <ToggleButton aria-label="Italic" @pressed={{italic.current}} @onClick={{toggle italic}}>
+    <ToggleButton aria-label="Italic" @pressed={{italic.value}} @onClick={{toggle italic}}>
       <i aria-hidden="true">I</i>
     </ToggleButton>
-    <ToggleButton
-      aria-label="Underline"
-      @pressed={{underline.current}}
-      @onClick={{toggle underline}}
-    >
+    <ToggleButton aria-label="Underline" @pressed={{underline.value}} @onClick={{toggle underline}}>
       <u aria-hidden="true">U</u>
     </ToggleButton>
   </ButtonGroup>
@@ -63,23 +59,19 @@ With `ToggleButton`s, the pressed button shows which option is on.
 
 ```gjs live preview no-shadow
 import { ButtonGroup, ToggleButton } from "nvp.ui";
-import { cell } from "ember-resources";
+import { tracked } from "@glimmer/tracking";
 
-const view = cell("week");
-const show = (value) => () => (view.current = value);
-const is = (a, b) => a === b;
+const view = tracked("week");
+const show = (value) => () => (view.value = value);
 
 <template>
   <ButtonGroup aria-label="Calendar view">
-    <ToggleButton @pressed={{is view.current "day"}} @onClick={{show "day"}}>Day</ToggleButton>
-    <ToggleButton @pressed={{is view.current "week"}} @onClick={{show "week"}}>Week</ToggleButton>
-    <ToggleButton
-      @pressed={{is view.current "month"}}
-      @onClick={{show "month"}}
-    >Month</ToggleButton>
+    <ToggleButton @pressed={{eq view.value "day"}} @onClick={{show "day"}}>Day</ToggleButton>
+    <ToggleButton @pressed={{eq view.value "week"}} @onClick={{show "week"}}>Week</ToggleButton>
+    <ToggleButton @pressed={{eq view.value "month"}} @onClick={{show "month"}}>Month</ToggleButton>
   </ButtonGroup>
 
-  <p>Showing the {{view.current}}.</p>
+  <p>Showing the {{view.value}}.</p>
 </template>
 ```
 

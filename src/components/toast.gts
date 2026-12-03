@@ -2,8 +2,6 @@ import "./variables.css";
 import "./focus.css";
 import "./toast.css";
 
-import { fn } from "@ember/helper";
-
 import { modifier } from "ember-modifier";
 
 import { DismissButton } from "./-private/dismiss-button.gts";

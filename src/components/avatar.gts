@@ -48,7 +48,6 @@ export interface AvatarGroupSignature {
   };
 }
 
-const or = (a: unknown, b: unknown) => a || b;
 const orNum = (a: number | undefined, b: number): number => a ?? b;
 
 export const Avatar: TOC<AvatarSignature> = <template>

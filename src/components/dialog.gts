@@ -2,7 +2,7 @@ import "./variables.css";
 import "./focus.css";
 import "./dialog.css";
 
-import { hash, uniqueId } from "@ember/helper";
+import { uniqueId } from "@ember/helper";
 
 import { Modal } from "ember-primitives/components/dialog";
 

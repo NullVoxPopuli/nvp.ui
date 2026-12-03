@@ -11,7 +11,7 @@ pnpm add nvp.ui
 ## Compatibility
 
 - Vite 5+
-- ember-source 4.8+
+- ember-source 7.3+
 - Glint 1.0+
 
 ## Tools used
