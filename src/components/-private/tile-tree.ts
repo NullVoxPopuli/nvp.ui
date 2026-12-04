@@ -129,23 +129,23 @@ export function shapeOf<T>(
 
 /**
  * The tiles and their sizes, as JSON.
- * A window is the string that `@key` gives for its item.
+ * A window is the index of its item in `@windows`.
  * A split has its orientation, and the sizes of its two halves in percent.
  */
-export type WindowLayout =
-  | string
+export type SavedLayout =
+  | number
   | {
       orientation: Orientation;
       sizes: [number, number];
-      first: WindowLayout;
-      second: WindowLayout;
+      first: SavedLayout;
+      second: SavedLayout;
     };
 
 export function save<T>(
   tile: Tile<T>,
-  keyOf: (item: T) => string,
+  keyOf: (item: T) => number,
   sizesOf: (split: Split<T>) => [number, number],
-): WindowLayout {
+): SavedLayout {
   if (!isSplit(tile)) return keyOf(tile.item);
 
   return {
@@ -163,14 +163,14 @@ function isSize(value: unknown): value is number {
 /**
  * A saved layout can come from storage that an older version wrote,
  * so anything that is not a layout is no tile.
- * A key with no item is no tile, and the other half of its split takes its place.
+ * An index with no item is no tile, and the other half of its split takes its place.
  */
 export function restore<T>(
   saved: unknown,
-  itemFor: (key: string) => T | undefined,
+  itemFor: (index: number) => T | undefined,
   setSizes: (split: Split<T>, sizes: [number, number]) => void,
 ): Tile<T> | null {
-  if (typeof saved === "string") {
+  if (typeof saved === "number") {
     const item = itemFor(saved);
 
     return item === undefined ? null : { item };

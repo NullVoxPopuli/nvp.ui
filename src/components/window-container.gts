@@ -3,7 +3,6 @@ import "./window-container.css";
 
 import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
-import { assert } from "@ember/debug";
 import { isDestroying } from "@ember/destroyable";
 import { buildWaiter } from "@ember/test-waiters";
 
@@ -22,7 +21,7 @@ import {
 } from "./-private/tile-tree.ts";
 import { createSlot, tileOf } from "./-private/window-tiles.ts";
 
-import type { Split, Tile, WindowLayout, Zone } from "./-private/tile-tree.ts";
+import type { Split, Tile, Zone } from "./-private/tile-tree.ts";
 import type { TileHost } from "./-private/window-tiles.ts";
 import type { TOC } from "@ember/component/template-only";
 
@@ -46,26 +45,13 @@ export interface WindowContainerSignature<T> {
     resizeLabel?: string;
 
     /**
-     * A string for each item that stays the same after a reload,
-     * such as an id. `@layout` and `@onLayoutChange` need it.
+     * The `localStorage` key that keeps the tiles and their sizes
+     * after a reload. Without it, the layout is not saved.
+     *
+     * The layout knows a window by its index in `@windows`,
+     * so keep the list, in its order, after a reload too.
      */
-    key?: (item: T) => string;
-
-    /**
-     * The layout to start with, such as one that `@onLayoutChange` saved.
-     * The container reads it once, when it renders the first time.
-     * Items that are not in it split a tile, as new items do.
-     * Keys in it that have no item leave no tile.
-     */
-    layout?: WindowLayout | null;
-
-    /**
-     * Called after a window opens, closes, or moves,
-     * and after a drag on a handle resizes the tiles.
-     * Save the layout and give it to `@layout` to keep it after a reload.
-     * It is `null` when there are no windows.
-     */
-    onLayoutChange?: (layout: WindowLayout | null) => void;
+    storageKey?: string;
   };
   Blocks: {
     /**
@@ -193,7 +179,7 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
 
   /**
    * The sizes of the halves of each split, by its id, in percent.
-   * The panels keep the sizes on the page. These are for `@onLayoutChange`,
+   * The panels keep the sizes on the page. These are for `@storageKey`,
    * and for a split that renders again, such as after a move.
    */
   #sizes = new Map<number, [number, number]>();
@@ -221,7 +207,7 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
 
     if (!shown.restored) {
       shown.restored = true;
-      tree = this.#restore(windows);
+      tree = this.#restore();
     }
 
     for (const item of itemsOf(tree)) {
@@ -252,18 +238,25 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
     return tree;
   }
 
-  #restore(windows: Set<unknown>) {
-    const { key, layout } = this.args;
+  #restore() {
+    const { storageKey, windows } = this.args;
 
-    if (!layout || !key) return null;
+    if (!storageKey) return null;
 
-    const byKey = new Map<string, unknown>();
+    let saved: unknown;
 
-    for (const item of windows) byKey.set(key(item as T), item);
+    try {
+      saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+    } catch {
+      /**
+       * Storage can be blocked, as in a private window, or hold other text.
+       */
+      return null;
+    }
 
     return restore(
-      layout,
-      (saved) => byKey.get(saved),
+      saved,
+      (index) => windows[index],
       (split, sizes) => this.#sizes.set(split.id, sizes),
     );
   }
@@ -293,18 +286,20 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
   }
 
   #save() {
-    const { key, onLayoutChange } = this.args;
+    const { storageKey, windows } = this.args;
 
-    if (!onLayoutChange || isDestroying(this)) return;
+    if (!storageKey || isDestroying(this)) return;
 
-    assert("<WindowContainer> needs @key to save the layout", key);
+    const indexes = new Map<unknown, number>();
+
+    windows.forEach((item, index) => indexes.set(item, index));
 
     const tree = this.#shown.tree;
     const live = new Set<number>();
     const layout = tree
       ? save(
           tree,
-          (item) => key(item as T),
+          (item) => indexes.get(item) ?? -1,
           (split) => {
             live.add(split.id);
 
@@ -317,7 +312,14 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
       if (!live.has(id)) this.#sizes.delete(id);
     }
 
-    onLayoutChange(layout);
+    try {
+      if (layout === null) localStorage.removeItem(storageKey);
+      else localStorage.setItem(storageKey, JSON.stringify(layout));
+    } catch {
+      /**
+       * Storage can be blocked or full. The tiles still work.
+       */
+    }
   }
 
   sizeOf = (split: Split<unknown>, half: 0 | 1) => this.#sizes.get(split.id)?.[half];

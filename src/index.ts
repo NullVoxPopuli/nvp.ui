@@ -1,5 +1,4 @@
 export { pageSlots } from "./components/-private/page-slots.ts";
-export type { WindowLayout } from "./components/-private/tile-tree.ts";
 export type { AberrationSignature } from "./components/aberration.gts";
 export { Aberration } from "./components/aberration.gts";
 export { ApplicationShell } from "./components/application-shell.gts";
