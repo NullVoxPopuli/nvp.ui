@@ -3,6 +3,7 @@ export type { AberrationSignature } from "./components/aberration.gts";
 export { Aberration } from "./components/aberration.gts";
 export { ApplicationShell } from "./components/application-shell.gts";
 export { Avatar, AvatarGroup } from "./components/avatar.gts";
+export { Banner } from "./components/banner.gts";
 export { BrowserWindow } from "./components/browser-window.gts";
 export { Button } from "./components/button.gts";
 export { ButtonGroup } from "./components/button-group.gts";
