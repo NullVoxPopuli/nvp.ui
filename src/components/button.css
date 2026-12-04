@@ -5,8 +5,7 @@
   --button-interact-spread: 0;
   --button-background-mix: 75%;
   --button-disable-mix: 0%;
-  --button-disable-background-mix: 50%;
-  --button-disable-border-mix: 50%;
+  --button-edge-mix: 40%;
   --button-padding-y: var(--padding-1);
   --button-padding-x: var(--padding-3);
   --button-shadow-offset-y: 1px;
@@ -47,6 +46,10 @@
     var(--color-disable-mix) calc(var(--button-disable-mix) / 3)
   );
 
+  /**
+   * The two weights add up to 100%, so the disabled mix
+   * does not change the alpha of the background.
+   */
   background: color-mix(
     in oklab,
     color-mix(
@@ -54,18 +57,26 @@
         var(--button-background-color) var(--button-background-mix),
         var(--button-hover-color-mix) var(--button-hover-mix)
       )
-      var(--button-disable-background-mix),
+      calc(100% - var(--button-disable-mix)),
     var(--color-disable-mix) var(--button-disable-mix)
   );
 
+  /**
+   * The edge is the background color toward the text color,
+   * so that the button shows on a surface of the same color as the button.
+   */
   border-color: color-mix(
     in oklab,
     color-mix(
         in oklab,
-        var(--button-background-color) var(--button-background-mix),
+        color-mix(
+          in oklab,
+          var(--button-background-color),
+          var(--color-text) var(--button-edge-mix)
+        ),
         var(--button-border-color-mix) var(--button-hover-mix)
       )
-      var(--button-disable-border-mix),
+      calc(100% - var(--button-disable-mix)),
     var(--color-disable-mix) var(--button-disable-mix)
   );
 

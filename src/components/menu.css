@@ -3,6 +3,7 @@
   --button-hover-mix: 0%;
   --button-interact-spread: 0;
   --button-background-mix: 75%;
+  --button-edge-mix: 40%;
   --button-padding-y: var(--padding-1);
   --button-padding-x: var(--padding-3);
   --button-shadow-offset-y: 1px;
@@ -34,9 +35,10 @@
     var(--button-hover-color-mix) var(--button-hover-mix)
   );
 
+  /* The same edge as Button */
   border-color: color-mix(
     in oklab,
-    var(--button-background-color) var(--button-background-mix),
+    color-mix(in oklab, var(--button-background-color), var(--color-text) var(--button-edge-mix)),
     var(--button-border-color-mix) var(--button-hover-mix)
   );
 

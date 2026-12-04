@@ -120,33 +120,4 @@
   &[data-orientation="vertical"] > [data-variant="bare"]:not(:nth-child(1 of button, a)) {
     border-block-start-color: var(--button-group-divider-color);
   }
-
-  /**
-   * A Menu trigger has its own copy of the Button colors,
-   * but without the disabled mix of Button, which halves the alpha.
-   * Here the trigger takes the Button colors,
-   * so that a trigger and its neighbors are the same color.
-   */
-  > .nvp__menu__trigger:not([data-variant="bare"]) {
-    background: color-mix(
-      in oklab,
-      color-mix(
-          in oklab,
-          var(--button-background-color) var(--button-background-mix),
-          var(--button-hover-color-mix) var(--button-hover-mix)
-        )
-        50%,
-      transparent
-    );
-    border-color: color-mix(
-      in oklab,
-      color-mix(
-          in oklab,
-          var(--button-background-color) var(--button-background-mix),
-          var(--button-border-color-mix) var(--button-hover-mix)
-        )
-        50%,
-      transparent
-    );
-  }
 }

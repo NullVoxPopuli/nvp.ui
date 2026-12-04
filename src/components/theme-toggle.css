@@ -41,7 +41,6 @@
   }
   label .ball {
     --button-background-mix: 100%;
-    --button-disable-background-mix: 100%;
     --button-background-color: white;
     --button-padding-y: 0;
     --button-padding-x: 0;
