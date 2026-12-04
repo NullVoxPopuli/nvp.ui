@@ -33,35 +33,35 @@ function load() {
 
 const saved = load();
 let count = saved.count ?? 0;
-let layout = saved.layout ?? null;
 
 const next = () => ({ id: String(count), title: NAMES[count++ % NAMES.length], text: "" });
 const windows = trackedArray(saved.windows ?? [next(), next()]);
 
 function store() {
   try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ count, layout, windows: Array.from(windows) }),
-    );
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ count, windows: Array.from(windows) }));
   } catch {
     /* Private windows can block storage. The demo still works. */
   }
 }
 
-const keyOf = (item) => item.id;
-const saveLayout = (changed) => {
-  layout = changed;
-  store();
-};
 const saveText = (item, event) => {
   item.text = event.target.value;
   store();
 };
 
-const open = () => windows.push(next());
-const close = (item) => windows.splice(windows.indexOf(item), 1);
-const reset = () => windows.splice(0, windows.length, next(), next());
+const open = () => {
+  windows.push(next());
+  store();
+};
+const close = (item) => {
+  windows.splice(windows.indexOf(item), 1);
+  store();
+};
+const reset = () => {
+  windows.splice(0, windows.length, next(), next());
+  store();
+};
 
 const isFullScreen = tracked(false);
 const syncFullScreen = (event) =>
@@ -86,9 +86,7 @@ const toggleFullScreen = (event) => {
 
     <WindowContainer
       @windows={{windows}}
-      @key={{keyOf}}
-      @layout={{layout}}
-      @onLayoutChange={{saveLayout}}
+      @storageKey="nvp.ui/window-container-demo/layout"
       class="tiles-demo__tiles"
       as |item|
     >
@@ -141,16 +139,19 @@ const toggleFullScreen = (event) => {
 
 ## Keep the layout after a reload
 
-`@onLayoutChange` gets the layout as JSON after each change: a window opens, closes, or moves, or a drag on a gap resizes the tiles.
-Save it, and give it back to `@layout` after a reload.
-`@key` gives each item a string that stays the same after a reload, such as an id.
+Give `@storageKey` a name. The container saves the tiles and their sizes in `localStorage` under that name, after each change.
 
-- The container reads `@layout` once, when it renders the first time.
-- An item that is not in the layout splits a tile, as a new window does.
-- A key in the layout with no item leaves no tile. The other half of its split takes the space.
+```hbs
+<WindowContainer @windows={{windows}} @storageKey="my-app/tiles" as |item|>
+```
+
+The layout knows a window by its index in `@windows`.
+You keep the list of windows yourself, in the same order, as the demo does.
+
+- The container reads the layout once, when it renders the first time.
+- An item with an index that is not in the layout splits a tile, as a new window does.
+- An index in the layout with no item leaves no tile. The other half of its split takes the space.
 - A layout that the container cannot read, such as one from an older version, is ignored.
-
-You keep the list of windows yourself, as the demo does.
 
 ## Installation
 
