@@ -1,5 +1,20 @@
 # Changelog
 
+## Release (2026-12-04)
+
+* nvp.ui 0.17.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#157](https://github.com/NullVoxPopuli/nvp.ui/pull/157) Add Banner: a message in a band across the middle of the window ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :memo: Documentation
+* `nvp.ui`
+  * [#154](https://github.com/NullVoxPopuli/nvp.ui/pull/154) Use subpath imports in docs examples ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-03)
 
 * nvp.ui 0.16.0 (minor)
