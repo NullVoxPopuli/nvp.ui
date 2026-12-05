@@ -81,7 +81,11 @@
 
   /* States */
   &[data-variant="primary"] {
-    --button-background-color: var(--color-primary);
+    --button-background-color: color-mix(
+      in oklab,
+      var(--color-primary),
+      #000 var(--button-primary-shade, 0%)
+    );
   }
   &[data-variant="secondary"] {
     --button-background-color: var(--color-secondary);
