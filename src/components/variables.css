@@ -58,7 +58,6 @@
 
   /* Components */
   --button-border-color-mix: rgb(100, 100, 100);
-  --button-hover-color-mix: rgb(255, 255, 255);
   /**
    * NOTE: --button-border-{radius,width,style} are intentionally NOT declared here.
    *       A custom property resolves its var()s where it is *declared*, so
@@ -108,7 +107,14 @@
   --reason-background-color: rgb(240, 240, 240);
   --reason-border: 2px solid #eee;
   --header-background: #fff;
-  --button-pressed-color-mix: #000;
+
+  /**
+   * Hover and press mix the button color away from the dark text.
+   * Black makes the text too hard to read, so press uses gray.
+   */
+  --button-hover-color-mix: #fff;
+  --button-pressed-color-mix: #999;
+  --button-primary-shade: 0%;
 }
 
 /**
@@ -146,8 +152,13 @@ body,
   --reason-border: 1px solid #222;
   --header-background: #111;
 
-  /* Darker is hard to see on a dark page, so pressed buttons get lighter */
-  --button-pressed-color-mix: #fff;
+  /**
+   * Hover and press mix the button color away from the white text.
+   * The primary color is too light for white text, so primary buttons are darker.
+   */
+  --button-hover-color-mix: #000;
+  --button-pressed-color-mix: #000;
+  --button-primary-shade: 30%;
 
   background: var(--color-page-background);
   color: var(--color-text);

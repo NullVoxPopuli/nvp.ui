@@ -136,6 +136,9 @@ importers:
       '@zamiell/typedoc-plugin-not-exported':
         specifier: ^0.3.0
         version: 0.3.0(typedoc@0.28.20(typescript@5.9.3))
+      axe-core:
+        specifier: ^4.11.0
+        version: 4.11.0
       babel-plugin-ember-template-compilation:
         specifier: ^4.0.1
         version: 4.0.1
