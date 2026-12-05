@@ -101,11 +101,18 @@
     justify-content: start;
     text-align: left;
 
-    &:hover,
     &:focus-visible {
       background: color-mix(in oklab, var(--color-primary) 20%, transparent);
       border-color: transparent;
       box-shadow: none;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: color-mix(in oklab, var(--color-primary) 20%, transparent);
+        border-color: transparent;
+        box-shadow: none;
+      }
     }
 
     &:active {
@@ -113,9 +120,15 @@
     }
   }
 
-  &:hover {
-    --button-hover-mix: 30%;
-    --button-interact-spread: 1px;
+  /**
+   * A touch screen keeps :hover on the last tapped element,
+   * so only a real pointer gets the hover styles.
+   */
+  @media (hover: hover) {
+    &:hover {
+      --button-hover-mix: 30%;
+      --button-interact-spread: 1px;
+    }
   }
 
   /* Press, tap, etc */
@@ -143,10 +156,25 @@
   --button-reason-border-target: white;
 
   /* Control the tooltip from the button */
-  &:hover,
   &:focus-visible {
     .nvp__button__disabled-reason,
     .nvp__button__tooltip {
+      opacity: 1;
+      pointer-events: all;
+    }
+  }
+
+  /**
+   * On a touch screen, a tap on a disabled button shows the reason.
+   * The tooltip of an enabled button does not stay open after a tap.
+   */
+  &:hover .nvp__button__disabled-reason {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  @media (hover: hover) {
+    &:hover .nvp__button__tooltip {
       opacity: 1;
       pointer-events: all;
     }
