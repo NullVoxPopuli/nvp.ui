@@ -1,5 +1,18 @@
 # Changelog
 
+## Release (2026-12-05)
+
+* nvp.ui 0.17.1 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#161](https://github.com/NullVoxPopuli/nvp.ui/pull/161) Test the contrast of every button state, and fix the failures ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#160](https://github.com/NullVoxPopuli/nvp.ui/pull/160) No sticky hover after a tap on a touch screen ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#158](https://github.com/NullVoxPopuli/nvp.ui/pull/158) Button and menu trigger: same fill, and an edge that shows on any surface ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-04)
 
 * nvp.ui 0.17.0 (minor)
