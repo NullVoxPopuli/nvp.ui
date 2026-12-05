@@ -1,0 +1,310 @@
+/**
+ * The first-state button stays in the flow while the confirm step shows,
+ * so the box keeps its size and nothing next to it moves.
+ *
+ * The confirm step is one ButtonGroup on top of that button:
+ * a copy of the button, then the confirm and cancel buttons, joined.
+ */
+.nvp__inline-confirm-button {
+  --inline-confirm-button-background: var(--color-page-background);
+  --inline-confirm-button-padding-x: var(--padding-2);
+  --inline-confirm-button-hint-border-color: color-mix(
+    in oklab,
+    var(--color-text) 25%,
+    transparent
+  );
+  --inline-confirm-button-success-color: light-dark(#1a7f37, #3fb950);
+
+  position: relative;
+  display: inline-grid;
+
+  &[data-confirming] > .nvp__inline-confirm-button__trigger {
+    visibility: hidden;
+  }
+}
+
+/**
+ * Button transitions all properties. A transition of visibility
+ * keeps the first-state button hidden for a frame after the confirm step,
+ * and a hidden button cannot take the focus back.
+ */
+.nvp__button.nvp__inline-confirm-button__trigger {
+  transition-property: all, visibility;
+  transition-duration: 0.2s, 0s;
+}
+
+/**
+ * Two class names, so these win over the single class of .nvp__button-group.
+ *
+ * The buttons have see-through backgrounds,
+ * so the group has an opaque background under them.
+ * The shadow shows that the group is on top of the content near it.
+ */
+.nvp__inline-confirm-button__confirm.nvp__button-group {
+  position: absolute;
+  inset-block: 0;
+  z-index: calc(var(--z-focused) + 1);
+  white-space: nowrap;
+  background: var(--inline-confirm-button-background);
+  color: inherit;
+  filter: var(--shadow-md);
+
+  &[data-side="end"] {
+    inset-inline-end: 0;
+  }
+
+  &[data-side="start"] {
+    inset-inline-start: 0;
+  }
+
+  /**
+   * In the top layer, anchored to the first-state button.
+   * The first lines undo the browser styles for [popover].
+   */
+  &[popover] {
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    overflow: visible;
+    height: auto;
+    position: fixed;
+    top: anchor(top);
+    bottom: anchor(bottom);
+  }
+
+  &[popover][data-side="end"] {
+    inset-inline-end: anchor(end);
+  }
+
+  &[popover][data-side="start"] {
+    inset-inline-start: anchor(start);
+  }
+
+  &[data-pending] {
+    cursor: progress;
+  }
+
+  /**
+   * On the "end" side the step grows toward the start,
+   * so its content stays against the end, where the copy is.
+   */
+  &[data-side="end"] {
+    justify-content: flex-end;
+  }
+
+  /**
+   * While the step grows, its content keeps its width and is clipped
+   * at the sides, and the focus ring waits until the buttons are in place.
+   */
+  &[data-sliding] {
+    overflow-x: clip;
+
+    > * {
+      flex-shrink: 0;
+    }
+
+    > :focus-visible {
+      box-shadow: none;
+    }
+  }
+
+  /**
+   * The copy is on top, so the other buttons slide out from behind it.
+   *
+   * It looks pushed in: darker, with a deep inner shadow, and its content
+   * sits a little lower and smaller. So it does not look like a third
+   * choice next to the cancel button, which has the same colors.
+   * It sinks while the other buttons slide out.
+   */
+  > .nvp__inline-confirm-button__echo {
+    --button-hover-mix: 30%;
+    --button-hover-color-mix: black;
+
+    z-index: 3;
+    box-shadow:
+      inset 0 2px 6px color-mix(in oklab, black 55%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, black 15%, transparent);
+    color: color-mix(in oklab, var(--color-text) 55%, transparent);
+
+    > * {
+      translate: 0 1px;
+      scale: 0.96;
+    }
+
+    &[data-variant="bare"] {
+      background: color-mix(in oklab, black 20%, transparent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      > * {
+        transition:
+          translate 0.2s,
+          scale 0.2s;
+      }
+
+      @starting-style {
+        box-shadow: none;
+        color: var(--color-text);
+
+        > * {
+          translate: 0 0;
+          scale: 1;
+        }
+      }
+    }
+  }
+
+  /**
+   * The DOM order is copy, cancel, confirm, so ButtonGroup joins the corners
+   * for the "start" side. On the "end" side the order shows reversed,
+   * and these rules join the corners in that order.
+   */
+  &[data-side="end"] {
+    > .nvp__inline-confirm-button__echo {
+      order: 1;
+      margin-inline-start: calc(-1 * var(--button-border-width, var(--border-width)));
+      border-radius: 0 var(--button-border-radius, var(--radius))
+        var(--button-border-radius, var(--radius)) 0;
+    }
+
+    > [data-confirm] {
+      order: -1;
+      margin-inline-start: 0;
+      border-radius: var(--button-border-radius, var(--radius)) 0 0
+        var(--button-border-radius, var(--radius));
+    }
+  }
+}
+
+/**
+ * The confirm step is as tall as the first-state button,
+ * which can be a small icon button.
+ */
+.nvp__inline-confirm-button__action.nvp__button {
+  --button-padding-y: 0;
+  --button-padding-x: var(--inline-confirm-button-padding-x);
+
+  align-items: center;
+}
+
+/**
+ * The hints are children of the confirm step, so they share its shadow,
+ * and z-index -1 keeps them behind its buttons.
+ * The ButtonGroup isolates its z-indexes, so the hints stay in the group.
+ */
+/**
+ * Two class names, so these win over the single class of .nvp__kbd-hints.
+ */
+.nvp__kbd-hints:is(.nvp__inline-confirm-button__kbd-hints, .nvp__inline-confirm-button__tab) {
+  position: absolute;
+  z-index: -1;
+  background: var(--inline-confirm-button-background);
+  border-color: var(--inline-confirm-button-hint-border-color);
+}
+
+/**
+ * The "press esc" hint is under the corner of the copy.
+ */
+.nvp__inline-confirm-button__kbd-hints {
+  top: 100%;
+
+  /**
+   * The hint is for keyboard users. After a click, the cancel button
+   * takes the focus without a focus ring, and the hint stays hidden.
+   *
+   * While Tab moves the focus, no button has it for a moment.
+   * The delay keeps the hint from going away in that moment.
+   */
+  opacity: 0;
+  transition: opacity 150ms ease-out 50ms;
+
+  [data-side="end"] > & {
+    inset-inline-end: 0.25rem;
+  }
+
+  [data-side="start"] > & {
+    inset-inline-start: 0.25rem;
+  }
+}
+
+/**
+ * The hint shows after the step is at its full width.
+ */
+.nvp__inline-confirm-button__confirm:has(:focus-visible) > .nvp__inline-confirm-button__kbd-hints {
+  opacity: 1;
+  transition-delay: 200ms;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/**
+ * The "confirm:" tab is above the opposite corner.
+ * It rises from behind the confirm step: the clip keeps it
+ * hidden below the top edge of the step while it moves up.
+ */
+.nvp__inline-confirm-button__tab {
+  bottom: 100%;
+  border-top: var(--border-width) var(--border-style) var(--inline-confirm-button-hint-border-color);
+  border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0;
+
+  /**
+   * A clip with no value does not animate, so the end value is set.
+   */
+  clip-path: inset(0);
+
+  [data-side="end"] > & {
+    inset-inline-start: 0.25rem;
+  }
+
+  [data-side="start"] > & {
+    inset-inline-end: 0.25rem;
+  }
+
+  /**
+   * The check mark is decoration. Screen readers read only the label.
+   */
+  /**
+   * After a click on the copy, the tab tells the user what to do.
+   */
+  [data-nudged] > & {
+    color: var(--color-text);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: nvp-inline-confirm-button-nudge 300ms ease-in-out;
+    }
+  }
+
+  [data-succeeded] > & {
+    color: var(--inline-confirm-button-success-color);
+    border-color: var(--inline-confirm-button-success-color);
+
+    &::before {
+      content: "✓ " / "";
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      translate 180ms cubic-bezier(0.2, 0, 0, 1) 200ms,
+      clip-path 180ms cubic-bezier(0.2, 0, 0, 1) 200ms;
+
+    @starting-style {
+      translate: 0 100%;
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+}
+
+@keyframes nvp-inline-confirm-button-nudge {
+  25% {
+    translate: -3px 0;
+  }
+
+  75% {
+    translate: 3px 0;
+  }
+}

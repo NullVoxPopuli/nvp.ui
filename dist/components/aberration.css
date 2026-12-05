@@ -1,0 +1,84 @@
+/**
+ * They are on the theme classes, like the --color-* tokens,
+ * so the nearest Theme wins.
+ */
+:root,
+.theme-light {
+  --aberration-color: #0a8fa8;
+  --aberration-accent-color: #c2255c;
+}
+
+.theme-dark {
+  --aberration-color: #3fd8f5;
+  --aberration-accent-color: #ff5c93;
+}
+
+.nvp__aberration {
+  position: relative;
+  isolation: isolate;
+}
+
+.nvp__aberration__content {
+  position: relative;
+}
+
+.nvp__aberration__copy {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+
+  &[data-at="before"] {
+    color: var(--aberration-color);
+    inset-inline-start: -0.04em;
+  }
+
+  &[data-at="after"] {
+    color: var(--aberration-accent-color);
+    inset-inline-start: 0.04em;
+  }
+}
+
+/**
+ * All motion is in here.
+ * With `prefers-reduced-motion: reduce`, the copies hold still.
+ *
+ * Only transforms and clip paths move, so the layout never changes.
+ * Most of each loop is calm, then a short flicker.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .nvp__aberration__copy {
+    animation: nvp-aberration-flicker 3s steps(1) infinite;
+
+    &[data-at="after"] {
+      animation-direction: reverse;
+    }
+  }
+}
+
+@keyframes nvp-aberration-flicker {
+  0%,
+  84%,
+  100% {
+    clip-path: inset(0);
+    translate: 0;
+  }
+  86% {
+    clip-path: inset(10% 0 60% 0);
+    translate: -0.08em 0;
+  }
+  89% {
+    clip-path: inset(55% 0 15% 0);
+    translate: 0.1em 0;
+  }
+  92% {
+    clip-path: inset(30% 0 45% 0);
+    translate: -0.05em 0;
+  }
+  95% {
+    clip-path: inset(75% 0 5% 0);
+    translate: 0.07em 0;
+  }
+}

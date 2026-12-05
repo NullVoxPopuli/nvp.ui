@@ -1,0 +1,35 @@
+.nvp__toolbar {
+  --toolbar-gap: var(--gap-2);
+  --toolbar-divider-color: color-mix(in oklab, var(--color-text) 20%, transparent);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--toolbar-gap);
+
+  /**
+   * Room for the focus ring, which is wider than the gap.
+   */
+  padding: var(--padding-1);
+
+  /**
+   * A thin line between two groups.
+   * It is the border of the second group, so it does not need its own element.
+   */
+  > .nvp__button-group ~ .nvp__button-group {
+    padding-inline-start: var(--toolbar-gap);
+    border-inline-start: var(--border-width) var(--border-style) var(--toolbar-divider-color);
+  }
+
+  &[aria-orientation="vertical"] {
+    flex-direction: column;
+    align-items: stretch;
+
+    > .nvp__button-group ~ .nvp__button-group {
+      padding-inline-start: 0;
+      border-inline-start: none;
+      padding-block-start: var(--toolbar-gap);
+      border-block-start: var(--border-width) var(--border-style) var(--toolbar-divider-color);
+    }
+  }
+}
