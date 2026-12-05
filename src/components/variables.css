@@ -104,6 +104,7 @@
 
   /* Components */
   --button-color: rgb(220, 220, 220);
+  --button-edge-mix: 40%;
   --reason-background-color: rgb(240, 240, 240);
   --reason-border: 2px solid #eee;
   --header-background: #fff;
@@ -138,6 +139,9 @@ body,
 
   /* Components */
   --button-color: rgb(100, 100, 100);
+
+  /* White text is far from the button color, so a small mix is enough for the edge */
+  --button-edge-mix: 15%;
   --reason-background-color: rgb(50, 50, 50);
   --reason-border: 1px solid #222;
   --header-background: #111;
