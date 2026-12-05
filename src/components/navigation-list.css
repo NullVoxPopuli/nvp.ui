@@ -72,9 +72,11 @@
     color var(--fade-duration);
 }
 
-.nvp__navigation-list :where(li > a):hover {
-  background: var(--navigation-list-hover-background);
-  color: var(--color-text);
+@media (hover: hover) {
+  .nvp__navigation-list :where(li > a):hover {
+    background: var(--navigation-list-hover-background);
+    color: var(--color-text);
+  }
 }
 
 /*

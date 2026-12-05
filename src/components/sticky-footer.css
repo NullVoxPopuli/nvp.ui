@@ -28,9 +28,11 @@
     text-underline-offset: 0.2em;
     transition: color 0.15s linear;
 
-    &:hover {
-      color: var(--color-text);
-      text-decoration-color: currentColor;
+    @media (hover: hover) {
+      &:hover {
+        color: var(--color-text);
+        text-decoration-color: currentColor;
+      }
     }
   }
 }

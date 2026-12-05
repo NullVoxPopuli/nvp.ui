@@ -106,8 +106,10 @@ header button.mobile-menu__toggle {
   transition: background-color 0.15s ease;
 }
 
-header button.mobile-menu__toggle:hover {
-  background: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+@media (hover: hover) {
+  header button.mobile-menu__toggle:hover {
+    background: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+  }
 }
 
 header button.mobile-menu__toggle:active {

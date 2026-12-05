@@ -51,9 +51,12 @@
     --button-background-color: var(--color-danger);
   }
 
-  &:hover {
-    --button-hover-mix: 30%;
-    --button-interact-spread: 1px;
+  /* The same touch rule as Button */
+  @media (hover: hover) {
+    &:hover {
+      --button-hover-mix: 30%;
+      --button-interact-spread: 1px;
+    }
   }
 
   &:active {
@@ -75,11 +78,18 @@
     justify-content: start;
     text-align: left;
 
-    &:hover,
     &:focus-visible {
       background: color-mix(in oklab, var(--color-primary) 20%, transparent);
       border-color: transparent;
       box-shadow: none;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: color-mix(in oklab, var(--color-primary) 20%, transparent);
+        border-color: transparent;
+        box-shadow: none;
+      }
     }
 
     &:active {

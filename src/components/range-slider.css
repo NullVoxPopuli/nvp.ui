@@ -75,8 +75,12 @@
   }
 }
 
-.nvp__range-slider .ember-primitives__slider__thumb-input:hover + .ember-primitives__slider__thumb {
-  filter: brightness(1.15);
+@media (hover: hover) {
+  .nvp__range-slider
+    .ember-primitives__slider__thumb-input:hover
+    + .ember-primitives__slider__thumb {
+    filter: brightness(1.15);
+  }
 }
 
 .nvp__range-slider__value {

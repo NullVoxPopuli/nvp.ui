@@ -71,10 +71,15 @@
     height: 3px;
   }
 
-  &:hover::after,
   &:focus-visible::after,
   &[data-resizing]::after {
     opacity: 1;
+  }
+
+  @media (hover: hover) {
+    &:hover::after {
+      opacity: 1;
+    }
   }
 }
 

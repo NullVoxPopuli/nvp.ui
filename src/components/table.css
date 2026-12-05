@@ -89,8 +89,10 @@
     border-radius: var(--radius);
   }
 
-  &:hover {
-    color: var(--color-text);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-text);
+    }
   }
 }
 
@@ -108,12 +110,14 @@
   color: var(--table-border-color);
   cursor: col-resize;
 
-  &:hover,
-  &:focus-visible {
-    color: var(--color-primary);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-primary);
+    }
   }
 
   &:focus-visible {
+    color: var(--color-primary);
     outline: none;
     box-shadow: var(--ring-shadow);
     border-radius: var(--radius);
@@ -149,8 +153,10 @@
   border-bottom: none;
 }
 
-.nvp__table__row:hover {
-  background: var(--table-hover-color);
+@media (hover: hover) {
+  .nvp__table__row:hover {
+    background: var(--table-hover-color);
+  }
 }
 
 .nvp__table__empty {
