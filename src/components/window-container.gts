@@ -3,11 +3,22 @@ import "./window-container.css";
 
 import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
+import { isDestroying } from "@ember/destroyable";
+import { buildWaiter } from "@ember/test-waiters";
 
 import { modifier } from "ember-modifier";
 import { Handle, Panel, Resizable } from "ember-primitives/components/resizable";
 
-import { isSplit, itemsOf, move, shapeOf, splitAt, without } from "./-private/tile-tree.ts";
+import {
+  isSplit,
+  itemsOf,
+  move,
+  restore,
+  save,
+  shapeOf,
+  splitAt,
+  without,
+} from "./-private/tile-tree.ts";
 import { createSlot, tileOf } from "./-private/window-tiles.ts";
 
 import type { Split, Tile, Zone } from "./-private/tile-tree.ts";
@@ -32,6 +43,15 @@ export interface WindowContainerSignature<T> {
      * Default: `"Resize windows"`.
      */
     resizeLabel?: string;
+
+    /**
+     * The `localStorage` key that keeps the tiles and their sizes
+     * after a reload. Without it, the layout is not saved.
+     *
+     * The layout knows a window by its index in `@windows`,
+     * so keep the list, in its order, after a reload too.
+     */
+    storageKey?: string;
   };
   Blocks: {
     /**
@@ -41,6 +61,11 @@ export interface WindowContainerSignature<T> {
     default: [item: T];
   };
 }
+
+/**
+ * Tests wait for the layout to go out.
+ */
+const saving = buildWaiter("nvp.ui:window-container-layout");
 
 /**
  * In percent of the split, so that a drag on a handle cannot hide a tile.
@@ -66,6 +91,8 @@ const itemOf = (tile: Tile<unknown>): unknown => (isSplit(tile) ? undefined : ti
  */
 interface Tiles {
   resizeLabel: string;
+  sizeOf(split: Split<unknown>, half: 0 | 1): number | undefined;
+  sizesChanged(split: Split<unknown>, sizes: number[]): void;
   slotFor(item: unknown): HTMLElement;
   restoreFocus(slot: HTMLElement): void;
 }
@@ -91,15 +118,30 @@ const TileView: TOC<{
 }> = <template>
   {{#let (splitOf @tile) as |split|}}
     {{#if split}}
-      <Resizable class="nvp__window-container__split" @orientation={{split.orientation}}>
-        <Panel class="nvp__window-container__panel" @minSize={{MIN_SIZE}}>
-          <TileView @tile={{split.first}} @container={{@container}} />
-        </Panel>
-        <Handle class="nvp__window-container__handle" aria-label={{@container.resizeLabel}} />
-        <Panel class="nvp__window-container__panel" @minSize={{MIN_SIZE}}>
-          <TileView @tile={{split.second}} @container={{@container}} />
-        </Panel>
-      </Resizable>
+      {{! A new id is a new split. It gets new panels, with its own sizes. }}
+      {{#each (array split) key="id" as |current|}}
+        <Resizable
+          class="nvp__window-container__split"
+          @orientation={{current.orientation}}
+          @onLayoutChange={{fn @container.sizesChanged current}}
+        >
+          <Panel
+            class="nvp__window-container__panel"
+            @minSize={{MIN_SIZE}}
+            @size={{@container.sizeOf current 0}}
+          >
+            <TileView @tile={{current.first}} @container={{@container}} />
+          </Panel>
+          <Handle class="nvp__window-container__handle" aria-label={{@container.resizeLabel}} />
+          <Panel
+            class="nvp__window-container__panel"
+            @minSize={{MIN_SIZE}}
+            @size={{@container.sizeOf current 1}}
+          >
+            <TileView @tile={{current.second}} @container={{@container}} />
+          </Panel>
+        </Resizable>
+      {{/each}}
     {{else}}
       <div
         class="nvp__window-container__tile"
@@ -132,7 +174,15 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
     arranged: Tile<unknown> | null | undefined;
     tree: Tile<unknown> | null;
     active: unknown;
-  } = { arranged: undefined, tree: null, active: undefined };
+    restored: boolean;
+  } = { arranged: undefined, tree: null, active: undefined, restored: false };
+
+  /**
+   * The sizes of the halves of each split, by its id, in percent.
+   * The panels keep the sizes on the page. These are for `@storageKey`,
+   * and for a split that renders again, such as after a move.
+   */
+  #sizes = new Map<number, [number, number]>();
 
   #slots = new Map<unknown, HTMLElement>();
   #focused = new WeakMap<HTMLElement, HTMLElement>();
@@ -155,6 +205,11 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
     let tree = arranged === shown.arranged ? shown.tree : (arranged ?? null);
     const windows = new Set<unknown>(this.args.windows);
 
+    if (!shown.restored) {
+      shown.restored = true;
+      tree = this.#restore();
+    }
+
     for (const item of itemsOf(tree)) {
       if (windows.has(item)) continue;
 
@@ -175,11 +230,108 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
       shown.active = item;
     }
 
+    if (tree !== shown.tree) this.#queueSave();
+
     shown.arranged = arranged;
     shown.tree = tree;
 
     return tree;
   }
+
+  #restore() {
+    const { storageKey, windows } = this.args;
+
+    if (!storageKey) return null;
+
+    let saved: unknown;
+
+    try {
+      saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+    } catch {
+      /**
+       * Storage can be blocked, as in a private window, or hold other text.
+       */
+      return null;
+    }
+
+    return restore(
+      saved,
+      (index) => windows[index],
+      (split, sizes) => this.#sizes.set(split.id, sizes),
+    );
+  }
+
+  #saveQueued = false;
+
+  /**
+   * Many changes in one task, such as each panel of a new split,
+   * send the layout out once, after the render.
+   */
+  #queueSave() {
+    if (this.#saveQueued) return;
+
+    this.#saveQueued = true;
+
+    const token = saving.beginAsync();
+
+    queueMicrotask(() => {
+      this.#saveQueued = false;
+
+      try {
+        this.#save();
+      } finally {
+        saving.endAsync(token);
+      }
+    });
+  }
+
+  #save() {
+    const { storageKey, windows } = this.args;
+
+    if (!storageKey || isDestroying(this)) return;
+
+    const indexes = new Map<unknown, number>();
+
+    windows.forEach((item, index) => indexes.set(item, index));
+
+    const tree = this.#shown.tree;
+    const live = new Set<number>();
+    const layout = tree
+      ? save(
+          tree,
+          (item) => indexes.get(item) ?? -1,
+          (split) => {
+            live.add(split.id);
+
+            return this.#sizes.get(split.id) ?? [50, 50];
+          },
+        )
+      : null;
+
+    for (const id of this.#sizes.keys()) {
+      if (!live.has(id)) this.#sizes.delete(id);
+    }
+
+    try {
+      if (layout === null) localStorage.removeItem(storageKey);
+      else localStorage.setItem(storageKey, JSON.stringify(layout));
+    } catch {
+      /**
+       * Storage can be blocked or full. The tiles still work.
+       */
+    }
+  }
+
+  sizeOf = (split: Split<unknown>, half: 0 | 1) => this.#sizes.get(split.id)?.[half];
+
+  sizesChanged = (split: Split<unknown>, sizes: number[]) => {
+    const [first, second] = sizes;
+
+    if (first === undefined || second === undefined) return;
+
+    this.#sizes.set(split.id, [first, second]);
+    this.#queueSave();
+  };
 
   /**
    * The tile that last had the focus splits along its longer side.

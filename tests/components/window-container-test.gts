@@ -16,6 +16,33 @@ import { Window, WindowContainer } from "#src/index.ts";
 
 const pointer = { pointerId: 1, button: 0, isPrimary: true };
 
+const STORAGE_KEY = "nvp.ui/window-container-test";
+
+interface Saved {
+  orientation: string;
+  sizes: number[];
+  first: Saved | number;
+  second: Saved | number;
+}
+
+/**
+ * The sizes of a layout, rounded, so that pixel rounding does not count.
+ */
+function rounded(layout: Saved | number | null): unknown {
+  if (layout === null || typeof layout === "number") return layout;
+
+  return {
+    ...layout,
+    sizes: layout.sizes.map(Math.round),
+    first: rounded(layout.first),
+    second: rounded(layout.second),
+  };
+}
+
+const stored = () => rounded(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as Saved);
+
+const store = (layout: unknown) => localStorage.setItem(STORAGE_KEY, JSON.stringify(layout));
+
 function windowNamed(title: string) {
   const found = Array.from(document.querySelectorAll("dialog.nvp__window")).find(
     (element) => element.querySelector("h2")?.textContent === title,
@@ -80,6 +107,9 @@ async function dragTo(title: string, onto: string, x: number, y: number) {
 
 module("WindowContainer", function (hooks) {
   setupRenderingTest(hooks);
+
+  hooks.beforeEach(() => localStorage.removeItem(STORAGE_KEY));
+  hooks.afterEach(() => localStorage.removeItem(STORAGE_KEY));
 
   test("windows in a container fill tiles, and do not float", async function (assert) {
     const notes = trackedArray(["One", "Two"]);
@@ -276,5 +306,145 @@ module("WindowContainer", function (hooks) {
     assert.dom(windowNamed("One")).hasAttribute("data-tiled");
     assert.dom(windowNamed("Inner")).doesNotHaveAttribute("data-tiled");
     assert.strictEqual(windowNamed("Inner").parentElement, document.body);
+  });
+
+  test("the layout is saved after each change, and a new container starts from it", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+
+    await render(
+      <template>
+        <WindowContainer
+          @windows={{notes}}
+          @storageKey={{STORAGE_KEY}}
+          style="width: 600px; height: 400px"
+          as |note|
+        >
+          <Window @title={{note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    assert.deepEqual(stored(), { orientation: "horizontal", sizes: [50, 50], first: 0, second: 1 });
+
+    notes.push("Three");
+    await rerender();
+
+    await triggerKeyEvent(".nvp__window-container__handle", "keydown", "ArrowRight", {
+      shiftKey: true,
+    });
+
+    const layout = {
+      orientation: "horizontal",
+      sizes: [60, 40],
+      first: 0,
+      second: { orientation: "vertical", sizes: [50, 50], first: 1, second: 2 },
+    };
+
+    assert.deepEqual(stored(), layout, "a resize changes the sizes");
+
+    const reloaded = trackedArray(["One", "Two", "Three"]);
+
+    await render(
+      <template>
+        <WindowContainer
+          @windows={{reloaded}}
+          @storageKey={{STORAGE_KEY}}
+          style="width: 600px; height: 400px"
+          as |note|
+        >
+          <Window @title={{note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    assert.deepEqual(shape(), ["horizontal", null, ["vertical", null, null]]);
+    assert.deepEqual(titles(), ["One", "Two", "Three"]);
+    assert.deepEqual(stored(), layout, "the sizes came back");
+
+    const one = windowNamed("One").getBoundingClientRect();
+    const two = windowNamed("Two").getBoundingClientRect();
+
+    assert.true(one.width > two.width * 1.3, "One is wider than Two, as it was");
+
+    reloaded.splice(0, 1);
+    await rerender();
+
+    assert.deepEqual(
+      stored(),
+      { orientation: "vertical", sizes: [50, 50], first: 0, second: 1 },
+      "the indexes follow the list",
+    );
+
+    reloaded.splice(0, 2);
+    await rerender();
+
+    assert.strictEqual(localStorage.getItem(STORAGE_KEY), null, "no windows, no layout");
+  });
+
+  test("a layout keeps only the windows that are there", async function (assert) {
+    const notes = trackedArray(["One", "Two", "Three"]);
+
+    store({
+      orientation: "vertical",
+      sizes: [30, 70],
+      first: 5,
+      second: { orientation: "horizontal", sizes: [50, 50], first: 0, second: 1 },
+    });
+
+    await render(
+      <template>
+        <WindowContainer
+          @windows={{notes}}
+          @storageKey={{STORAGE_KEY}}
+          style="width: 600px; height: 400px"
+          as |note|
+        >
+          <Window @title={{note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    assert.deepEqual(
+      shape(),
+      ["horizontal", null, ["vertical", null, null]],
+      "index 5 is gone, its split too, and Three split the last tile",
+    );
+    assert.deepEqual(titles(), ["One", "Two", "Three"]);
+  });
+
+  test("a layout that is not a layout is no layout", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+
+    store({ orientation: "diagonal" });
+
+    await render(
+      <template>
+        <WindowContainer
+          @windows={{notes}}
+          @storageKey={{STORAGE_KEY}}
+          style="width: 600px; height: 400px"
+          as |note|
+        >
+          <Window @title={{note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    assert.deepEqual(shape(), ["horizontal", null, null]);
+  });
+
+  test("without @storageKey, nothing is saved", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+    const before = localStorage.length;
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 600px; height: 400px" as |note|>
+          <Window @title={{note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    assert.strictEqual(localStorage.length, before);
   });
 });
