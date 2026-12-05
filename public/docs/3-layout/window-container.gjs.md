@@ -20,60 +20,6 @@ import { WindowContainer } from "nvp.ui/window-container";
 import { trackedArray } from "@ember/reactive/collections";
 import { tracked } from "@glimmer/tracking";
 
-const STORAGE_KEY = "nvp.ui/window-container-demo";
-const NAMES = ["Editor", "Terminal", "Logs", "Notes", "Preview", "Tests"];
-
-function load() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") ?? {};
-  } catch {
-    return {};
-  }
-}
-
-const saved = load();
-let count = saved.count ?? 0;
-
-const next = () => ({ id: String(count), title: NAMES[count++ % NAMES.length], text: "" });
-const windows = trackedArray(saved.windows ?? [next(), next()]);
-
-function store() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ count, windows: Array.from(windows) }));
-  } catch {
-    /* Private windows can block storage. The demo still works. */
-  }
-}
-
-const saveText = (item, event) => {
-  item.text = event.target.value;
-  store();
-};
-
-const open = () => {
-  windows.push(next());
-  store();
-};
-const close = (item) => {
-  windows.splice(windows.indexOf(item), 1);
-  store();
-};
-const reset = () => {
-  windows.splice(0, windows.length, next(), next());
-  store();
-};
-
-const isFullScreen = tracked(false);
-const syncFullScreen = (event) =>
-  (isFullScreen.value = document.fullscreenElement === event.currentTarget);
-const toggleFullScreen = (event) => {
-  if (document.fullscreenElement) {
-    document.exitFullscreen();
-  } else {
-    event.currentTarget.closest(".tiles-demo").requestFullscreen();
-  }
-};
-
 <template>
   <div class="tiles-demo" {{on "fullscreenchange" syncFullScreen}}>
     <div class="tiles-demo__bar">
@@ -135,6 +81,61 @@ const toggleFullScreen = (event) => {
     }
   </style>
 </template>
+
+const open = () => {
+  windows.push(next());
+  store();
+};
+const close = (item) => {
+  windows.splice(windows.indexOf(item), 1);
+  store();
+};
+const reset = () => {
+  windows.splice(0, windows.length, next(), next());
+  store();
+};
+
+const isFullScreen = tracked(false);
+const syncFullScreen = (event) =>
+  (isFullScreen.value = document.fullscreenElement === event.currentTarget);
+const toggleFullScreen = (event) => {
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else {
+    event.currentTarget.closest(".tiles-demo").requestFullscreen();
+  }
+};
+
+/** Keeps the windows and their text after a reload. The container keeps only the layout. */
+const STORAGE_KEY = "nvp.ui/window-container-demo";
+const NAMES = ["Editor", "Terminal", "Logs", "Notes", "Preview", "Tests"];
+
+function load() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") ?? {};
+  } catch {
+    return {};
+  }
+}
+
+const saved = load();
+let count = saved.count ?? 0;
+
+const next = () => ({ id: String(count), title: NAMES[count++ % NAMES.length], text: "" });
+const windows = trackedArray(saved.windows ?? [next(), next()]);
+
+function store() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ count, windows: Array.from(windows) }));
+  } catch {
+    /* Private windows can block storage. The demo still works. */
+  }
+}
+
+const saveText = (item, event) => {
+  item.text = event.target.value;
+  store();
+};
 ```
 
 ## Keep the layout after a reload
