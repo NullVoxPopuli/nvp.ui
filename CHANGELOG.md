@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-05)
+
+* nvp.ui 0.17.1 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#158](https://github.com/NullVoxPopuli/nvp.ui/pull/158) Button and menu trigger: same fill, and an edge that shows on any surface ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-04)
 
 * nvp.ui 0.17.0 (minor)
