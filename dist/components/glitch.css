@@ -1,0 +1,233 @@
+/**
+ * They are on the theme classes, like the --color-* tokens,
+ * so the nearest Theme wins.
+ */
+:root,
+.theme-light {
+  --glitch-color: #00b3d6;
+  --glitch-accent-color: #e0115f;
+}
+
+.theme-dark {
+  --glitch-color: #00f0ff;
+  --glitch-accent-color: #ff2a7a;
+}
+
+/**
+ * `inline-block`, because transforms do not apply to inline boxes.
+ */
+.nvp__glitch {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  white-space: nowrap;
+}
+
+.nvp__glitch__content {
+  position: relative;
+  display: inline-block;
+}
+
+.nvp__glitch__copy {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+
+  &[data-at="before"] {
+    color: var(--glitch-color);
+    inset-inline-start: -0.06em;
+  }
+
+  &[data-at="after"] {
+    color: var(--glitch-accent-color);
+    inset-inline-start: 0.06em;
+  }
+}
+
+/**
+ * All motion is in here.
+ * With `prefers-reduced-motion: reduce`, the copies hold still.
+ *
+ * Only transforms and clip paths move, so the layout never changes.
+ * Each loop is calm for about half the time, then the content tears.
+ * No rule changes opacity, so nothing flashes.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .nvp__glitch__content {
+    animation: nvp-glitch-tear 2.4s steps(1) infinite;
+  }
+
+  .nvp__glitch__copy {
+    &[data-at="before"] {
+      animation: nvp-glitch-slice-before 2.4s steps(1) infinite;
+    }
+
+    &[data-at="after"] {
+      animation: nvp-glitch-slice-after 2.4s steps(1) infinite;
+    }
+  }
+
+  .nvp__glitch:is(:hover, :focus-within) {
+    .nvp__glitch__content,
+    .nvp__glitch__copy {
+      animation-duration: 0.9s;
+    }
+  }
+}
+
+@keyframes nvp-glitch-tear {
+  0%,
+  52%,
+  100% {
+    transform: none;
+    clip-path: none;
+  }
+  54% {
+    transform: skewX(-25deg) translateX(0.1em);
+  }
+  57% {
+    transform: skewX(15deg) translateX(-0.15em);
+  }
+  60% {
+    transform: none;
+    clip-path: inset(0 0 55% 0);
+  }
+  63% {
+    transform: translateX(0.25em);
+    clip-path: inset(45% 0 0 0);
+  }
+  66% {
+    transform: none;
+    clip-path: none;
+  }
+  78% {
+    transform: skewX(35deg) scaleY(1.15);
+  }
+  81% {
+    transform: translateX(-0.3em);
+    clip-path: inset(20% 0 30% 0);
+  }
+  84% {
+    transform: skewX(-10deg);
+    clip-path: none;
+  }
+  87% {
+    transform: none;
+  }
+  93% {
+    transform: translateX(0.12em) skewX(8deg);
+    clip-path: inset(60% 0 5% 0);
+  }
+  96% {
+    transform: none;
+    clip-path: none;
+  }
+}
+
+@keyframes nvp-glitch-slice-before {
+  0%,
+  52%,
+  100% {
+    transform: none;
+    clip-path: inset(0);
+  }
+  54% {
+    transform: translateX(-0.35em);
+    clip-path: inset(10% 0 65% 0);
+  }
+  57% {
+    transform: translateX(0.4em) skewX(20deg);
+    clip-path: inset(70% 0 5% 0);
+  }
+  60% {
+    transform: translateX(-0.2em);
+    clip-path: inset(35% 0 40% 0);
+  }
+  63% {
+    transform: translateX(0.5em);
+    clip-path: inset(0 0 80% 0);
+  }
+  66% {
+    transform: none;
+    clip-path: inset(0);
+  }
+  78% {
+    transform: translateX(-0.45em) skewX(-30deg);
+    clip-path: inset(50% 0 20% 0);
+  }
+  81% {
+    transform: translateX(0.3em);
+    clip-path: inset(5% 0 75% 0);
+  }
+  84% {
+    transform: translateX(-0.6em);
+    clip-path: inset(80% 0 0 0);
+  }
+  87% {
+    transform: none;
+    clip-path: inset(0);
+  }
+  93% {
+    transform: translateX(0.25em);
+    clip-path: inset(25% 0 55% 0);
+  }
+  96% {
+    transform: none;
+    clip-path: inset(0);
+  }
+}
+
+@keyframes nvp-glitch-slice-after {
+  0%,
+  52%,
+  100% {
+    transform: none;
+    clip-path: inset(0);
+  }
+  54% {
+    transform: translateX(0.4em);
+    clip-path: inset(60% 0 10% 0);
+  }
+  57% {
+    transform: translateX(-0.3em);
+    clip-path: inset(15% 0 60% 0);
+  }
+  60% {
+    transform: translateX(0.55em) skewX(-20deg);
+    clip-path: inset(45% 0 30% 0);
+  }
+  63% {
+    transform: translateX(-0.4em);
+    clip-path: inset(85% 0 0 0);
+  }
+  66% {
+    transform: none;
+    clip-path: inset(0);
+  }
+  78% {
+    transform: translateX(0.5em);
+    clip-path: inset(0 0 70% 0);
+  }
+  81% {
+    transform: translateX(-0.35em) skewX(25deg);
+    clip-path: inset(40% 0 35% 0);
+  }
+  84% {
+    transform: translateX(0.6em);
+    clip-path: inset(10% 0 80% 0);
+  }
+  87% {
+    transform: none;
+    clip-path: inset(0);
+  }
+  93% {
+    transform: translateX(-0.3em);
+    clip-path: inset(65% 0 15% 0);
+  }
+  96% {
+    transform: none;
+    clip-path: inset(0);
+  }
+}
