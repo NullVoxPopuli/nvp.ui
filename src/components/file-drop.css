@@ -15,8 +15,10 @@
     border-color var(--fade-duration),
     background-color var(--fade-duration);
 
-  &:hover {
-    border-color: var(--file-drop-active-color);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--file-drop-active-color);
+    }
   }
 
   &[data-dragging] {

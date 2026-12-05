@@ -32,8 +32,10 @@
   line-height: var(--line-height);
   transition: background-color var(--fade-duration);
 
-  &:hover {
-    background: color-mix(in oklab, var(--color-text) 10%, transparent);
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in oklab, var(--color-text) 10%, transparent);
+    }
   }
 
   &:focus-visible {
