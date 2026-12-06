@@ -28,13 +28,18 @@ function rowTexts() {
 module("FileTree", function (hooks) {
   setupRenderingTest(hooks);
 
-  test("fixed files first, then folders, then files, each by name", async function (assert) {
-    const files = ["b.js", "src/z.js", "index.gjs", "a.js", "src/lib/util.js"];
-    const fixed = ["index.gjs"];
+  test("pinned files first, then folders, then files, each by name", async function (assert) {
+    const files = [
+      "b.js",
+      "src/z.js",
+      { path: "index.gjs", pinned: true },
+      { path: "a.js" },
+      "src/lib/util.js",
+    ];
 
     await render(
       <template>
-        <FileTree @files={{files}} @fixed={{fixed}}>
+        <FileTree @files={{files}}>
           <:badge as |path|>{{if (eq path "index.gjs") "entry"}}</:badge>
         </FileTree>
       </template>,
@@ -132,23 +137,20 @@ module("FileTree", function (hooks) {
   });
 
   test("rename with the button or a double click; Escape cancels", async function (assert) {
-    const files = ["src/a.js", "index.gjs"];
-    const fixed = ["index.gjs"];
+    const files = ["src/a.js", { path: "index.gjs", pinned: true }];
     const rename = (from: string, to: string) => {
       assert.step(`rename ${from} ${to}`);
 
       return undefined;
     };
 
-    await render(
-      <template><FileTree @files={{files}} @fixed={{fixed}} @onRename={{rename}} /></template>,
-    );
+    await render(<template><FileTree @files={{files}} @onRename={{rename}} /></template>);
 
-    assert.dom('[aria-label="Rename index.gjs"]').doesNotExist("a fixed file has no rename");
+    assert.dom('[aria-label="Rename index.gjs"]').doesNotExist("a pinned file has no rename");
 
     await doubleClick(file("index.gjs"));
 
-    assert.dom(NAME_INPUT).doesNotExist("a double click on a fixed file does nothing");
+    assert.dom(NAME_INPUT).doesNotExist("a double click on a pinned file does nothing");
 
     await click('[aria-label="Rename src/a.js"]');
 
@@ -172,15 +174,12 @@ module("FileTree", function (hooks) {
   });
 
   test("delete asks first", async function (assert) {
-    const files = ["a.js", "index.gjs"];
-    const fixed = ["index.gjs"];
+    const files = ["a.js", { path: "index.gjs", pinned: true }];
     const remove = (path: string) => assert.step(`remove ${path}`);
 
-    await render(
-      <template><FileTree @files={{files}} @fixed={{fixed}} @onRemove={{remove}} /></template>,
-    );
+    await render(<template><FileTree @files={{files}} @onRemove={{remove}} /></template>);
 
-    assert.dom('[aria-label="Delete index.gjs"]').doesNotExist("a fixed file has no delete");
+    assert.dom('[aria-label="Delete index.gjs"]').doesNotExist("a pinned file has no delete");
 
     await click('[aria-label="Delete a.js"]');
 

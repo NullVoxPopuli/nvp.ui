@@ -10,10 +10,10 @@ import { htmlSafe } from "@ember/template";
 
 import { modifier } from "ember-modifier";
 
-import { buildTree } from "./-private/file-tree.ts";
+import { buildTree, toInfo } from "./-private/file-tree.ts";
 import { InlineConfirmButton } from "./inline-confirm-button.gts";
 
-import type { TreeNode } from "./-private/file-tree.ts";
+import type { FileTreeEntry, TreeNode } from "./-private/file-tree.ts";
 import type { TOC } from "@ember/component/template-only";
 
 export interface Signature {
@@ -23,10 +23,11 @@ export interface Signature {
   Element: HTMLElement;
   Args: {
     /**
-     * The paths of the files. A `/` in a path makes a folder:
+     * The files, as paths or as `FileTreeInfo` objects.
+     * A `/` in a path makes a folder:
      * `src/app.js` shows the file `app.js` in the folder `src`.
      */
-    files: readonly string[];
+    files: readonly FileTreeEntry[];
 
     /**
      * The accessible name of the tree, and the text above it.
@@ -38,12 +39,6 @@ export interface Signature {
      * The path of the open file. It shows as the current file.
      */
     current?: string;
-
-    /**
-     * Paths from `@files` that show first, above the folders,
-     * with no rename and no delete. For example, the entry file of a project.
-     */
-    fixed?: readonly string[];
 
     /**
      * Called with the path of the file that the user clicked.
@@ -204,7 +199,7 @@ interface FileRowSignature {
     path: string;
     name: string;
     depth: number;
-    fixed?: boolean;
+    pinned?: boolean;
   };
   Blocks: {
     badge: [path: string];
@@ -227,13 +222,13 @@ const FileRow: TOC<FileRowSignature> = <template>
         aria-current={{if (@tree.isCurrent @path) "true"}}
         data-path={{@path}}
         {{on "click" (fn @tree.open @path)}}
-        {{on "dblclick" (fn @tree.startRenaming @path @fixed)}}
+        {{on "dblclick" (fn @tree.startRenaming @path @pinned)}}
       >
         <span class="nvp__file-tree__name">{{@name}}</span>
         {{yield @path to="badge"}}
       </button>
 
-      {{#unless @fixed}}
+      {{#unless @pinned}}
         {{#if @tree.args.onRename}}
           <button
             type="button"
@@ -316,16 +311,16 @@ export class FileTree extends Component<Signature> {
     return this.args.label ?? "Files";
   }
 
-  get fixed() {
-    const fixed = new Set(this.args.fixed ?? []);
+  get files() {
+    return this.args.files.map(toInfo);
+  }
 
-    return this.args.files.filter((path) => fixed.has(path));
+  get pinned() {
+    return this.files.filter((file) => file.pinned).map((file) => file.path);
   }
 
   get tree() {
-    const fixed = new Set(this.args.fixed ?? []);
-
-    return buildTree(this.args.files.filter((path) => !fixed.has(path)));
+    return buildTree(this.files.filter((file) => !file.pinned).map((file) => file.path));
   }
 
   isCurrent = (path: string) => this.args.current === path;
@@ -367,8 +362,8 @@ export class FileTree extends Component<Signature> {
     return problem;
   };
 
-  startRenaming = (path: string, fixed?: boolean) => {
-    if (fixed || !this.args.onRename) return;
+  startRenaming = (path: string, pinned?: boolean) => {
+    if (pinned || !this.args.onRename) return;
 
     this.isAdding = false;
     this.renaming = path;
@@ -475,8 +470,8 @@ export class FileTree extends Component<Signature> {
       </header>
 
       <ul class="nvp__file-tree__list">
-        {{#each this.fixed as |path|}}
-          <FileRow @tree={{this}} @path={{path}} @name={{path}} @depth={{0}} @fixed={{true}}>
+        {{#each this.pinned as |path|}}
+          <FileRow @tree={{this}} @path={{path}} @name={{path}} @depth={{0}} @pinned={{true}}>
             <:badge as |p|>{{yield p to="badge"}}</:badge>
           </FileRow>
         {{/each}}

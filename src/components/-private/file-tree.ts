@@ -1,3 +1,24 @@
+/**
+ * A file in `@files` of `FileTree`, when a plain path is not enough.
+ */
+export interface FileTreeInfo {
+  /**
+   * The path of the file. A `/` in it makes a folder.
+   */
+  path: string;
+
+  /**
+   * The file shows first, above the folders, with no rename and no delete.
+   * For example, the entry file of a project.
+   */
+  pinned?: boolean;
+}
+
+export type FileTreeEntry = string | FileTreeInfo;
+
+export const toInfo = (entry: FileTreeEntry): FileTreeInfo =>
+  typeof entry === "string" ? { path: entry } : entry;
+
 export interface FileNode {
   kind: "file";
   name: string;

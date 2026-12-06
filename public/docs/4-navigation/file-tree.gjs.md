@@ -4,16 +4,26 @@ The files of a project, with folders.
 A `/` in a path makes a folder: `src/app.gjs` shows `app.gjs` in the folder `src`.
 Each `@on…` argument adds the action that goes with it.
 
+A file in `@files` is a path, or a [`FileTreeInfo`](#filetreeinfo) object.
+A file with `pinned: true` shows first, with no rename and no delete.
+
 ```gjs live preview no-shadow
 import { FileTree } from "nvp.ui/file-tree";
 import { tracked } from "@glimmer/tracking";
 import { trackedArray } from "@ember/reactive/collections";
 
-const files = trackedArray(["index.gjs", "src/app.gjs", "src/lib/format.js", "README.md"]);
-const fixed = ["index.gjs"];
+const files = trackedArray([
+  { path: "index.gjs", pinned: true },
+  "src/app.gjs",
+  "src/lib/format.js",
+  "README.md",
+]);
 const current = tracked("index.gjs");
 
-const taken = (name) => (files.includes(name) ? `${name} is already in the project` : undefined);
+const taken = (name) =>
+  files.some((file) => (file.path ?? file) === name)
+    ? `${name} is already in the project`
+    : undefined;
 
 const open = (path) => (current.value = path);
 
@@ -52,7 +62,6 @@ const importFiles = (picked) => {
   <div class="file-tree-demo">
     <FileTree
       @files={{files}}
-      @fixed={{fixed}}
       @current={{current.value}}
       @newFileName="component.gjs"
       @onOpen={{open}}
@@ -138,6 +147,16 @@ import { ComponentSignature } from "kolay";
 
 <template>
   <ComponentSignature @package="." @module="declarations/components/file-tree" @name="Signature" />
+</template>
+```
+
+### FileTreeInfo
+
+```gjs live preview no-shadow
+import { APIDocs } from "kolay";
+
+<template>
+  <APIDocs @package="." @module="declarations/components/-private/file-tree" @name="FileTreeInfo" />
 </template>
 ```
 
