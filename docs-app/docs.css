@@ -197,11 +197,11 @@
   font-weight: 600;
 }
 
-/* Prose rules steer clear of <NavigationList> demos --
-   the component owns the styling of its own lists */
+/* Prose rules steer clear of <NavigationList> and <FileTree> demos --
+   the components own the styling of their own lists */
 
 .nvp__application-shell__content p,
-.nvp__application-shell__content li:not(.nvp__navigation-list *) {
+.nvp__application-shell__content li:not(.nvp__navigation-list *, .nvp__file-tree *) {
   line-height: 1.65;
 }
 
@@ -209,13 +209,14 @@
   margin-block: 0.75rem;
 }
 
-.nvp__application-shell__content ul:not(.nvp__navigation-list, .nvp__navigation-list *),
+.nvp__application-shell__content
+  ul:not(.nvp__navigation-list, .nvp__navigation-list *, .nvp__file-tree *),
 .nvp__application-shell__content ol {
   padding-left: 1.375rem;
   margin-block: 0.75rem;
 }
 
-.nvp__application-shell__content li:not(.nvp__navigation-list *) {
+.nvp__application-shell__content li:not(.nvp__navigation-list *, .nvp__file-tree *) {
   margin-block: 0.3125rem;
 }
 

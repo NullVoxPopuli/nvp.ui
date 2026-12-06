@@ -1,0 +1,163 @@
+# FileTree
+
+The files of a project, with folders.
+A `/` in a path makes a folder: `src/app.gjs` shows `app.gjs` in the folder `src`.
+Each `@on…` argument adds the action that goes with it.
+
+```gjs live preview no-shadow
+import { FileTree } from "nvp.ui/file-tree";
+import { tracked } from "@glimmer/tracking";
+import { trackedArray } from "@ember/reactive/collections";
+
+const files = trackedArray(["index.gjs", "src/app.gjs", "src/lib/format.js", "README.md"]);
+const fixed = ["index.gjs"];
+const current = tracked("index.gjs");
+
+const taken = (name) => (files.includes(name) ? `${name} is already in the project` : undefined);
+
+const open = (path) => (current.value = path);
+
+const add = (name) => {
+  if (!name) return "Type a name";
+  if (taken(name)) return taken(name);
+
+  files.push(name);
+  current.value = name;
+};
+
+const rename = (from, to) => {
+  if (taken(to)) return taken(to);
+
+  files[files.indexOf(from)] = to;
+  if (current.value === from) current.value = to;
+};
+
+const remove = (path) => {
+  files.splice(files.indexOf(path), 1);
+  if (current.value === path) current.value = "index.gjs";
+};
+
+const importFiles = (picked) => {
+  const problems = [];
+
+  for (const file of picked) {
+    if (taken(file.name)) problems.push(taken(file.name));
+    else files.push(file.name);
+  }
+
+  return problems.join(" ") || undefined;
+};
+
+<template>
+  <div class="file-tree-demo">
+    <FileTree
+      @files={{files}}
+      @fixed={{fixed}}
+      @current={{current.value}}
+      @newFileName="component.gjs"
+      @onOpen={{open}}
+      @onAdd={{add}}
+      @onRename={{rename}}
+      @onRemove={{remove}}
+      @onImport={{importFiles}}
+    >
+      <:badge as |path|>
+        {{#if (eq path "index.gjs")}}
+          <span class="file-tree-demo__badge">entry</span>
+        {{/if}}
+      </:badge>
+      <:footer>Drop files here to add them.</:footer>
+    </FileTree>
+  </div>
+
+  <style>
+    .file-tree-demo {
+      max-width: 16rem;
+      height: 20rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+
+    .file-tree-demo .nvp__file-tree {
+      height: 100%;
+    }
+
+    .file-tree-demo__badge {
+      padding: 0 0.25rem;
+      border-radius: var(--radius);
+      background: color-mix(in oklab, var(--color-text) 15%, transparent);
+      font-size: 0.6875rem;
+    }
+  </style>
+</template>
+```
+
+## Only to open files
+
+With only `@onOpen`, the tree has no action buttons.
+
+```gjs live preview no-shadow
+import { FileTree } from "nvp.ui/file-tree";
+import { tracked } from "@glimmer/tracking";
+
+const files = [
+  "app/router.ts",
+  "app/routes/index.gts",
+  "app/templates/application.gts",
+  "package.json",
+];
+const current = tracked("package.json");
+const open = (path) => (current.value = path);
+
+<template>
+  <div style="max-width: 16rem">
+    <FileTree @label="Project" @files={{files}} @current={{current.value}} @onOpen={{open}} />
+  </div>
+</template>
+```
+
+## Installation
+
+```bash
+pnpm add nvp.ui
+```
+
+## Accessibility
+
+- The tree is a `<nav>`, named by `@label`.
+- Each file is a button. The current file has `aria-current="true"`.
+- Each folder is a button with `aria-expanded`.
+- The rename and delete buttons show on hover and on focus. On a touch screen, they always show.
+- Delete asks for a confirmation first, with `InlineConfirmButton`.
+- `Escape` closes the name field without a change. A problem from `@onAdd` or `@onRename` is in an alert, linked to the field with `aria-describedby`.
+
+## API Reference
+
+```gjs live preview no-shadow
+import { ComponentSignature } from "kolay";
+
+<template>
+  <ComponentSignature @package="." @module="declarations/components/file-tree" @name="Signature" />
+</template>
+```
+
+### State Attributes
+
+| key                     | description                                     |
+| :---------------------- | :---------------------------------------------- |
+| `[data-drop-target]`    | on the `<nav>`, present while files are over it |
+| `[aria-current="true"]` | on the button of the current file               |
+| `[aria-expanded]`       | on the button of each folder                    |
+
+### Styling
+
+| CSS variable                     | default               |
+| :------------------------------- | :-------------------- |
+| `--file-tree-muted-color`        | `--color-text` at 65% |
+| `--file-tree-hover-background`   | `--color-text` at 8%  |
+| `--file-tree-current-background` | `--color-text` at 12% |
+| `--file-tree-current-marker`     | `--color-primary`     |
+| `--file-tree-drop-color`         | `--color-primary`     |
+| `--file-tree-indent`             | `0.75rem`             |
+| `--file-tree-row-height`         | `1.75rem`             |
+| `--file-tree-padding-x`          | `--padding-3`         |
