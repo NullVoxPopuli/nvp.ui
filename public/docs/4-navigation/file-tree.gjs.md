@@ -185,4 +185,5 @@ import { APIDocs } from "kolay";
 | `--file-tree-drop-color`         | `--color-primary`     |
 | `--file-tree-indent`             | `0.75rem`             |
 | `--file-tree-row-height`         | `1.75rem`             |
+| `--file-tree-action-size`        | `1.375rem`            |
 | `--file-tree-padding-x`          | `--padding-3`         |
