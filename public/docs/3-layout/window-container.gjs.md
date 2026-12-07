@@ -7,6 +7,7 @@ Each [Window](/Docs/9-overlays/window) fills a tile, and the tiles fill the cont
 - Drag the gap between two tiles to resize them.
 - Drag a title bar onto another tile to move the window there. It takes the side of that tile that is nearest to the pointer.
 - When a window closes, the other half of its split takes the space.
+- After each change, the windows slide and grow to their new tiles.
 
 You own the list of windows. The container renders its block once for each item, and you remove an item in `@onClose`.
 
@@ -528,6 +529,7 @@ pnpm add nvp.ui
 - `@resizeLabel` is the accessible name of the gaps. Default: "Resize windows".
 - The window with the focus has `[data-active]` and a colored border.
 - Only a pointer drag moves a window to another tile.
+- With `prefers-reduced-motion: reduce`, the windows go to their new tiles at once, with no animation.
 
 ## API Reference
 
@@ -550,6 +552,8 @@ import { ComponentSignature } from "kolay";
 |  `[data-tiled]`   | `.nvp__window`                 | the window fills a tile of a container          |
 |  `[data-active]`  | `.nvp__window`                 | the window has the focus, or got the last press |
 | `[data-dragging]` | `.nvp__window`                 | a pointer drags the window to another tile now  |
+|  `[data-moving]`  | `.nvp__window-container`       | the windows slide to their new tiles now        |
+|  `[data-moving]`  | `.nvp__window-container__slot` | the window that flies on top during a move      |
 |   `[data-zone]`   | `.nvp__window-container__drop` | the side of the tile that the window takes      |
 
 ### CSS Variables
