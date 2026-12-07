@@ -51,6 +51,35 @@ function sortLevel(nodes: TreeNode[]) {
 }
 
 /**
+ * A folder with only one folder in it shows as one row, such as `src/lib`,
+ * so a deep path does not push its files far to the right.
+ */
+function compactLevel(nodes: TreeNode[]) {
+  for (let i = 0; i < nodes.length; i++) {
+    let node = nodes[i] as TreeNode;
+
+    if (node.kind !== "folder") continue;
+
+    let only = node.children[0];
+
+    while (node.children.length === 1 && only?.kind === "folder") {
+      node = {
+        kind: "folder",
+        name: `${node.name}/${only.name}`,
+        path: only.path,
+        children: only.children,
+      };
+      only = node.children[0];
+    }
+
+    compactLevel(node.children);
+    nodes[i] = node;
+  }
+
+  return nodes;
+}
+
+/**
  * Turns paths such as `src/app.js` into folders and files.
  * In each folder, the folders come first, then the files, by name.
  */
@@ -82,5 +111,5 @@ export function buildTree(paths: readonly string[]): TreeNode[] {
     level.push({ kind: "file", name: parts[parts.length - 1] ?? path, path });
   }
 
-  return sortLevel(root);
+  return sortLevel(compactLevel(root));
 }

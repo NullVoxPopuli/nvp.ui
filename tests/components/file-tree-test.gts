@@ -51,6 +51,19 @@ module("FileTree", function (hooks) {
     assert.dom(file("a.js")).hasText("a.js");
   });
 
+  test("a folder with only one folder in it shows as one row", async function (assert) {
+    const files = ["a/b/c/one.js", "a/b/c/d/two.js", "a/b/c/d/three.js", "x/y.js"];
+
+    await render(<template><FileTree @files={{files}} /></template>);
+
+    assert.deepEqual(rowTexts(), ["a/b/c", "d", "three.js", "two.js", "one.js", "x", "y.js"]);
+    assert.dom(folder("a/b/c")).exists("the row has the path of the last folder");
+
+    await click(folder("a/b/c"));
+
+    assert.deepEqual(rowTexts(), ["a/b/c", "x", "y.js"]);
+  });
+
   test("a click opens a file, and the current file is marked", async function (assert) {
     const files = ["a.js", "b.js"];
     const current = tracked("a.js");

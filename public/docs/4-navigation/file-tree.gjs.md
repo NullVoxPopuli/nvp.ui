@@ -2,6 +2,8 @@
 
 The files of a project, with folders.
 A `/` in a path makes a folder: `src/app.gjs` shows `app.gjs` in the folder `src`.
+A folder with only one folder in it shows as one row, such as `src/lib`.
+When the tree has a height, the list of files scrolls.
 Each `@on…` argument adds the action that goes with it.
 
 A file in `@files` is a path, or a [`FileTreeInfo`](#filetreeinfo) object.

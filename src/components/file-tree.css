@@ -42,9 +42,17 @@
   display: flex;
 }
 
+/**
+ * When the tree has a height, only the list scrolls,
+ * so the header and the footer stay in view.
+ */
 .nvp__file-tree__list {
+  flex-grow: 1;
+  min-height: 0;
   margin: 0;
   padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
   list-style: none;
 }
 
