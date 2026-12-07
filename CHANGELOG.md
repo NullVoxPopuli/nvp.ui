@@ -1,5 +1,22 @@
 # Changelog
 
+## Release (2026-12-07)
+
+* nvp.ui 0.18.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#165](https://github.com/NullVoxPopuli/nvp.ui/pull/165) WindowContainer: windows slide to their new tiles ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#155](https://github.com/NullVoxPopuli/nvp.ui/pull/155) WindowContainer: save and restore the layout ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#162](https://github.com/NullVoxPopuli/nvp.ui/pull/162) FileTree: files of a project, with folders ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :memo: Documentation
+* `nvp.ui`
+  * [#163](https://github.com/NullVoxPopuli/nvp.ui/pull/163) Use ui.nullvoxpopuli.com for the docs URL ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-05)
 
 * nvp.ui 0.17.1 (patch)
