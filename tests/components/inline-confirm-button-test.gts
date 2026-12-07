@@ -11,6 +11,8 @@ import {
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
+import { TabsterMoveFocusEvent } from "tabster";
+
 import { InlineConfirmButton } from "#src/index.ts";
 
 const TRIGGER = ".nvp__inline-confirm-button__trigger";
@@ -179,6 +181,89 @@ module("InlineConfirmButton", function (hooks) {
     assert.verifySteps([]);
     assert.dom(GROUP).doesNotExist();
     assert.dom(TRIGGER).isFocused();
+  });
+
+  test("Tab and the arrows keep the focus in the confirm step", async function (assert) {
+    const remove = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <button type="button">Before</button>
+        <InlineConfirmButton @onConfirm={{remove}}>Clear all</InlineConfirmButton>
+        <button type="button">After</button>
+      </template>,
+    );
+
+    await click(TRIGGER);
+
+    assert.dom(CANCEL).isFocused();
+
+    const press = async (key: string, modifiers = {}) => {
+      const event = new KeyboardEvent("keydown", {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...modifiers,
+      });
+
+      document.activeElement?.dispatchEvent(event);
+      await settled();
+
+      assert.true(event.defaultPrevented, `${key} does not leave the confirm step`);
+    };
+
+    await press("Tab");
+    assert.dom(CONFIRM).isFocused("Tab moves to confirm");
+
+    await press("Tab");
+    assert.dom(CANCEL).isFocused("Tab wraps to cancel");
+
+    await press("Tab", { shiftKey: true });
+    assert.dom(CONFIRM).isFocused("Shift+Tab wraps to confirm");
+
+    await press("ArrowLeft");
+    assert.dom(CANCEL).isFocused("ArrowLeft moves to cancel");
+
+    await press("ArrowRight");
+    assert.dom(CONFIRM).isFocused("ArrowRight moves to confirm");
+
+    await press("ArrowDown");
+    assert.dom(CANCEL).isFocused("ArrowDown wraps to cancel");
+
+    await press("ArrowUp");
+    assert.dom(CONFIRM).isFocused("ArrowUp wraps to confirm");
+
+    /**
+     * A Tabster move for a Tab pressed on `from`, as `setupTabster` sends it.
+     */
+    const tabsterMove = (from: Element) => {
+      const tab = new KeyboardEvent("keydown", { key: "Tab" });
+
+      Object.defineProperty(tab, "target", { value: from });
+
+      const event = new TabsterMoveFocusEvent({
+        by: "root",
+        owner: document.body,
+        next: null,
+        relatedEvent: tab,
+      });
+
+      document.body.dispatchEvent(event);
+
+      return event;
+    };
+
+    assert.true(
+      tabsterMove(find(CONFIRM) as Element).defaultPrevented,
+      "Tabster leaves a Tab in the confirm step to it",
+    );
+
+    const outside = tabsterMove(find("button") as Element);
+
+    assert.false(outside.defaultPrevented, "Tabster still moves the focus elsewhere");
+
+    assert.verifySteps([]);
+    assert.dom(GROUP).exists();
   });
 
   test("the timeout waits while the focus is inside, and does not take the focus", async function (assert) {
