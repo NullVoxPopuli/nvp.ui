@@ -40,7 +40,6 @@
 
 .nvp__file-tree__actions {
   display: flex;
-  gap: 0.125rem;
 }
 
 .nvp__file-tree__list {
@@ -58,7 +57,6 @@
 
   display: flex;
   align-items: center;
-  gap: 0.125rem;
   min-height: var(--file-tree-row-height);
   margin: 0;
   padding-inline-end: var(--padding-1);
@@ -159,6 +157,9 @@
 }
 
 /**
+ * The button is as tall as the row, because the delete confirmation
+ * takes the height of its button. A transparent border makes the highlight smaller.
+ *
  * Two classes, so the size wins over the padding of `.nvp__button`
  * for the delete button, and the icon stays in the center
  * with the start alignment of the bare variant.
@@ -168,19 +169,22 @@
   place-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: var(--file-tree-action-size);
-  height: var(--file-tree-action-size);
+  width: var(--file-tree-row-height);
+  height: var(--file-tree-row-height);
+  --file-tree-action-inset: calc((var(--file-tree-row-height) - var(--file-tree-action-size)) / 2);
+
   padding: 0;
-  border: none;
-  border-radius: var(--radius);
+  border: var(--file-tree-action-inset) solid transparent;
+  border-radius: calc(var(--radius) + var(--file-tree-action-inset));
   box-shadow: none;
-  background: transparent;
+  background-color: transparent;
+  background-clip: padding-box;
   color: inherit;
   cursor: pointer;
 
   @media (hover: hover) {
     &:hover {
-      background: var(--file-tree-hover-background);
+      background-color: var(--file-tree-hover-background);
     }
   }
 
@@ -206,12 +210,26 @@
 }
 
 /**
- * Button fades all properties, but the other actions are plain buttons.
- * With no fade, all actions show and highlight at the same time.
- * Three classes win over the transition of InlineConfirmButton.
+ * The delete button is a bare Button, which fades all properties
+ * and sets the background shorthand on hover, focus and press.
+ * These rules make it look and change like the other actions.
+ * Three classes win over Button and InlineConfirmButton.
  */
 .nvp__file-tree .nvp__button.nvp__file-tree__action {
   transition: none;
+
+  &:hover,
+  &:focus-visible,
+  &:active {
+    background-color: transparent;
+    background-clip: padding-box;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--file-tree-hover-background);
+    }
+  }
 }
 
 .nvp__file-tree__hidden {
