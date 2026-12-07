@@ -73,6 +73,13 @@ const saving = buildWaiter("nvp.ui:window-container-layout");
 const MIN_SIZE = 10;
 
 /**
+ * Tests wait for the windows to reach their new tiles.
+ */
+const moving = buildWaiter("nvp.ui:window-container-move");
+
+const MOVE = { duration: 200, easing: "cubic-bezier(0.2, 0, 0, 1)" };
+
+/**
  * The aspect of a container that is not on the page yet.
  */
 const DEFAULT_SHAPE = { width: 16, height: 9 };
@@ -230,7 +237,14 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
       shown.active = item;
     }
 
-    if (tree !== shown.tree) this.#queueSave();
+    if (tree !== shown.tree) {
+      this.#queueSave();
+
+      /**
+       * The first tree has no tiles on the page to move from.
+       */
+      if (shown.tree) this.#queueMove();
+    }
 
     shown.arranged = arranged;
     shown.tree = tree;
@@ -259,6 +273,122 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
       (index) => windows[index],
       (split, sizes) => this.#sizes.set(split.id, sizes),
     );
+  }
+
+  /**
+   * Where each window was before the tree changed, as on the screen.
+   */
+  #before: Map<HTMLElement, DOMRect> | undefined;
+
+  /**
+   * Only the last move ends the overflow of the splits.
+   */
+  #lastMove = 0;
+
+  /**
+   * Measures the windows before the render moves them,
+   * and animates each from there to its new tile after it.
+   */
+  #queueMove() {
+    if (this.#before) return;
+
+    const before = new Map<HTMLElement, DOMRect>();
+
+    for (const slot of this.#slots.values()) {
+      if (slot.isConnected) before.set(slot, slot.getBoundingClientRect());
+    }
+
+    this.#before = before;
+
+    const token = moving.beginAsync();
+
+    queueMicrotask(() => {
+      this.#before = undefined;
+
+      void this.#move(before).finally(() => moving.endAsync(token));
+    });
+  }
+
+  async #move(before: Map<HTMLElement, DOMRect>) {
+    const element = this.#element;
+
+    if (!element || isDestroying(this)) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    /**
+     * The box of the container can be scaled, as in a test.
+     * A transform is in the pixels of the slot.
+     */
+    const scale = element.getBoundingClientRect().width / element.offsetWidth || 1;
+    const animations: Animation[] = [];
+    const run = ++this.#lastMove;
+    const active = this.#slots.get(this.#shown.active);
+
+    for (const slot of this.#slots.values()) {
+      if (!slot.isConnected) continue;
+
+      /**
+       * A window that moves again before it arrives starts from where it is now,
+       * which `before` measured with the old animation on.
+       */
+      for (const running of slot.getAnimations()) running.cancel();
+
+      /**
+       * The window with the focus, such as the one that a drag moved, flies on top.
+       */
+      slot.toggleAttribute("data-moving", slot === active);
+
+      const first = before.get(slot);
+      const last = slot.getBoundingClientRect();
+
+      if (!first) {
+        animations.push(
+          slot.animate(
+            [
+              { opacity: 0, transform: "scale(0.96)" },
+              { opacity: 1, transform: "none" },
+            ],
+            MOVE,
+          ),
+        );
+        continue;
+      }
+
+      const x = (first.left - last.left) / scale;
+      const y = (first.top - last.top) / scale;
+      const width = first.width / last.width;
+      const height = first.height / last.height;
+
+      if (
+        Math.abs(x) < 1 &&
+        Math.abs(y) < 1 &&
+        Math.abs(width - 1) < 0.01 &&
+        Math.abs(height - 1) < 0.01
+      ) {
+        continue;
+      }
+
+      animations.push(
+        slot.animate(
+          [
+            { transform: `translate(${x}px, ${y}px) scale(${width}, ${height})` },
+            { transform: "none" },
+          ],
+          MOVE,
+        ),
+      );
+    }
+
+    if (animations.length === 0) return;
+
+    /**
+     * The splits and panels clip, and a window flies over them to its tile.
+     */
+    element.dataset["moving"] = "";
+
+    await Promise.allSettled(animations.map((animation) => animation.finished));
+
+    if (run === this.#lastMove) delete element.dataset["moving"];
   }
 
   #saveQueued = false;

@@ -28,6 +28,28 @@
   min-height: 0;
 }
 
+.nvp__window-container__slot {
+  transform-origin: 0 0;
+}
+
+/**
+ * While the windows move to their new tiles, they fly over the splits.
+ */
+.nvp__window-container[data-moving] {
+  .nvp__window-container__split,
+  .nvp__window-container__panel {
+    overflow: visible;
+  }
+
+  .nvp__window-container__slot {
+    position: relative;
+  }
+
+  .nvp__window-container__slot[data-moving] {
+    z-index: 1;
+  }
+}
+
 /**
  * The panels clip, so the border of a window must be inside its tile.
  */

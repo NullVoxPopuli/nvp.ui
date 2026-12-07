@@ -8,6 +8,7 @@ import {
   rerender,
   triggerEvent,
   triggerKeyEvent,
+  waitFor,
 } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
@@ -224,6 +225,41 @@ module("WindowContainer", function (hooks) {
 
     assert.deepEqual(shape(), ["horizontal", null, ["vertical", null, null]]);
     assert.deepEqual(titles(), ["Three", "One", "Two"], "Two is below One");
+  });
+
+  test("a moved window flies from its old tile to its new one", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Window @title={{note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    const bar = the(windowNamed("Two").querySelector(".nvp__window__title-bar"));
+    const from = bar.getBoundingClientRect();
+    const to = windowNamed("One").getBoundingClientRect();
+    const start = { clientX: from.left + 20, clientY: from.top + 5 };
+    const end = { clientX: to.left + to.width * 0.1, clientY: to.top + to.height * 0.5 };
+
+    await triggerEvent(bar, "pointerdown", { ...pointer, ...start });
+    await triggerEvent(bar, "pointermove", { ...pointer, ...end });
+
+    const released = triggerEvent(bar, "pointerup", { ...pointer, ...end });
+
+    await waitFor(".nvp__window-container[data-moving] .nvp__window-container__slot[data-moving]");
+
+    const flying = windowNamed("Two").getBoundingClientRect();
+
+    await released;
+
+    const landed = windowNamed("Two").getBoundingClientRect();
+
+    assert.deepEqual(titles(), ["Two", "One"]);
+    assert.true(flying.left > landed.left + 1, "Two starts from its old tile, on the right");
+    assert.dom(".nvp__window-container").doesNotHaveAttribute("data-moving", "the move ended");
   });
 
   test("the drop preview shows the half that the window takes", async function (assert) {
