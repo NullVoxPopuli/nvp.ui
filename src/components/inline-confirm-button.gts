@@ -10,7 +10,7 @@ import { uniqueId } from "@ember/helper";
 
 import { modifier } from "ember-modifier";
 import { getPromiseState } from "reactiveweb/get-promise-state";
-import { type TabsterMoveFocusEvent, TabsterMoveFocusEventName } from "tabster";
+import { getModalizer, getTabster, getTabsterAttribute, MoverDirections } from "tabster";
 
 import { Button } from "./button.gts";
 import { ButtonGroup } from "./button-group.gts";
@@ -240,27 +240,13 @@ function slideOut(element: HTMLElement, echo: HTMLElement) {
 }
 
 /**
- * 1 for the next button, -1 for the one before, or undefined for other keys.
- * In right-to-left text, the left arrow points to the next button.
+ * In the confirm step, Tab and the arrow keys move between cancel and confirm.
+ * The arrows wrap, as in a menu.
  */
-function focusStep(event: KeyboardEvent): 1 | -1 | undefined {
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
-
-  const rtl = event.target instanceof Element && getComputedStyle(event.target).direction === "rtl";
-
-  switch (event.key) {
-    case "Tab":
-      return event.shiftKey ? -1 : 1;
-    case "ArrowDown":
-      return 1;
-    case "ArrowUp":
-      return -1;
-    case "ArrowRight":
-      return rtl ? -1 : 1;
-    case "ArrowLeft":
-      return rtl ? 1 : -1;
-  }
-}
+const ARROWS = getTabsterAttribute(
+  { mover: { direction: MoverDirections.Both, cyclic: true, tabbable: true } },
+  true,
+);
 
 function isPromise(value: unknown): value is Promise<unknown> {
   return typeof (value as Promise<unknown> | undefined)?.then === "function";
@@ -277,6 +263,15 @@ export class InlineConfirmButton extends Component<Signature> {
    * Anchor names are global, so each instance needs its own.
    */
   anchor = `--nvp-inline-confirm-button-${++instances}`;
+
+  /**
+   * The keyboard focus stays in the confirm step until the user answers.
+   * The rest of the page stays readable for screen readers.
+   */
+  trap = getTabsterAttribute(
+    { modalizer: { id: this.anchor, isTrapped: true, isOthersAccessible: true } },
+    true,
+  );
   group: HTMLElement | undefined;
   timer: ReturnType<typeof setTimeout> | undefined;
   /**
@@ -372,6 +367,14 @@ export class InlineConfirmButton extends Component<Signature> {
   ask = () => {
     if (this.args.disabled) return;
 
+    /**
+     * `setupTabster` from ember-primitives turns on the mover, not the modalizer.
+     * Tabster reads `data-tabster` when the confirm step renders, so this comes first.
+     */
+    const tabster = getTabster(window);
+
+    if (tabster) getModalizer(tabster);
+
     this.confirming = true;
     this.startTimer();
   };
@@ -449,41 +452,10 @@ export class InlineConfirmButton extends Component<Signature> {
   };
 
   handleKeydown = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      this.cancel();
+    if (event.key !== "Escape") return;
 
-      return;
-    }
-
-    const step = focusStep(event);
-
-    if (!step || !this.group) return;
-
-    /**
-     * The keyboard focus stays in the confirm step until the user answers,
-     * so Tab and the arrows move between cancel and confirm, and wrap.
-     */
-    event.preventDefault();
-
-    const buttons = Array.from(
-      this.group.querySelectorAll<HTMLElement>("[data-cancel], [data-confirm]"),
-    );
-    const index = buttons.indexOf(document.activeElement as HTMLElement);
-    const next = (index + step + buttons.length) % buttons.length;
-
-    buttons[next]?.focus();
-  };
-
-  /**
-   * With `setupTabster` from ember-primitives, Tabster moves the focus on Tab
-   * and stops the keydown before it gets here. A canceled move event
-   * leaves the Tab key to handleKeydown.
-   */
-  handleTabsterMove = (event: TabsterMoveFocusEvent) => {
-    const target = event.detail.relatedEvent?.target as Node | null | undefined;
-
-    if (target && this.group?.contains(target)) event.preventDefault();
+    event.stopPropagation();
+    this.cancel();
   };
 
   handlePointerEnter = () => {
@@ -559,7 +531,6 @@ export class InlineConfirmButton extends Component<Signature> {
     element.addEventListener("pointerenter", this.handlePointerEnter);
     element.addEventListener("pointerleave", this.handlePointerLeave);
     document.addEventListener("pointerdown", this.handlePointerDownOutside, true);
-    document.addEventListener(TabsterMoveFocusEventName, this.handleTabsterMove, true);
     element.querySelector<HTMLElement>("[data-cancel]")?.focus();
 
     return () => {
@@ -570,7 +541,6 @@ export class InlineConfirmButton extends Component<Signature> {
       element.removeEventListener("pointerenter", this.handlePointerEnter);
       element.removeEventListener("pointerleave", this.handlePointerLeave);
       document.removeEventListener("pointerdown", this.handlePointerDownOutside, true);
-      document.removeEventListener(TabsterMoveFocusEventName, this.handleTabsterMove, true);
       this.group = undefined;
 
       if (this.returnFocus && this.trigger?.isConnected) {
@@ -586,6 +556,7 @@ export class InlineConfirmButton extends Component<Signature> {
       class="nvp__inline-confirm-button"
       data-align={{this.align}}
       data-confirming={{this.confirming}}
+      data-tabster={{if this.confirming this.trap}}
     >
       <Button
         class="nvp__inline-confirm-button__trigger"
@@ -606,6 +577,7 @@ export class InlineConfirmButton extends Component<Signature> {
               so screen readers read "Delete file, group, Cancel, button". }}
           <ButtonGroup
             class="nvp__inline-confirm-button__confirm"
+            data-tabster={{ARROWS}}
             aria-labelledby={{echoId}}
             aria-busy={{if this.isPending "true"}}
             data-pending={{this.isPending}}
