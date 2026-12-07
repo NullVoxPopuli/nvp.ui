@@ -12,52 +12,6 @@ import { FileTree } from "nvp.ui/file-tree";
 import { tracked } from "@glimmer/tracking";
 import { trackedArray } from "@ember/reactive/collections";
 
-const files = trackedArray([
-  { path: "index.gjs", pinned: true },
-  "src/app.gjs",
-  "src/lib/format.js",
-  "README.md",
-]);
-const current = tracked("index.gjs");
-
-const taken = (name) =>
-  files.some((file) => (file.path ?? file) === name)
-    ? `${name} is already in the project`
-    : undefined;
-
-const open = (path) => (current.value = path);
-
-const add = (name) => {
-  if (!name) return "Type a name";
-  if (taken(name)) return taken(name);
-
-  files.push(name);
-  current.value = name;
-};
-
-const rename = (from, to) => {
-  if (taken(to)) return taken(to);
-
-  files[files.indexOf(from)] = to;
-  if (current.value === from) current.value = to;
-};
-
-const remove = (path) => {
-  files.splice(files.indexOf(path), 1);
-  if (current.value === path) current.value = "index.gjs";
-};
-
-const importFiles = (picked) => {
-  const problems = [];
-
-  for (const file of picked) {
-    if (taken(file.name)) problems.push(taken(file.name));
-    else files.push(file.name);
-  }
-
-  return problems.join(" ") || undefined;
-};
-
 <template>
   <div class="file-tree-demo">
     <FileTree
@@ -99,6 +53,55 @@ const importFiles = (picked) => {
     }
   </style>
 </template>
+
+const files = trackedArray([
+  { path: "index.gjs", pinned: true },
+  "src/app.gjs",
+  "src/lib/format.js",
+  "README.md",
+]);
+const current = tracked("index.gjs");
+
+function taken(name) {
+  return files.some((file) => (file.path ?? file) === name)
+    ? `${name} is already in the project`
+    : undefined;
+}
+
+function open(path) {
+  current.value = path;
+}
+
+function add(name) {
+  if (!name) return "Type a name";
+  if (taken(name)) return taken(name);
+
+  files.push(name);
+  current.value = name;
+}
+
+function rename(from, to) {
+  if (taken(to)) return taken(to);
+
+  files[files.indexOf(from)] = to;
+  if (current.value === from) current.value = to;
+}
+
+function remove(path) {
+  files.splice(files.indexOf(path), 1);
+  if (current.value === path) current.value = "index.gjs";
+}
+
+function importFiles(picked) {
+  const problems = [];
+
+  for (const file of picked) {
+    if (taken(file.name)) problems.push(taken(file.name));
+    else files.push(file.name);
+  }
+
+  return problems.join(" ") || undefined;
+}
 ```
 
 ## Only to open files
@@ -109,6 +112,12 @@ With only `@onOpen`, the tree has no action buttons.
 import { FileTree } from "nvp.ui/file-tree";
 import { tracked } from "@glimmer/tracking";
 
+<template>
+  <div style="max-width: 16rem">
+    <FileTree @label="Project" @files={{files}} @current={{current.value}} @onOpen={{open}} />
+  </div>
+</template>
+
 const files = [
   "app/router.ts",
   "app/routes/index.gts",
@@ -116,13 +125,10 @@ const files = [
   "package.json",
 ];
 const current = tracked("package.json");
-const open = (path) => (current.value = path);
 
-<template>
-  <div style="max-width: 16rem">
-    <FileTree @label="Project" @files={{files}} @current={{current.value}} @onOpen={{open}} />
-  </div>
-</template>
+function open(path) {
+  current.value = path;
+}
 ```
 
 ## Installation
