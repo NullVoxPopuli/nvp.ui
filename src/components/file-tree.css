@@ -205,6 +205,15 @@
   }
 }
 
+/**
+ * Button fades all properties, but the other actions are plain buttons.
+ * With no fade, all actions show and highlight at the same time.
+ * Three classes win over the transition of InlineConfirmButton.
+ */
+.nvp__file-tree .nvp__button.nvp__file-tree__action {
+  transition: none;
+}
+
 .nvp__file-tree__hidden {
   position: absolute;
   width: 1px;
