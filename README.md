@@ -3,7 +3,7 @@ nvp.ui
 
 UI Kit
 
-Docs: https://nullui.vercel.app
+Docs: https://ui.nullvoxpopuli.com
 
 
 Contributing

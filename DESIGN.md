@@ -151,7 +151,7 @@ Every value in this document comes from
 When this document and that CSS disagree, the CSS wins.
 
 > The code fences below are live demos, driven by the real components and tokens —
-> [view this document rendered on the docs site](https://nullui.vercel.app/Docs/1-get-started/design).
+> [view this document rendered on the docs site](https://ui.nullvoxpopuli.com/Docs/1-get-started/design).
 > On GitHub they read as source.
 
 ```gjs live preview no-shadow
