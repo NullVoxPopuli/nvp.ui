@@ -201,6 +201,13 @@
    */
   &:focus-visible {
     box-shadow: var(--ring-shadow-inset);
+
+    /**
+     * The ring is drawn on the button, and no ring color contrasts with every button color.
+     * On the inner ring color, the ring meets 3:1, and the text keeps its color.
+     */
+    --button-background-color: var(--ring-inner-color);
+    --button-background-mix: 100%;
   }
 }
 

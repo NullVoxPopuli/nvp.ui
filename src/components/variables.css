@@ -135,7 +135,17 @@ body,
   color: var(--color-text);
 }
 
+/**
+ * The scheme picks the side of each `light-dark()`, such as the ring colors.
+ * The ring shadows read `--ring-color` on :root, so a theme sets the scheme, not that color.
+ */
+.theme-light {
+  color-scheme: light;
+}
+
 .theme-dark {
+  color-scheme: dark;
+
   /* Colors */
   --color-text: #ffffff;
   --color-primary: #00cdff;
@@ -146,9 +156,6 @@ body,
 
   /* Border */
   --border-color: #222;
-
-  /* Focus */
-  --ring-color: rgb(224 78 57 / var(--ring-opacity, 1));
 
   /* Components */
   --button-color: rgb(100, 100, 100);
