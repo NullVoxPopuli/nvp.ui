@@ -178,19 +178,7 @@ import { Toolbar } from "nvp.ui/toolbar";
 pnpm add nvp.ui
 ```
 
-`Toolbar` uses [tabster](https://tabster.io) for the arrow keys.
-Call `setupTabster` from `ember-primitives/tabster` once, in the application route:
-
-```ts
-import Route from "@ember/routing/route";
-import { setupTabster } from "ember-primitives/tabster";
-
-export default class ApplicationRoute extends Route {
-  async beforeModel() {
-    await setupTabster(this);
-  }
-}
-```
+`Toolbar` needs [tabster](https://tabster.io) for the arrow keys. See [Set up](/Docs/1-get-started/intro#set-up).
 
 ## Accessibility
 

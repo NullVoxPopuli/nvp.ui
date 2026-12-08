@@ -36,6 +36,7 @@ function deferred() {
 
 module("InlineConfirmButton", function (hooks) {
   setupRenderingTest(hooks);
+  setupTabster(hooks);
 
   test("the first click asks, and the confirm button runs @onConfirm", async function (assert) {
     const remove = () => assert.step("confirmed");
@@ -509,9 +510,7 @@ module("InlineConfirmButton", function (hooks) {
 
     assert.dom(CONFIRM).hasAttribute("data-variant", "primary");
   });
-  module("with Tabster", function (hooks) {
-    setupTabster(hooks);
-
+  module("keys", function () {
     /**
      * Tabster moves the focus for these keys, on the element that has the focus.
      */

@@ -5,6 +5,7 @@ import "./inline-confirm-button.css";
 
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
+import { assert } from "@ember/debug";
 import { isDestroying, registerDestructor } from "@ember/destroyable";
 import { uniqueId } from "@ember/helper";
 
@@ -373,7 +374,12 @@ export class InlineConfirmButton extends Component<Signature> {
      */
     const tabster = getTabster(window);
 
-    if (tabster) getModalizer(tabster);
+    assert(
+      "InlineConfirmButton needs Tabster to keep the focus in the confirm step. Call `setupTabster` from `ember-primitives/tabster` in the application route.",
+      tabster,
+    );
+
+    getModalizer(tabster);
 
     this.confirming = true;
     this.startTimer();
