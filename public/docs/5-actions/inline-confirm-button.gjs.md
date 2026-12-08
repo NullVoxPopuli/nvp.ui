@@ -244,8 +244,8 @@ pnpm add nvp.ui
   so screen readers read "Delete file, group, Cancel, button". The copy of the button is `inert` and hidden from screen readers.
 - The keyboard focus stays in the confirm step until the user answers. Tab, Shift+Tab and the arrow keys move between the cancel and confirm buttons. All of them wrap.
   This needs [tabster](https://tabster.io). See [Set up](/Docs/1-get-started/intro#set-up).
-- A focused button in the confirm step has a 2px focus ring inside it. In light mode, the ring color is mixed toward black on a light button and toward white on a dark one. In dark mode, the ring is the inverse of the button color,
-  so the ring meets 3:1 on every `@confirmVariant`.
+- A focused button in the confirm step has a 2px focus ring inside it. The ring has the hue of `--ring-hue`,
+  and it is dark on a light button and light on a dark one, so it meets 3:1 on every `@confirmVariant`.
 - After cancel, Escape or the end of `@onConfirm`, the focus goes back to the first-state button.
 - After a timeout, the focus stays where the user put it.
 - The "confirm:" tab is a polite live region. Screen readers announce `@pendingLabel` while `@onConfirm` runs, and `@successLabel` after it succeeds.

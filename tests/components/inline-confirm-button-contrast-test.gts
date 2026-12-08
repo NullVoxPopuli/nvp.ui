@@ -8,6 +8,8 @@ import { setupTabster } from "ember-primitives/test-support";
 
 import { forceState, setupForcedStates } from "../helpers/force-state.ts";
 
+import type { ForcedState } from "../helpers/force-state.ts";
+
 const THEMES = ["theme-light", "theme-dark"] as const;
 const VARIANTS = ["danger", "primary", "secondary", "default"] as const;
 const BUTTONS = {
@@ -21,7 +23,6 @@ const BUTTONS = {
  * axe cannot check the text here: it reports elements in the top layer as obscured.
  */
 const RING = 3;
-const TEXT = 4.5;
 
 type RGB = readonly [number, number, number];
 
@@ -98,6 +99,32 @@ function ringColor(element: Element) {
   return paint([color]);
 }
 
+/**
+ * `pending` is the time while `@onConfirm` runs.
+ * Its buttons are `aria-disabled`, and WCAG 1.4.3 does not ask for text contrast there,
+ * but the focus ring still has to show.
+ */
+const STATES = ["focus", "focus and hover", "focus and active", "pending"] as const;
+
+type State = (typeof STATES)[number];
+
+/**
+ * 1:1 is no requirement.
+ */
+const TEXT: Record<State, number> = {
+  focus: 4.5,
+  "focus and hover": 4.5,
+  "focus and active": 4.5,
+  pending: 1,
+};
+
+const FORCED: Record<State, ForcedState[]> = {
+  focus: ["focus-visible"],
+  "focus and hover": ["focus-visible", "hover"],
+  "focus and active": ["focus-visible", "active"],
+  pending: ["focus-visible"],
+};
+
 module("InlineConfirmButton | contrast", function (hooks) {
   setupRenderingTest(hooks);
   setupTabster(hooks);
@@ -105,44 +132,59 @@ module("InlineConfirmButton | contrast", function (hooks) {
 
   for (const theme of THEMES) {
     for (const variant of VARIANTS) {
-      for (const [name, selector] of Object.entries(BUTTONS)) {
-        test(`${theme}, ${variant} confirm step, focused ${name}: the ring meets ${RING}:1, the text ${TEXT}:1`, async function (assert) {
-          await render(
-            <template>
-              <div class={{theme}} style="padding: 1rem">
-                <InlineConfirmButton @confirmVariant={{variant}} @onConfirm={{noop}}>
-                  Clear all
-                </InlineConfirmButton>
-              </div>
-            </template>,
-          );
+      for (const state of STATES) {
+        for (const [name, selector] of Object.entries(BUTTONS)) {
+          test(`${theme}, ${variant} confirm step, ${state}, ${name}`, async function (assert) {
+            let finish = () => {};
+            const confirm = () =>
+              new Promise<void>((resolve) => {
+                finish = resolve;
+              });
 
-          await click(".nvp__inline-confirm-button > button");
-          await waitUntil(() => !find("[data-sliding]"));
+            await render(
+              <template>
+                <div class={{theme}} style="padding: 1rem">
+                  <InlineConfirmButton @confirmVariant={{variant}} @onConfirm={{confirm}}>
+                    Clear all
+                  </InlineConfirmButton>
+                </div>
+              </template>,
+            );
 
-          const button = find(selector);
+            await click(".nvp__inline-confirm-button > button");
+            await waitUntil(() => !find("[data-sliding]"));
 
-          if (!button) throw new Error(`No ${name} button`);
+            const running = state === "pending" ? click("[data-confirm]") : undefined;
 
-          forceState(button, "focus-visible");
+            if (running) await waitUntil(() => find("[data-pending]"));
 
-          const backgrounds = backgroundsOf(button);
-          const background = paint(backgrounds);
-          const ring = ringColor(button);
-          const text = paint(backgrounds.concat(getComputedStyle(button).color));
+            const button = find(selector);
 
-          assert.true(
-            contrast(ring, background) >= RING,
-            `the ring ${rgb(ring)} on ${rgb(background)} is ${ratio(ring, background)}`,
-          );
-          assert.true(
-            contrast(text, background) >= TEXT,
-            `the text ${rgb(text)} on ${rgb(background)} is ${ratio(text, background)}`,
-          );
-        });
+            if (!button) throw new Error(`No ${name} button`);
+
+            for (const forced of FORCED[state]) forceState(button, forced);
+
+            const backgrounds = backgroundsOf(button);
+            const background = paint(backgrounds);
+            const ring = ringColor(button);
+
+            assert.true(
+              contrast(ring, background) >= RING,
+              `the ring ${rgb(ring)} on ${rgb(background)} is ${ratio(ring, background)}`,
+            );
+
+            const text = paint(backgrounds.concat(getComputedStyle(button).color));
+
+            assert.true(
+              contrast(text, background) >= TEXT[state],
+              `the text ${rgb(text)} on ${rgb(background)} is ${ratio(text, background)}`,
+            );
+
+            finish();
+            await running;
+          });
+        }
       }
     }
   }
 });
-
-function noop() {}
