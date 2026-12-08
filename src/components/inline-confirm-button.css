@@ -200,14 +200,15 @@
    * shadow of the step are close, so the ring is inside each button.
    */
   &:focus-visible {
-    box-shadow: var(--ring-shadow-inset);
-
     /**
      * The ring is drawn on the button, and no ring color contrasts with every button color.
      * On the inner ring color, the ring meets 3:1, and the text keeps its color.
+     * That background also separates the ring from the text, so one 2px line is enough.
      */
     --button-background-color: var(--ring-inner-color);
     --button-background-mix: 100%;
+
+    box-shadow: inset 0 0 0 2px var(--ring-color);
   }
 }
 
