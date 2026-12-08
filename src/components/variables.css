@@ -49,7 +49,7 @@
    */
   --ring-shadow-inset:
     inset 0 0 0 calc(var(--ring-size) - 2px) var(--ring-color),
-    inset 0 0 0 var(--ring-size) var(--ring-inner-color);
+    inset 0 0 0 calc(var(--ring-size) - 1px) var(--ring-inner-color);
 
   /* Borders */
   --border-width: 1px;
