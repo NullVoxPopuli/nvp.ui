@@ -89,9 +89,8 @@ So <kbd>Tab</kbd> goes past the widget in one press, and a long toolbar does not
 - [Toolbar](/Docs/5-actions/button-group): the arrow keys move between all controls, and <kbd>Home</kbd> and <kbd>End</kbd> go to the ends.
 - [Menu](/Docs/5-actions/menu): the arrow keys move between the items.
 
-`Toolbar` and `InlineConfirmButton` use [tabster](https://tabster.io).
-Call `setupTabster` from `ember-primitives/tabster` once, in the application route.
-The [ButtonGroup](/Docs/5-actions/button-group) page shows how.
+These widgets and the focus trap of `InlineConfirmButton` need [tabster](https://tabster.io).
+See [Set up](/Docs/1-get-started/intro#set-up).
 
 ## In your app
 

@@ -14,6 +14,8 @@ import { setupRenderingTest } from "ember-qunit";
 
 import { FileTree } from "#src/index.ts";
 
+import { setupTabster } from "ember-primitives/test-support";
+
 const ROW = ".nvp__file-tree__item";
 const NAME_INPUT = ".nvp__file-tree__form input";
 const PROBLEM = ".nvp__file-tree__problem";
@@ -27,6 +29,7 @@ function rowTexts() {
 
 module("FileTree", function (hooks) {
   setupRenderingTest(hooks);
+  setupTabster(hooks);
 
   test("pinned files first, then folders, then files, each by name", async function (assert) {
     const files = [
