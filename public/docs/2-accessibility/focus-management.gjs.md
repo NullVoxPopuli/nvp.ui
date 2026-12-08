@@ -49,6 +49,73 @@ Use the inner ring (`--ring-shadow-inset`) when the outer ring does not show com
 
 The [InlineConfirmButton](/Docs/5-actions/inline-confirm-button) uses the inner ring on its cancel and confirm buttons.
 
+### Use the inner ring everywhere
+
+Every component draws its ring with `--ring-shadow`.
+To use the inner ring for all components, set `--ring-shadow` to the inner ring:
+
+```css
+:root {
+  --ring-shadow: var(--ring-shadow-inset);
+}
+```
+
+To change one part of the page, set it on a container instead of `:root`.
+The components in the container inherit the inner ring.
+
+Press <kbd>Tab</kbd> to move the focus through the two groups:
+
+```gjs live preview no-shadow
+import { Button } from "nvp.ui/button";
+import { ToggleButton } from "nvp.ui/toggle-button";
+import { tracked } from "@glimmer/tracking";
+
+const muted = tracked(false);
+const toggleMuted = () => (muted.value = !muted.value);
+
+<template>
+  <div class="demo">
+    <div class="group">
+      <Button>Outer ring</Button>
+      <ToggleButton @pressed={{muted.value}} @onClick={{toggleMuted}}>
+        Mute
+      </ToggleButton>
+      <input aria-label="Outer ring" placeholder="Outer ring" />
+    </div>
+
+    <div class="group inner-rings">
+      <Button>Inner ring</Button>
+      <ToggleButton @pressed={{muted.value}} @onClick={{toggleMuted}}>
+        Mute
+      </ToggleButton>
+      <input aria-label="Inner ring" placeholder="Inner ring" />
+    </div>
+  </div>
+
+  <style>
+    @scope {
+      .demo {
+        display: grid;
+        gap: var(--gap-2);
+        padding: var(--padding-1);
+      }
+
+      .group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--gap-2);
+      }
+
+      .inner-rings {
+        --ring-shadow: var(--ring-shadow-inset);
+      }
+    }
+  </style>
+</template>
+```
+
+If you use the inner ring everywhere, the `--padding-1` space around interactive elements is not necessary.
+
 ### Tokens
 
 | Token                 | Use                                      |

@@ -36,9 +36,7 @@ textarea,
   }
   &:has(:focus-visible) {
     label {
-      box-shadow:
-        0 0 0px 2px var(--ring-inner-color),
-        0 0 0 var(--ring-size) var(--ring-color);
+      box-shadow: var(--ring-shadow);
       border-radius: var(--radius);
       z-index: var(--z-focused);
     }
