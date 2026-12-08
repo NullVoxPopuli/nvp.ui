@@ -1,5 +1,22 @@
 # Changelog
 
+## Release (2026-12-08)
+
+* nvp.ui 0.18.1 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#170](https://github.com/NullVoxPopuli/nvp.ui/pull/170) Require Tabster: one setup step in Get Started ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#168](https://github.com/NullVoxPopuli/nvp.ui/pull/168) InlineConfirmButton: inset focus ring, and a focus management page ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#166](https://github.com/NullVoxPopuli/nvp.ui/pull/166) InlineConfirmButton: trap the keyboard focus in the confirm step with Tabster ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :memo: Documentation
+* `nvp.ui`
+  * [#170](https://github.com/NullVoxPopuli/nvp.ui/pull/170) Require Tabster: one setup step in Get Started ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-07)
 
 * nvp.ui 0.18.0 (minor)
