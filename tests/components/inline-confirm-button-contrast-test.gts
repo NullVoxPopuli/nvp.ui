@@ -18,6 +18,7 @@ const BUTTONS = {
 /**
  * WCAG 2.4.13 asks for 3:1 between the focused and the unfocused pixels.
  * The inset ring is drawn on the button, so those pixels are the button background.
+ * Each line of the ring is 2px, so one line that meets 3:1 is enough.
  * axe cannot check the text here: it reports elements in the top layer as obscured.
  */
 const RING = 3;
@@ -87,15 +88,15 @@ function ratio(a: RGB, b: RGB) {
 }
 
 /**
- * The first color of the inset box-shadow is the ring.
+ * The colors of the inset box-shadow: the ring, then the line inside it.
  */
-function ringColor(element: Element) {
+function ringColors(element: Element) {
   const shadow = getComputedStyle(element).boxShadow;
-  const color = /(rgba?\([^)]*\)|color\([^)]*\)|oklab\([^)]*\)|oklch\([^)]*\))/.exec(shadow)?.[1];
+  const colors = shadow.match(/(rgba?|color|oklab|oklch)\([^)]*\)/g);
 
-  if (!color) throw new Error(`No ring in "${shadow}"`);
+  if (!colors) throw new Error(`No ring in "${shadow}"`);
 
-  return color;
+  return colors.map((color) => paint([color]));
 }
 
 module("InlineConfirmButton | contrast", function (hooks) {
@@ -128,12 +129,13 @@ module("InlineConfirmButton | contrast", function (hooks) {
 
           const backgrounds = backgroundsOf(button);
           const background = paint(backgrounds);
-          const ring = paint([ringColor(button)]);
+          const lines = ringColors(button);
           const text = paint(backgrounds.concat(getComputedStyle(button).color));
+          const best = lines.reduce((most, line) => Math.max(most, contrast(line, background)), 0);
 
           assert.true(
-            contrast(ring, background) >= RING,
-            `the ring ${rgb(ring)} on ${rgb(background)} is ${ratio(ring, background)}`,
+            best >= RING,
+            `the ring lines ${lines.map((line) => `${rgb(line)} ${ratio(line, background)}`).join(", ")} on ${rgb(background)}`,
           );
           assert.true(
             contrast(text, background) >= TEXT,
