@@ -173,6 +173,14 @@
       margin-inline-start: 0;
       border-radius: var(--button-border-radius, var(--radius)) 0 0
         var(--button-border-radius, var(--radius));
+
+      /**
+       * ButtonGroup keeps the corners of a focused member in DOM order.
+       */
+      &:focus-visible {
+        border-radius: var(--button-border-radius, var(--radius)) 0 0
+          var(--button-border-radius, var(--radius)) !important;
+      }
     }
   }
 }
