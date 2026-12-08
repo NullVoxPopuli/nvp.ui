@@ -200,7 +200,20 @@
    * shadow of the step are close, so the ring is inside each button.
    */
   &:focus-visible {
-    box-shadow: var(--ring-shadow-inset);
+    /**
+     * The ring is drawn on the button, and no single color contrasts with every button color.
+     * So the ring keeps one hue, and its lightness is the opposite of the button:
+     * dark on a light button, light on a dark one.
+     * `--ring-far-from-button` is black (l = 0) on a light button and white (l = 1) on a dark one.
+     */
+    --ring-far-from-button: oklch(
+      from var(--button-background-color) clamp(0, (0.62 - l) * 1000, 1) 0 0
+    );
+    --ring-on-button: oklch(
+      from var(--ring-far-from-button) calc(0.32 + l * 0.6) 0.14 var(--ring-hue)
+    );
+
+    box-shadow: inset 0 0 0 2px var(--ring-on-button);
   }
 }
 
