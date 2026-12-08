@@ -202,14 +202,22 @@
   &:focus-visible {
     /**
      * The ring is drawn on the button, and no single color contrasts with every button color.
-     * So the ring color is mixed toward black on a light button and toward white on a dark one.
+     * In light mode, the ring color is mixed toward black on a light button and toward white on a dark one.
+     * In dark mode, the ring is the inverse of the button color.
      */
     --ring-far-from-button: oklch(
       from var(--button-background-color) clamp(0, (0.62 - l) * 1000, 1) 0 0
     );
+    --ring-on-button: light-dark(
+      color-mix(in oklab, var(--ring-color), var(--ring-far-from-button) 40%),
+      color-mix(
+        in oklab,
+        rgb(from var(--button-background-color) calc(255 - r) calc(255 - g) calc(255 - b)),
+        var(--ring-far-from-button) 25%
+      )
+    );
 
-    box-shadow: inset 0 0 0 2px
-      color-mix(in oklab, var(--ring-color), var(--ring-far-from-button) 40%);
+    box-shadow: inset 0 0 0 2px var(--ring-on-button);
   }
 }
 

@@ -87,15 +87,15 @@ function ratio(a: RGB, b: RGB) {
 }
 
 /**
- * The colors of the inset box-shadow.
+ * The color of the inset box-shadow.
  */
-function ringColors(element: Element) {
+function ringColor(element: Element) {
   const shadow = getComputedStyle(element).boxShadow;
-  const colors = shadow.match(/(rgba?|color|oklab|oklch)\([^)]*\)/g);
+  const color = /(rgba?|color|oklab|oklch)\([^)]*\)/.exec(shadow)?.[0];
 
-  if (!colors) throw new Error(`No ring in "${shadow}"`);
+  if (!color) throw new Error(`No ring in "${shadow}"`);
 
-  return colors.map((color) => paint([color]));
+  return paint([color]);
 }
 
 module("InlineConfirmButton | contrast", function (hooks) {
@@ -128,13 +128,12 @@ module("InlineConfirmButton | contrast", function (hooks) {
 
           const backgrounds = backgroundsOf(button);
           const background = paint(backgrounds);
-          const lines = ringColors(button);
+          const ring = ringColor(button);
           const text = paint(backgrounds.concat(getComputedStyle(button).color));
-          const best = lines.reduce((most, line) => Math.max(most, contrast(line, background)), 0);
 
           assert.true(
-            best >= RING,
-            `the ring ${lines.map((line) => `${rgb(line)} ${ratio(line, background)}`).join(", ")} on ${rgb(background)}`,
+            contrast(ring, background) >= RING,
+            `the ring ${rgb(ring)} on ${rgb(background)} is ${ratio(ring, background)}`,
           );
           assert.true(
             contrast(text, background) >= TEXT,
