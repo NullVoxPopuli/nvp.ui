@@ -241,8 +241,7 @@ function slideOut(element: HTMLElement, echo: HTMLElement) {
 }
 
 /**
- * In the confirm step, Tab and the arrow keys move between cancel and confirm.
- * The arrows wrap, as in a menu.
+ * In the confirm step, Tab and the arrow keys move between cancel and confirm, and wrap at the ends.
  */
 const ARROWS = getTabsterAttribute(
   { mover: { direction: MoverDirections.Both, cyclic: true, tabbable: true } },
@@ -599,6 +598,8 @@ export class InlineConfirmButton extends Component<Signature> {
               aria-label={{@label}}
               aria-hidden="true"
               inert
+              {{! Tabster ignores inert when it wraps the focus, but not tabindex. }}
+              tabindex="-1"
               data-echo
               @variant={{@variant}}
             >

@@ -242,7 +242,7 @@ pnpm add nvp.ui
   A second press of Enter or Space, or a quick double click, then does not run the action.
 - The confirm and cancel buttons are in a group. The name of the first-state button is the name of the group,
   so screen readers read "Delete file, group, Cancel, button". The copy of the button is `inert` and hidden from screen readers.
-- The keyboard focus stays in the confirm step until the user answers. Tab, Shift+Tab and the arrow keys move between the cancel and confirm buttons. The arrows wrap.
+- The keyboard focus stays in the confirm step until the user answers. Tab, Shift+Tab and the arrow keys move between the cancel and confirm buttons. All of them wrap.
   This needs [tabster](https://tabster.io). See [Set up](/Docs/1-get-started/intro#set-up).
 - After cancel, Escape or the end of `@onConfirm`, the focus goes back to the first-state button.
 - After a timeout, the focus stays where the user put it.
