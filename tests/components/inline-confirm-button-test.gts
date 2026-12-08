@@ -355,6 +355,30 @@ module("InlineConfirmButton", function (hooks) {
     assert.verifySteps([]);
   });
 
+  test("the buttons do not move after the confirm step picks its side", async function (assert) {
+    const clear = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <div style="overflow: hidden; width: 40rem">
+          <InlineConfirmButton @onConfirm={{clear}}>Clear</InlineConfirmButton>
+        </div>
+      </template>,
+    );
+
+    await click(TRIGGER);
+
+    assert.dom(GROUP).hasAttribute("data-side", "start");
+
+    const moves = (find(GROUP)?.getAnimations({ subtree: true }) ?? [])
+      .filter((animation) => animation instanceof CSSTransition)
+      .map((transition) => transition.transitionProperty)
+      .filter((property) => /order|margin|radius/.test(property));
+
+    assert.deepEqual(moves, []);
+    assert.verifySteps([]);
+  });
+
   test("the confirm step is in the top layer, with hints behind its buttons", async function (assert) {
     const clear = () => assert.step("confirmed");
 
