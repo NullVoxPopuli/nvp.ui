@@ -522,7 +522,7 @@ module("InlineConfirmButton", function (hooks) {
       await triggerKeyEvent(focused, "keydown", key, options);
     };
 
-    test("Tab and the arrows keep the focus in the confirm step", async function (assert) {
+    test("Tab and the arrows cycle through the confirm step", async function (assert) {
       const remove = () => assert.step("confirmed");
 
       await render(
@@ -541,13 +541,19 @@ module("InlineConfirmButton", function (hooks) {
       assert.dom(CONFIRM).isFocused("Tab moves to confirm");
 
       await press("Tab");
-      assert.dom(CONFIRM).isFocused("Tab does not leave the confirm step");
+      assert.dom(CANCEL).isFocused("Tab wraps to cancel");
+
+      await press("Tab");
+      assert.dom(CONFIRM).isFocused("Tab moves to confirm again");
 
       await press("Tab", { shiftKey: true });
       assert.dom(CANCEL).isFocused("Shift+Tab moves to cancel");
 
       await press("Tab", { shiftKey: true });
-      assert.dom(CANCEL).isFocused("Shift+Tab does not leave the confirm step");
+      assert.dom(CONFIRM).isFocused("Shift+Tab wraps to confirm");
+
+      await press("Tab", { shiftKey: true });
+      assert.dom(CANCEL).isFocused("Shift+Tab moves to cancel again");
 
       await press("ArrowLeft");
       assert.dom(CONFIRM).isFocused("the arrows wrap");
