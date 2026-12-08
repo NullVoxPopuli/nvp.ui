@@ -86,6 +86,16 @@
   }
 
   /**
+   * The side is set after the first style, when the room around the
+   * first-state button is known. A transition of order would swap
+   * the buttons halfway through the slide.
+   */
+  > .nvp__button {
+    transition-property: all, order, margin, border-radius;
+    transition-duration: 0.2s, 0s, 0s, 0s;
+  }
+
+  /**
    * On the "end" side the step grows toward the start,
    * so its content stays against the end, where the copy is.
    */
