@@ -15,6 +15,7 @@
 
   /* Behaviors */
   transition: all 0.2s;
+  user-select: none;
 
   /**
    * The focus styles make the outline transparent. Without this,
