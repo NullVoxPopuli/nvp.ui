@@ -16,9 +16,8 @@ const BUTTONS = {
 } as const;
 
 /**
- * WCAG 2.4.13 asks for 3:1 between the focused and the unfocused pixels.
- * The inset ring is drawn on the button, so those pixels are the button background.
- * Each line of the ring is 2px, so one line that meets 3:1 is enough.
+ * WCAG 1.4.11 asks for 3:1 between the focus indicator and the colors next to it.
+ * The inset ring is drawn on the button, so that color is the button background.
  * axe cannot check the text here: it reports elements in the top layer as obscured.
  */
 const RING = 3;
@@ -88,7 +87,7 @@ function ratio(a: RGB, b: RGB) {
 }
 
 /**
- * The colors of the inset box-shadow: the ring, then the line inside it.
+ * The colors of the inset box-shadow.
  */
 function ringColors(element: Element) {
   const shadow = getComputedStyle(element).boxShadow;
@@ -135,7 +134,7 @@ module("InlineConfirmButton | contrast", function (hooks) {
 
           assert.true(
             best >= RING,
-            `the ring lines ${lines.map((line) => `${rgb(line)} ${ratio(line, background)}`).join(", ")} on ${rgb(background)}`,
+            `the ring ${lines.map((line) => `${rgb(line)} ${ratio(line, background)}`).join(", ")} on ${rgb(background)}`,
           );
           assert.true(
             contrast(text, background) >= TEXT,

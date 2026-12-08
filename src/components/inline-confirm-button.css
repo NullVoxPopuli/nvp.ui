@@ -202,13 +202,14 @@
   &:focus-visible {
     /**
      * The ring is drawn on the button, and no single color contrasts with every button color.
-     * So a second line, in the opposite of the inner ring color, follows the ring.
-     * Black is far from the light buttons, and white from the dark ones,
-     * so one of the two lines meets 3:1 on any button.
+     * So the ring color is mixed toward black on a light button and toward white on a dark one.
      */
-    box-shadow:
-      inset 0 0 0 2px var(--ring-color),
-      inset 0 0 0 4px light-dark(black, white);
+    --ring-far-from-button: oklch(
+      from var(--button-background-color) clamp(0, (0.62 - l) * 1000, 1) 0 0
+    );
+
+    box-shadow: inset 0 0 0 2px
+      color-mix(in oklab, var(--ring-color), var(--ring-far-from-button) 40%);
   }
 }
 
