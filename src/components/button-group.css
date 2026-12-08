@@ -88,6 +88,34 @@
   }
 
   /**
+   * focus.css rounds every corner of a focused element with !important.
+   * A focused member keeps its joined corners, so its ring follows them.
+   */
+  &[data-orientation="horizontal"] > :is(button, a):focus-visible {
+    &:not(:nth-child(1 of button, a)) {
+      border-start-start-radius: 0 !important;
+      border-end-start-radius: 0 !important;
+    }
+
+    &:not(:nth-last-child(1 of button, a)) {
+      border-start-end-radius: 0 !important;
+      border-end-end-radius: 0 !important;
+    }
+  }
+
+  &[data-orientation="vertical"] > :is(button, a):focus-visible {
+    &:not(:nth-child(1 of button, a)) {
+      border-start-start-radius: 0 !important;
+      border-start-end-radius: 0 !important;
+    }
+
+    &:not(:nth-last-child(1 of button, a)) {
+      border-end-start-radius: 0 !important;
+      border-end-end-radius: 0 !important;
+    }
+  }
+
+  /**
    * The member that changes goes on top of its neighbors,
    * so its full border and its shadow show.
    */

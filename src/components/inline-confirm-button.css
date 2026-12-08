@@ -173,6 +173,14 @@
       margin-inline-start: 0;
       border-radius: var(--button-border-radius, var(--radius)) 0 0
         var(--button-border-radius, var(--radius));
+
+      /**
+       * ButtonGroup keeps the corners of a focused member in DOM order.
+       */
+      &:focus-visible {
+        border-radius: var(--button-border-radius, var(--radius)) 0 0
+          var(--button-border-radius, var(--radius)) !important;
+      }
     }
   }
 }
@@ -186,6 +194,14 @@
   --button-padding-x: var(--inline-confirm-button-padding-x);
 
   align-items: center;
+
+  /**
+   * The buttons touch the copy and each other, and the hints and the
+   * shadow of the step are close, so the ring is inside each button.
+   */
+  &:focus-visible {
+    box-shadow: var(--ring-shadow-inset);
+  }
 }
 
 /**

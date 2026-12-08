@@ -559,6 +559,8 @@ import { Button } from "nvp.ui/button";
   and a `--ring-size` outer ring in `--ring-color`. It appears on `:focus-visible` only.
   Because of the ring's size, every interactive element needs at least `--padding-1` of space
   between it and any hard boundary.
+  Where neighbors touch the element or a container clips it, use `--ring-shadow-inset`,
+  the same ring inside the edge.
 - **Hover / press** shift color via `color-mix()` and shrink/grow a 1px shadow spread — motion is
   in color and depth, not position. Pressed (`:active`, `[aria-pressed="true"]`) mixes toward
   black to look held down.
