@@ -43,6 +43,13 @@
     rgb(224 78 57 / var(--ring-opacity, 1))
   );
   --ring-shadow: 0 0 0px 2px var(--ring-inner-color), 0 0 0 var(--ring-size) var(--ring-color);
+  /**
+   * The same two rings, drawn inside the edge, for an element
+   * whose neighbors or container would cover or clip the outer ring.
+   */
+  --ring-shadow-inset:
+    inset 0 0 0 calc(var(--ring-size) - 2px) var(--ring-color),
+    inset 0 0 0 var(--ring-size) var(--ring-inner-color);
 
   /* Borders */
   --border-width: 1px;
