@@ -10,6 +10,7 @@ import { uniqueId } from "@ember/helper";
 
 import { modifier } from "ember-modifier";
 import { getPromiseState } from "reactiveweb/get-promise-state";
+import { getModalizer, getTabster, getTabsterAttribute, MoverDirections } from "tabster";
 
 import { Button } from "./button.gts";
 import { ButtonGroup } from "./button-group.gts";
@@ -238,6 +239,15 @@ function slideOut(element: HTMLElement, echo: HTMLElement) {
   void grow.finished.then(done, done);
 }
 
+/**
+ * In the confirm step, Tab and the arrow keys move between cancel and confirm.
+ * The arrows wrap, as in a menu.
+ */
+const ARROWS = getTabsterAttribute(
+  { mover: { direction: MoverDirections.Both, cyclic: true, tabbable: true } },
+  true,
+);
+
 function isPromise(value: unknown): value is Promise<unknown> {
   return typeof (value as Promise<unknown> | undefined)?.then === "function";
 }
@@ -253,6 +263,15 @@ export class InlineConfirmButton extends Component<Signature> {
    * Anchor names are global, so each instance needs its own.
    */
   anchor = `--nvp-inline-confirm-button-${++instances}`;
+
+  /**
+   * The keyboard focus stays in the confirm step until the user answers.
+   * The rest of the page stays readable for screen readers.
+   */
+  trap = getTabsterAttribute(
+    { modalizer: { id: this.anchor, isTrapped: true, isOthersAccessible: true } },
+    true,
+  );
   group: HTMLElement | undefined;
   timer: ReturnType<typeof setTimeout> | undefined;
   /**
@@ -347,6 +366,14 @@ export class InlineConfirmButton extends Component<Signature> {
 
   ask = () => {
     if (this.args.disabled) return;
+
+    /**
+     * `setupTabster` from ember-primitives turns on the mover, not the modalizer.
+     * Tabster reads `data-tabster` when the confirm step renders, so this comes first.
+     */
+    const tabster = getTabster(window);
+
+    if (tabster) getModalizer(tabster);
 
     this.confirming = true;
     this.startTimer();
@@ -529,6 +556,7 @@ export class InlineConfirmButton extends Component<Signature> {
       class="nvp__inline-confirm-button"
       data-align={{this.align}}
       data-confirming={{this.confirming}}
+      data-tabster={{if this.confirming this.trap}}
     >
       <Button
         class="nvp__inline-confirm-button__trigger"
@@ -549,6 +577,7 @@ export class InlineConfirmButton extends Component<Signature> {
               so screen readers read "Delete file, group, Cancel, button". }}
           <ButtonGroup
             class="nvp__inline-confirm-button__confirm"
+            data-tabster={{ARROWS}}
             aria-labelledby={{echoId}}
             aria-busy={{if this.isPending "true"}}
             data-pending={{this.isPending}}

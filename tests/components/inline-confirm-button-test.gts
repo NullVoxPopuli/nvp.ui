@@ -13,6 +13,8 @@ import { setupRenderingTest } from "ember-qunit";
 
 import { InlineConfirmButton } from "#src/index.ts";
 
+import { setupTabster } from "ember-primitives/test-support";
+
 const TRIGGER = ".nvp__inline-confirm-button__trigger";
 const GROUP = ".nvp__inline-confirm-button__confirm";
 const CONFIRM = "[data-confirm]";
@@ -506,5 +508,61 @@ module("InlineConfirmButton", function (hooks) {
     await click(TRIGGER);
 
     assert.dom(CONFIRM).hasAttribute("data-variant", "primary");
+  });
+  module("with Tabster", function (hooks) {
+    setupTabster(hooks);
+
+    /**
+     * Tabster moves the focus for these keys, on the element that has the focus.
+     */
+    const press = async (key: string, options: { shiftKey?: boolean } = {}) => {
+      const focused = document.activeElement;
+
+      if (!focused) throw new Error("Nothing has the focus");
+
+      await triggerKeyEvent(focused, "keydown", key, options);
+    };
+
+    test("Tab and the arrows keep the focus in the confirm step", async function (assert) {
+      const remove = () => assert.step("confirmed");
+
+      await render(
+        <template>
+          <button type="button">Before</button>
+          <InlineConfirmButton @onConfirm={{remove}}>Clear all</InlineConfirmButton>
+          <button type="button">After</button>
+        </template>,
+      );
+
+      await click(TRIGGER);
+
+      assert.dom(CANCEL).isFocused();
+
+      await press("Tab");
+      assert.dom(CONFIRM).isFocused("Tab moves to confirm");
+
+      await press("Tab");
+      assert.dom(CONFIRM).isFocused("Tab does not leave the confirm step");
+
+      await press("Tab", { shiftKey: true });
+      assert.dom(CANCEL).isFocused("Shift+Tab moves to cancel");
+
+      await press("Tab", { shiftKey: true });
+      assert.dom(CANCEL).isFocused("Shift+Tab does not leave the confirm step");
+
+      await press("ArrowLeft");
+      assert.dom(CONFIRM).isFocused("the arrows wrap");
+
+      await press("ArrowRight");
+      assert.dom(CANCEL).isFocused("the arrows wrap back");
+
+      assert.verifySteps([]);
+      assert.dom(GROUP).exists();
+
+      await press("Escape");
+
+      assert.dom(GROUP).doesNotExist();
+      assert.dom(TRIGGER).isFocused();
+    });
   });
 });
