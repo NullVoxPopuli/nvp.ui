@@ -13,12 +13,21 @@
   padding: var(--padding-1);
 
   /**
-   * A thin line between two groups.
-   * It is the border of the second group, so it does not need its own element.
+   * A thin line between two groups, in the middle of the space between them.
+   * The line is not the border of the group:
+   * the shadow and the round corners of the group would bend it.
    */
   > .nvp__button-group ~ .nvp__button-group {
-    padding-inline-start: var(--toolbar-gap);
-    border-inline-start: var(--border-width) var(--border-style) var(--toolbar-divider-color);
+    position: relative;
+    margin-inline-start: var(--toolbar-gap);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(-1 * var(--toolbar-gap) - var(--border-width) / 2);
+      border-inline-start: var(--border-width) var(--border-style) var(--toolbar-divider-color);
+    }
   }
 
   &[aria-orientation="vertical"] {
@@ -26,10 +35,16 @@
     align-items: stretch;
 
     > .nvp__button-group ~ .nvp__button-group {
-      padding-inline-start: 0;
-      border-inline-start: none;
-      padding-block-start: var(--toolbar-gap);
-      border-block-start: var(--border-width) var(--border-style) var(--toolbar-divider-color);
+      margin-inline-start: 0;
+      margin-block-start: var(--toolbar-gap);
+
+      &::before {
+        inset-block: auto;
+        inset-inline: 0;
+        inset-block-start: calc(-1 * var(--toolbar-gap) - var(--border-width) / 2);
+        border-inline-start: none;
+        border-block-start: var(--border-width) var(--border-style) var(--toolbar-divider-color);
+      }
     }
   }
 }
