@@ -162,7 +162,7 @@ body,
   --border-color: #222;
 
   /* Components */
-  --button-color: rgb(100, 100, 100);
+  --button-color: rgb(40, 40, 40);
 
   /* White text is far from the button color, so a small mix is enough for the edge */
   --button-edge-mix: 15%;
