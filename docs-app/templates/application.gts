@@ -33,10 +33,14 @@ class SideNav extends Component<{ Element: HTMLElement }> {
     return docsManager(this);
   }
 
+  /**
+   * kolay's `tree` follows the URL, and on `/` that is the empty
+   * root group. The nav always lists the Docs group instead.
+   */
   get groups(): PageTree[] {
-    const tree = this.docs.tree;
+    const tree = this.docs.manifest?.groups.find((group) => group.name === "Docs")?.tree;
 
-    if (!("pages" in tree)) return [];
+    if (!tree || !("pages" in tree)) return [];
 
     return tree.pages.filter((page) => isPageTree(page));
   }

@@ -124,8 +124,8 @@
   max-width: var(--docs-measure-wide);
 }
 
-/* The landing page hides the (group-scoped, thus empty) sidebar
-   and centers itself in the full viewport width */
+/* The landing page hides the sidebar and centers itself in the
+   full viewport width. On narrow screens the nav is in the menu. */
 .nvp__application-shell__layout:has(.docs-landing) {
   grid-template-columns: 1fr;
 }
