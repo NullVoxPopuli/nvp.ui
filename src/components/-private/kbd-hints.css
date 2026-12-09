@@ -1,8 +1,11 @@
 /**
  * The small "press esc to …" bar next to a popup.
  * Each component places it.
+ *
+ * No specificity, so the place each component sets wins,
+ * in whatever order an app bundles the CSS files.
  */
-.nvp__kbd-hints {
+:where(.nvp__kbd-hints) {
   /* undo the browser styles for [popover] */
   inset: auto;
   margin: 0;
