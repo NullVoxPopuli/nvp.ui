@@ -90,4 +90,47 @@ module("Space", function (hooks) {
     assert.dom(".nvp__space").hasAttribute("data-scene", "warp");
     assert.verifySteps(["running", "running"]);
   });
+
+  test("a new tilt or speed keeps the running shader", async function (assert) {
+    const tilt = tracked(10);
+    const speed = tracked(1);
+    const proto = WebGLRenderingContext.prototype;
+    const original = Object.getOwnPropertyDescriptor(proto, "linkProgram");
+    let links = 0;
+
+    Object.defineProperty(proto, "linkProgram", {
+      configurable: true,
+      value(this: WebGLRenderingContext, program: WebGLProgram) {
+        links++;
+        (original?.value as typeof proto.linkProgram).call(this, program);
+      },
+    });
+
+    try {
+      await render(
+        <template>
+          <Space
+            @scene="black-hole"
+            @tilt={{tilt.value}}
+            @speed={{speed.value}}
+            style="height: 100px"
+          >Hi</Space>
+        </template>,
+      );
+
+      await waitUntil(() => canvasState() === "running");
+      assert.step(`links: ${links}`);
+
+      tilt.value = 45;
+      speed.value = 2;
+      await rerender();
+
+      assert.step(`links: ${links}`);
+      assert.strictEqual(canvasState(), "running");
+    } finally {
+      if (original) Object.defineProperty(proto, "linkProgram", original);
+    }
+
+    assert.verifySteps(["links: 1", "links: 1"]);
+  });
 });

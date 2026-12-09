@@ -60,6 +60,49 @@ import { Space } from "nvp.ui/space";
 </template>
 ```
 
+## Tilt
+
+For `black-hole`, `@tilt` sets the angle of the view above the disk, in degrees.
+The shader bends each ray of light around the hole.
+So the far side of the disk shows above and below the shadow, and the stars behind it bend into arcs.
+
+```gjs live preview no-shadow
+import { tracked } from "@glimmer/tracking";
+import { Space } from "nvp.ui/space";
+
+<template>
+  <label class="tilt">
+    Tilt:
+    {{tilt.value}}°
+    <input type="range" min="-90" max="90" value={{tilt.value}} {{on "input" setTilt}} />
+  </label>
+
+  <Space @scene="black-hole" @tilt={{tilt.value}} class="hole" />
+
+  <style>
+    @scope {
+      .tilt {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        margin-block-end: 0.5rem;
+      }
+
+      .hole {
+        min-height: 20rem;
+        border-radius: 0.5rem;
+      }
+    }
+  </style>
+</template>
+
+const tilt = tracked(10);
+
+function setTilt(event) {
+  tilt.value = Number(event.target.value);
+}
+```
+
 ## Speed
 
 `@speed` multiplies the speed of the animation.
@@ -87,6 +130,7 @@ import { Space } from "nvp.ui/space";
 ## Colors
 
 Set `--space-color` and `--space-accent-color` to change the colors of the gas, the streaks, and the glow.
+The `black-hole` disk takes its colors from the temperature of the gas, so only `--space-color` shows there, as a faint tint in the sky.
 The shader reads them once, when it renders.
 
 ```gjs live preview no-shadow
@@ -132,7 +176,7 @@ import { ComponentSignature } from "kolay";
 
 ### CSS Variables
 
-|          name          | description                                                    |
-| :--------------------: | :------------------------------------------------------------- |
-|    `--space-color`     | The color of the gas and the outer disk. Default: #7451ac      |
-| `--space-accent-color` | The color of the glow and the hot inner disk. Default: #f08c5a |
+|          name          | description                                                 |
+| :--------------------: | :---------------------------------------------------------- |
+|    `--space-color`     | The color of the main gas and the streaks. Default: #7451ac |
+| `--space-accent-color` | The color of the bright gas and the glow. Default: #f08c5a  |
