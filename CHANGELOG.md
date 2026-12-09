@@ -2,6 +2,17 @@
 
 ## Release (2026-12-09)
 
+* nvp.ui 0.19.1 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#180](https://github.com/NullVoxPopuli/nvp.ui/pull/180) Keyboard hints: stay in place in any CSS load order ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-12-09)
+
 * nvp.ui 0.19.0 (minor)
 
 #### :rocket: Enhancement
