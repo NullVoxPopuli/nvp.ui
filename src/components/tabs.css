@@ -33,9 +33,14 @@
     min-width: 0;
   }
 
-  [aria-selected="true"] {
-    --button-hover-mix: 100%;
-    --button-hover-color-mix: #fff;
+  /**
+   * The selected tab looks like a pressed toggle button.
+   * The extra class keeps this above the hover and press rules of button.css.
+   */
+  .nvp__tabs__tab[aria-selected="true"] {
+    --button-hover-mix: 30%;
+    --button-hover-color-mix: var(--button-pressed-color-mix);
+    --button-interact-spread: -1px;
   }
 
   .nvp__tabs__tab {
