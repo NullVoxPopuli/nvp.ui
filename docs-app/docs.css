@@ -373,6 +373,11 @@
   border-radius: 0 0 calc(var(--docs-radius) - 1px) calc(var(--docs-radius) - 1px);
 }
 
+/* Tabster skips visibility: hidden, but not the content-visibility of a closed details */
+.app-root:not([data-show-code]) .docs-code:not([open]) > .repl-sdk__snippet {
+  visibility: hidden;
+}
+
 .nvp__application-shell__content .docs-code > .repl-sdk__snippet {
   margin: 0;
   border: none;
