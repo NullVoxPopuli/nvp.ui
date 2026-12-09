@@ -4,23 +4,12 @@ import { setupRenderingTest } from "ember-qunit";
 
 import { Tabs } from "#src/components/tabs.gts";
 
-/**
- * The distance from the top of the panel to the top of its text.
- */
-function textOffset() {
+function panelHeight() {
   const panel = find('[role="tabpanel"]');
 
   if (!panel) throw new Error("The panel did not render");
 
-  const range = document.createRange();
-
-  range.selectNodeContents(panel);
-
-  const text = range.getClientRects()[0];
-
-  if (!text) throw new Error("The panel has no text");
-
-  return text.top - panel.getBoundingClientRect().top;
+  return panel.getBoundingClientRect().height;
 }
 
 module("Tabs", function (hooks) {
@@ -74,26 +63,26 @@ module("Tabs", function (hooks) {
     assert.dom('[role="tabpanel"]').hasText("Apple");
   });
 
-  test("the panel text has the same space around it in each way to write a tab", async function (assert) {
+  test("the panel has the same height in each way to write a tab", async function (assert) {
     await render(
       <template>
         <Tabs as |Tab|>
           <Tab @label="Arguments" @content="Apple" />
-          <Tab @label="Default block"><p>Banana</p></Tab>
+          <Tab @label="Default block"><p>Apple</p></Tab>
           <Tab>
             <:button>Named blocks</:button>
-            <:content><p>Cherry</p></:content>
+            <:content><p>Apple</p></:content>
           </Tab>
         </Tabs>
       </template>,
     );
 
-    const expected = textOffset();
+    const expected = panelHeight();
 
     await click('[role="tab"]:nth-of-type(2)');
-    assert.strictEqual(textOffset(), expected, "default block");
+    assert.strictEqual(panelHeight(), expected, "default block");
 
     await click('[role="tab"]:nth-of-type(3)');
-    assert.strictEqual(textOffset(), expected, "named blocks");
+    assert.strictEqual(panelHeight(), expected, "named blocks");
   });
 });

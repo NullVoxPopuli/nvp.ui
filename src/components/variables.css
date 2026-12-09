@@ -140,6 +140,24 @@ body,
 }
 
 /**
+ * One line-height for all text, so that text in a `<p>`
+ * and text with no element around it take the same space.
+ */
+body,
+.theme-light,
+.theme-dark {
+  line-height: 1.65;
+}
+
+/**
+ * Large text looks loose at the body line-height.
+ * Zero specificity, so that an app can set its own.
+ */
+:where(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.2;
+}
+
+/**
  * The scheme picks the side of each `light-dark()`, such as the ring colors.
  * The ring shadows read `--ring-color` on :root, so a theme sets the scheme, not that color.
  */

@@ -260,11 +260,6 @@
 /* Prose rules steer clear of <NavigationList> and <FileTree> demos --
    the components own the styling of their own lists */
 
-.nvp__application-shell__content p,
-.nvp__application-shell__content li:not(.nvp__navigation-list *, .nvp__file-tree *) {
-  line-height: 1.65;
-}
-
 .nvp__application-shell__content p {
   margin-block: 0.75rem;
 }
