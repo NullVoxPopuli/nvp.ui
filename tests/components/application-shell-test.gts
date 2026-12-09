@@ -2,7 +2,7 @@ import { find, render, settled } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
-import { ApplicationShell } from "#src/index.ts";
+import { ApplicationShell, applicationShellScrollElement } from "#src/index.ts";
 
 function element(selector: string): HTMLElement {
   const found = find(selector);
@@ -90,5 +90,26 @@ module("ApplicationShell", function (hooks) {
     await swipeRight(30);
 
     assert.dom(".mobile-menu--open").doesNotExist();
+  });
+
+  test("applicationShellScrollElement is the pane that scrolls", async function (assert) {
+    await render(
+      <template>
+        <div style="height: 300px;">
+          <ApplicationShell>
+            <div style="height: 3000px;">tall content</div>
+          </ApplicationShell>
+        </div>
+      </template>,
+    );
+
+    const pane = applicationShellScrollElement();
+
+    assert.ok(pane, "the pane exists");
+    assert.strictEqual(element("main").closest(".mobile-menu-wrapper__content"), pane);
+
+    pane?.scrollTo(0, 500);
+
+    assert.true((pane?.scrollTop ?? 0) > 0, "the pane scrolls");
   });
 });

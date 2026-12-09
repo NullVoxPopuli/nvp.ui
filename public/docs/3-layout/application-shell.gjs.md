@@ -83,6 +83,11 @@ Then a swipe that starts on a code block or a range slider near the left edge do
 
 In iOS Safari, a swipe that starts in the outer 15px of the screen goes to the browser back gesture.
 
+## Scroll position
+
+The content pane scrolls, not the document.
+To start each page at the top and to restore the position on back, see [Scroll position](/Docs/4-navigation/scroll-position).
+
 ## Minimal example
 
 ```gjs

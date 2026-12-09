@@ -4,6 +4,7 @@ export type { SpaceScene } from "./components/-private/space-shaders.ts";
 export type { AberrationSignature } from "./components/aberration.gts";
 export { Aberration } from "./components/aberration.gts";
 export { ApplicationShell } from "./components/application-shell.gts";
+export { applicationShellScrollElement } from "./components/application-shell-scroll.ts";
 export { Avatar, AvatarGroup } from "./components/avatar.gts";
 export { Banner } from "./components/banner.gts";
 export { BrowserWindow } from "./components/browser-window.gts";
