@@ -3,6 +3,7 @@
 `<Space>` draws an animated space scene behind some content.
 A WebGL shader draws each frame on the GPU.
 Use it for a hero section, an empty state, or a 404 page.
+For other shaders, see [Making shaders](/Docs/10-effects/shaders).
 
 ```gjs live preview no-shadow
 import { Space } from "nvp.ui/space";
