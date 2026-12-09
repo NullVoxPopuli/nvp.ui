@@ -31,12 +31,13 @@
   }
   svg {
     fill: currentColor;
+    width: auto;
     height: 90%;
   }
-  .fa-moon {
+  .nvp__site-theme-toggle__moon {
     color: #f1c40f;
   }
-  .fa-sun {
+  .nvp__site-theme-toggle__sun {
     color: #f39c12;
   }
   label .ball {

@@ -1,6 +1,15 @@
 import "./browser-window.css";
 
-import { Back, Cross, Forward, Maximize, Minimize, Plus, Reload } from "./-private/icons/nvp.gts";
+import {
+  Add,
+  ChevronLeft,
+  ChevronRight,
+  Close,
+  CropSquareOutline,
+  CropSquareOutlineSharp,
+  Refresh,
+  Remove,
+} from "./-private/icons/material-symbols.gts";
 
 import type { TOC } from "@ember/component/template-only";
 
@@ -116,14 +125,10 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
                 data-active={{if (isFirst index) "true"}}
                 role="tab"
               ><span class="nvp__browser-window__tab-label">{{tab}}</span>
-                <Cross
-                  class="nvp__browser-window__tab-close"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                />
+                <Close class="nvp__browser-window__tab-close" />
               </div>
             {{/each}}
-            <Plus class="nvp__browser-window__new-tab" stroke-width="1.3" stroke-linecap="round" />
+            <Add class="nvp__browser-window__new-tab" />
           </div>
         {{else}}
           {{#if @url}}
@@ -131,9 +136,9 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
           {{/if}}
         {{/if}}
         <div class="nvp__browser-window__controls">
-          <Minimize stroke-width="1.2" />
-          <Maximize stroke-width="1.2" />
-          <Cross stroke-width="1.2" />
+          <Remove />
+          <CropSquareOutlineSharp />
+          <Close />
         </div>
       {{else if (isUbuntu @os)}}
         {{#if @tabs}}
@@ -146,14 +151,10 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
                 data-active={{if (isFirst index) "true"}}
                 role="tab"
               ><span class="nvp__browser-window__tab-label">{{tab}}</span>
-                <Cross
-                  class="nvp__browser-window__tab-close"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                />
+                <Close class="nvp__browser-window__tab-close" />
               </div>
             {{/each}}
-            <Plus class="nvp__browser-window__new-tab" stroke-width="1.3" stroke-linecap="round" />
+            <Add class="nvp__browser-window__new-tab" />
           </div>
         {{else}}
           {{#if @url}}
@@ -161,9 +162,9 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
           {{/if}}
         {{/if}}
         <div class="nvp__browser-window__controls">
-          <Minimize stroke-width="1.2" stroke-linecap="round" />
-          <Maximize @radius={{1.5}} stroke-width="1.2" />
-          <Cross stroke-width="1.2" stroke-linecap="round" />
+          <Remove />
+          <CropSquareOutline />
+          <Close />
         </div>
       {{else if (isGeneric @os)}}
         {{#if @tabs}}
@@ -208,24 +209,9 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
 
     {{#if @tabs}}
       <div class="nvp__browser-window__toolbar">
-        <Back
-          class="nvp__browser-window__nav"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-        <Forward
-          class="nvp__browser-window__nav"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-        <Reload
-          class="nvp__browser-window__nav"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
+        <ChevronLeft class="nvp__browser-window__nav" />
+        <ChevronRight class="nvp__browser-window__nav" />
+        <Refresh class="nvp__browser-window__nav" />
 
         {{#if @url}}
           <div class="nvp__browser-window__url">{{@url}}</div>

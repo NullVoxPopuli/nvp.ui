@@ -2,7 +2,7 @@ import "./avatar.css";
 
 import { Avatar as PrimitiveAvatar } from "ember-primitives/components/avatar";
 
-import { Person } from "./-private/icons/material-icons.gts";
+import { Person } from "./-private/icons/material-symbols.gts";
 
 import type { TOC } from "@ember/component/template-only";
 

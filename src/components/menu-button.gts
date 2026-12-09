@@ -3,7 +3,7 @@ import "./menu-button.css";
 
 import { uniqueId } from "@ember/helper";
 
-import { Check, TriangleDown } from "./-private/icons/octicons.gts";
+import { ArrowDropDown, Check } from "./-private/icons/material-symbols.gts";
 import { currentAction } from "./-private/menu-button.ts";
 import { Button } from "./button.gts";
 import { ButtonGroup } from "./button-group.gts";
@@ -251,7 +251,7 @@ export const MenuButton: TOC<Signature> = <template>
           disabled={{if @disabled true}}
           {{menu.trigger}}
         >
-          <TriangleDown class="nvp__menu-button__caret" />
+          <ArrowDropDown class="nvp__menu-button__caret" />
         </Button>
 
         <menu.Content class="nvp__menu-button__menu" as |Items|>

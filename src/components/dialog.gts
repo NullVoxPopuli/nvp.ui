@@ -7,7 +7,7 @@ import { uniqueId } from "@ember/helper";
 import { Modal } from "ember-primitives/components/dialog";
 
 import { dragDialog } from "./-private/drag-dialog.ts";
-import { Cross } from "./-private/icons/nvp.gts";
+import { Close } from "./-private/icons/material-symbols.gts";
 import { Button } from "./button.gts";
 
 import type { TOC } from "@ember/component/template-only";
@@ -125,7 +125,7 @@ const DialogContent: TOC<DialogContentSignature> = <template>
           class="nvp__dialog__close"
           aria-label={{if @closeLabel @closeLabel "Close"}}
         >
-          <Cross width="16" height="16" stroke-width="2" stroke-linecap="round" />
+          <Close width="16" height="16" />
         </Button>
       </div>
 

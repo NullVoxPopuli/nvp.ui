@@ -1,93 +1,41 @@
 # Third-party notices
 
-nvp.ui uses icons from the icon sets below.
-The icon source files are in `src/components/-private/icons/`, with one file for each set.
-nvp.ui also has icons of its own in `nvp.gts`, under the nvp.ui [MIT License](LICENSE.md).
+nvp.ui draws its icons from Material Symbols.
+The icon source file is `src/components/-private/icons/material-symbols.gts`.
+Icons that Material Symbols does not have are in `nvp.gts`, under the nvp.ui [MIT License](LICENSE.md).
 
 The docs site shows every icon on the [Icons page](https://ui.nullvoxpopuli.com/Docs/1-get-started/icons).
 
-## Font Awesome Free
+## Material Symbols
 
-- Source: [Font Awesome Free 6.4.2](https://fontawesome.com) by Fonticons, Inc.
-- License: icons are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see [fontawesome.com/license/free](https://fontawesome.com/license/free).
-- Changes: the `<svg>` elements add `fill="currentColor"` and `aria-hidden`. The paths are unchanged.
-- File: `font-awesome.gts`
-
-| Icon                               | Used by        |
-| ---------------------------------- | -------------- |
-| `solid/sun`                        | `ThemeToggle`  |
-| `solid/moon`                       | `ThemeToggle`  |
-| `solid/arrow-up-right-from-square` | `ExternalLink` |
-
-Font Awesome Free 6.4.2 by @fontawesome - https://fontawesome.com
-License - https://fontawesome.com/license/free (Icons: CC BY 4.0 License)
-Copyright 2023 Fonticons, Inc.
-
-## Material Design Icons
-
-- Source: [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers.
-- License: icons are [Apache License 2.0](#apache-license-20), see the [Pictogrammers Free License](https://github.com/Templarian/MaterialDesign/blob/master/LICENSE).
-- Changes: the `<svg>` elements add `fill="currentColor"` and `aria-hidden`. The paths are unchanged.
-- File: `material-design-icons.gts`
-
-| Icon                    | Used by    |
-| ----------------------- | ---------- |
-| `mdi:file-plus-outline` | `FileTree` |
-| `mdi:tray-arrow-up`     | `FileTree` |
-| `mdi:pencil-outline`    | `FileTree` |
-| `mdi:close`             | `FileTree` |
-| `mdi:chevron-right`     | `FileTree` |
-
-## Material Icons
-
-- Source: [Material Icons](https://fonts.google.com/icons) by Google.
+- Source: [Material Symbols](https://fonts.google.com/icons) by Google, from `@iconify-json/material-symbols`.
 - License: [Apache License 2.0](#apache-license-20).
-- Changes: the path is scaled up 1.2 times around the center of the 24 by 24 box.
-- File: `material-icons.gts`
+- Changes: the `<svg>` elements add a 1em size and `aria-hidden`. The paths are unchanged.
+- File: `material-symbols.gts`
 
-| Icon              | Used by  |
-| ----------------- | -------- |
-| `baseline/person` | `Avatar` |
-
-## Octicons
-
-- Source: [Octicons](https://primer.style/octicons) by GitHub.
-- License: MIT, the text is below.
-- Changes: the `<svg>` elements add `fill="currentColor"` and `aria-hidden`. The paths are unchanged.
-- File: `octicons.gts`
-
-| Icon               | Used by      |
-| ------------------ | ------------ |
-| `triangle-down-16` | `MenuButton` |
-| `check-16`         | `MenuButton` |
-
-```
-MIT License
-
-Copyright (c) 2026 GitHub Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
+| Icon                                         | Used by                                                     |
+| -------------------------------------------- | ----------------------------------------------------------- |
+| `material-symbols:light-mode`                | `ThemeToggle`                                               |
+| `material-symbols:dark-mode`                 | `ThemeToggle`                                               |
+| `material-symbols:open-in-new`               | `ExternalLink`                                              |
+| `material-symbols:note-add-outline`          | `FileTree`                                                  |
+| `material-symbols:upload`                    | `FileTree`                                                  |
+| `material-symbols:edit-outline`              | `FileTree`                                                  |
+| `material-symbols:close`                     | `FileTree`, `Dialog`, `Toast`, `StatusBar`, `BrowserWindow` |
+| `material-symbols:chevron-right`             | `FileTree`, `BrowserWindow`                                 |
+| `material-symbols:person`                    | `Avatar`                                                    |
+| `material-symbols:arrow-drop-down`           | `MenuButton`                                                |
+| `material-symbols:check`                     | `MenuButton`                                                |
+| `material-symbols:add`                       | `BrowserWindow`                                             |
+| `material-symbols:remove`                    | `BrowserWindow`                                             |
+| `material-symbols:crop-square-outline-sharp` | `BrowserWindow`                                             |
+| `material-symbols:crop-square-outline`       | `BrowserWindow`                                             |
+| `material-symbols:chevron-left`              | `BrowserWindow`                                             |
+| `material-symbols:refresh`                   | `BrowserWindow`                                             |
 
 ## Apache License 2.0
 
-The Material Design Icons and the Material Icons use this license.
+Material Symbols use this license.
 
 ```
 Apache License
