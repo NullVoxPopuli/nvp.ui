@@ -15,7 +15,8 @@ if (typeof module !== "undefined") {
           process.env.CI ? "--no-sandbox" : null,
           "--headless=new",
           "--disable-dev-shm-usage",
-          "--disable-software-rasterizer",
+          /** The Space tests compile real WebGL shaders, and CI has no GPU. */
+          "--enable-unsafe-swiftshader",
           "--mute-audio",
           "--remote-debugging-port=0",
           "--window-size=1440,900",
