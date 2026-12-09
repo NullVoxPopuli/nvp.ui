@@ -80,9 +80,10 @@ const moving = buildWaiter("nvp.ui:window-container-move");
 const MOVE = { duration: 200, easing: "cubic-bezier(0.2, 0, 0, 1)" };
 
 /**
- * The aspect of a container that is not on the page yet.
+ * The box of a container that is not on the page yet.
+ * A container is rarely wider than the viewport, so a phone gets tall tiles.
  */
-const DEFAULT_SHAPE = { width: 16, height: 9 };
+const viewport = () => ({ width: innerWidth || 16, height: innerHeight || 9 });
 
 /**
  * Glint does not narrow a union with a type guard in a template.
@@ -470,17 +471,13 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
     const items = itemsOf(tree);
     const target = items.includes(this.#shown.active) ? this.#shown.active : items.at(-1);
     const slot = this.#slots.get(target);
-    const box = this.#element?.getBoundingClientRect() ?? DEFAULT_SHAPE;
     const measured = slot?.isConnected ? slot.getBoundingClientRect() : undefined;
+    const rect = this.#element?.getBoundingClientRect();
+    const box = rect && rect.width > 0 ? rect : viewport();
     const shape =
       measured && measured.width > 0
         ? measured
-        : (shapeOf(
-            tree,
-            target,
-            box.width || DEFAULT_SHAPE.width,
-            box.height || DEFAULT_SHAPE.height,
-          ) ?? DEFAULT_SHAPE);
+        : (shapeOf(tree, target, box.width, box.height) ?? box);
     const zone: Zone = shape.width >= shape.height ? "right" : "bottom";
 
     return splitAt(tree, target, item, zone);

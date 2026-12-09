@@ -358,6 +358,12 @@ export default Route(
         border-radius: var(--docs-radius);
       }
 
+      @media (width < 40rem) {
+        .docs-tiles {
+          height: 40rem;
+        }
+      }
+
       .docs-tile__lead {
         margin-top: 0;
       }
@@ -366,7 +372,7 @@ export default Route(
         display: flex;
         flex-wrap: wrap;
         gap: var(--gap-4);
-        zoom: 0.6;
+        zoom: 0.5;
       }
 
       .docs-tile__notes {
