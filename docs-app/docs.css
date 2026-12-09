@@ -356,6 +356,18 @@
   color: var(--color-text);
 }
 
+/* .docs-code clips an outer ring with overflow: hidden */
+.nvp__application-shell__content .docs-code > summary:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  box-shadow: var(--ring-shadow-inset);
+  color: var(--color-text);
+}
+
+.nvp__application-shell__content .docs-code:not([open]) > summary:focus-visible {
+  border-radius: 0 0 calc(var(--docs-radius) - 1px) calc(var(--docs-radius) - 1px);
+}
+
 .nvp__application-shell__content .docs-code > .repl-sdk__snippet {
   margin: 0;
   border: none;
