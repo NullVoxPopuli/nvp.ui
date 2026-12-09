@@ -28,9 +28,15 @@
     gap: 0.25rem;
   }
 
+  /**
+   * The wrapper stretches to the size of the tab list.
+   * The panel fills the wrapper, so a short panel is never shorter than the tabs.
+   */
   > .ember-primitives__tabs__tabpanel {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
   }
 
   /**
@@ -51,6 +57,7 @@
     }
   }
   .nvp__tabs__tabpanel {
+    flex: 1;
     overflow: auto;
     width: 100%;
     max-width: 100%;

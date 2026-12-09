@@ -85,4 +85,24 @@ module("Tabs", function (hooks) {
     await click('[role="tab"]:nth-of-type(3)');
     assert.strictEqual(panelHeight(), expected, "named blocks");
   });
+
+  for (const orientation of ["left", "right"] as const) {
+    test(`@orientation="${orientation}": the panel is at least as tall as the tabs`, async function (assert) {
+      await render(
+        <template>
+          <Tabs @orientation={{orientation}} as |Tab|>
+            <Tab @label="Red" @content="Apple" />
+            <Tab @label="Purple" @content="Blueberries" />
+            <Tab @label="Yellow" @content="Banana" />
+          </Tabs>
+        </template>,
+      );
+
+      const tablist = find('[role="tablist"]');
+
+      if (!tablist) throw new Error("The tab list did not render");
+
+      assert.strictEqual(panelHeight(), tablist.getBoundingClientRect().height);
+    });
+  }
 });
