@@ -1,4 +1,13 @@
-import { click, currentURL, findAll, visit, waitFor } from "@ember/test-helpers";
+import {
+  click,
+  currentURL,
+  find,
+  findAll,
+  focus,
+  triggerKeyEvent,
+  visit,
+  waitFor,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupApplicationTest } from "ember-qunit";
 
@@ -69,5 +78,20 @@ module("Application | Show code", function (hooks) {
       isVisible(".docs-code .repl-sdk__snippet"),
       findAll(".docs-code").map(() => true),
     );
+  });
+
+  test("Tab moves past a collapsed demo's code", async function (assert) {
+    await visit(PAGE);
+    await waitFor(".docs-code");
+
+    const summary = find(".docs-code > summary");
+
+    await focus(".docs-code > summary");
+    await triggerKeyEvent(".docs-code > summary", "keydown", "Tab");
+
+    const focused = document.activeElement;
+
+    assert.notStrictEqual(focused, summary, "focus left the summary");
+    assert.true(focused?.checkVisibility(), "focus is on a visible element");
   });
 });
