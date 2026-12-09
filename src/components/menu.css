@@ -12,6 +12,7 @@
     var(--button-shadow-blur) var(--button-interact-spread) var(--button-background-color);
 
   transition: all 0.2s;
+  user-select: none;
   position: relative;
   display: inline-grid;
   grid-auto-flow: column;
@@ -158,6 +159,7 @@
   line-height: var(--line-height);
   text-decoration: none;
   transition: background 0.1s;
+  user-select: none;
 
   /**
    * The menu focuses items on hover (and keeps them focused when the

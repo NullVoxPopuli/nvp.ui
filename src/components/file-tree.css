@@ -127,6 +127,7 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
+  user-select: none;
 
   &:focus-visible {
     outline: none;
@@ -189,6 +190,7 @@
   background-clip: padding-box;
   color: inherit;
   cursor: pointer;
+  user-select: none;
 
   @media (hover: hover) {
     &:hover {
