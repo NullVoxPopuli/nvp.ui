@@ -7,7 +7,7 @@ import { Space } from "#src/index.ts";
 
 import type { SpaceScene } from "#src/index.ts";
 
-const SCENES: SpaceScene[] = ["starfield", "nebula", "warp", "black-hole"];
+const SCENES: SpaceScene[] = ["starfield", "nebula"];
 
 function canvasState() {
   return document.querySelector<HTMLCanvasElement>(".nvp__space__canvas")?.dataset["state"];
@@ -82,17 +82,16 @@ module("Space", function (hooks) {
     await waitUntil(() => canvasState() === "running");
     assert.step(`${canvasState()}`);
 
-    scene.value = "warp";
+    scene.value = "nebula";
     await rerender();
     await waitUntil(() => canvasState() === "running");
 
     assert.step(`${canvasState()}`);
-    assert.dom(".nvp__space").hasAttribute("data-scene", "warp");
+    assert.dom(".nvp__space").hasAttribute("data-scene", "nebula");
     assert.verifySteps(["running", "running"]);
   });
 
-  test("a new tilt or speed keeps the running shader", async function (assert) {
-    const tilt = tracked(10);
+  test("a new speed keeps the running shader", async function (assert) {
     const speed = tracked(1);
     const proto = WebGLRenderingContext.prototype;
     const original = Object.getOwnPropertyDescriptor(proto, "linkProgram");
@@ -109,19 +108,13 @@ module("Space", function (hooks) {
     try {
       await render(
         <template>
-          <Space
-            @scene="black-hole"
-            @tilt={{tilt.value}}
-            @speed={{speed.value}}
-            style="height: 100px"
-          >Hi</Space>
+          <Space @scene="nebula" @speed={{speed.value}} style="height: 100px">Hi</Space>
         </template>,
       );
 
       await waitUntil(() => canvasState() === "running");
       assert.step(`links: ${links}`);
 
-      tilt.value = 45;
       speed.value = 2;
       await rerender();
 

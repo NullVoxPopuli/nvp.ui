@@ -24,11 +24,6 @@ export interface SpaceSignature {
      *
      * - starfield: stars that slowly come closer
      * - nebula: glowing gas and dark dust in front of the stars
-     * - warp: a jump through a hyperspace tunnel
-     * - black-hole: a black hole with a hot gas disk, with the light bent by its gravity
-     *
-     * black-hole traces the path of light for each pixel,
-     * so it costs the most GPU time. Keep it to one per page.
      */
     scene?: SpaceScene;
 
@@ -36,14 +31,6 @@ export interface SpaceSignature {
      * A multiplier for the speed of the animation. Default: `1`.
      */
     speed?: number;
-
-    /**
-     * For black-hole: the angle of the view above the disk, in degrees. Default: `10`.
-     *
-     * At `0`, the view is edge-on. At `90`, it looks down on the disk.
-     * A negative angle looks from below.
-     */
-    tilt?: number;
   };
   Blocks: {
     /**
@@ -59,15 +46,14 @@ interface ShaderSignature {
     Named: {
       scene?: SpaceScene;
       speed?: number;
-      tilt?: number;
     };
   };
 }
 
 /**
  * A new scene needs a new shader program.
- * A new speed or tilt only changes the inputs of the running one,
- * so a tilt slider can move without a pause.
+ * A new speed only changes the clock of the running one,
+ * so the scene does not jump or flash.
  */
 class Shader extends Modifier<ShaderSignature> {
   running?: ReturnType<typeof startShader>;
@@ -81,10 +67,10 @@ class Shader extends Modifier<ShaderSignature> {
   modify(
     canvas: HTMLCanvasElement,
     _: [],
-    { scene = "starfield", speed = 1, tilt = 10 }: ShaderSignature["Args"]["Named"],
+    { scene = "starfield", speed = 1 }: ShaderSignature["Args"]["Named"],
   ) {
     if (this.running && this.scene === scene) {
-      this.running.set({ speed, tilt });
+      this.running.set({ speed });
 
       return;
     }
@@ -94,7 +80,6 @@ class Shader extends Modifier<ShaderSignature> {
     this.running = startShader(canvas, {
       scene,
       speed,
-      tilt,
       onState: (state) => {
         canvas.dataset.state = state;
       },
@@ -116,7 +101,7 @@ export const Space: TOC<SpaceSignature> = <template>
     <canvas
       class="nvp__space__canvas"
       aria-hidden="true"
-      {{Shader scene=@scene speed=@speed tilt=@tilt}}
+      {{Shader scene=@scene speed=@speed}}
     ></canvas>
     <div class="nvp__space__content">{{yield}}</div>
   </div>
