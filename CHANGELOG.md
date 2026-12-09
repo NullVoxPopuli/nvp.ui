@@ -1,5 +1,28 @@
 # Changelog
 
+## Release (2026-12-09)
+
+* nvp.ui 0.19.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#176](https://github.com/NullVoxPopuli/nvp.ui/pull/176) Space: animated WebGL space scenes ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#175](https://github.com/NullVoxPopuli/nvp.ui/pull/175) Buttons: no text selection ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#174](https://github.com/NullVoxPopuli/nvp.ui/pull/174) InlineConfirmButton: no flicker when the step picks its side ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#172](https://github.com/NullVoxPopuli/nvp.ui/pull/172) InlineConfirmButton: a focus ring that contrasts with every button color ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#171](https://github.com/NullVoxPopuli/nvp.ui/pull/171) InlineConfirmButton: Tab and Shift+Tab wrap in the confirm step ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :memo: Documentation
+* `nvp.ui`
+  * [#179](https://github.com/NullVoxPopuli/nvp.ui/pull/179) Docs: Making shaders first in Effects, with examples ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#178](https://github.com/NullVoxPopuli/nvp.ui/pull/178) Docs: list the docs pages in the home page menu ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-08)
 
 * nvp.ui 0.18.1 (patch)
