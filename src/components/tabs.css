@@ -60,6 +60,17 @@
     border-width: var(--tabpanel-border-width);
     border-style: var(--tabpanel-border-style);
     border-color: color-mix(in oklab, var(--surface-background-color) 100%, black 30%);
+
+    /**
+     * The panel padding is the only space around the content,
+     * so a `<p>` in a block looks the same as the text of `@content`.
+     */
+    > :first-child {
+      margin-block-start: 0;
+    }
+    > :last-child {
+      margin-block-end: 0;
+    }
   }
 
   &[data-orientation="top"] {
