@@ -1,5 +1,7 @@
 import "./browser-window.css";
 
+import { Back, Cross, Forward, Maximize, Minimize, Plus, Reload } from "./-private/icons/nvp.gts";
+
 import type { TOC } from "@ember/component/template-only";
 
 export interface BrowserWindowSignature {
@@ -107,31 +109,21 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
         {{#if @tabs}}
           <div class="nvp__browser-window__tabs" role="tablist">
             {{#each @tabs as |tab index|}}
+              {{! The close icon is aria-hidden, so the tab has no semantic children. }}
+              {{! template-lint-disable require-presentational-children }}
               <div
                 class="nvp__browser-window__tab"
                 data-active={{if (isFirst index) "true"}}
                 role="tab"
               ><span class="nvp__browser-window__tab-label">{{tab}}</span>
-                <svg
+                <Cross
                   class="nvp__browser-window__tab-close"
-                  viewBox="0 0 16 16"
-                  aria-hidden="true"
-                  role="presentation"
-                ><path
-                    role="presentation"
-                    d="M4.5 4.5l7 7M11.5 4.5l-7 7"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                  /></svg>
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
               </div>
             {{/each}}
-            <svg class="nvp__browser-window__new-tab" viewBox="0 0 16 16" aria-hidden="true"><path
-                d="M8 3v10M3 8h10"
-                stroke="currentColor"
-                stroke-width="1.3"
-                stroke-linecap="round"
-              /></svg>
+            <Plus class="nvp__browser-window__new-tab" stroke-width="1.3" stroke-linecap="round" />
           </div>
         {{else}}
           {{#if @url}}
@@ -139,58 +131,29 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
           {{/if}}
         {{/if}}
         <div class="nvp__browser-window__controls">
-          {{! minimize }}
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path
-              d="M4 8h8"
-              stroke="currentColor"
-              stroke-width="1.2"
-            /></svg>
-          {{! maximize }}
-          <svg viewBox="0 0 16 16" aria-hidden="true"><rect
-              x="3"
-              y="3"
-              width="10"
-              height="10"
-              stroke="currentColor"
-              stroke-width="1.2"
-              fill="none"
-            /></svg>
-          {{! close }}
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path
-              d="M4.5 4.5l7 7M11.5 4.5l-7 7"
-              stroke="currentColor"
-              stroke-width="1.2"
-            /></svg>
+          <Minimize stroke-width="1.2" />
+          <Maximize stroke-width="1.2" />
+          <Cross stroke-width="1.2" />
         </div>
       {{else if (isUbuntu @os)}}
         {{#if @tabs}}
           <div class="nvp__browser-window__tabs" role="tablist">
             {{#each @tabs as |tab index|}}
+              {{! The close icon is aria-hidden, so the tab has no semantic children. }}
+              {{! template-lint-disable require-presentational-children }}
               <div
                 class="nvp__browser-window__tab"
                 data-active={{if (isFirst index) "true"}}
                 role="tab"
               ><span class="nvp__browser-window__tab-label">{{tab}}</span>
-                <svg
+                <Cross
                   class="nvp__browser-window__tab-close"
-                  viewBox="0 0 16 16"
-                  aria-hidden="true"
-                  role="presentation"
-                ><path
-                    role="presentation"
-                    d="M4.5 4.5l7 7M11.5 4.5l-7 7"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                  /></svg>
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
               </div>
             {{/each}}
-            <svg class="nvp__browser-window__new-tab" viewBox="0 0 16 16" aria-hidden="true"><path
-                d="M8 3v10M3 8h10"
-                stroke="currentColor"
-                stroke-width="1.3"
-                stroke-linecap="round"
-              /></svg>
+            <Plus class="nvp__browser-window__new-tab" stroke-width="1.3" stroke-linecap="round" />
           </div>
         {{else}}
           {{#if @url}}
@@ -198,31 +161,9 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
           {{/if}}
         {{/if}}
         <div class="nvp__browser-window__controls">
-          {{! minimize }}
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path
-              d="M4 8h8"
-              stroke="currentColor"
-              stroke-width="1.2"
-              stroke-linecap="round"
-            /></svg>
-          {{! maximize }}
-          <svg viewBox="0 0 16 16" aria-hidden="true"><rect
-              x="3"
-              y="3"
-              width="10"
-              height="10"
-              rx="1.5"
-              stroke="currentColor"
-              stroke-width="1.2"
-              fill="none"
-            /></svg>
-          {{! close }}
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path
-              d="M4.5 4.5l7 7M11.5 4.5l-7 7"
-              stroke="currentColor"
-              stroke-width="1.2"
-              stroke-linecap="round"
-            /></svg>
+          <Minimize stroke-width="1.2" stroke-linecap="round" />
+          <Maximize @radius={{1.5}} stroke-width="1.2" />
+          <Cross stroke-width="1.2" stroke-linecap="round" />
         </div>
       {{else if (isGeneric @os)}}
         {{#if @tabs}}
@@ -267,33 +208,24 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
 
     {{#if @tabs}}
       <div class="nvp__browser-window__toolbar">
-        {{! back }}
-        <svg class="nvp__browser-window__nav" viewBox="0 0 16 16" aria-hidden="true"><path
-            d="M10 3L5 8l5 5"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            fill="none"
-          /></svg>
-        {{! forward }}
-        <svg class="nvp__browser-window__nav" viewBox="0 0 16 16" aria-hidden="true"><path
-            d="M6 3l5 5-5 5"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            fill="none"
-          /></svg>
-        {{! reload }}
-        <svg class="nvp__browser-window__nav" viewBox="0 0 16 16" aria-hidden="true"><path
-            d="M13.5 8a5.5 5.5 0 1 1-1.3-3.5M12.5 2v3h-3"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            fill="none"
-          /></svg>
+        <Back
+          class="nvp__browser-window__nav"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <Forward
+          class="nvp__browser-window__nav"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <Reload
+          class="nvp__browser-window__nav"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
 
         {{#if @url}}
           <div class="nvp__browser-window__url">{{@url}}</div>

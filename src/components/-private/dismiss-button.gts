@@ -1,4 +1,5 @@
 import { Button } from "../button.gts";
+import { Cross } from "./icons/nvp.gts";
 
 import type { TOC } from "@ember/component/template-only";
 
@@ -11,18 +12,6 @@ export const DismissButton: TOC<{
   Args: { label: string; onClick: () => void };
 }> = <template>
   <Button @variant="bare" @onClick={{@onClick}} aria-label={{@label}} ...attributes>
-    <svg
-      class="nvp__dismiss-icon"
-      viewBox="0 0 16 16"
-      width="1em"
-      height="1em"
-      aria-hidden="true"
-    ><path
-        d="M4 4l8 8M12 4l-8 8"
-        stroke="currentColor"
-        stroke-width="1.75"
-        stroke-linecap="round"
-        fill="none"
-      /></svg>
+    <Cross class="nvp__dismiss-icon" stroke-width="1.75" stroke-linecap="round" />
   </Button>
 </template>;

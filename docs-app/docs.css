@@ -448,3 +448,39 @@
   border-radius: var(--docs-radius);
   background: color-mix(in oklab, var(--color-danger) 8%, transparent);
 }
+
+/**
+ * The icon gallery on the Icons page.
+ */
+.docs-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--padding-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-icons li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--padding-1);
+  padding: var(--padding-3);
+  border: var(--border-width) var(--border-style) var(--border-color);
+  border-radius: var(--docs-radius);
+  text-align: center;
+}
+
+.docs-icons svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.docs-icons code {
+  overflow-wrap: anywhere;
+}
+
+.docs-icons span {
+  font-size: 0.875em;
+}

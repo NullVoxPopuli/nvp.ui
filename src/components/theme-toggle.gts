@@ -6,7 +6,7 @@ import "./button.css";
 import { colorScheme } from "ember-primitives/color-scheme";
 import { Switch } from "ember-primitives/components/switch";
 
-import { Moon, Sun } from "./-private/icons.gts";
+import { Moon, Sun } from "./-private/icons/font-awesome.gts";
 
 import type { TOC } from "@ember/component/template-only";
 
@@ -35,8 +35,8 @@ export const ThemeToggle: TOC<Signature> = <template>
         🎵 It's raining, it's pouring, ... 🎵
         https://www.youtube.com/watch?v=ll5ykbAumD4
       }}
-      <Moon />
-      <Sun />
+      <Moon class="fa-moon" />
+      <Sun class="fa-sun" />
       <span class="ball nvp__button"></span>
     </s.Label>
   </Switch>

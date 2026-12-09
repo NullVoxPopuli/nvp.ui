@@ -7,6 +7,7 @@ import { uniqueId } from "@ember/helper";
 import { Modal } from "ember-primitives/components/dialog";
 
 import { dragDialog } from "./-private/drag-dialog.ts";
+import { Cross } from "./-private/icons/nvp.gts";
 import { Button } from "./button.gts";
 
 import type { TOC } from "@ember/component/template-only";
@@ -112,22 +113,6 @@ export interface Signature {
   };
 }
 
-const CloseIcon: TOC<{ Element: SVGSVGElement }> = <template>
-  <svg
-    viewBox="0 0 16 16"
-    width="16"
-    height="16"
-    aria-hidden="true"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    ...attributes
-  >
-    <path d="M4 4l8 8M12 4l-8 8" />
-  </svg>
-</template>;
-
 const DialogContent: TOC<DialogContentSignature> = <template>
   {{#let (uniqueId) as |titleId|}}
     <@Dialog class="nvp__dialog" aria-labelledby={{titleId}} ...attributes>
@@ -140,7 +125,7 @@ const DialogContent: TOC<DialogContentSignature> = <template>
           class="nvp__dialog__close"
           aria-label={{if @closeLabel @closeLabel "Close"}}
         >
-          <CloseIcon />
+          <Cross width="16" height="16" stroke-width="2" stroke-linecap="round" />
         </Button>
       </div>
 
