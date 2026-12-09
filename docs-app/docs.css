@@ -317,6 +317,11 @@
   tab-size: 2;
 }
 
+/* Shiki gives each pre tabindex="0" so the keyboard can scroll it, and the snippet clips an outer ring */
+.nvp__application-shell__content .repl-sdk__snippet pre:focus-visible {
+  box-shadow: var(--ring-shadow-inset);
+}
+
 /* ────────────────────────────────────────────
    Live demos
    ──────────────────────────────────────────── */
