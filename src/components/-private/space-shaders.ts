@@ -135,72 +135,164 @@ void main() {
 `;
 
 /**
- * Streaks that rush out from the center, like a jump to light speed.
+ * A flight down a tunnel of light, like a ship at warp speed.
  *
- * The angle splits into an even count of rays,
- * so the seam of atan() is on a ray edge.
+ * Each pixel maps to a point on the tunnel wall:
+ *
+ * - its angle around the center
+ * - its depth, which is 1 / distance from the center
+ *
+ * Streaks of one depth length look short far away and long close by,
+ * as with real perspective.
+ *
+ * The angle splits into a whole count of lanes,
+ * so the seam of atan() is on a lane edge.
  */
 const WARP = `
+float wall(vec2 p) {
+  return fbm(p * vec2(12.0, 0.6));
+}
+
 void main() {
   vec2 uv = centered();
   float t = u_time;
-  float r = length(uv);
-  float angle = atan(uv.y, uv.x) / 6.2831;
-  vec3 color = vec3(0.0, 0.0, 0.02);
+  float r = max(length(uv), 0.001);
+  float angle = atan(uv.y, uv.x) / 6.2831 + 0.5;
+  float depth = 0.25 / r;
+  float far = smoothstep(0.02, 0.18, r);
+  vec3 white = vec3(0.85, 0.92, 1.0);
+  vec3 color = vec3(0.0, 0.0, 0.015);
+
+  /**
+   * Two samples, blended over one turn, so the noise has no seam at the lane edge.
+   */
+  vec2 flow = vec2(angle, depth * 2.0 + t * 1.5);
+  float glow = mix(wall(flow), wall(flow - vec2(1.0, 0.0)), angle);
+  color += mix(u_color, white, 0.2) * pow(glow, 2.5) * far * 0.8;
 
   for (int i = 0; i < 3; i++) {
     float layer = float(i);
-    float rays = 64.0 + layer * 32.0;
-    float ray = floor(angle * rays);
-    float n = hash(vec2(ray, layer));
+    float lanes = 40.0 + layer * 24.0;
+    float lane = floor(angle * lanes);
+    float z = depth * 3.0 + t * (2.5 + layer) + hash(vec2(lane, layer)) * 9.0;
+    float n = hash(vec2(lane, floor(z) + layer * 31.0));
+    float m = fract(n * 47.3);
 
-    float z = fract(n * 7.0 + t * (0.3 + n * 0.5));
-    float head = z * z * 1.2;
-    float tail = 0.02 + z * 0.35;
-    float along = smoothstep(head - tail, head, r) * smoothstep(head + 0.01, head, r);
-    float across = smoothstep(0.35, 0.0, abs(fract(angle * rays) - 0.5));
-    float present = step(0.4, fract(n * 13.0));
+    float side = fract(angle * lanes) - 0.5 - (m - 0.5) * 0.5;
+    float across = smoothstep(0.18, 0.0, abs(side));
+    float tail = 0.35 + m * 0.5;
+    float along = smoothstep(tail, 0.0, fract(z)) * smoothstep(0.0, 0.03, fract(z));
+    float present = step(0.62, n);
 
-    color += mix(u_color, u_accent, n) * along * across * present * z * 1.5;
+    vec3 tint = mix(u_color * 1.4, white, along);
+    color += tint * along * across * present * far * (1.6 - layer * 0.3);
   }
 
-  color += u_accent * 0.015 / (r + 0.03);
+  color += mix(u_accent, white, 0.6) * 0.012 / r;
 
   gl_FragColor = vec4(color, 1.0);
 }
 `;
 
 /**
- * A dark disk, a bright ring of light around it,
- * and a tilted disk of gas with spiral arms.
+ * A black hole that bends light, traced one ray per pixel.
  *
- * The disk turns at one speed for every radius.
- * A speed that grows near the middle winds the gas into thin rings over time.
+ * Units are Schwarzschild radii, so the horizon is at r = 1.
+ * Each ray steps through space and bends toward the hole,
+ * with the acceleration of light in the Schwarzschild metric:
  *
- * The near half of the disk (below the center) is in front of the hole.
+ *   a = -1.5 * h² * p / |p|⁵   (h = |p × v|, constant on the ray)
+ *
+ * From that alone come:
+ *
+ * - the shadow: rays that fall in
+ * - the far side of the disk, bent up over the top and under the bottom
+ * - the bright ring of light at the edge of the shadow
+ * - stars that smear into arcs near the hole
+ *
+ * The disk starts at r = 3, the smallest stable orbit.
+ * Gas that moves toward the camera is brighter (Doppler beaming).
  */
 const BLACK_HOLE = `
+const int STEPS = 220;
+const float DISK_INNER = 3.0;
+const float DISK_OUTER = 10.0;
+
+vec3 skyStars(vec3 dir) {
+  vec2 sky = vec2(
+    atan(dir.z, dir.x) / 6.2831 * 160.0,
+    asin(clamp(dir.y, -1.0, 1.0)) / 3.1416 * 80.0
+  );
+
+  return vec3(0.004, 0.004, 0.012) + stars(sky, u_time) * 0.6;
+}
+
+/**
+ * The light of the disk where a ray crosses it, and how much of the ray it blocks.
+ */
+vec4 diskAt(vec3 hit, vec3 dir) {
+  float r = length(hit.xz);
+  float edge = smoothstep(DISK_INNER, DISK_INNER + 0.6, r) * smoothstep(DISK_OUTER, DISK_OUTER - 4.0, r);
+
+  if (edge <= 0.0) return vec4(0.0);
+
+  float swirl = atan(hit.z, hit.x) + u_time * 0.3 - r * 0.6;
+  float gas = fbm(vec2(cos(swirl), sin(swirl)) * (1.5 + r * 0.35) + r * 0.15);
+  float heat = pow(DISK_INNER / r, 1.5);
+
+  vec3 orbit = normalize(vec3(-hit.z, 0.0, hit.x)) * sqrt(0.5 / r);
+  float beam = clamp(1.0 + 2.5 * dot(orbit, -dir), 0.25, 3.0);
+
+  vec3 hot = mix(u_accent, vec3(1.0, 0.95, 0.85), 0.5);
+  vec3 light = mix(u_color, hot, heat) * heat * gas * beam * edge * 4.0;
+  float cover = clamp(edge * gas * 1.6, 0.0, 0.95);
+
+  return vec4(light, cover);
+}
+
 void main() {
   vec2 uv = centered();
-  float t = u_time;
-  float r = length(uv);
+  vec3 camera = vec3(0.0, 2.6, -18.0);
+  vec3 forward = normalize(-camera);
+  vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), forward));
+  vec3 up = cross(forward, right);
 
-  vec2 bent = uv + normalize(uv) * 0.01 / max(r, 0.05);
-  vec3 back = vec3(0.005, 0.005, 0.015) + stars(bent * 26.0, t) * 0.8;
+  vec3 pos = camera;
+  vec3 dir = normalize(forward + (uv.x * right + uv.y * up) * 1.1);
+  vec3 h = cross(pos, dir);
+  float h2 = dot(h, h);
 
-  vec2 disk = vec2(uv.x, uv.y * 3.2);
-  float dr = length(disk);
-  float swirl = atan(disk.y, disk.x) + t * 0.3 - dr * 4.0;
-  float gas = fbm(vec2(cos(swirl), sin(swirl)) * (1.2 + dr * 2.5));
-  float band = smoothstep(0.18, 0.28, dr) * smoothstep(0.85, 0.3, dr);
-  vec3 front = mix(u_accent, u_color, smoothstep(0.2, 0.7, dr)) * band * gas * 2.2;
+  vec3 color = vec3(0.0);
+  float through = 1.0;
+  bool fell = false;
 
-  float shadow = smoothstep(0.14, 0.17, r);
-  float ring = 0.003 / abs(r - 0.165);
-  float near = step(uv.y, 0.0);
+  for (int i = 0; i < STEPS; i++) {
+    float r2 = dot(pos, pos);
+    float r = sqrt(r2);
 
-  vec3 color = back * shadow + front * mix(shadow, 1.0, near);
-  color += mix(u_accent, vec3(1.0), 0.5) * min(ring, 2.0) * (1.0 - near * band);
+    if (r < 1.0) {
+      fell = true;
+      break;
+    }
+
+    if (r > 40.0 || through < 0.01) break;
+
+    float dt = clamp(0.08 * r, 0.03, 1.5);
+    dir += -1.5 * h2 * pos / (r2 * r2 * r) * dt;
+    vec3 next = pos + normalize(dir) * dt;
+
+    if (pos.y * next.y < 0.0) {
+      vec3 hit = mix(pos, next, pos.y / (pos.y - next.y));
+      vec4 disk = diskAt(hit, normalize(dir));
+
+      color += disk.rgb * through;
+      through *= 1.0 - disk.a;
+    }
+
+    pos = next;
+  }
+
+  if (!fell) color += skyStars(normalize(dir)) * through;
 
   gl_FragColor = vec4(color, 1.0);
 }

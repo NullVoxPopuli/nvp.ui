@@ -20,8 +20,11 @@ export interface SpaceSignature {
      *
      * - starfield: stars that slowly come closer
      * - nebula: gas clouds that drift in front of the stars
-     * - warp: streaks that rush out from the center
-     * - black-hole: a dark disk inside a swirl of hot gas
+     * - warp: a flight down a tunnel of light
+     * - black-hole: a disk of hot gas around a black hole, with the light bent by its gravity
+     *
+     * black-hole traces the path of light for each pixel,
+     * so it costs the most GPU time. Keep it to one per page.
      */
     scene?: SpaceScene;
 
