@@ -85,6 +85,66 @@
 }
 
 /* ────────────────────────────────────────────
+   Search (kolay's <Search>, opened with Ctrl+K)
+   ──────────────────────────────────────────── */
+
+:root,
+.theme-light,
+.theme-dark {
+  --kolay-search-bg: var(--header-background, var(--color-page-background));
+  --kolay-search-fg: var(--color-text);
+  --kolay-search-muted: var(--docs-muted);
+  --kolay-search-border: var(--docs-border-color);
+  --kolay-search-active: var(--docs-faint);
+  --kolay-search-accent: var(--docs-link);
+  --kolay-search-radius: var(--docs-radius);
+}
+
+/* kolay 6.0.1 sets `display: flex` on the dialog, which shows it while closed */
+.kolay__search:not([open]) {
+  display: none;
+}
+
+.docs-search {
+  display: inline-flex;
+  gap: 0.4em;
+  align-items: center;
+}
+
+.docs-search__icon {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+.docs-search .nvp__key-combo {
+  font-size: 0.75em;
+}
+
+/* The phone header has no room for the label, but screen readers still need it */
+@container (max-width: 480px) {
+  .docs-search .nvp__key-combo {
+    display: none;
+  }
+
+  .docs-search .nvp__button__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* A phone has no Ctrl key to press */
+@media (pointer: coarse) {
+  .docs-search .nvp__key-combo {
+    display: none;
+  }
+}
+
+/* ────────────────────────────────────────────
    Side navigation
    (<Navigation> owns stickiness/scroll/padding;
    <NavigationList> owns the lists themselves)

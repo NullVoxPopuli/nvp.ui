@@ -8,10 +8,13 @@ import { pageTitle } from "ember-page-title";
 import { castToBoolean, qp, withQP } from "ember-primitives/qp";
 import Route from "ember-route-template";
 import { docsManager, isIndex, isPageTree } from "kolay";
+import { Search } from "kolay/components";
 
 import {
   ApplicationShell,
+  Button,
   ExternalLink,
+  KeyCombo,
   Navigation,
   NavigationList,
   ThemeToggle,
@@ -79,6 +82,18 @@ class SideNav extends Component<{ Element: HTMLElement }> {
   </template>
 }
 
+const MagnifyingGlass = <template>
+  <svg
+    class="docs-search__icon"
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+  ><circle cx="11" cy="11" r="6.5" /><path d="m16 16 5 5" /></svg>
+</template>;
+
 export default Route(
   <template>
     {{pageTitle "nvp.ui"}}
@@ -89,6 +104,15 @@ export default Route(
           <a class="docs-brand" href="/">nvp.ui</a>
         </:headerLeft>
         <:headerRight>
+          <Search>
+            <:trigger as |open focusOnClose|>
+              <Button class="docs-search" @onClick={{open}} {{focusOnClose}}>
+                <:start><MagnifyingGlass /></:start>
+                <:text>Search</:text>
+                <:end><KeyCombo @keys="Ctrl+K" @mac="⌘+K" /></:end>
+              </Button>
+            </:trigger>
+          </Search>
           {{#if (castToBoolean (qp "code"))}}
             <a class="nvp__button docs-show-code" href={{withQP "code" "0"}}>Hide code</a>
           {{else}}
