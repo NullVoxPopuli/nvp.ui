@@ -34,7 +34,8 @@
   "files": [
     "dist",
     "declarations",
-    "src"
+    "src",
+    "THIRD-PARTY-NOTICES.md"
   ],
   "scripts": {
     ":rollup": "rollup --config ./config/rollup.config.mjs",

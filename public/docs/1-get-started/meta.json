@@ -1,3 +1,1 @@
-{
-  "order": ["intro", "surfaces", "theme", "design", "tabular-data"]
-}
+{ "order": ["intro", "surfaces", "theme", "design", "icons", "tabular-data"] }

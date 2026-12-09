@@ -11,6 +11,13 @@ import { htmlSafe } from "@ember/template";
 import { modifier } from "ember-modifier";
 
 import { buildTree, toInfo } from "./-private/file-tree.ts";
+import {
+  ChevronRight,
+  Close,
+  FilePlusOutline,
+  PencilOutline,
+  TrayArrowUp,
+} from "./-private/icons/material-design-icons.gts";
 import { InlineConfirmButton } from "./inline-confirm-button.gts";
 
 import type { FileTreeEntry, TreeNode } from "./-private/file-tree.ts";
@@ -151,44 +158,6 @@ class NameForm extends Component<NameFormSignature> {
   </template>
 }
 
-/**
- * Material Design Icons, Apache License 2.0.
- */
-const AddIcon = <template>
-  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path
-      fill="currentColor"
-      d="M13.81 22H6c-1.11 0-2-.89-2-2V4a2 2 0 0 1 2-2h8l6 6v5.09c-.33-.05-.66-.09-1-.09s-.67.04-1 .09V9h-5V4H6v16h7.09c.12.72.37 1.39.72 2M23 18h-3v-3h-2v3h-3v2h3v3h2v-3h3z"
-    /></svg>
-</template>;
-
-const ImportIcon = <template>
-  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path
-      fill="currentColor"
-      d="M2 12h2v5h16v-5h2v5c0 1.11-.89 2-2 2H4a2 2 0 0 1-2-2zM12 2L6.46 7.46l1.42 1.42L11 5.75V15h2V5.75l3.13 3.13l1.42-1.43z"
-    /></svg>
-</template>;
-
-const RenameIcon = <template>
-  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path
-      fill="currentColor"
-      d="m14.06 9l.94.94L5.92 19H5v-.92zm3.6-6c-.25 0-.51.1-.7.29l-1.83 1.83l3.75 3.75l1.83-1.83c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.2-.2-.45-.29-.71-.29m-3.6 3.19L3 17.25V21h3.75L17.81 9.94z"
-    /></svg>
-</template>;
-
-const RemoveIcon = <template>
-  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path
-      fill="currentColor"
-      d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12z"
-    /></svg>
-</template>;
-
-const ChevronIcon = <template>
-  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path
-      fill="currentColor"
-      d="M8.59 16.58L13.17 12L8.59 7.41L10 6l6 6l-6 6z"
-    /></svg>
-</template>;
-
 const depthStyle = (depth: number) => htmlSafe(`--file-tree-depth: ${depth}`);
 
 const next = (depth: number) => depth + 1;
@@ -236,7 +205,7 @@ const FileRow: TOC<FileRowSignature> = <template>
             aria-label="Rename {{@path}}"
             title="Rename {{@path}}"
             {{on "click" (fn @tree.startRenaming @path false)}}
-          ><RenameIcon /></button>
+          ><PencilOutline /></button>
         {{/if}}
         {{#if @tree.args.onRemove}}
           <InlineConfirmButton
@@ -246,7 +215,7 @@ const FileRow: TOC<FileRowSignature> = <template>
             @onConfirm={{fn @tree.remove @path}}
             class="nvp__file-tree__action"
             title="Delete {{@path}}"
-          ><RemoveIcon /></InlineConfirmButton>
+          ><Close /></InlineConfirmButton>
         {{/if}}
       {{/unless}}
     {{/if}}
@@ -278,7 +247,7 @@ const Level: TOC<LevelSignature> = <template>
           data-path={{node.path}}
           {{on "click" (fn @tree.toggle node.path)}}
         >
-          <span class="nvp__file-tree__chevron"><ChevronIcon /></span>
+          <span class="nvp__file-tree__chevron"><ChevronRight /></span>
           <span class="nvp__file-tree__name">{{node.name}}</span>
         </button>
       </li>
@@ -451,11 +420,11 @@ export class FileTree extends Component<Signature> {
               title="New file"
               data-file-tree-add
               {{on "click" this.startAdding}}
-            ><AddIcon /></button>
+            ><FilePlusOutline /></button>
           {{/if}}
           {{#if @onImport}}
             <label class="nvp__file-tree__action" title="Import files">
-              <ImportIcon />
+              <TrayArrowUp />
               <span class="nvp__file-tree__hidden">Import files</span>
               <input
                 type="file"

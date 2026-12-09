@@ -3,6 +3,7 @@ import "./menu-button.css";
 
 import { uniqueId } from "@ember/helper";
 
+import { Check, TriangleDown } from "./-private/icons/octicons.gts";
 import { currentAction } from "./-private/menu-button.ts";
 import { Button } from "./button.gts";
 import { ButtonGroup } from "./button-group.gts";
@@ -192,32 +193,6 @@ function choose(disabled: boolean | undefined, onSelect: (() => void) | undefine
   onSelect?.();
 }
 
-const Caret = <template>
-  <svg
-    class="nvp__menu-button__caret"
-    aria-hidden="true"
-    viewBox="0 0 16 16"
-    width="1em"
-    height="1em"
-    fill="currentColor"
-  ><path
-      d="m4.427 7.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z"
-    /></svg>
-</template>;
-
-const Check = <template>
-  <svg
-    class="nvp__menu-button__check"
-    aria-hidden="true"
-    viewBox="0 0 16 16"
-    width="1em"
-    height="1em"
-    fill="currentColor"
-  ><path
-      d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"
-    /></svg>
-</template>;
-
 const Choice: TOC<ChoiceSignature & { Args: { Item: MenuItems["Item"] } }> = <template>
   {{#let (uniqueId) (uniqueId) as |titleId descriptionId|}}
     {{! The menu role is on <menu.Content>, which the linter cannot see.
@@ -233,7 +208,7 @@ const Choice: TOC<ChoiceSignature & { Args: { Item: MenuItems["Item"] } }> = <te
       @onSelect={{fn choose @disabled @onSelect}}
       ...attributes
     >
-      <Check />
+      <Check class="nvp__menu-button__check" />
       <span id={{titleId}} class="nvp__menu-button__title">{{yield}}</span>
       {{#if @description}}
         <span id={{descriptionId}} class="nvp__menu-button__description">
@@ -276,7 +251,7 @@ export const MenuButton: TOC<Signature> = <template>
           disabled={{if @disabled true}}
           {{menu.trigger}}
         >
-          <Caret />
+          <TriangleDown class="nvp__menu-button__caret" />
         </Button>
 
         <menu.Content class="nvp__menu-button__menu" as |Items|>
