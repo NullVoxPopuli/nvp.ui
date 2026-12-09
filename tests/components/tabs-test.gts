@@ -1,8 +1,16 @@
-import { click, render } from "@ember/test-helpers";
+import { click, find, render } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
 import { Tabs } from "#src/components/tabs.gts";
+
+function panelHeight() {
+  const panel = find('[role="tabpanel"]');
+
+  if (!panel) throw new Error("The panel did not render");
+
+  return panel.getBoundingClientRect().height;
+}
 
 module("Tabs", function (hooks) {
   setupRenderingTest(hooks);
@@ -53,5 +61,28 @@ module("Tabs", function (hooks) {
 
     assert.dom('[role="tab"]').hasText("Red");
     assert.dom('[role="tabpanel"]').hasText("Apple");
+  });
+
+  test("the panel has the same height in each way to write a tab", async function (assert) {
+    await render(
+      <template>
+        <Tabs as |Tab|>
+          <Tab @label="Arguments" @content="Apple" />
+          <Tab @label="Default block"><p>Apple</p></Tab>
+          <Tab>
+            <:button>Named blocks</:button>
+            <:content><p>Apple</p></:content>
+          </Tab>
+        </Tabs>
+      </template>,
+    );
+
+    const expected = panelHeight();
+
+    await click('[role="tab"]:nth-of-type(2)');
+    assert.strictEqual(panelHeight(), expected, "default block");
+
+    await click('[role="tab"]:nth-of-type(3)');
+    assert.strictEqual(panelHeight(), expected, "named blocks");
   });
 });
