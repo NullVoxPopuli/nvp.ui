@@ -106,7 +106,7 @@ export default Route(
         <:headerRight>
           <Search>
             <:trigger as |open focusOnClose|>
-              <Button class="docs-search" aria-label="Search" @onClick={{open}} {{focusOnClose}}>
+              <Button class="docs-search" @onClick={{open}} {{focusOnClose}}>
                 <:start><MagnifyingGlass /></:start>
                 <:text>Search</:text>
                 <:end><KeyCombo @keys="Ctrl+K" @mac="⌘+K" /></:end>
