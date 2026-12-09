@@ -1,3 +1,4 @@
+import { restoreScroll } from "ember-primitives/scroll-restoration";
 import { Page } from "kolay/components";
 
 function removeLoader() {
@@ -30,6 +31,7 @@ function errorMessage(error: string | { reason: string; original: Error }): stri
     <:success as |Prose|>
       <Prose />
       {{(removeLoader)}}
+      {{restoreScroll Prose}}
     </:success>
 
   </Page>

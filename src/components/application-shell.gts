@@ -6,6 +6,7 @@ import { htmlSafe } from "@ember/template";
 // @ts-expect-error no types for the mobile-menu
 import MenuWrapper from "ember-mobile-menu/components/mobile-menu-wrapper";
 
+export { applicationShellScrollElement } from "./application-shell-scroll.ts";
 import { Header } from "./header.gts";
 import { Shell } from "./shell.gts";
 

@@ -1,3 +1,11 @@
 {
-  "order": ["navigation", "navigation-list", "file-tree", "tabs", "pagination", "external-link"]
+  "order": [
+    "navigation",
+    "navigation-list",
+    "file-tree",
+    "tabs",
+    "pagination",
+    "scroll-position",
+    "external-link"
+  ]
 }

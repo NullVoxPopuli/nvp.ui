@@ -167,6 +167,28 @@ header button.mobile-menu__toggle:active {
   }
 }
 
+/*
+ * The sticky header covers the top of the content pane,
+ * so a jump to a hash target stops below it.
+ * Same conditions as --navigation-top:
+ * with the header at the bottom edge, nothing covers the top.
+ */
+.mobile-menu-wrapper__content.mobile-menu-wrapper__content {
+  scroll-padding-top: 3.5rem;
+}
+
+@container (max-width: 480px) {
+  .mobile-menu-wrapper__content.mobile-menu-wrapper__content {
+    scroll-padding-top: 0px;
+  }
+}
+
+@container (max-aspect-ratio: 1/1) {
+  .mobile-menu-wrapper__content.mobile-menu-wrapper__content {
+    scroll-padding-top: 0px;
+  }
+}
+
 @container (max-width: 768px) {
   .nvp__application-shell__sidebar {
     display: none;
