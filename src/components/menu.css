@@ -13,6 +13,14 @@
 
   transition: all 0.2s;
   user-select: none;
+
+  /**
+   * The focus styles make the outline transparent. Without this,
+   * the transition above fades the outline from the text color on focus,
+   * which shows a white ring for a moment in dark mode.
+   */
+  outline-color: transparent;
+
   position: relative;
   display: inline-grid;
   grid-auto-flow: column;
