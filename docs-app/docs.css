@@ -532,6 +532,17 @@
   font-size: 1rem;
 }
 
+.docs-icons__rule {
+  margin-block: 0 var(--padding-2);
+  max-width: 65ch;
+}
+
+.docs-icons__when {
+  margin: 0;
+  font-size: 0.875rem;
+  text-align: start;
+}
+
 .docs-icons__file {
   all: unset;
   font-size: 0.75rem;

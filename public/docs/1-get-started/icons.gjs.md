@@ -41,6 +41,7 @@ Find more icons at [fonts.google.com/icons](https://fonts.google.com/icons). The
 ## Recommendations
 
 These are the icons that nvp.ui and this site use, and good matches for other common actions.
+Each icon says when to use it. Where icons look alike, the group starts with the rule that tells them apart.
 Click a file name to copy it.
 
 ```gjs live no-shadow
@@ -101,148 +102,12 @@ import VolumeUp from "@material-symbols/svg-600/outlined/volume_up-fill.svg";
 import Warning from "@material-symbols/svg-600/outlined/warning.svg";
 import WandStars from "@material-symbols/svg-600/outlined/wand_stars.svg";
 
-const icon = (svg, file) => ({ svg, file });
-
-const USES = [
-  {
-    use: "Close or dismiss: dialogs, toasts, tabs, search",
-    icons: [icon(Close, "outlined/close")],
-  },
-  {
-    use: "Open and close: folders, menus, disclosures",
-    icons: [
-      icon(ChevronRight, "outlined/chevron_right"),
-      icon(ArrowDropDown, "outlined/arrow_drop_down"),
-      icon(KeyboardArrowDown, "outlined/keyboard_arrow_down"),
-    ],
-  },
-  {
-    use: "Go back and forward",
-    icons: [
-      icon(ChevronLeft, "outlined/chevron_left"),
-      icon(ArrowBack, "outlined/arrow_back"),
-      icon(ArrowForward, "outlined/arrow_forward"),
-    ],
-  },
-  {
-    use: "Show and hide a side panel",
-    icons: [
-      icon(KeyboardDoubleArrowLeft, "outlined/keyboard_double_arrow_left"),
-      icon(KeyboardDoubleArrowRight, "outlined/keyboard_double_arrow_right"),
-      icon(ViewColumn, "outlined/view_column"),
-    ],
-  },
-  {
-    use: "More actions",
-    icons: [icon(Menu, "outlined/menu"), icon(MoreVert, "outlined/more_vert")],
-  },
-  {
-    use: "Add, edit, and delete",
-    icons: [
-      icon(Add, "outlined/add"),
-      icon(Edit, "outlined/edit"),
-      icon(Delete, "outlined/delete"),
-      icon(NoteAdd, "outlined/note_add"),
-    ],
-  },
-  {
-    use: "Selected or done",
-    icons: [icon(Check, "outlined/check"), icon(CheckCircle, "outlined/check_circle")],
-  },
-  {
-    use: "Sort a column",
-    icons: [
-      icon(UnfoldMore, "outlined/unfold_more"),
-      icon(ArrowUpward, "outlined/arrow_upward"),
-      icon(ArrowDownward, "outlined/arrow_downward"),
-    ],
-  },
-  {
-    use: "Undo and redo",
-    icons: [icon(Undo, "outlined/undo"), icon(Redo, "outlined/redo")],
-  },
-  {
-    use: "Search",
-    icons: [icon(Search, "outlined/search")],
-  },
-  {
-    use: "Links that open a new tab",
-    icons: [icon(OpenInNew, "outlined/open_in_new")],
-  },
-  {
-    use: "Copy, share, download, and upload",
-    icons: [
-      icon(ContentCopy, "outlined/content_copy"),
-      icon(Share, "outlined/share"),
-      icon(Download, "outlined/download"),
-      icon(Upload, "outlined/upload"),
-    ],
-  },
-  {
-    use: "Files and folders",
-    icons: [
-      icon(Folder, "outlined/folder"),
-      icon(FolderOpen, "outlined/folder_open"),
-      icon(AccountTree, "outlined/account_tree"),
-    ],
-  },
-  {
-    use: "Packages and dependencies",
-    icons: [icon(Package2, "outlined/package_2"), icon(DeployedCode, "outlined/deployed_code")],
-  },
-  {
-    use: "Code",
-    icons: [icon(Code, "outlined/code"), icon(CodeOff, "outlined/code_off")],
-  },
-  {
-    use: "Media",
-    icons: [
-      icon(PlayArrow, "outlined/play_arrow"),
-      icon(Pause, "outlined/pause"),
-      icon(SkipNext, "outlined/skip_next"),
-      icon(VolumeUp, "outlined/volume_up-fill"),
-      icon(VolumeOff, "outlined/volume_off-fill"),
-    ],
-  },
-  {
-    use: "Window controls",
-    icons: [
-      icon(Remove, "outlined/remove"),
-      icon(CropSquare, "outlined/crop_square"),
-      icon(CropSquareSharp, "sharp/crop_square"),
-      icon(Fullscreen, "outlined/fullscreen"),
-      icon(FullscreenExit, "outlined/fullscreen_exit"),
-      icon(Refresh, "outlined/refresh"),
-    ],
-  },
-  {
-    use: "Light and dark theme",
-    icons: [icon(LightMode, "outlined/light_mode-fill"), icon(DarkMode, "outlined/dark_mode-fill")],
-  },
-  {
-    use: "Status",
-    icons: [
-      icon(Info, "outlined/info"),
-      icon(Warning, "outlined/warning"),
-      icon(ErrorIcon, "outlined/error"),
-    ],
-  },
-  {
-    use: "Other",
-    icons: [
-      icon(Person, "outlined/person-fill"),
-      icon(Settings, "outlined/settings"),
-      icon(DragIndicator, "outlined/drag_indicator"),
-      icon(WandStars, "outlined/wand_stars"),
-    ],
-  },
-];
-
-const copy = (file) => navigator.clipboard?.writeText(`@material-symbols/svg-600/${file}.svg`);
-
 <template>
   {{#each USES as |group|}}
     <h3 class="docs-icons__use">{{group.use}}</h3>
+    {{#if group.rule}}
+      <p class="docs-icons__rule">{{group.rule}}</p>
+    {{/if}}
     <ul class="docs-icons">
       {{#each group.icons as |i|}}
         <li>
@@ -250,11 +115,286 @@ const copy = (file) => navigator.clipboard?.writeText(`@material-symbols/svg-600
           <button type="button" class="docs-icons__file" {{on "click" (fn copy i.file)}}>
             <code>{{i.file}}</code>
           </button>
+          <p class="docs-icons__when">{{i.when}}</p>
         </li>
       {{/each}}
     </ul>
   {{/each}}
 </template>
+
+const icon = (svg, file, when) => ({ svg, file, when });
+
+const copy = (file) => navigator.clipboard?.writeText(`@material-symbols/svg-600/${file}.svg`);
+
+const USES = [
+  {
+    use: "Close or dismiss",
+    rule: "Close takes something off the screen. It does not delete data. To delete data, use delete.",
+    icons: [
+      icon(
+        Close,
+        "outlined/close",
+        "Close a dialog, toast, tab, or panel. Clear the text in a search field.",
+      ),
+    ],
+  },
+  {
+    use: "Open and close",
+    rule: "The shape tells the user where the content opens. A chevron opens content in place, and the content pushes the page down. A solid triangle opens a menu on top of the page.",
+    icons: [
+      icon(
+        ChevronRight,
+        "outlined/chevron_right",
+        "At the start of a row that has children, such as a folder in a tree. It turns to point down while the row is open.",
+      ),
+      icon(
+        KeyboardArrowDown,
+        "outlined/keyboard_arrow_down",
+        "At the end of a section header that expands in place, such as an accordion. It turns to point up while the section is open.",
+      ),
+      icon(
+        ArrowDropDown,
+        "outlined/arrow_drop_down",
+        "After the text of a button that opens a menu or a list of choices on top of the page. It turns to point up while the menu is open.",
+      ),
+    ],
+  },
+  {
+    use: "Go back and forward",
+    rule: "A chevron moves one step through a list of items of the same kind. An arrow with a tail goes to a different view.",
+    icons: [
+      icon(
+        ChevronLeft,
+        "outlined/chevron_left",
+        "The previous item: a page of results, a month in a calendar, a slide, or the browser history in BrowserWindow.",
+      ),
+      icon(
+        ChevronRight,
+        "outlined/chevron_right",
+        "The next item, in the same places as chevron_left.",
+      ),
+      icon(
+        ArrowBack,
+        "outlined/arrow_back",
+        "Leave this view and go up to the view that opened it, such as from a detail page to its list. Put it at the start of a header.",
+      ),
+      icon(
+        ArrowForward,
+        "outlined/arrow_forward",
+        "Go to the next view or step, with text, such as a Next or Continue button.",
+      ),
+    ],
+  },
+  {
+    use: "Show and hide a side panel",
+    rule: "The double chevron points to where the panel goes.",
+    icons: [
+      icon(
+        KeyboardDoubleArrowLeft,
+        "outlined/keyboard_double_arrow_left",
+        "Collapse a panel on the left side.",
+      ),
+      icon(
+        KeyboardDoubleArrowRight,
+        "outlined/keyboard_double_arrow_right",
+        "Expand a collapsed panel on the left side.",
+      ),
+      icon(
+        ViewColumn,
+        "outlined/view_column",
+        "Change the layout of the panes, such as from one pane to two side by side.",
+      ),
+    ],
+  },
+  {
+    use: "More actions",
+    icons: [
+      icon(
+        Menu,
+        "outlined/menu",
+        "Open the main navigation of the app, usually on a narrow screen.",
+      ),
+      icon(
+        MoreVert,
+        "outlined/more_vert",
+        "Open a menu of more actions for one item, such as a row or a card.",
+      ),
+    ],
+  },
+  {
+    use: "Add, edit, and delete",
+    icons: [
+      icon(Add, "outlined/add", "Make a new item, such as a new tab or a new row."),
+      icon(Edit, "outlined/edit", "Change an item that exists, such as to rename it."),
+      icon(
+        Delete,
+        "outlined/delete",
+        "Remove data for good. Ask the user to confirm, for example with InlineConfirmButton.",
+      ),
+      icon(NoteAdd, "outlined/note_add", "Make a new file or document."),
+    ],
+  },
+  {
+    use: "Selected or done",
+    icons: [
+      icon(
+        Check,
+        "outlined/check",
+        "Next to the selected choice in a menu, or next to text that says a step passed.",
+      ),
+      icon(
+        CheckCircle,
+        "outlined/check_circle",
+        "A success message, or a finished step, with no other text near it.",
+      ),
+    ],
+  },
+  {
+    use: "Sort a column",
+    rule: "Show one icon at a time in the column header.",
+    icons: [
+      icon(UnfoldMore, "outlined/unfold_more", "The column can sort, but it is not sorted now."),
+      icon(ArrowUpward, "outlined/arrow_upward", "The column sorts from low to high."),
+      icon(ArrowDownward, "outlined/arrow_downward", "The column sorts from high to low."),
+    ],
+  },
+  {
+    use: "Undo and redo",
+    icons: [
+      icon(Undo, "outlined/undo", "Reverse the last change."),
+      icon(Redo, "outlined/redo", "Do again the change that undo reversed."),
+    ],
+  },
+  {
+    use: "Search",
+    icons: [
+      icon(
+        Search,
+        "outlined/search",
+        "A button that opens search, or the start of a search field.",
+      ),
+    ],
+  },
+  {
+    use: "Links that leave the app",
+    icons: [
+      icon(
+        OpenInNew,
+        "outlined/open_in_new",
+        "After the text of a link that opens a new tab or a different site.",
+      ),
+    ],
+  },
+  {
+    use: "Copy, share, download, and upload",
+    icons: [
+      icon(
+        ContentCopy,
+        "outlined/content_copy",
+        "Copy text to the clipboard. Show check for a moment after the copy.",
+      ),
+      icon(Share, "outlined/share", "Send a link to a different person or app."),
+      icon(Download, "outlined/download", "Save a file on the device."),
+      icon(Upload, "outlined/upload", "Choose files on the device and add them."),
+    ],
+  },
+  {
+    use: "Files and folders",
+    icons: [
+      icon(Folder, "outlined/folder", "A folder that is closed."),
+      icon(
+        FolderOpen,
+        "outlined/folder_open",
+        "A folder that is open, or an action that opens a project.",
+      ),
+      icon(
+        AccountTree,
+        "outlined/account_tree",
+        "Show the structure of the files, such as a button that shows a file tree.",
+      ),
+    ],
+  },
+  {
+    use: "Packages and dependencies",
+    icons: [
+      icon(Package2, "outlined/package_2", "A package from a registry, such as npm."),
+      icon(DeployedCode, "outlined/deployed_code", "A module, or a build that is ready to deploy."),
+    ],
+  },
+  {
+    use: "Code",
+    rule: "Show the icon for what a click does, not for what is on the screen now.",
+    icons: [
+      icon(Code, "outlined/code", "Show the source code."),
+      icon(CodeOff, "outlined/code_off", "Hide the source code."),
+    ],
+  },
+  {
+    use: "Media",
+    icons: [
+      icon(PlayArrow, "outlined/play_arrow", "Start the media."),
+      icon(Pause, "outlined/pause", "Stop the media, and keep the position."),
+      icon(SkipNext, "outlined/skip_next", "Go to the next track or step."),
+      icon(VolumeUp, "outlined/volume_up-fill", "The sound is on. A click mutes it."),
+      icon(VolumeOff, "outlined/volume_off-fill", "The sound is muted. A click turns it on."),
+    ],
+  },
+  {
+    use: "Window controls",
+    icons: [
+      icon(Remove, "outlined/remove", "Minimize a window."),
+      icon(
+        CropSquare,
+        "outlined/crop_square",
+        "Maximize a window, in a title bar with round corners.",
+      ),
+      icon(
+        CropSquareSharp,
+        "sharp/crop_square",
+        "Maximize a window, in a Windows-style title bar with square corners.",
+      ),
+      icon(
+        Fullscreen,
+        "outlined/fullscreen",
+        "Fill the whole screen. Maximize fills only the area of the app.",
+      ),
+      icon(FullscreenExit, "outlined/fullscreen_exit", "Leave full screen."),
+      icon(Refresh, "outlined/refresh", "Load the content again."),
+    ],
+  },
+  {
+    use: "Light and dark theme",
+    icons: [
+      icon(LightMode, "outlined/light_mode-fill", "The light theme."),
+      icon(DarkMode, "outlined/dark_mode-fill", "The dark theme."),
+    ],
+  },
+  {
+    use: "Status",
+    icons: [
+      icon(Info, "outlined/info", "Information that needs no action."),
+      icon(Warning, "outlined/warning", "Something can go wrong, but the user can continue."),
+      icon(ErrorIcon, "outlined/error", "Something failed, and the user must do something."),
+    ],
+  },
+  {
+    use: "Other",
+    icons: [
+      icon(Person, "outlined/person-fill", "A user, or an avatar with no picture."),
+      icon(Settings, "outlined/settings", "Open the settings."),
+      icon(
+        DragIndicator,
+        "outlined/drag_indicator",
+        "A handle to drag an item to a different position.",
+      ),
+      icon(
+        WandStars,
+        "outlined/wand_stars",
+        "An automatic change, such as to format code or to fix a problem.",
+      ),
+    ],
+  },
+];
 ```
 
 ## Motion
