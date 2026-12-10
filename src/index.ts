@@ -6,6 +6,8 @@ export { Aberration } from "./components/aberration.gts";
 export { ApplicationShell } from "./components/application-shell.gts";
 export { applicationShellScrollElement } from "./components/application-shell-scroll.ts";
 export { Avatar, AvatarGroup } from "./components/avatar.gts";
+export type { BadgeSignature } from "./components/badge.gts";
+export { Badge } from "./components/badge.gts";
 export { Banner } from "./components/banner.gts";
 export { BrowserWindow } from "./components/browser-window.gts";
 export { Button } from "./components/button.gts";
