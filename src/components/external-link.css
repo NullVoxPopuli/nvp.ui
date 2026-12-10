@@ -4,3 +4,15 @@
   align-items: baseline;
   gap: 0.5rem;
 }
+
+.nvp__external-link svg {
+  transition: translate var(--fade-duration);
+}
+
+/**
+ * The arrow moves toward its corner, which shows where the link goes.
+ */
+.nvp__external-link:hover svg,
+.nvp__external-link:focus-visible svg {
+  translate: 0.125em -0.125em;
+}

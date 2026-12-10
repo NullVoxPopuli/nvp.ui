@@ -33,6 +33,19 @@
     fill: currentColor;
     width: auto;
     height: 90%;
+    transition:
+      scale 0.2s linear,
+      rotate 0.2s linear;
+  }
+
+  /**
+   * The ball covers one icon.
+   * That icon shrinks and turns, so it turns back in when the ball moves away.
+   */
+  input[type="checkbox"][role="switch"]:not(:checked) + label .nvp__site-theme-toggle__moon,
+  input[type="checkbox"][role="switch"]:checked + label .nvp__site-theme-toggle__sun {
+    scale: 0.5;
+    rotate: -90deg;
   }
   .nvp__site-theme-toggle__moon {
     color: #f1c40f;
@@ -57,6 +70,12 @@
 
   input[type="checkbox"][role="switch"]:checked + label .ball {
     transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nvp__site-theme-toggle svg {
+    transition: none;
   }
 }
 .nvp__sr-only {

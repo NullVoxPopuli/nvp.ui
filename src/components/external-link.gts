@@ -1,3 +1,4 @@
+import "./variables.css";
 import "./external-link.css";
 
 import { ExternalLink as PrimitiveExternalLink } from "ember-primitives/components/external-link";
