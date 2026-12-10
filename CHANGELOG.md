@@ -1,5 +1,43 @@
 # Changelog
 
+## Release (2026-12-10)
+
+* nvp.ui 0.20.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#203](https://github.com/NullVoxPopuli/nvp.ui/pull/203) Window: `@decorations={{false}}` for a window with no title bar ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#198](https://github.com/NullVoxPopuli/nvp.ui/pull/198) Add Spinner component ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#202](https://github.com/NullVoxPopuli/nvp.ui/pull/202) Add @progress to Loading ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#201](https://github.com/NullVoxPopuli/nvp.ui/pull/201) Add Search, a styled CommandPalette ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#200](https://github.com/NullVoxPopuli/nvp.ui/pull/200) Badge, with icons and a side button ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#199](https://github.com/NullVoxPopuli/nvp.ui/pull/199) Add Loading, a WebGL shader loading indicator ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#197](https://github.com/NullVoxPopuli/nvp.ui/pull/197) Use icons, not emoji, for undo, redo, and mute in docs ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#195](https://github.com/NullVoxPopuli/nvp.ui/pull/195) Use an icon switch for "Show code" in narrow docs headers ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#194](https://github.com/NullVoxPopuli/nvp.ui/pull/194) Animate icons that show a change of state ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#193](https://github.com/NullVoxPopuli/nvp.ui/pull/193) Use Material Symbols for every component icon ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#191](https://github.com/NullVoxPopuli/nvp.ui/pull/191) Put every component icon in one folder, credit third-party icons, add an Icons docs page ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#196](https://github.com/NullVoxPopuli/nvp.ui/pull/196) Align icons with the text next to them ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#189](https://github.com/NullVoxPopuli/nvp.ui/pull/189) Make side tab panels as tall as the tab list ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#188](https://github.com/NullVoxPopuli/nvp.ui/pull/188) Give each way to write a tab the same panel height ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#187](https://github.com/NullVoxPopuli/nvp.ui/pull/187) Fix the text contrast of the selected tab ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#186](https://github.com/NullVoxPopuli/nvp.ui/pull/186) Fix the bent divider line in Toolbar ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#185](https://github.com/NullVoxPopuli/nvp.ui/pull/185) Darken the default button in the dark theme ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#183](https://github.com/NullVoxPopuli/nvp.ui/pull/183) Add Ctrl+K search to the docs ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :memo: Documentation
+* `nvp.ui`
+  * [#192](https://github.com/NullVoxPopuli/nvp.ui/pull/192) Let Tab move past a collapsed demo's code ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#190](https://github.com/NullVoxPopuli/nvp.ui/pull/190) Show the focus ring on the demo Code toggle and code blocks ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#183](https://github.com/NullVoxPopuli/nvp.ui/pull/183) Add Ctrl+K search to the docs ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#182](https://github.com/NullVoxPopuli/nvp.ui/pull/182) Restore the scroll position between docs pages ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-09)
 
 * nvp.ui 0.19.1 (patch)
