@@ -126,6 +126,7 @@ function close(item) {
       {{#if (eq item.kind "search")}}
         <Window @title="Search" @onClose={{fn close item}}>
           <Search
+            @autofocus={{true}}
             @label="Search notes"
             @query={{query.value}}
             @items={{(results)}}
@@ -165,6 +166,7 @@ function close(item) {
 ## In a dialog
 
 Put the search in a [Dialog](/Docs/9-overlays/dialog) for a command palette.
+`@autofocus` puts the focus in the field when the dialog opens.
 `@hotkey` opens it from anywhere on the page. Press <kbd>Ctrl</kbd> + <kbd>J</kbd>, or <kbd>⌘</kbd> + <kbd>J</kbd> on a Mac.
 
 ```gjs live preview no-shadow
@@ -209,6 +211,7 @@ const run = (close, command) => {
 
     <d.Dialog @title="Commands" closedby="any" class="search-dialog">
       <Search
+        @autofocus={{true}}
         @label="Find a command"
         @items={{(results)}}
         @onQueryChange={{setQuery}}

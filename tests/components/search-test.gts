@@ -4,7 +4,7 @@ import { click, fillIn, find, render, triggerKeyEvent } from "@ember/test-helper
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
-import { Search, Window, WindowContainer } from "#src/index.ts";
+import { Button, Dialog, Search, Window, WindowContainer } from "#src/index.ts";
 
 import { setupTabster } from "ember-primitives/test-support";
 
@@ -135,6 +135,23 @@ module("Search", function (hooks) {
 
     assert.dom(`${OPTION} b`).exists({ count: 3 });
     assert.dom(".nvp__search__label").doesNotExist();
+  });
+
+  test("@autofocus puts the focus in the field when a dialog opens", async function (assert) {
+    await render(
+      <template>
+        <Dialog as |d|>
+          <Button data-test="open" @onClick={{d.open}}>Commands</Button>
+          <d.Dialog @title="Commands">
+            <Search @items={{FRUITS}} @autofocus={{true}} />
+          </d.Dialog>
+        </Dialog>
+      </template>,
+    );
+
+    await click('[data-test="open"]');
+
+    assert.dom(INPUT).isFocused();
   });
 
   test("works in a tile of a WindowContainer", async function (assert) {

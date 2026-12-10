@@ -56,6 +56,14 @@ export interface SearchSignature<T extends SearchItem = SearchItem> {
     placeholder?: string;
 
     /**
+     * Puts the focus in the field when a `Dialog` or a `Window` around it opens.
+     *
+     * Use it only in a dialog or a window.
+     * On the page, it moves the focus when the page loads, with no warning to the user.
+     */
+    autofocus?: boolean;
+
+    /**
      * The text in the status line under the results.
      * A screen reader reads it when it changes.
      *
@@ -149,10 +157,13 @@ export class Search<T extends SearchItem = SearchItem> extends Component<SearchS
       >
         <div class="nvp__search__field">
           <SearchIcon class="nvp__search__icon" />
+          {{! A dialog focuses its descendant with autofocus when it opens. }}
+          {{! template-lint-disable no-autofocus-attribute }}
           <c.Input
             class="nvp__search__input"
             aria-label={{this.label}}
             placeholder={{this.placeholder}}
+            autofocus={{@autofocus}}
           />
           {{#if c.query}}
             <button
