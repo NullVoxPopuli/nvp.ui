@@ -51,8 +51,9 @@ const pick = (fruit) => (picked.value = fruit.label);
 ## In a window container
 
 The search renders where you put it, so it can fill a tile of a [Window Container](/Docs/3-layout/window-container).
-Pick a note in the Search window to open it in a new tile.
-Close the Search window, and "Search notes" opens it again.
+The search window has `@decorations={{false}}`, so the field is at the top of its tile.
+Pick a note to open it in a new tile.
+Press Escape in the field to close the search, and "Search notes" opens it again.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -124,7 +125,7 @@ function close(item) {
 
     <WindowContainer @windows={{windows}} class="search-tiles__container" as |item|>
       {{#if (eq item.kind "search")}}
-        <Window @title="Search" @onClose={{fn close item}}>
+        <Window @title="Search" @decorations={{false}} @onClose={{fn close item}}>
           <Search
             @autofocus={{true}}
             @label="Search notes"
