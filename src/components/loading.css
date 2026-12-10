@@ -1,0 +1,74 @@
+/**
+ * Plain colors, because the shader reads them with a canvas,
+ * which does not know `light-dark()` or `var()`.
+ */
+:root {
+  --loading-size: 2.5rem;
+  --loading-color: #8b5cf6;
+  --loading-accent-color: #22d3ee;
+}
+
+.nvp__loading {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--loading-size);
+  height: var(--loading-size);
+  vertical-align: middle;
+
+  /**
+   * Shows when there is no WebGL, and before the shader starts.
+   */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 15%;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 0turn,
+      transparent 10%,
+      var(--loading-accent-color),
+      var(--loading-color)
+    );
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    animation: nvp__loading__spin 0.9s linear infinite;
+  }
+
+  &:has(> .nvp__loading__canvas[data-state]:not([data-state="unsupported"]))::before {
+    display: none;
+  }
+}
+
+.nvp__loading__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+
+  &[data-state="unsupported"] {
+    display: none;
+  }
+}
+
+.nvp__loading__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes nvp__loading__spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nvp__loading::before {
+    animation: none;
+  }
+}
