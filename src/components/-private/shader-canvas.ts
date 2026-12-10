@@ -10,6 +10,10 @@ export type ShaderState = "running" | "paused" | "still" | "unsupported";
 
 export interface ShaderSettings {
   speed: number;
+  /**
+   * Values for `float` uniforms, by uniform name.
+   */
+  floats?: Record<string, number>;
 }
 
 export interface ShaderOptions extends ShaderSettings {
@@ -35,6 +39,11 @@ export interface ShaderProgram {
    * A transparent canvas, with premultiplied alpha.
    */
   transparent?: boolean;
+  /**
+   * The `floats` that move to a new value over a few frames,
+   * so a new value does not jump.
+   */
+  eased?: string[];
   maxPixelRatio: number;
   /**
    * The time of the frame that shows under `prefers-reduced-motion: reduce`.
@@ -128,7 +137,7 @@ const NO_SHADER = {
  * - It draws only while the canvas is on screen
  * - It draws one still frame under `prefers-reduced-motion: reduce`
  * - It reads the CSS colors once, at the start
- * - `set()` changes the speed without a new shader
+ * - `set()` changes the speed and the floats without a new shader
  */
 export function startShader(
   canvas: HTMLCanvasElement,
@@ -170,6 +179,42 @@ export function startShader(
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   let speed = options.speed;
+  const eased = new Set(source.eased);
+  const targets = new Map<string, number>();
+  const floats = new Map<string, { location: WebGLUniformLocation | null; value: number }>();
+
+  function setFloats(values: Record<string, number> | undefined, snap: boolean) {
+    if (!values || !gl || !program) return;
+
+    for (const [name, value] of Object.entries(values)) {
+      let float = floats.get(name);
+
+      if (!float) {
+        float = { location: gl.getUniformLocation(program, name), value };
+        floats.set(name, float);
+      }
+
+      targets.set(name, value);
+
+      if (snap || !eased.has(name)) float.value = value;
+    }
+  }
+
+  /**
+   * About 95% of the way to the target in a third of a second.
+   */
+  function ease(seconds: number) {
+    const step = 1 - Math.exp(-seconds / 0.1);
+
+    for (const [name, float] of floats) {
+      const target = targets.get(name) ?? float.value;
+
+      float.value += (target - float.value) * step;
+    }
+  }
+
+  setFloats(options.floats, true);
+
   let clock = source.stillTime;
   let last: number | null = null;
   let frame = 0;
@@ -183,6 +228,10 @@ export function startShader(
     gl.uniform2f(resolution, canvas.width, canvas.height);
     gl.uniform1f(time, seconds);
 
+    for (const float of floats.values()) {
+      gl.uniform1f(float.location, float.value);
+    }
+
     if (transparent) gl.clear(gl.COLOR_BUFFER_BIT);
 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -193,7 +242,10 @@ export function startShader(
    * so a new speed does not make the scene jump.
    */
   function tick(now: number) {
-    if (last !== null) clock += ((now - last) / 1000) * speed;
+    if (last !== null) {
+      clock += ((now - last) / 1000) * speed;
+      ease((now - last) / 1000);
+    }
 
     last = now;
     draw(clock);
@@ -268,6 +320,12 @@ export function startShader(
   return {
     set(settings: ShaderSettings) {
       speed = settings.speed;
+      setFloats(settings.floats, frame === 0);
+
+      /**
+       * A still frame does not redraw by itself.
+       */
+      if (reducedMotion.matches) draw(source.stillTime);
     },
 
     stop() {

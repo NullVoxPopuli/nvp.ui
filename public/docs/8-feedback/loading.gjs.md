@@ -2,6 +2,7 @@
 
 `<Loading>` shows that something is loading.
 A WebGL shader draws a ring of glowing plasma, with a bright head that goes around it.
+With `@progress`, the ring fills to a value instead.
 
 ```gjs live preview no-shadow
 import { Loading } from "nvp.ui/loading";
@@ -69,6 +70,45 @@ import { Loading } from "nvp.ui/loading";
 </template>
 ```
 
+## Progress
+
+Set `@progress` to a number from 0 to 100 when you know how far along the work is.
+The ring stops spinning, and an arc fills clockwise from the top to the value.
+A new value moves the arc over a few frames, so it does not jump.
+
+```gjs live preview no-shadow
+import { tracked } from "@glimmer/tracking";
+import { Loading } from "nvp.ui/loading";
+
+<template>
+  <label class="upload">
+    <Loading @progress={{progress.value}} @label="Upload" class="ring" />
+    <input type="range" min="0" max="100" value={{progress.value}} {{on "input" update}} />
+    {{progress.value}}%
+  </label>
+
+  <style>
+    @scope {
+      .upload {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .ring {
+        --loading-size: 4rem;
+      }
+    }
+  </style>
+</template>
+
+const progress = tracked(40);
+
+function update(event) {
+  progress.value = Number(event.target.value);
+}
+```
+
 ## Speed
 
 `@speed` multiplies the speed of the animation.
@@ -108,6 +148,7 @@ import { Loading } from "nvp.ui/loading";
 ## Accessibility
 
 - The element has `role="status"`, so a screen reader reads the label when it shows
+- With `@progress`, the element is a `role="progressbar"`, with `@label` as its name and the value in `aria-valuenow`
 - The canvas is `aria-hidden`
 - With `prefers-reduced-motion: reduce`, the shader draws one still frame
 - The shader stops when the indicator scrolls off screen

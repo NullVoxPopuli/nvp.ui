@@ -34,6 +34,14 @@
     animation: nvp__loading__spin 0.9s linear infinite;
   }
 
+  &[role="progressbar"]::before {
+    background: conic-gradient(
+      var(--loading-color) calc(var(--loading-progress, 0) * 1turn),
+      color-mix(in oklab, var(--loading-accent-color) 25%, transparent) 0
+    );
+    animation: none;
+  }
+
   &:has(> .nvp__loading__canvas[data-state]:not([data-state="unsupported"]))::before {
     display: none;
   }
