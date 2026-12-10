@@ -51,6 +51,7 @@ export type { SpaceSignature } from "./components/space.gts";
 export { Space } from "./components/space.gts";
 export type { SparklesSignature } from "./components/sparkles.gts";
 export { Sparkles } from "./components/sparkles.gts";
+export { Spinner } from "./components/spinner.gts";
 export { StatusBar } from "./components/status-bar.gts";
 export { StickyFooter } from "./components/sticky-footer.gts";
 export type { ShellScript } from "./components/tabbed-shell-script.gts";
