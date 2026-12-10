@@ -4,10 +4,11 @@ import "./dialog.css";
 
 import { uniqueId } from "@ember/helper";
 
+import CloseSvg from "@material-symbols/svg-600/outlined/close.svg";
 import { Modal } from "ember-primitives/components/dialog";
 
 import { dragDialog } from "./-private/drag-dialog.ts";
-import { Close } from "./-private/icons/material-symbols.gts";
+import { Icon } from "./-private/icon.gts";
 import { Button } from "./button.gts";
 
 import type { TOC } from "@ember/component/template-only";
@@ -125,7 +126,7 @@ const DialogContent: TOC<DialogContentSignature> = <template>
           class="nvp__dialog__close"
           aria-label={{if @closeLabel @closeLabel "Close"}}
         >
-          <Close width="16" height="16" />
+          <Icon @svg={{CloseSvg}} width="16" height="16" />
         </Button>
       </div>
 

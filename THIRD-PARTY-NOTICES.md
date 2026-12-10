@@ -1,47 +1,14 @@
 # Third-party notices
 
 nvp.ui draws its icons from Material Symbols.
-The icon source file is `src/components/-private/icons/material-symbols.gts`.
-Icons that Material Symbols does not have are in `nvp.gts`, under the nvp.ui [MIT License](LICENSE.md).
+nvp.ui does not copy the icon files. The components import them from the `@material-symbols/svg-600` package, which has its own copy of the license.
 
-The docs site shows every icon on the [Icons page](https://ui.nullvoxpopuli.com/Docs/1-get-started/icons).
+The docs site shows the icons on the [Icons page](https://ui.nullvoxpopuli.com/Docs/1-get-started/icons).
 
 ## Material Symbols
 
-- Source: [Material Symbols](https://fonts.google.com/icons) by Google, from `@iconify-json/material-symbols`.
+- Source: [Material Symbols](https://fonts.google.com/icons) by Google, from [`@material-symbols/svg-600`](https://www.npmjs.com/package/@material-symbols/svg-600).
 - License: [Apache License 2.0](#apache-license-20).
-- Changes: the `<svg>` elements add a 1em size and `aria-hidden`. The paths are unchanged.
-- File: `material-symbols.gts`
-
-| Icon                                         | Used by                                                               |
-| -------------------------------------------- | --------------------------------------------------------------------- |
-| `material-symbols:light-mode`                | `ThemeToggle`                                                         |
-| `material-symbols:dark-mode`                 | `ThemeToggle`                                                         |
-| `material-symbols:open-in-new`               | `ExternalLink`                                                        |
-| `material-symbols:note-add-outline`          | `FileTree`                                                            |
-| `material-symbols:upload`                    | `FileTree`                                                            |
-| `material-symbols:edit-outline`              | `FileTree`                                                            |
-| `material-symbols:close`                     | `FileTree`, `Dialog`, `Toast`, `StatusBar`, `BrowserWindow`, `Search` |
-| `material-symbols:chevron-right`             | `FileTree`, `BrowserWindow`                                           |
-| `material-symbols:person`                    | `Avatar`                                                              |
-| `material-symbols:arrow-drop-down`           | `MenuButton`                                                          |
-| `material-symbols:check`                     | `MenuButton`                                                          |
-| `material-symbols:add`                       | `BrowserWindow`                                                       |
-| `material-symbols:remove`                    | `BrowserWindow`                                                       |
-| `material-symbols:crop-square-outline-sharp` | `BrowserWindow`                                                       |
-| `material-symbols:crop-square-outline`       | `BrowserWindow`                                                       |
-| `material-symbols:chevron-left`              | `BrowserWindow`                                                       |
-| `material-symbols:refresh`                   | `BrowserWindow`                                                       |
-| `material-symbols:code`                      | Docs site header                                                      |
-| `material-symbols:code-off`                  | Docs site header                                                      |
-| `material-symbols:search`                    | `Search`, Docs site header                                            |
-| `material-symbols:unfold-more`               | `Table`                                                               |
-| `material-symbols:arrow-upward`              | `Table`                                                               |
-| `material-symbols:arrow-downward`            | `Table`                                                               |
-| `material-symbols:undo`                      | Docs examples                                                         |
-| `material-symbols:redo`                      | Docs examples                                                         |
-| `material-symbols:volume-up`                 | Docs examples                                                         |
-| `material-symbols:volume-off`                | Docs examples                                                         |
 
 ## Apache License 2.0
 

@@ -5,6 +5,9 @@ import "./table.css";
 import Component from "@glimmer/component";
 import { service } from "@ember/service";
 
+import ArrowDownwardSvg from "@material-symbols/svg-600/outlined/arrow_downward.svg";
+import ArrowUpwardSvg from "@material-symbols/svg-600/outlined/arrow_upward.svg";
+import UnfoldMoreSvg from "@material-symbols/svg-600/outlined/unfold_more.svg";
 import { withQP } from "ember-primitives/qp";
 
 import { headlessTable } from "@universal-ember/table";
@@ -17,7 +20,7 @@ import {
   sortDirection,
 } from "@universal-ember/table/plugins/data-sorting";
 
-import { ArrowDownward, ArrowUpward, UnfoldMore } from "./-private/icons/material-symbols.gts";
+import { Icon } from "./-private/icon.gts";
 
 import type RouterService from "@ember/routing/router-service";
 import type { ComponentLike } from "@glint/template";
@@ -241,11 +244,11 @@ export class Table<T = unknown> extends Component<Signature<T>> {
                     {{column.name}}
                     {{#let (sortDirection column) as |direction|}}
                       {{#if (eq direction "ascending")}}
-                        <ArrowUpward class="nvp__table__sort-icon" />
+                        <Icon @svg={{ArrowUpwardSvg}} class="nvp__table__sort-icon" />
                       {{else if (eq direction "descending")}}
-                        <ArrowDownward class="nvp__table__sort-icon" />
+                        <Icon @svg={{ArrowDownwardSvg}} class="nvp__table__sort-icon" />
                       {{else}}
-                        <UnfoldMore class="nvp__table__sort-icon" data-unsorted />
+                        <Icon @svg={{UnfoldMoreSvg}} class="nvp__table__sort-icon" data-unsorted />
                       {{/if}}
                     {{/let}}
                   </a>

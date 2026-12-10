@@ -3,6 +3,9 @@ import "../docs.css";
 import Component from "@glimmer/component";
 import { service } from "@ember/service";
 
+import CodeSvg from "@material-symbols/svg-600/outlined/code.svg";
+import CodeOffSvg from "@material-symbols/svg-600/outlined/code_off.svg";
+import SearchIconSvg from "@material-symbols/svg-600/outlined/search.svg";
 import { pascalCase, sentenceCase } from "change-case";
 import { pageTitle } from "ember-page-title";
 import { Switch } from "ember-primitives/components/switch";
@@ -11,11 +14,7 @@ import Route from "ember-route-template";
 import { docsManager, isIndex, isPageTree } from "kolay";
 import { Search } from "kolay/components";
 
-import {
-  Code,
-  CodeOff,
-  Search as SearchIcon,
-} from "#src/components/-private/icons/material-symbols.gts";
+import { Icon } from "#src/components/-private/icon.gts";
 import {
   ApplicationShell,
   Button,
@@ -113,8 +112,8 @@ class CodeToggle extends Component {
       <s.Control name="show-code" checked={{this.isShown}} {{on "change" this.toggle}} />
       <s.Label>
         <span class="nvp__sr-only">Show code</span>
-        <Code class="docs-code-toggle__on" />
-        <CodeOff class="docs-code-toggle__off" />
+        <Icon @svg={{CodeSvg}} class="docs-code-toggle__on" />
+        <Icon @svg={{CodeOffSvg}} class="docs-code-toggle__off" />
         <span class="ball nvp__button"></span>
       </s.Label>
     </Switch>
@@ -134,7 +133,7 @@ export default Route(
           <Search>
             <:trigger as |open focusOnClose|>
               <Button class="docs-search" @onClick={{open}} {{focusOnClose}}>
-                <:start><SearchIcon class="docs-search__icon" /></:start>
+                <:start><Icon @svg={{SearchIconSvg}} class="docs-search__icon" /></:start>
                 <:text>Search</:text>
                 <:end><KeyCombo @keys="Ctrl+K" @mac="⌘+K" /></:end>
               </Button>

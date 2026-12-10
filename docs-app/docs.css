@@ -500,7 +500,7 @@
  */
 .docs-icons {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
   gap: var(--padding-2);
   margin: 0;
   padding: 0;
@@ -525,6 +525,34 @@
 
 .docs-icons code {
   overflow-wrap: anywhere;
+}
+
+.docs-icons__use {
+  margin-block: var(--padding-4) var(--padding-2);
+  font-size: 1rem;
+}
+
+.docs-icons__rule {
+  margin-block: 0 var(--padding-2);
+  max-width: 65ch;
+}
+
+.docs-icons__when {
+  margin: 0;
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+.docs-icons__file {
+  all: unset;
+  font-size: 0.75rem;
+  cursor: copy;
+  border-radius: var(--docs-radius);
+
+  &:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--ring-shadow);
+  }
 }
 
 .docs-icons span {

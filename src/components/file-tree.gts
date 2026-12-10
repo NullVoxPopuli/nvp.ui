@@ -8,16 +8,15 @@ import { uniqueId } from "@ember/helper";
 import { trackedSet } from "@ember/reactive/collections";
 import { htmlSafe } from "@ember/template";
 
+import ChevronRightSvg from "@material-symbols/svg-600/outlined/chevron_right.svg";
+import CloseSvg from "@material-symbols/svg-600/outlined/close.svg";
+import EditOutlineSvg from "@material-symbols/svg-600/outlined/edit.svg";
+import NoteAddOutlineSvg from "@material-symbols/svg-600/outlined/note_add.svg";
+import UploadSvg from "@material-symbols/svg-600/outlined/upload.svg";
 import { modifier } from "ember-modifier";
 
 import { buildTree, toInfo } from "./-private/file-tree.ts";
-import {
-  ChevronRight,
-  Close,
-  EditOutline,
-  NoteAddOutline,
-  Upload,
-} from "./-private/icons/material-symbols.gts";
+import { Icon } from "./-private/icon.gts";
 import { InlineConfirmButton } from "./inline-confirm-button.gts";
 
 import type { FileTreeEntry, TreeNode } from "./-private/file-tree.ts";
@@ -205,7 +204,7 @@ const FileRow: TOC<FileRowSignature> = <template>
             aria-label="Rename {{@path}}"
             title="Rename {{@path}}"
             {{on "click" (fn @tree.startRenaming @path false)}}
-          ><EditOutline /></button>
+          ><Icon @svg={{EditOutlineSvg}} /></button>
         {{/if}}
         {{#if @tree.args.onRemove}}
           <InlineConfirmButton
@@ -215,7 +214,7 @@ const FileRow: TOC<FileRowSignature> = <template>
             @onConfirm={{fn @tree.remove @path}}
             class="nvp__file-tree__action"
             title="Delete {{@path}}"
-          ><Close /></InlineConfirmButton>
+          ><Icon @svg={{CloseSvg}} /></InlineConfirmButton>
         {{/if}}
       {{/unless}}
     {{/if}}
@@ -247,7 +246,7 @@ const Level: TOC<LevelSignature> = <template>
           data-path={{node.path}}
           {{on "click" (fn @tree.toggle node.path)}}
         >
-          <span class="nvp__file-tree__chevron"><ChevronRight /></span>
+          <span class="nvp__file-tree__chevron"><Icon @svg={{ChevronRightSvg}} /></span>
           <span class="nvp__file-tree__name">{{node.name}}</span>
         </button>
       </li>
@@ -420,11 +419,11 @@ export class FileTree extends Component<Signature> {
               title="New file"
               data-file-tree-add
               {{on "click" this.startAdding}}
-            ><NoteAddOutline /></button>
+            ><Icon @svg={{NoteAddOutlineSvg}} /></button>
           {{/if}}
           {{#if @onImport}}
             <label class="nvp__file-tree__action" title="Import files">
-              <Upload />
+              <Icon @svg={{UploadSvg}} />
               <span class="nvp__file-tree__hidden">Import files</span>
               <input
                 type="file"

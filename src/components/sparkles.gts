@@ -1,7 +1,8 @@
 import "./variables.css";
 import "./sparkles.css";
 
-import { Sparkle } from "./-private/icons/nvp.gts";
+import { Icon } from "./-private/icon.gts";
+import Sparkle from "./-private/icons/sparkle.svg";
 
 import type { TOC } from "@ember/component/template-only";
 
@@ -29,8 +30,8 @@ export interface SparklesSignature {
 export const Sparkles: TOC<SparklesSignature> = <template>
   <span class="nvp__sparkles" ...attributes>
     {{yield}}
-    <Sparkle class="nvp__sparkles__star" data-at="start" />
-    <Sparkle class="nvp__sparkles__star" data-at="top" />
-    <Sparkle class="nvp__sparkles__star" data-at="end" />
+    <Icon @svg={{Sparkle}} class="nvp__sparkles__star" data-at="start" />
+    <Icon @svg={{Sparkle}} class="nvp__sparkles__star" data-at="top" />
+    <Icon @svg={{Sparkle}} class="nvp__sparkles__star" data-at="end" />
   </span>
 </template>;

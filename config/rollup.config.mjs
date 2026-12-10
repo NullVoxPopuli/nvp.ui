@@ -29,6 +29,10 @@ export default {
     addon.gjs(),
     addon.declarations("declarations", `pnpm ember-tsc --declaration --project ${configs.ts}`),
     addon.keepAssets(["**/*.css"]),
+    /**
+     * The app that uses nvp.ui turns each `.svg` import into a component with svg-jar.
+     */
+    addon.keepAssets(["**/*.svg"], "default"),
     addon.clean(),
   ],
 };
