@@ -17,6 +17,8 @@ import {
   sortDirection,
 } from "@universal-ember/table/plugins/data-sorting";
 
+import { ArrowDownward, ArrowUpward, UnfoldMore } from "./-private/icons/material-symbols.gts";
+
 import type RouterService from "@ember/routing/router-service";
 import type { ComponentLike } from "@glint/template";
 import type { Column, ColumnConfig, Row } from "@universal-ember/table";
@@ -237,7 +239,15 @@ export class Table<T = unknown> extends Component<Signature<T>> {
                     href={{withQP "sort" (this.nextSort column)}}
                   >
                     {{column.name}}
-                    <span class="nvp__table__sort-icon" aria-hidden="true"></span>
+                    {{#let (sortDirection column) as |direction|}}
+                      {{#if (eq direction "ascending")}}
+                        <ArrowUpward class="nvp__table__sort-icon" />
+                      {{else if (eq direction "descending")}}
+                        <ArrowDownward class="nvp__table__sort-icon" />
+                      {{else}}
+                        <UnfoldMore class="nvp__table__sort-icon" data-unsorted />
+                      {{/if}}
+                    {{/let}}
                   </a>
                 {{else}}
                   {{column.name}}

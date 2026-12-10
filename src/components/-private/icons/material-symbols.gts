@@ -210,3 +210,33 @@ export const Search: Icon = <template>
       d="m19.6 21l-6.3-6.3q-.75.6-1.725.95T9.5 16q-2.725 0-4.612-1.888T3 9.5t1.888-4.612T9.5 3t4.613 1.888T16 9.5q0 1.1-.35 2.075T14.7 13.3l6.3 6.3zM9.5 14q1.875 0 3.188-1.312T14 9.5t-1.312-3.187T9.5 5T6.313 6.313T5 9.5t1.313 3.188T9.5 14"
     /></svg>
 </template>;
+
+/**
+ * `material-symbols:unfold-more`
+ */
+export const UnfoldMore: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="m12 21l-4.5-4.5l1.45-1.45L12 18.1l3.05-3.05l1.45 1.45zM8.95 9.05L7.5 7.6L12 3.1l4.5 4.5l-1.45 1.45L12 6z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:arrow-upward`
+ */
+export const ArrowUpward: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M11 20V7.825l-5.6 5.6L4 12l8-8l8 8l-1.4 1.425l-5.6-5.6V20z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:arrow-downward`
+ */
+export const ArrowDownward: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M11 4v12.175l-5.6-5.6L4 12l8 8l8-8l-1.4-1.425l-5.6 5.6V4z"
+    /></svg>
+</template>;

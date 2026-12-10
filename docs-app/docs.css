@@ -108,13 +108,13 @@
 .docs-search {
   display: inline-flex;
   gap: 0.4em;
-  align-items: center;
+  align-items: baseline;
 }
 
 .docs-search__icon {
-  display: block;
   width: 1em;
   height: 1em;
+  vertical-align: calc((1cap - 1em) / 2);
 }
 
 .docs-search .nvp__key-combo {

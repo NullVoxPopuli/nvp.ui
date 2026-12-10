@@ -5,7 +5,13 @@
   gap: 0.5rem;
 }
 
+/**
+ * The baseline puts the icon bottom on the text baseline.
+ * The offset then moves the icon center to the middle of the capital letters.
+ */
 .nvp__external-link svg {
+  position: relative;
+  top: calc((1em - 1cap) / 2);
   transition: translate var(--fade-duration);
 }
 
