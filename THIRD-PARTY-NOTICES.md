@@ -35,6 +35,9 @@ The docs site shows every icon on the [Icons page](https://ui.nullvoxpopuli.com/
 | `material-symbols:code`                      | Docs site header                                            |
 | `material-symbols:code-off`                  | Docs site header                                            |
 | `material-symbols:search`                    | Docs site header                                            |
+| `material-symbols:unfold-more`               | `Table`                                                     |
+| `material-symbols:arrow-upward`              | `Table`                                                     |
+| `material-symbols:arrow-downward`            | `Table`                                                     |
 
 ## Apache License 2.0
 

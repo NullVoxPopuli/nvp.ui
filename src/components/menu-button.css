@@ -9,7 +9,6 @@
   .nvp__menu-button__toggle {
     --button-padding-x: var(--padding-2);
 
-    align-items: center;
     border-inline-start-color: var(--menu-button-divider-color);
   }
 
@@ -18,8 +17,12 @@
   }
 }
 
+/**
+ * The caret is inline, so it shares the line box and baseline of the main button text.
+ * The offset moves its center to the middle of the capital letters.
+ */
 .nvp__menu-button__caret {
-  display: block;
+  vertical-align: calc((1cap - 1em) / 2);
   transition: rotate var(--fade-duration);
 }
 

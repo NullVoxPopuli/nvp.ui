@@ -25,7 +25,9 @@ The icons use the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2
 ```gjs live no-shadow
 import {
   Add,
+  ArrowDownward,
   ArrowDropDown,
+  ArrowUpward,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -43,6 +45,7 @@ import {
   Refresh,
   Remove,
   Search,
+  UnfoldMore,
   Upload,
 } from "#src/components/-private/icons/material-symbols.gts";
 
@@ -69,6 +72,9 @@ import {
     <li><Code /><code>code</code><span>Docs site header</span></li>
     <li><CodeOff /><code>code-off</code><span>Docs site header</span></li>
     <li><Search /><code>search</code><span>Docs site header</span></li>
+    <li><UnfoldMore /><code>unfold-more</code><span>Table</span></li>
+    <li><ArrowUpward /><code>arrow-upward</code><span>Table</span></li>
+    <li><ArrowDownward /><code>arrow-downward</code><span>Table</span></li>
   </ul>
 </template>
 ```

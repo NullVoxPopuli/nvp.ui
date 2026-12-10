@@ -43,7 +43,14 @@
   display: inline-block;
   width: 0.75rem;
   height: 0.75rem;
-  margin-block: calc((var(--line-height) - 0.75rem) / 2);
+
+  /**
+   * The dot sits on the baseline of the first line of the message.
+   * The offset then moves its center to the middle of the capital letters.
+   */
+  align-self: baseline;
+  position: relative;
+  top: calc((0.75rem - 1cap) / 2);
   border-radius: 50%;
   background: var(--status-bar-color);
 
@@ -56,6 +63,7 @@
 }
 
 .nvp__status-bar__message {
+  align-self: baseline;
   min-width: 0;
   overflow-wrap: anywhere;
 }

@@ -78,7 +78,7 @@
 
 .nvp__table__sort {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--gap-1);
   color: inherit;
   text-decoration: none;
@@ -134,19 +134,17 @@
   }
 }
 
-.nvp__table__sort-icon::after {
-  content: "↕";
-  opacity: 0.5;
-}
+/**
+ * The baseline puts the icon bottom on the text baseline.
+ * The offset then moves the icon center to the middle of the capital letters.
+ */
+.nvp__table__sort-icon {
+  position: relative;
+  top: calc((1em - 1cap) / 2);
 
-.nvp__table__sort[data-sort="ascending"] .nvp__table__sort-icon::after {
-  content: "↑";
-  opacity: 1;
-}
-
-.nvp__table__sort[data-sort="descending"] .nvp__table__sort-icon::after {
-  content: "↓";
-  opacity: 1;
+  &[data-unsorted] {
+    opacity: 0.5;
+  }
 }
 
 .nvp__table__body .nvp__table__row:last-child .nvp__table__cell {
