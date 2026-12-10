@@ -1,5 +1,6 @@
 export type { FileTreeEntry, FileTreeInfo } from "./components/-private/file-tree.ts";
 export { pageSlots } from "./components/-private/page-slots.ts";
+export type { SearchItem } from "./components/-private/search-item.ts";
 export type { SpaceScene } from "./components/-private/space-shaders.ts";
 export type { AberrationSignature } from "./components/aberration.gts";
 export { Aberration } from "./components/aberration.gts";
@@ -43,6 +44,8 @@ export { NavigationList } from "./components/navigation-list.gts";
 export { Pagination } from "./components/pagination.gts";
 export { politeSticky } from "./components/polite-sticky.gts";
 export { RangeSlider } from "./components/range-slider.gts";
+export type { SearchSignature } from "./components/search.gts";
+export { Search } from "./components/search.gts";
 export { Shell } from "./components/shell.gts";
 export type { SpaceSignature } from "./components/space.gts";
 export { Space } from "./components/space.gts";
