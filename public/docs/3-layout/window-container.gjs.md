@@ -13,6 +13,7 @@ You own the list of windows. The container renders its block once for each item,
 
 Any component can go in a window.
 This demo has a file tree, an editor, a WebGL shader, an image, and an activity log.
+The file tree window has `@decorations={{false}}`: it has no title bar, so a drag cannot move it, and Escape closes it.
 Edit `src/shaders/plasma.frag` in the editor to change the shader.
 The demo keeps its windows, its files, and the layout after a reload.
 "Full screen" gives the tiles the whole screen.
@@ -53,7 +54,11 @@ import { modifier } from "ember-modifier";
       as |item|
     >
       {{#let (kindOf item) as |kind|}}
-        <Window @title={{kind.title}} @onClose={{fn closeWindow item}}>
+        <Window
+          @title={{kind.title}}
+          @decorations={{kind.decorations}}
+          @onClose={{fn closeWindow item}}
+        >
           <kind.Body />
         </Window>
       {{/let}}
@@ -252,7 +257,7 @@ const ActivityBody = <template>
 </template>;
 
 const KINDS = [
-  { id: "files", title: "Files", label: "New file tree", Body: FilesBody },
+  { id: "files", title: "Files", label: "New file tree", Body: FilesBody, decorations: false },
   { id: "editor", title: "Editor", label: "New editor", Body: EditorBody },
   { id: "shader", title: "Shader", label: "New shader", Body: ShaderBody },
   { id: "image", title: "Image", label: "New image", Body: ImageBody },

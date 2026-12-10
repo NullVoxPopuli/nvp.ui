@@ -51,8 +51,9 @@ const pick = (fruit) => (picked.value = fruit.label);
 ## In a window container
 
 The search renders where you put it, so it can fill a tile of a [Window Container](/Docs/3-layout/window-container).
-Pick a note in the Search window to open it in a new tile.
-Close the Search window, and "Search notes" opens it again.
+The search window has `@decorations={{false}}`, so the field is at the top of its tile.
+Pick a note to open it in a new tile.
+Press Escape in the field to close the search, and "Search notes" opens it again.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -124,7 +125,7 @@ function close(item) {
 
     <WindowContainer @windows={{windows}} class="search-tiles__container" as |item|>
       {{#if (eq item.kind "search")}}
-        <Window @title="Search" @onClose={{fn close item}}>
+        <Window @title="Search" @decorations={{false}} @onClose={{fn close item}}>
           <Search
             @autofocus={{true}}
             @label="Search notes"
@@ -163,17 +164,17 @@ function close(item) {
 </template>
 ```
 
-## In a dialog
+## In a window
 
-Put the search in a [Dialog](/Docs/9-overlays/dialog) for a command palette.
-`@autofocus` puts the focus in the field when the dialog opens.
-`@hotkey` opens it from anywhere on the page. Press <kbd>Ctrl</kbd> + <kbd>J</kbd>, or <kbd>⌘</kbd> + <kbd>J</kbd> on a Mac.
+For a command palette, put the search in a [Window](/Docs/9-overlays/window) with `@decorations={{false}}`.
+The window has no title bar, so the field is at the top.
+`@autofocus` puts the focus in the field when the window opens.
+Escape, or a pick, closes the window.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
-import { Dialog } from "nvp.ui/dialog";
-import { KeyCombo } from "nvp.ui/keys";
 import { Search } from "nvp.ui/search";
+import { Window } from "nvp.ui/window";
 import { tracked } from "@glimmer/tracking";
 
 const COMMANDS = [
@@ -184,9 +185,7 @@ const COMMANDS = [
   { label: "Close all", description: "Close every open file" },
 ];
 
-const KEYS = ["Ctrl", "J"];
-const MAC_KEYS = ["⌘", "J"];
-
+const isOpen = tracked(false);
 const query = tracked("");
 const ran = tracked("nothing yet");
 
@@ -196,40 +195,41 @@ const results = () =>
   );
 
 const setQuery = (value) => (query.value = value);
+const open = () => (isOpen.value = true);
 
-const run = (close, command) => {
+const close = () => {
+  isOpen.value = false;
+  query.value = "";
+};
+
+const run = (command) => {
   ran.value = command.label;
   close();
 };
 
 <template>
-  <Dialog as |d|>
-    <Button {{d.focusOnClose}} @onClick={{d.open}}>
-      Commands
-      <KeyCombo @keys={{KEYS}} @mac={{MAC_KEYS}} />
-    </Button>
+  <Button @onClick={{open}}>Commands</Button>
 
-    <d.Dialog @title="Commands" closedby="any" class="search-dialog">
+  {{#if isOpen.value}}
+    <Window @title="Commands" @decorations={{false}} @onClose={{close}} class="search-palette">
       <Search
         @autofocus={{true}}
         @label="Find a command"
         @items={{(results)}}
         @onQueryChange={{setQuery}}
-        @onSelect={{fn run d.close}}
-        @hotkey="mod+j"
-        @onOpen={{d.open}}
+        @onSelect={{run}}
       />
-    </d.Dialog>
-  </Dialog>
+    </Window>
+  {{/if}}
 
   <p>Last command: {{ran.value}}</p>
 
   <style>
-    .search-dialog {
-      width: min(32rem, 90vw);
+    .search-palette {
+      --window-width: 32rem;
     }
 
-    .search-dialog .nvp__search {
+    .search-palette .nvp__search {
       --search-max-height: 20rem;
     }
   </style>
