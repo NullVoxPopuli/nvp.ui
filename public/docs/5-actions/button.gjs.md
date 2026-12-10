@@ -59,6 +59,7 @@ Put the shortcut key in it, so that people find the shortcut too.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
+import { Redo, Undo } from "#src/components/-private/icons/material-symbols.gts";
 
 const Hint = <template>
   Undo the last change (<kbd>Ctrl</kbd> + <kbd>Z</kbd>)
@@ -66,8 +67,8 @@ const Hint = <template>
 
 <template>
   <Button aria-label="Mirror" @tooltip="Mirror the video (H)">🪞</Button>
-  <Button aria-label="Undo" @tooltip={{Hint}}>↩️</Button>
-  <Button aria-label="Redo" @tooltip="Redo" @disabled="Nothing to redo">↪️</Button>
+  <Button aria-label="Undo" @tooltip={{Hint}}><Undo /></Button>
+  <Button aria-label="Redo" @tooltip="Redo" @disabled="Nothing to redo"><Redo /></Button>
 </template>
 ```
 

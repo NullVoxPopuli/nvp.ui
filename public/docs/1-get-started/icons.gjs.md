@@ -42,11 +42,15 @@ import {
   NoteAddOutline,
   OpenInNew,
   Person,
+  Redo,
   Refresh,
   Remove,
   Search,
+  Undo,
   UnfoldMore,
   Upload,
+  VolumeOff,
+  VolumeUp,
 } from "#src/components/-private/icons/material-symbols.gts";
 
 <template>
@@ -75,6 +79,10 @@ import {
     <li><UnfoldMore /><code>unfold-more</code><span>Table</span></li>
     <li><ArrowUpward /><code>arrow-upward</code><span>Table</span></li>
     <li><ArrowDownward /><code>arrow-downward</code><span>Table</span></li>
+    <li><Undo /><code>undo</code><span>Docs examples</span></li>
+    <li><Redo /><code>redo</code><span>Docs examples</span></li>
+    <li><VolumeUp /><code>volume-up</code><span>Docs examples</span></li>
+    <li><VolumeOff /><code>volume-off</code><span>Docs examples</span></li>
   </ul>
 </template>
 ```
