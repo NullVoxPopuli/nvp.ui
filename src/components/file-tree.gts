@@ -14,10 +14,10 @@ import { buildTree, toInfo } from "./-private/file-tree.ts";
 import {
   ChevronRight,
   Close,
-  FilePlusOutline,
-  PencilOutline,
-  TrayArrowUp,
-} from "./-private/icons/material-design-icons.gts";
+  EditOutline,
+  NoteAddOutline,
+  Upload,
+} from "./-private/icons/material-symbols.gts";
 import { InlineConfirmButton } from "./inline-confirm-button.gts";
 
 import type { FileTreeEntry, TreeNode } from "./-private/file-tree.ts";
@@ -205,7 +205,7 @@ const FileRow: TOC<FileRowSignature> = <template>
             aria-label="Rename {{@path}}"
             title="Rename {{@path}}"
             {{on "click" (fn @tree.startRenaming @path false)}}
-          ><PencilOutline /></button>
+          ><EditOutline /></button>
         {{/if}}
         {{#if @tree.args.onRemove}}
           <InlineConfirmButton
@@ -420,11 +420,11 @@ export class FileTree extends Component<Signature> {
               title="New file"
               data-file-tree-add
               {{on "click" this.startAdding}}
-            ><FilePlusOutline /></button>
+            ><NoteAddOutline /></button>
           {{/if}}
           {{#if @onImport}}
             <label class="nvp__file-tree__action" title="Import files">
-              <TrayArrowUp />
+              <Upload />
               <span class="nvp__file-tree__hidden">Import files</span>
               <input
                 type="file"

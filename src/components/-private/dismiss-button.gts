@@ -1,5 +1,5 @@
 import { Button } from "../button.gts";
-import { Cross } from "./icons/nvp.gts";
+import { Close } from "./icons/material-symbols.gts";
 
 import type { TOC } from "@ember/component/template-only";
 
@@ -12,6 +12,6 @@ export const DismissButton: TOC<{
   Args: { label: string; onClick: () => void };
 }> = <template>
   <Button @variant="bare" @onClick={{@onClick}} aria-label={{@label}} ...attributes>
-    <Cross class="nvp__dismiss-icon" stroke-width="1.75" stroke-linecap="round" />
+    <Close class="nvp__dismiss-icon" />
   </Button>
 </template>;

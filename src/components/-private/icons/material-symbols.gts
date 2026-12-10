@@ -1,0 +1,182 @@
+/**
+ * Material Symbols by Google - https://fonts.google.com/icons
+ * License - Apache License 2.0
+ *
+ * The bodies are copied as-is from `@iconify-json/material-symbols`.
+ * Each `<svg>` adds a 1em size and `aria-hidden`.
+ *
+ * Credit for every icon in this file is in THIRD-PARTY-NOTICES.md.
+ */
+import type { TOC } from "@ember/component/template-only";
+
+type Icon = TOC<{ Element: SVGSVGElement }>;
+
+/**
+ * `material-symbols:light-mode`
+ */
+export const LightMode: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M8.463 15.538Q7 14.075 7 12t1.463-3.537T12 7t3.538 1.463T17 12t-1.463 3.538T12 17t-3.537-1.463M5 13H1v-2h4zm18 0h-4v-2h4zM11 5V1h2v4zm0 18v-4h2v4zM6.4 7.75L3.875 5.325L5.3 3.85l2.4 2.5zm12.3 12.4l-2.425-2.525L17.6 16.25l2.525 2.425zM16.25 6.4l2.425-2.525L20.15 5.3l-2.5 2.4zM3.85 18.7l2.525-2.425L7.75 17.6l-2.425 2.525z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:dark-mode`
+ */
+export const DarkMode: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M12 21q-3.75 0-6.375-2.625T3 12t2.625-6.375T12 3q.35 0 .688.025t.662.075q-1.025.725-1.638 1.888T11.1 7.5q0 2.25 1.575 3.825T16.5 12.9q1.375 0 2.525-.613T20.9 10.65q.05.325.075.662T21 12q0 3.75-2.625 6.375T12 21"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:open-in-new`
+ */
+export const OpenInNew: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h7v2H5v14h14v-7h2v7q0 .825-.587 1.413T19 21zm4.7-5.3l-1.4-1.4L17.6 5H14V3h7v7h-2V6.4z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:note-add-outline`
+ */
+export const NoteAddOutline: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M11 18h2v-3h3v-2h-3v-3h-2v3H8v2h3zm-5 4q-.825 0-1.412-.587T4 20V4q0-.825.588-1.412T6 2h8l6 6v12q0 .825-.587 1.413T18 22zm7-13V4H6v16h12V9zM6 4v5zv16z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:upload`
+ */
+export const Upload: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M11 16V7.85l-2.6 2.6L7 9l5-5l5 5l-1.4 1.45l-2.6-2.6V16zm-5 4q-.825 0-1.412-.587T4 18v-3h2v3h12v-3h2v3q0 .825-.587 1.413T18 20z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:edit-outline`
+ */
+export const EditOutline: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M5 19h1.425L16.2 9.225L14.775 7.8L5 17.575zm-2 2v-4.25L16.2 3.575q.3-.275.663-.425t.762-.15t.775.15t.65.45L20.425 5q.3.275.438.65T21 6.4q0 .4-.137.763t-.438.662L7.25 21zM19 6.4L17.6 5zm-3.525 2.125l-.7-.725L16.2 9.225z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:close`
+ */
+export const Close: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M6.4 19L5 17.6l5.6-5.6L5 6.4L6.4 5l5.6 5.6L17.6 5L19 6.4L13.4 12l5.6 5.6l-1.4 1.4l-5.6-5.6z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:chevron-right`
+ */
+export const ChevronRight: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M12.6 12L8 7.4L9.4 6l6 6l-6 6L8 16.6z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:person`
+ */
+export const Person: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M9.175 10.825Q8 9.65 8 8t1.175-2.825T12 4t2.825 1.175T16 8t-1.175 2.825T12 12t-2.825-1.175M4 20v-2.8q0-.85.438-1.562T5.6 14.55q1.55-.775 3.15-1.162T12 13t3.25.388t3.15 1.162q.725.375 1.163 1.088T20 17.2V20z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:arrow-drop-down`
+ */
+export const ArrowDropDown: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="m12 15l-5-5h10z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:check`
+ */
+export const Check: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="m9.55 18l-5.7-5.7l1.425-1.425L9.55 15.15l9.175-9.175L20.15 7.4z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:add`
+ */
+export const Add: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M11 13H5v-2h6V5h2v6h6v2h-6v6h-2z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:remove`
+ */
+export const Remove: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M5 13v-2h14v2z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:crop-square-outline-sharp`
+ */
+export const CropSquareOutlineSharp: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M3 21V3h18v18zm2-2h14V5H5zm0 0V5z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:crop-square-outline`
+ */
+export const CropSquareOutline: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h14q.825 0 1.413.588T21 5v14q0 .825-.587 1.413T19 21zm0-2h14V5H5zm0 0V5z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:chevron-left`
+ */
+export const ChevronLeft: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="m14 18l-6-6l6-6l1.4 1.4l-4.6 4.6l4.6 4.6z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:refresh`
+ */
+export const Refresh: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M12 20q-3.35 0-5.675-2.325T4 12t2.325-5.675T12 4q1.725 0 3.3.712T18 6.75V4h2v7h-7V9h4.2q-.8-1.4-2.187-2.2T12 6Q9.5 6 7.75 7.75T6 12t1.75 4.25T12 18q1.925 0 3.475-1.1T17.65 14h2.1q-.7 2.65-2.85 4.325T12 20"
+    /></svg>
+</template>;
