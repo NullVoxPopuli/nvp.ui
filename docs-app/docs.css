@@ -122,7 +122,7 @@
 }
 
 /* The phone header has no room for the label, but screen readers still need it */
-@container (max-width: 480px) {
+@container (max-width: 768px) {
   .docs-search .nvp__key-combo {
     display: none;
   }
@@ -201,6 +201,30 @@
 
 .docs-show-code.nvp__button {
   text-decoration: none;
+}
+
+/* Wide headers show the "Show code" link, narrow ones the switch */
+.docs-code-toggle.nvp__site-theme-toggle {
+  display: none;
+}
+
+@container (max-width: 768px) {
+  .docs-show-code.nvp__button {
+    display: none;
+  }
+
+  .docs-code-toggle.nvp__site-theme-toggle {
+    display: flex;
+  }
+}
+
+.app-root:has(.docs-landing) .docs-code-toggle.nvp__site-theme-toggle {
+  display: none;
+}
+
+.docs-code-toggle .docs-code-toggle__on,
+.docs-code-toggle .docs-code-toggle__off {
+  color: #ddd;
 }
 
 .nvp__application-shell__content > .docs-landing {

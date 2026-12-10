@@ -32,6 +32,9 @@ The docs site shows every icon on the [Icons page](https://ui.nullvoxpopuli.com/
 | `material-symbols:crop-square-outline`       | `BrowserWindow`                                             |
 | `material-symbols:chevron-left`              | `BrowserWindow`                                             |
 | `material-symbols:refresh`                   | `BrowserWindow`                                             |
+| `material-symbols:code`                      | Docs site header                                            |
+| `material-symbols:code-off`                  | Docs site header                                            |
+| `material-symbols:search`                    | Docs site header                                            |
 
 ## Apache License 2.0
 

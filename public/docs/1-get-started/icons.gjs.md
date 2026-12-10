@@ -1,6 +1,6 @@
 # Icons
 
-These are all the icons that nvp.ui components draw.
+These are all the icons that nvp.ui components and this docs site draw.
 They come from Material Symbols, except where Material Symbols has no match.
 The full license text is in [THIRD-PARTY-NOTICES.md](https://github.com/NullVoxPopuli/nvp.ui/blob/main/THIRD-PARTY-NOTICES.md).
 
@@ -30,6 +30,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Close,
+  Code,
+  CodeOff,
   CropSquareOutline,
   CropSquareOutlineSharp,
   DarkMode,
@@ -40,6 +42,7 @@ import {
   Person,
   Refresh,
   Remove,
+  Search,
   Upload,
 } from "#src/components/-private/icons/material-symbols.gts";
 
@@ -63,6 +66,9 @@ import {
     <li><CropSquareOutline /><code>crop-square-outline</code><span>BrowserWindow</span></li>
     <li><ChevronLeft /><code>chevron-left</code><span>BrowserWindow</span></li>
     <li><Refresh /><code>refresh</code><span>BrowserWindow</span></li>
+    <li><Code /><code>code</code><span>Docs site header</span></li>
+    <li><CodeOff /><code>code-off</code><span>Docs site header</span></li>
+    <li><Search /><code>search</code><span>Docs site header</span></li>
   </ul>
 </template>
 ```

@@ -5,11 +5,17 @@ import { service } from "@ember/service";
 
 import { pascalCase, sentenceCase } from "change-case";
 import { pageTitle } from "ember-page-title";
+import { Switch } from "ember-primitives/components/switch";
 import { castToBoolean, qp, withQP } from "ember-primitives/qp";
 import Route from "ember-route-template";
 import { docsManager, isIndex, isPageTree } from "kolay";
 import { Search } from "kolay/components";
 
+import {
+  Code,
+  CodeOff,
+  Search as SearchIcon,
+} from "#src/components/-private/icons/material-symbols.gts";
 import {
   ApplicationShell,
   Button,
@@ -82,17 +88,38 @@ class SideNav extends Component<{ Element: HTMLElement }> {
   </template>
 }
 
-const MagnifyingGlass = <template>
-  <svg
-    class="docs-search__icon"
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-  ><circle cx="11" cy="11" r="6.5" /><path d="m16 16 5 5" /></svg>
-</template>;
+/**
+ * The phone header has no room for the "Show code" link,
+ * so it gets a switch in the look of <ThemeToggle>.
+ * Like the link, it keeps the state in `?code`.
+ */
+class CodeToggle extends Component {
+  @service declare router: RouterService;
+
+  get isShown() {
+    return castToBoolean(this.router.currentRoute?.queryParams.code as string | undefined);
+  }
+
+  toggle = () => {
+    const url = new URL(this.router.currentURL ?? "/", location.origin);
+
+    url.searchParams.set("code", this.isShown ? "0" : "1");
+
+    void this.router.transitionTo(`${url.pathname}${url.search}`);
+  };
+
+  <template>
+    <Switch class="nvp__site-theme-toggle docs-code-toggle" as |s|>
+      <s.Control name="show-code" checked={{this.isShown}} {{on "change" this.toggle}} />
+      <s.Label>
+        <span class="nvp__sr-only">Show code</span>
+        <Code class="docs-code-toggle__on" />
+        <CodeOff class="docs-code-toggle__off" />
+        <span class="ball nvp__button"></span>
+      </s.Label>
+    </Switch>
+  </template>
+}
 
 export default Route(
   <template>
@@ -107,7 +134,7 @@ export default Route(
           <Search>
             <:trigger as |open focusOnClose|>
               <Button class="docs-search" @onClick={{open}} {{focusOnClose}}>
-                <:start><MagnifyingGlass /></:start>
+                <:start><SearchIcon class="docs-search__icon" /></:start>
                 <:text>Search</:text>
                 <:end><KeyCombo @keys="Ctrl+K" @mac="⌘+K" /></:end>
               </Button>
@@ -118,6 +145,7 @@ export default Route(
           {{else}}
             <a class="nvp__button docs-show-code" href={{withQP "code" "1"}}>Show code</a>
           {{/if}}
+          <CodeToggle />
           <ExternalLink href="https://github.com/NullVoxPopuli/nvp.ui">GitHub</ExternalLink>
           <ThemeToggle />
         </:headerRight>
