@@ -1,18 +1,18 @@
 {
   "solution": {
     "nvp.ui": {
-      "impact": "minor",
-      "oldVersion": "0.20.0",
-      "newVersion": "0.21.0",
+      "impact": "patch",
+      "oldVersion": "0.21.0",
+      "newVersion": "0.21.1",
       "tagName": "latest",
       "constraints": [
         {
-          "impact": "minor",
-          "reason": "Appears in changelog section :rocket: Enhancement"
+          "impact": "patch",
+          "reason": "Appears in changelog section :bug: Bug Fix"
         }
       ],
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-10)\n\n* nvp.ui 0.21.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#204](https://github.com/NullVoxPopuli/nvp.ui/pull/204) [Breaking] Icons: import .svg files with @svg-jar/plugin ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
+  "description": "## Release (2026-12-10)\n\n* nvp.ui 0.21.1 (patch)\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#206](https://github.com/NullVoxPopuli/nvp.ui/pull/206) Menu trigger: no white ring flash on keyboard focus ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
 }
