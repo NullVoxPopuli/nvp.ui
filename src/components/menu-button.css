@@ -20,6 +20,14 @@
 
 .nvp__menu-button__caret {
   display: block;
+  transition: rotate var(--fade-duration);
+}
+
+/**
+ * The caret points up while the menu is open.
+ */
+.nvp__menu-button__toggle[aria-expanded="true"] .nvp__menu-button__caret {
+  rotate: 180deg;
 }
 
 .nvp__menu-button__menu {

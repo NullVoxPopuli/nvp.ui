@@ -6,6 +6,17 @@ The full license text is in [THIRD-PARTY-NOTICES.md](https://github.com/NullVoxP
 
 The icons are private to nvp.ui, so apps cannot import them.
 
+## Motion
+
+Some icons move to show a change of state:
+
+- `arrow-drop-down` in MenuButton points up while the menu is open.
+- `chevron-right` in FileTree turns down while the folder is open.
+- `light-mode` and `dark-mode` in ThemeToggle turn in when the ball moves away.
+- `open-in-new` in ExternalLink moves toward its corner on hover and focus.
+
+If the user asks for reduced motion (`prefers-reduced-motion`), the icons change with no motion.
+
 ## Material Symbols
 
 [Material Symbols](https://fonts.google.com/icons) by Google.
