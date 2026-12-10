@@ -9,6 +9,7 @@ that toggle is currently on.
 ```gjs live preview no-shadow
 import { ToggleButton } from "nvp.ui/toggle-button";
 import { tracked } from "@glimmer/tracking";
+import { VolumeOff, VolumeUp } from "#src/components/-private/icons/material-symbols.gts";
 
 const muted = tracked(false);
 const toggleMuted = () => (muted.value = !muted.value);
@@ -17,7 +18,13 @@ const toggleMirrored = () => (mirrored.value = !mirrored.value);
 
 <template>
   <ToggleButton @pressed={{muted.value}} @onClick={{toggleMuted}}>
-    {{if muted.value "Muted 🔇" "Mute 🔊"}}
+    {{#if muted.value}}
+      <VolumeOff />
+      Muted
+    {{else}}
+      <VolumeUp />
+      Mute
+    {{/if}}
   </ToggleButton>
 
   <br /><br />

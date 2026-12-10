@@ -38,6 +38,10 @@ The docs site shows every icon on the [Icons page](https://ui.nullvoxpopuli.com/
 | `material-symbols:unfold-more`               | `Table`                                                     |
 | `material-symbols:arrow-upward`              | `Table`                                                     |
 | `material-symbols:arrow-downward`            | `Table`                                                     |
+| `material-symbols:undo`                      | Docs examples                                               |
+| `material-symbols:redo`                      | Docs examples                                               |
+| `material-symbols:volume-up`                 | Docs examples                                               |
+| `material-symbols:volume-off`                | Docs examples                                               |
 
 ## Apache License 2.0
 

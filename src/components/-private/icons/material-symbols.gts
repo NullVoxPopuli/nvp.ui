@@ -240,3 +240,43 @@ export const ArrowDownward: Icon = <template>
       d="M11 4v12.175l-5.6-5.6L4 12l8 8l8-8l-1.4-1.425l-5.6 5.6V4z"
     /></svg>
 </template>;
+
+/**
+ * `material-symbols:undo`
+ */
+export const Undo: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M7 19v-2h7.1q1.575 0 2.738-1T18 13.5T16.838 11T14.1 10H7.8l2.6 2.6L9 14L4 9l5-5l1.4 1.4L7.8 8h6.3q2.425 0 4.163 1.575T20 13.5t-1.737 3.925T14.1 19z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:redo`
+ */
+export const Redo: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M9.9 19q-2.425 0-4.163-1.575T4 13.5t1.738-3.925T9.9 8h6.3l-2.6-2.6L15 4l5 5l-5 5l-1.4-1.4l2.6-2.6H9.9q-1.575 0-2.738 1T6 13.5T7.163 16T9.9 17H17v2z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:volume-up`
+ */
+export const VolumeUp: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M14 20.725v-2.05q2.25-.65 3.625-2.5t1.375-4.2t-1.375-4.2T14 5.275v-2.05q3.1.7 5.05 3.138T21 11.975t-1.95 5.613T14 20.725M3 15V9h4l5-5v16l-5-5zm11 1V7.95q1.175.55 1.838 1.65T16.5 12q0 1.275-.663 2.363T14 16"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:volume-off`
+ */
+export const VolumeOff: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="m19.8 22.6l-3.025-3.025q-.625.4-1.325.688t-1.45.462v-2.05q.35-.125.688-.25t.637-.3L12 14.8V20l-5-5H3V9h3.2L1.4 4.2l1.4-1.4l18.4 18.4zm-.2-5.8l-1.45-1.45q.425-.775.638-1.625t.212-1.75q0-2.35-1.375-4.2T14 5.275v-2.05q3.1.7 5.05 3.138T21 11.975q0 1.325-.363 2.55T19.6 16.8m-3.35-3.35L14 11.2V7.95q1.175.55 1.838 1.65T16.5 12q0 .375-.062.738t-.188.712M12 9.2L9.4 6.6L12 4z"
+    /></svg>
+</template>;

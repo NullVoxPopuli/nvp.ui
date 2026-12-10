@@ -130,11 +130,12 @@ Like every Button, it stays focusable and tells why it is disabled.
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
 import { ButtonGroup } from "nvp.ui/button-group";
+import { Redo, Undo } from "#src/components/-private/icons/material-symbols.gts";
 
 <template>
   <ButtonGroup aria-label="History">
-    <Button aria-label="Undo" @tooltip="Undo">↩️</Button>
-    <Button aria-label="Redo" @disabled="Nothing to redo">↪️</Button>
+    <Button aria-label="Undo" @tooltip="Undo"><Undo /></Button>
+    <Button aria-label="Redo" @disabled="Nothing to redo"><Redo /></Button>
     <Button @disabled="The history is empty">Show history</Button>
   </ButtonGroup>
 </template>

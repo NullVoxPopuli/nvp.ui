@@ -71,6 +71,7 @@ so they fit in a small tooltip too.
 import { Button } from "nvp.ui/button";
 import { KeyCombo } from "nvp.ui/keys";
 import { Menu } from "nvp.ui/menu";
+import { Undo } from "#src/components/-private/icons/material-symbols.gts";
 
 const noop = () => {};
 
@@ -78,7 +79,7 @@ const Hint = <template>Undo the last change (<KeyCombo @keys="Ctrl+Z" @mac="⌘+
 
 <template>
   <div style="display: flex; gap: 1rem; align-items: start;">
-    <Button aria-label="Undo" @tooltip={{Hint}}>↩️</Button>
+    <Button aria-label="Undo" @tooltip={{Hint}}><Undo /></Button>
 
     <Menu as |menu|>
       <menu.Trigger>Edit</menu.Trigger>
