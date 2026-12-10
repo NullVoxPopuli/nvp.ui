@@ -26,6 +26,8 @@ export type {
   ShortcutsSignature,
 } from "./components/keys.gts";
 export { Key, KeyCombo, Shortcuts } from "./components/keys.gts";
+export type { LoadingSignature } from "./components/loading.gts";
+export { Loading } from "./components/loading.gts";
 export type { MenuItems } from "./components/menu.gts";
 export { Menu } from "./components/menu.gts";
 export type {

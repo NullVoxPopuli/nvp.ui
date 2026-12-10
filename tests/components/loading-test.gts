@@ -1,0 +1,104 @@
+import { tracked } from "@glimmer/tracking";
+import { render, rerender, waitUntil } from "@ember/test-helpers";
+import { module, test } from "qunit";
+import { setupRenderingTest } from "ember-qunit";
+
+import { Loading } from "#src/index.ts";
+
+function canvasState() {
+  return document.querySelector<HTMLCanvasElement>(".nvp__loading__canvas")?.dataset["state"];
+}
+
+module("Loading", function (hooks) {
+  setupRenderingTest(hooks);
+
+  test("it is a status with a hidden label", async function (assert) {
+    await render(<template><Loading data-test-loading /></template>);
+
+    assert.dom("[data-test-loading]").hasAttribute("role", "status");
+    assert.dom("[data-test-loading]").hasText("Loading");
+    assert.dom("[data-test-loading] canvas").hasAttribute("aria-hidden", "true");
+    assert.dom("[data-test-loading] .nvp__loading__label").hasStyle({ position: "absolute" });
+  });
+
+  test("@label changes the text", async function (assert) {
+    await render(<template><Loading @label="Saving" /></template>);
+
+    assert.dom("[role=status]").hasText("Saving");
+  });
+
+  test("the shader compiles and runs", async function (assert) {
+    const errors: unknown[] = [];
+    const original = console.error;
+
+    console.error = (...args: unknown[]) => {
+      errors.push(args[0]);
+    };
+
+    try {
+      await render(<template><Loading /></template>);
+      await waitUntil(() => canvasState() !== undefined && canvasState() !== "paused");
+    } finally {
+      console.error = original;
+    }
+
+    assert.deepEqual(errors, [], "no shader errors");
+    assert.strictEqual(canvasState(), "running");
+  });
+
+  test("the CSS ring shows only until the shader runs", async function (assert) {
+    await render(<template><Loading /></template>);
+    await waitUntil(() => canvasState() === "running");
+
+    const loading = document.querySelector(".nvp__loading");
+    const canvas = document.querySelector<HTMLCanvasElement>(".nvp__loading__canvas");
+
+    if (!loading || !canvas) throw new Error("the indicator did not render");
+
+    assert.strictEqual(getComputedStyle(loading, "::before").display, "none");
+
+    canvas.dataset["state"] = "unsupported";
+
+    assert.strictEqual(getComputedStyle(loading, "::before").display, "block");
+  });
+
+  test("--loading-size sets the size of the canvas", async function (assert) {
+    await render(<template><Loading style="--loading-size: 64px" /></template>);
+
+    const canvas = document.querySelector<HTMLCanvasElement>(".nvp__loading__canvas");
+
+    assert.strictEqual(canvas?.clientWidth, 64);
+    assert.strictEqual(canvas?.clientHeight, 64);
+  });
+
+  test("a new speed keeps the running shader", async function (assert) {
+    const speed = tracked(1);
+    const proto = WebGLRenderingContext.prototype;
+    const original = Object.getOwnPropertyDescriptor(proto, "linkProgram");
+    let links = 0;
+
+    Object.defineProperty(proto, "linkProgram", {
+      configurable: true,
+      value(this: WebGLRenderingContext, program: WebGLProgram) {
+        links++;
+        (original?.value as typeof proto.linkProgram).call(this, program);
+      },
+    });
+
+    try {
+      await render(<template><Loading @speed={{speed.value}} /></template>);
+      await waitUntil(() => canvasState() === "running");
+      assert.step(`links: ${links}`);
+
+      speed.value = 2;
+      await rerender();
+
+      assert.step(`links: ${links}`);
+      assert.strictEqual(canvasState(), "running");
+    } finally {
+      if (original) Object.defineProperty(proto, "linkProgram", original);
+    }
+
+    assert.verifySteps(["links: 1", "links: 1"]);
+  });
+});

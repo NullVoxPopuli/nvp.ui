@@ -5,7 +5,7 @@ import { registerDestructor } from "@ember/destroyable";
 
 import Modifier from "ember-modifier";
 
-import { startShader } from "./-private/space-shaders.ts";
+import { startSpaceShader } from "./-private/space-shaders.ts";
 
 import type { SpaceScene } from "./-private/space-shaders.ts";
 import type { TOC } from "@ember/component/template-only";
@@ -56,7 +56,7 @@ interface ShaderSignature {
  * so the scene does not jump or flash.
  */
 class Shader extends Modifier<ShaderSignature> {
-  running?: ReturnType<typeof startShader>;
+  running?: ReturnType<typeof startSpaceShader>;
   scene?: SpaceScene;
 
   constructor(owner: Owner, args: ArgsFor<ShaderSignature>) {
@@ -77,8 +77,7 @@ class Shader extends Modifier<ShaderSignature> {
 
     this.running?.stop();
     this.scene = scene;
-    this.running = startShader(canvas, {
-      scene,
+    this.running = startSpaceShader(canvas, scene, {
       speed,
       onState: (state) => {
         canvas.dataset.state = state;
