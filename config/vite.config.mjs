@@ -6,6 +6,7 @@ import { apiDocs, docs } from "kolay/vite";
 import remarkFrontmatter from "remark-frontmatter";
 import info from "unplugin-info/vite";
 import { defineConfig } from "vite";
+import svgJar from "@svg-jar/plugin/vite";
 
 import { rehypeCodeToggle } from "./rehype-code-toggle.mjs";
 
@@ -58,6 +59,7 @@ export default defineConfig({
   },
   plugins: [
     ember(),
+    svgJar({ target: "ember" }),
     babel({
       babelHelpers: "inline",
       extensions,

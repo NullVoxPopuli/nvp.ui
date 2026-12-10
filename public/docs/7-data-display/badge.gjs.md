@@ -21,22 +21,24 @@ The `@start` and `@end` args take a string, such as an emoji.
 ```gjs live preview no-shadow
 import { Badge } from "nvp.ui/badge";
 
-import { Check, Code, Person } from "#src/components/-private/icons/material-symbols.gts";
+import Check from "@material-symbols/svg-600/outlined/check.svg";
+import Code from "@material-symbols/svg-600/outlined/code.svg";
+import Person from "@material-symbols/svg-600/outlined/person-fill.svg";
 
 <template>
   <Badge @variant="primary">
-    <:start><Check /></:start>
+    <:start><Check width="1em" height="1em" fill="currentColor" aria-hidden="true" /></:start>
     <:default>Passing</:default>
   </Badge>
 
   <Badge>
-    <:start><Person /></:start>
+    <:start><Person width="1em" height="1em" fill="currentColor" aria-hidden="true" /></:start>
     <:default>3 reviewers</:default>
   </Badge>
 
   <Badge @variant="secondary">
     <:default>TypeScript</:default>
-    <:end><Code /></:end>
+    <:end><Code width="1em" height="1em" fill="currentColor" aria-hidden="true" /></:end>
   </Badge>
 
   <Badge @start="✨">New</Badge>
@@ -55,7 +57,7 @@ import { trackedArray } from "@ember/reactive/collections";
 import { Badge } from "nvp.ui/badge";
 import { Button } from "nvp.ui/button";
 
-import { Close } from "#src/components/-private/icons/material-symbols.gts";
+import Close from "@material-symbols/svg-600/outlined/close.svg";
 
 <template>
   {{#each tags as |tag|}}
@@ -63,7 +65,7 @@ import { Close } from "#src/components/-private/icons/material-symbols.gts";
       <:default>{{tag}}</:default>
       <:button as |SideButton|>
         <SideButton aria-label="Remove {{tag}}" @tooltip="Remove" @onClick={{fn remove tag}}>
-          <Close />
+          <Close width="1em" height="1em" fill="currentColor" aria-hidden="true" />
         </SideButton>
       </:button>
     </Badge>

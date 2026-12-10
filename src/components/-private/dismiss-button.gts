@@ -1,5 +1,7 @@
+import CloseSvg from "@material-symbols/svg-600/outlined/close.svg";
+
 import { Button } from "../button.gts";
-import { Close } from "./icons/material-symbols.gts";
+import { Icon } from "./icon.gts";
 
 import type { TOC } from "@ember/component/template-only";
 
@@ -12,6 +14,6 @@ export const DismissButton: TOC<{
   Args: { label: string; onClick: () => void };
 }> = <template>
   <Button @variant="bare" @onClick={{@onClick}} aria-label={{@label}} ...attributes>
-    <Close class="nvp__dismiss-icon" />
+    <Icon @svg={{CloseSvg}} class="nvp__dismiss-icon" />
   </Button>
 </template>;

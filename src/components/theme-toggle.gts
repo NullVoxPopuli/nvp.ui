@@ -3,10 +3,12 @@ import "./focus.css";
 import "./theme-toggle.css";
 import "./button.css";
 
+import DarkModeSvg from "@material-symbols/svg-600/outlined/dark_mode-fill.svg";
+import LightModeSvg from "@material-symbols/svg-600/outlined/light_mode-fill.svg";
 import { colorScheme } from "ember-primitives/color-scheme";
 import { Switch } from "ember-primitives/components/switch";
 
-import { DarkMode, LightMode } from "./-private/icons/material-symbols.gts";
+import { Icon } from "./-private/icon.gts";
 
 import type { TOC } from "@ember/component/template-only";
 
@@ -35,8 +37,8 @@ export const ThemeToggle: TOC<Signature> = <template>
         🎵 It's raining, it's pouring, ... 🎵
         https://www.youtube.com/watch?v=ll5ykbAumD4
       }}
-      <DarkMode class="nvp__site-theme-toggle__moon" />
-      <LightMode class="nvp__site-theme-toggle__sun" />
+      <Icon @svg={{DarkModeSvg}} class="nvp__site-theme-toggle__moon" />
+      <Icon @svg={{LightModeSvg}} class="nvp__site-theme-toggle__sun" />
       <span class="ball nvp__button"></span>
     </s.Label>
   </Switch>

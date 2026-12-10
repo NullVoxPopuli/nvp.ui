@@ -1,15 +1,15 @@
 import "./browser-window.css";
 
-import {
-  Add,
-  ChevronLeft,
-  ChevronRight,
-  Close,
-  CropSquareOutline,
-  CropSquareOutlineSharp,
-  Refresh,
-  Remove,
-} from "./-private/icons/material-symbols.gts";
+import AddSvg from "@material-symbols/svg-600/outlined/add.svg";
+import ChevronLeftSvg from "@material-symbols/svg-600/outlined/chevron_left.svg";
+import ChevronRightSvg from "@material-symbols/svg-600/outlined/chevron_right.svg";
+import CloseSvg from "@material-symbols/svg-600/outlined/close.svg";
+import CropSquareOutlineSvg from "@material-symbols/svg-600/outlined/crop_square.svg";
+import RefreshSvg from "@material-symbols/svg-600/outlined/refresh.svg";
+import RemoveSvg from "@material-symbols/svg-600/outlined/remove.svg";
+import CropSquareOutlineSharpSvg from "@material-symbols/svg-600/sharp/crop_square.svg";
+
+import { Icon } from "./-private/icon.gts";
 
 import type { TOC } from "@ember/component/template-only";
 
@@ -125,10 +125,10 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
                 data-active={{if (isFirst index) "true"}}
                 role="tab"
               ><span class="nvp__browser-window__tab-label">{{tab}}</span>
-                <Close class="nvp__browser-window__tab-close" />
+                <Icon @svg={{CloseSvg}} class="nvp__browser-window__tab-close" />
               </div>
             {{/each}}
-            <Add class="nvp__browser-window__new-tab" />
+            <Icon @svg={{AddSvg}} class="nvp__browser-window__new-tab" />
           </div>
         {{else}}
           {{#if @url}}
@@ -136,9 +136,9 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
           {{/if}}
         {{/if}}
         <div class="nvp__browser-window__controls">
-          <Remove />
-          <CropSquareOutlineSharp />
-          <Close />
+          <Icon @svg={{RemoveSvg}} />
+          <Icon @svg={{CropSquareOutlineSharpSvg}} />
+          <Icon @svg={{CloseSvg}} />
         </div>
       {{else if (isUbuntu @os)}}
         {{#if @tabs}}
@@ -151,10 +151,10 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
                 data-active={{if (isFirst index) "true"}}
                 role="tab"
               ><span class="nvp__browser-window__tab-label">{{tab}}</span>
-                <Close class="nvp__browser-window__tab-close" />
+                <Icon @svg={{CloseSvg}} class="nvp__browser-window__tab-close" />
               </div>
             {{/each}}
-            <Add class="nvp__browser-window__new-tab" />
+            <Icon @svg={{AddSvg}} class="nvp__browser-window__new-tab" />
           </div>
         {{else}}
           {{#if @url}}
@@ -162,9 +162,9 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
           {{/if}}
         {{/if}}
         <div class="nvp__browser-window__controls">
-          <Remove />
-          <CropSquareOutline />
-          <Close />
+          <Icon @svg={{RemoveSvg}} />
+          <Icon @svg={{CropSquareOutlineSvg}} />
+          <Icon @svg={{CloseSvg}} />
         </div>
       {{else if (isGeneric @os)}}
         {{#if @tabs}}
@@ -209,9 +209,9 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
 
     {{#if @tabs}}
       <div class="nvp__browser-window__toolbar">
-        <ChevronLeft class="nvp__browser-window__nav" />
-        <ChevronRight class="nvp__browser-window__nav" />
-        <Refresh class="nvp__browser-window__nav" />
+        <Icon @svg={{ChevronLeftSvg}} class="nvp__browser-window__nav" />
+        <Icon @svg={{ChevronRightSvg}} class="nvp__browser-window__nav" />
+        <Icon @svg={{RefreshSvg}} class="nvp__browser-window__nav" />
 
         {{#if @url}}
           <div class="nvp__browser-window__url">{{@url}}</div>
