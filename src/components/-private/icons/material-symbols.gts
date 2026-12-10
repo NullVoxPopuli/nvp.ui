@@ -180,3 +180,33 @@ export const Refresh: Icon = <template>
       d="M12 20q-3.35 0-5.675-2.325T4 12t2.325-5.675T12 4q1.725 0 3.3.712T18 6.75V4h2v7h-7V9h4.2q-.8-1.4-2.187-2.2T12 6Q9.5 6 7.75 7.75T6 12t1.75 4.25T12 18q1.925 0 3.475-1.1T17.65 14h2.1q-.7 2.65-2.85 4.325T12 20"
     /></svg>
 </template>;
+
+/**
+ * `material-symbols:code`
+ */
+export const Code: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="m8 18l-6-6l6-6l1.425 1.425l-4.6 4.6L9.4 16.6zm8 0l-1.425-1.425l4.6-4.6L14.6 7.4L16 6l6 6z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:code-off`
+ */
+export const CodeOff: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="M19.775 22.625L7 9.85l-2.175 2.175L9.4 16.6L8 18l-6-6l3.575-3.575l-4.2-4.2L2.8 2.8l18.4 18.4zm-1.35-7.05L17 14.15l2.175-2.175L14.6 7.4L16 6l6 6z"
+    /></svg>
+</template>;
+
+/**
+ * `material-symbols:search`
+ */
+export const Search: Icon = <template>
+  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
+      fill="currentColor"
+      d="m19.6 21l-6.3-6.3q-.75.6-1.725.95T9.5 16q-2.725 0-4.612-1.888T3 9.5t1.888-4.612T9.5 3t4.613 1.888T16 9.5q0 1.1-.35 2.075T14.7 13.3l6.3 6.3zM9.5 14q1.875 0 3.188-1.312T14 9.5t-1.312-3.187T9.5 5T6.313 6.313T5 9.5t1.313 3.188T9.5 14"
+    /></svg>
+</template>;

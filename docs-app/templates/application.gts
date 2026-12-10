@@ -12,6 +12,11 @@ import { docsManager, isIndex, isPageTree } from "kolay";
 import { Search } from "kolay/components";
 
 import {
+  Code,
+  CodeOff,
+  Search as SearchIcon,
+} from "#src/components/-private/icons/material-symbols.gts";
+import {
   ApplicationShell,
   Button,
   ExternalLink,
@@ -22,7 +27,6 @@ import {
 } from "#src/index.ts";
 import { abbreviatedSha } from "~build/git";
 
-import type { TOC } from "@ember/component/template-only";
 import type RouterService from "@ember/routing/router-service";
 import type { Page, PageTree } from "kolay";
 
@@ -84,38 +88,6 @@ class SideNav extends Component<{ Element: HTMLElement }> {
   </template>
 }
 
-const MagnifyingGlass = <template>
-  <svg
-    class="docs-search__icon"
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-  ><circle cx="11" cy="11" r="6.5" /><path d="m16 16 5 5" /></svg>
-</template>;
-
-/**
- * `material-symbols:code`
- */
-const CodeIcon: TOC<{ Element: SVGSVGElement }> = <template>
-  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
-      fill="currentColor"
-      d="m8 18l-6-6l6-6l1.425 1.425l-4.6 4.6L9.4 16.6zm8 0l-1.425-1.425l4.6-4.6L14.6 7.4L16 6l6 6z"
-    /></svg>
-</template>;
-
-/**
- * `material-symbols:code-off`
- */
-const CodeOffIcon: TOC<{ Element: SVGSVGElement }> = <template>
-  <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" ...attributes><path
-      fill="currentColor"
-      d="M19.775 22.625L7 9.85l-2.175 2.175L9.4 16.6L8 18l-6-6l3.575-3.575l-4.2-4.2L2.8 2.8l18.4 18.4zm-1.35-7.05L17 14.15l2.175-2.175L14.6 7.4L16 6l6 6z"
-    /></svg>
-</template>;
-
 /**
  * The phone header has no room for the "Show code" link,
  * so it gets a switch in the look of <ThemeToggle>.
@@ -141,8 +113,8 @@ class CodeToggle extends Component {
       <s.Control name="show-code" checked={{this.isShown}} {{on "change" this.toggle}} />
       <s.Label>
         <span class="nvp__sr-only">Show code</span>
-        <CodeIcon class="docs-code-toggle__on" />
-        <CodeOffIcon class="docs-code-toggle__off" />
+        <Code class="docs-code-toggle__on" />
+        <CodeOff class="docs-code-toggle__off" />
         <span class="ball nvp__button"></span>
       </s.Label>
     </Switch>
@@ -162,7 +134,7 @@ export default Route(
           <Search>
             <:trigger as |open focusOnClose|>
               <Button class="docs-search" @onClick={{open}} {{focusOnClose}}>
-                <:start><MagnifyingGlass /></:start>
+                <:start><SearchIcon class="docs-search__icon" /></:start>
                 <:text>Search</:text>
                 <:end><KeyCombo @keys="Ctrl+K" @mac="⌘+K" /></:end>
               </Button>
