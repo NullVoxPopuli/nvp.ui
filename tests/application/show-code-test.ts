@@ -13,6 +13,7 @@ import { setupApplicationTest } from "ember-qunit";
 
 const PAGE = "/Docs/5-actions/button";
 const TOGGLE = "a.docs-show-code";
+const SWITCH = ".docs-code-toggle [role=switch]";
 
 function isVisible(selector: string) {
   return findAll(selector).map((element) => element.checkVisibility());
@@ -66,6 +67,27 @@ module("Application | Show code", function (hooks) {
 
     assert.strictEqual(currentURL(), `${PAGE}?code=0`);
     assert.dom(TOGGLE).hasText("Show code");
+    assert.deepEqual(isVisible(".docs-code .repl-sdk__snippet"), Array(count).fill(false));
+  });
+
+  test("the phone header switch shows and hides all code", async function (assert) {
+    await visit(PAGE);
+    await waitFor(".docs-code");
+
+    const count = findAll(".docs-code").length;
+
+    assert.dom(SWITCH).isNotChecked();
+
+    await click(SWITCH);
+
+    assert.strictEqual(currentURL(), `${PAGE}?code=1`);
+    assert.dom(SWITCH).isChecked();
+    assert.deepEqual(isVisible(".docs-code .repl-sdk__snippet"), Array(count).fill(true));
+
+    await click(SWITCH);
+
+    assert.strictEqual(currentURL(), `${PAGE}?code=0`);
+    assert.dom(SWITCH).isNotChecked();
     assert.deepEqual(isVisible(".docs-code .repl-sdk__snippet"), Array(count).fill(false));
   });
 
