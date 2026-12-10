@@ -2,6 +2,17 @@
 
 ## Release (2026-12-10)
 
+* nvp.ui 0.21.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#204](https://github.com/NullVoxPopuli/nvp.ui/pull/204) [Breaking] Icons: import .svg files with @svg-jar/plugin ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-12-10)
+
 * nvp.ui 0.20.0 (minor)
 
 #### :rocket: Enhancement
