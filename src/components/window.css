@@ -159,6 +159,11 @@
    * The window does not clip its content, so that the resize handles
    * can reach outside of it. The body clips to the rounded corners.
    */
+  &:first-child {
+    border-start-start-radius: var(--window-inner-radius);
+    border-start-end-radius: var(--window-inner-radius);
+  }
+
   &:last-child {
     border-end-start-radius: var(--window-inner-radius);
     border-end-end-radius: var(--window-inner-radius);

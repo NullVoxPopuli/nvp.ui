@@ -40,6 +40,15 @@ export interface WindowSignature {
      * Accessible name of the close button. Default: `"Close"`.
      */
     closeLabel?: string;
+
+    /**
+     * Set to `false` for a window with no title bar, such as a command palette.
+     * The window then has no close button, and a drag cannot move it.
+     * The `@title` is still its accessible name, and Escape still calls `@onClose`.
+     *
+     * Default: `true`.
+     */
+    decorations?: boolean;
   };
   Blocks: {
     /**
@@ -105,22 +114,25 @@ export const Window: TOC<WindowSignature> = <template>
         {{#let (uniqueId) as |titleId|}}
           <dialog
             class="nvp__window"
-            aria-labelledby={{titleId}}
+            aria-labelledby={{unless (eq @decorations false) titleId}}
+            aria-label={{if (eq @decorations false) @title}}
             data-tiled={{if slot true}}
             {{windowStack @onClose}}
             ...attributes
           >
-            <div class="nvp__window__title-bar" {{dragDialog}} {{dragTile}}>
-              <h2 id={{titleId}} class="nvp__window__title">{{@title}}</h2>
+            {{#unless (eq @decorations false)}}
+              <div class="nvp__window__title-bar" {{dragDialog}} {{dragTile}}>
+                <h2 id={{titleId}} class="nvp__window__title">{{@title}}</h2>
 
-              {{#if @onClose}}
-                <DismissButton
-                  class="nvp__window__close"
-                  @label={{if @closeLabel @closeLabel "Close"}}
-                  @onClick={{@onClose}}
-                />
-              {{/if}}
-            </div>
+                {{#if @onClose}}
+                  <DismissButton
+                    class="nvp__window__close"
+                    @label={{if @closeLabel @closeLabel "Close"}}
+                    @onClick={{@onClose}}
+                  />
+                {{/if}}
+              </div>
+            {{/unless}}
 
             <div class="nvp__window__body">
               {{yield}}

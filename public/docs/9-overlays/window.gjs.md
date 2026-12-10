@@ -70,6 +70,38 @@ const hide = () => (isOpen.value = false);
 </template>
 ```
 
+## No decorations
+
+`@decorations={{false}}` removes the title bar, for a window that holds one control, such as a [command palette](/Docs/6-input/search#in-a-window).
+The window then has no close button, and a drag cannot move it.
+The `@title` is still the accessible name, and Escape still calls `@onClose`.
+
+```gjs live preview no-shadow
+import { Button } from "nvp.ui/button";
+import { Window } from "nvp.ui/window";
+import { tracked } from "@glimmer/tracking";
+
+const isOpen = tracked(false);
+const show = () => (isOpen.value = true);
+const hide = () => (isOpen.value = false);
+
+<template>
+  <Button @onClick={{show}}>Write a sticky note</Button>
+
+  {{#if isOpen.value}}
+    <Window @title="Sticky note" @decorations={{false}} @onClose={{hide}}>
+      <:default>
+        <textarea aria-label="Text of the sticky note" rows="4"></textarea>
+      </:default>
+
+      <:footer>
+        <Button @onClick={{hide}}>Done</Button>
+      </:footer>
+    </Window>
+  {{/if}}
+</template>
+```
+
 ## Installation
 
 ```bash

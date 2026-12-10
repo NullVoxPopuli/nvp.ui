@@ -322,6 +322,28 @@ module("Window", function (hooks) {
     assert.strictEqual(moved.width, resized.width);
   });
 
+  test("without decorations, the title names the window, and Escape closes it", async function (assert) {
+    const close = () => assert.step("close");
+
+    await render(
+      <template>
+        <Window @title="Commands" @decorations={{false}} @onClose={{close}}>
+          <input aria-label="text" />
+        </Window>
+      </template>,
+    );
+
+    assert.dom(".nvp__window", document.body).hasAttribute("aria-label", "Commands");
+    assert.dom(".nvp__window", document.body).doesNotHaveAttribute("aria-labelledby");
+    assert.dom(".nvp__window__title-bar", document.body).doesNotExist();
+    assert.dom(".nvp__window__close", document.body).doesNotExist();
+    assert.dom("[aria-label=text]", document.body).isFocused();
+
+    await triggerKeyEvent(body("[aria-label=text]"), "keydown", "Escape");
+
+    assert.verifySteps(["close"]);
+  });
+
   test("the footer block", async function (assert) {
     await render(
       <template>
