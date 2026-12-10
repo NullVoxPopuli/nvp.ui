@@ -12,7 +12,6 @@ packageExtensions:
       ember-source: ''
 patchedDependencies:
   ember-mobile-menu: patches/ember-mobile-menu.patch
-  '@svg-jar/plugin@1.1.0': patches/@svg-jar__plugin@1.1.0.patch
 peerDependencyRules:
   allowAny:
     - typescript

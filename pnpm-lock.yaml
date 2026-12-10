@@ -13,9 +13,6 @@ overrides:
 packageExtensionsChecksum: sha256-N5gr6fWTUXLCxP7pn0oZueTB0ypA5X1iAqKxiLeM+4I=
 
 patchedDependencies:
-  '@svg-jar/plugin@1.1.0':
-    hash: 8393c5173922b4dda68da02fc79cd252bd629ab2a194f21d971e71a5bceefb35
-    path: patches/@svg-jar__plugin@1.1.0.patch
   ember-mobile-menu:
     hash: ab7af0110081e15928f5cd92a18a9133f9dd1c84d7380a2ea41cc6601b03d351
     path: patches/ember-mobile-menu.patch
@@ -131,8 +128,8 @@ importers:
         specifier: ^3.21.0
         version: 3.21.0
       '@svg-jar/plugin':
-        specifier: ^1.1.0
-        version: 1.1.0(patch_hash=8393c5173922b4dda68da02fc79cd252bd629ab2a194f21d971e71a5bceefb35)(7acb235188bce316b3c84a7869dcbe54)
+        specifier: ^1.2.0
+        version: 1.2.0(7acb235188bce316b3c84a7869dcbe54)
       '@tsconfig/ember':
         specifier: ^3.0.12
         version: 3.0.12
@@ -2424,8 +2421,8 @@ packages:
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
 
-  '@svg-jar/plugin@1.1.0':
-    resolution: {integrity: sha512-VVU9qMENyHCERjerL0PAu+YiUNCd8QlGk3yE5xLZzL2+L9OrZptfImcRsDrQ/hw+rIFbtbPKVh7lrybaOnG9gA==}
+  '@svg-jar/plugin@1.2.0':
+    resolution: {integrity: sha512-/ROxfxGvQ9qWFPeOlolUtKIi4yxpeeFsr8e4XaISBnphVY1wM/FrQx9UNnOVm+n6pDt6E2k4brvBqPl1JmZgiQ==}
     engines: {node: '>=20'}
     peerDependencies:
       '@glint/template': ^1.11.1
@@ -11179,7 +11176,7 @@ snapshots:
 
   '@socket.io/component-emitter@3.1.2': {}
 
-  '@svg-jar/plugin@1.1.0(patch_hash=8393c5173922b4dda68da02fc79cd252bd629ab2a194f21d971e71a5bceefb35)(7acb235188bce316b3c84a7869dcbe54)':
+  '@svg-jar/plugin@1.2.0(7acb235188bce316b3c84a7869dcbe54)':
     dependencies:
       '@eksml/xml': 0.2.0
       magic-string: 1.4.5
