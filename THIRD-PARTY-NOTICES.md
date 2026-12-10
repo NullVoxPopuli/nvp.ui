@@ -13,35 +13,35 @@ The docs site shows every icon on the [Icons page](https://ui.nullvoxpopuli.com/
 - Changes: the `<svg>` elements add a 1em size and `aria-hidden`. The paths are unchanged.
 - File: `material-symbols.gts`
 
-| Icon                                         | Used by                                                     |
-| -------------------------------------------- | ----------------------------------------------------------- |
-| `material-symbols:light-mode`                | `ThemeToggle`                                               |
-| `material-symbols:dark-mode`                 | `ThemeToggle`                                               |
-| `material-symbols:open-in-new`               | `ExternalLink`                                              |
-| `material-symbols:note-add-outline`          | `FileTree`                                                  |
-| `material-symbols:upload`                    | `FileTree`                                                  |
-| `material-symbols:edit-outline`              | `FileTree`                                                  |
-| `material-symbols:close`                     | `FileTree`, `Dialog`, `Toast`, `StatusBar`, `BrowserWindow` |
-| `material-symbols:chevron-right`             | `FileTree`, `BrowserWindow`                                 |
-| `material-symbols:person`                    | `Avatar`                                                    |
-| `material-symbols:arrow-drop-down`           | `MenuButton`                                                |
-| `material-symbols:check`                     | `MenuButton`                                                |
-| `material-symbols:add`                       | `BrowserWindow`                                             |
-| `material-symbols:remove`                    | `BrowserWindow`                                             |
-| `material-symbols:crop-square-outline-sharp` | `BrowserWindow`                                             |
-| `material-symbols:crop-square-outline`       | `BrowserWindow`                                             |
-| `material-symbols:chevron-left`              | `BrowserWindow`                                             |
-| `material-symbols:refresh`                   | `BrowserWindow`                                             |
-| `material-symbols:code`                      | Docs site header                                            |
-| `material-symbols:code-off`                  | Docs site header                                            |
-| `material-symbols:search`                    | Docs site header                                            |
-| `material-symbols:unfold-more`               | `Table`                                                     |
-| `material-symbols:arrow-upward`              | `Table`                                                     |
-| `material-symbols:arrow-downward`            | `Table`                                                     |
-| `material-symbols:undo`                      | Docs examples                                               |
-| `material-symbols:redo`                      | Docs examples                                               |
-| `material-symbols:volume-up`                 | Docs examples                                               |
-| `material-symbols:volume-off`                | Docs examples                                               |
+| Icon                                         | Used by                                                               |
+| -------------------------------------------- | --------------------------------------------------------------------- |
+| `material-symbols:light-mode`                | `ThemeToggle`                                                         |
+| `material-symbols:dark-mode`                 | `ThemeToggle`                                                         |
+| `material-symbols:open-in-new`               | `ExternalLink`                                                        |
+| `material-symbols:note-add-outline`          | `FileTree`                                                            |
+| `material-symbols:upload`                    | `FileTree`                                                            |
+| `material-symbols:edit-outline`              | `FileTree`                                                            |
+| `material-symbols:close`                     | `FileTree`, `Dialog`, `Toast`, `StatusBar`, `BrowserWindow`, `Search` |
+| `material-symbols:chevron-right`             | `FileTree`, `BrowserWindow`                                           |
+| `material-symbols:person`                    | `Avatar`                                                              |
+| `material-symbols:arrow-drop-down`           | `MenuButton`                                                          |
+| `material-symbols:check`                     | `MenuButton`                                                          |
+| `material-symbols:add`                       | `BrowserWindow`                                                       |
+| `material-symbols:remove`                    | `BrowserWindow`                                                       |
+| `material-symbols:crop-square-outline-sharp` | `BrowserWindow`                                                       |
+| `material-symbols:crop-square-outline`       | `BrowserWindow`                                                       |
+| `material-symbols:chevron-left`              | `BrowserWindow`                                                       |
+| `material-symbols:refresh`                   | `BrowserWindow`                                                       |
+| `material-symbols:code`                      | Docs site header                                                      |
+| `material-symbols:code-off`                  | Docs site header                                                      |
+| `material-symbols:search`                    | `Search`, Docs site header                                            |
+| `material-symbols:unfold-more`               | `Table`                                                               |
+| `material-symbols:arrow-upward`              | `Table`                                                               |
+| `material-symbols:arrow-downward`            | `Table`                                                               |
+| `material-symbols:undo`                      | Docs examples                                                         |
+| `material-symbols:redo`                      | Docs examples                                                         |
+| `material-symbols:volume-up`                 | Docs examples                                                         |
+| `material-symbols:volume-off`                | Docs examples                                                         |
 
 ## Apache License 2.0
 

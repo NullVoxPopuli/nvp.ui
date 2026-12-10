@@ -61,7 +61,7 @@ import {
     <li><NoteAddOutline /><code>note-add-outline</code><span>FileTree</span></li>
     <li><Upload /><code>upload</code><span>FileTree</span></li>
     <li><EditOutline /><code>edit-outline</code><span>FileTree</span></li>
-    <li><Close /><code>close</code><span>FileTree, Dialog, Toast, StatusBar, BrowserWindow</span></li>
+    <li><Close /><code>close</code><span>FileTree, Dialog, Toast, StatusBar, BrowserWindow, Search</span></li>
     <li><ChevronRight /><code>chevron-right</code><span>FileTree, BrowserWindow</span></li>
     <li><Person /><code>person</code><span>Avatar</span></li>
     <li><ArrowDropDown /><code>arrow-drop-down</code><span>MenuButton</span></li>
@@ -75,7 +75,7 @@ import {
     <li><Refresh /><code>refresh</code><span>BrowserWindow</span></li>
     <li><Code /><code>code</code><span>Docs site header</span></li>
     <li><CodeOff /><code>code-off</code><span>Docs site header</span></li>
-    <li><Search /><code>search</code><span>Docs site header</span></li>
+    <li><Search /><code>search</code><span>Search, Docs site header</span></li>
     <li><UnfoldMore /><code>unfold-more</code><span>Table</span></li>
     <li><ArrowUpward /><code>arrow-upward</code><span>Table</span></li>
     <li><ArrowDownward /><code>arrow-downward</code><span>Table</span></li>
