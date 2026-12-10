@@ -117,11 +117,11 @@ module("Search", function (hooks) {
   });
 
   test("an item with an href is a link", async function (assert) {
-    const items = [{ label: "Docs", href: "#docs" }];
+    const items = [{ label: "Docs", href: "/docs" }];
 
     await render(<template><Search @items={{items}} /></template>);
 
-    assert.dom(`a${OPTION}`).hasAttribute("href", "#docs");
+    assert.dom(`a${OPTION}`).hasAttribute("href", "/docs");
   });
 
   test("the item block renders each result", async function (assert) {
