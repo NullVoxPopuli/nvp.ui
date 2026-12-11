@@ -13,6 +13,7 @@
 
   transition: all 0.2s;
   user-select: none;
+  white-space: nowrap;
 
   /**
    * The focus styles make the outline transparent. Without this,
@@ -108,6 +109,17 @@
 }
 
 /**
+ * The caret points up while the menu is open.
+ */
+.nvp__menu__caret {
+  transition: rotate var(--fade-duration);
+}
+
+.nvp__menu__trigger[aria-expanded="true"] .nvp__menu__caret {
+  rotate: 180deg;
+}
+
+/**
  * Popovers float over arbitrary content, so unlike inline surfaces the
  * background must be opaque. In light mode the surface math produces a
  * translucent color (the mix percentages sum to < 100%), which would let
@@ -151,9 +163,14 @@
   }
 }
 
+/**
+ * A row, so an icon and its label line up.
+ */
 .nvp__menu__item,
 .nvp__menu__link-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-3);
   width: 100%;
   padding: var(--padding-1) var(--padding-3);
   border: none;

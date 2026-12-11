@@ -401,7 +401,7 @@ const USES = [
 
 Some icons in nvp.ui components move to show a change of state:
 
-- `arrow_drop_down` in MenuButton points up while the menu is open.
+- `arrow_drop_down` in Menu and MenuButton points up while the menu is open.
 - `chevron_right` in FileTree turns down while the folder is open.
 - `light_mode` and `dark_mode` in ThemeToggle turn in when the ball moves away.
 - `open_in_new` in ExternalLink moves toward its corner on hover and focus.

@@ -5,9 +5,11 @@ import "./focus.css";
 import "./-private/kbd-hints.css";
 import "./menu.css";
 
+import ArrowDropDownSvg from "@material-symbols/svg-600/outlined/arrow_drop_down.svg";
 import { modifier } from "ember-modifier";
 import { Menu as PrimitiveMenu } from "ember-primitives/components/menu";
 
+import { Icon } from "./-private/icon.gts";
 import { Key } from "./keys.gts";
 
 import type { TOC } from "@ember/component/template-only";
@@ -91,6 +93,7 @@ export const Menu: TOC<Signature> = <template>
 const StyledTrigger = <template>
   <@Trigger class="nvp__menu__trigger" data-variant={{@variant}} ...attributes>
     {{yield}}
+    <Icon @svg={{ArrowDropDownSvg}} class="nvp__menu__caret" />
   </@Trigger>
 </template>;
 

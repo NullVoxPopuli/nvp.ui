@@ -1,8 +1,26 @@
+/**
+ * The underline always shows, so the link does not depend on color alone.
+ * It is faint until hover or focus, the same as the StickyFooter links.
+ */
 .nvp__external-link {
   display: inline-grid;
   grid-auto-flow: column;
   align-items: baseline;
   gap: 0.5rem;
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--fade-duration);
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  &:focus-visible {
+    text-decoration-color: currentColor;
+  }
 }
 
 /**
@@ -17,8 +35,9 @@
 
 /**
  * The arrow moves toward its corner, which shows where the link goes.
+ * One pixel is enough, because the underline already marks the hover.
  */
 .nvp__external-link:hover svg,
 .nvp__external-link:focus-visible svg {
-  translate: 0.125em -0.125em;
+  translate: 1px -1px;
 }

@@ -6,6 +6,17 @@ The `<ExternalLink />` component is a light wrapper around the [Anchor element][
 
 This component always has `target=_blank` and `rel='noreferrer noopener'`.
 
+The link always has a faint underline, so it does not depend on color alone.
+The underline gets darker on hover and on keyboard focus.
+
+In a header or a nav bar, where the place already shows that the text is a link, you can remove the underline:
+
+```css
+.my-header .nvp__external-link {
+  text-decoration-line: none;
+}
+```
+
 ```gjs live preview
 import { ExternalLink } from "nvp.ui/external-link";
 
