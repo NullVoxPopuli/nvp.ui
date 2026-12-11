@@ -2,6 +2,17 @@
 
 ## Release (2026-12-10)
 
+* nvp.ui 0.21.1 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#206](https://github.com/NullVoxPopuli/nvp.ui/pull/206) Menu trigger: no white ring flash on keyboard focus ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-12-10)
+
 * nvp.ui 0.21.0 (minor)
 
 #### :rocket: Enhancement
