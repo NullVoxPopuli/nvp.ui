@@ -2,12 +2,11 @@ import "../variables.css";
 import "../focus.css";
 import "./window-frame.css";
 
-import CloseFullscreenSvg from "@material-symbols/svg-600/outlined/close_fullscreen.svg";
-import OpenInFullSvg from "@material-symbols/svg-600/outlined/open_in_full.svg";
+import CloseFullscreenSvg from "~icons/material-symbols/close-fullscreen-outline";
+import OpenInFullSvg from "~icons/material-symbols/open-in-full-outline";
 
 import { Button } from "../button.gts";
 import { DismissButton } from "./dismiss-button.gts";
-import { Icon } from "./icon.gts";
 
 import type { TOC } from "@ember/component/template-only";
 import type { ModifierLike } from "@glint/template";
@@ -94,9 +93,9 @@ export const Frame: TOC<{
           aria-label={{if @maximized "Restore" "Maximize"}}
         >
           {{#if @maximized}}
-            <Icon @svg={{CloseFullscreenSvg}} />
+            <CloseFullscreenSvg aria-hidden="true" />
           {{else}}
-            <Icon @svg={{OpenInFullSvg}} />
+            <OpenInFullSvg aria-hidden="true" />
           {{/if}}
         </Button>
       {{/if}}

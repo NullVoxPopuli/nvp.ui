@@ -12,7 +12,6 @@
     "rootDir": ".",
     "types": [
       "ember-source/types",
-      "@svg-jar/plugin/client/ember",
       "vite/client",
       "kolay/virtual",
       "@embroider/core/virtual",

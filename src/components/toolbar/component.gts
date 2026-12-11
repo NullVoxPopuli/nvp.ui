@@ -9,11 +9,11 @@ import { tracked } from "@glimmer/tracking";
 import { hash } from "@ember/helper";
 import { on } from "@ember/modifier";
 
-import HelpSvg from "@material-symbols/svg-600/outlined/help.svg";
 import { modifier } from "ember-modifier";
 import { getTabsterAttribute, MoverDirections } from "tabster";
 
-import { Icon } from "../-private/icon.gts";
+import HelpSvg from "~icons/material-symbols/help-outline";
+
 import { measure, play } from "./flip.ts";
 
 import type { Snapshot } from "./flip.ts";
@@ -90,7 +90,7 @@ export const LabelsToggle: TOC<LabelsToggleSignature> = <template>
     {{#if (has-block)}}
       {{yield}}
     {{else}}
-      <Icon @svg={{HelpSvg}} />
+      <HelpSvg aria-hidden="true" />
     {{/if}}
     <ToolbarLabel>Show labels</ToolbarLabel>
   </button>

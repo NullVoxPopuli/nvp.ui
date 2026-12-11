@@ -54,9 +54,9 @@ const noop = () => {};
 Each item is a row, so an icon and its label line up with no extra CSS.
 
 ```gjs live preview no-shadow
-import ContentCopy from "@material-symbols/svg-600/outlined/content_copy.svg";
-import Delete from "@material-symbols/svg-600/outlined/delete.svg";
-import Share from "@material-symbols/svg-600/outlined/share.svg";
+import ContentCopy from "~icons/material-symbols/content-copy-outline";
+import Delete from "~icons/material-symbols/delete-outline";
+import Share from "~icons/material-symbols/share-outline";
 import { Menu } from "nvp.ui/menu";
 
 const noop = () => {};
@@ -66,16 +66,16 @@ const noop = () => {};
     <menu.Trigger>File</menu.Trigger>
     <menu.Content as |Items|>
       <Items.Item @onSelect={{noop}}>
-        <ContentCopy width="1em" height="1em" fill="currentColor" aria-hidden="true" />
+        <ContentCopy aria-hidden="true" />
         Copy link
       </Items.Item>
       <Items.Item @onSelect={{noop}}>
-        <Share width="1em" height="1em" fill="currentColor" aria-hidden="true" />
+        <Share aria-hidden="true" />
         Share
       </Items.Item>
       <Items.Separator />
       <Items.Item @onSelect={{noop}}>
-        <Delete width="1em" height="1em" fill="currentColor" aria-hidden="true" />
+        <Delete aria-hidden="true" />
         Delete
       </Items.Item>
     </menu.Content>
@@ -90,11 +90,11 @@ A round `<Button>` in the corner opens its actions on a quarter circle.
 The arrow keys move through the items in DOM order, from the top item to the left item.
 
 ```gjs live preview no-shadow
-import Add from "@material-symbols/svg-600/outlined/add.svg";
-import Calendar from "@material-symbols/svg-600/outlined/event.svg";
-import Link from "@material-symbols/svg-600/outlined/link.svg";
-import Note from "@material-symbols/svg-600/outlined/note_add.svg";
-import Photo from "@material-symbols/svg-600/outlined/photo_camera.svg";
+import Add from "~icons/material-symbols/add-outline";
+import Calendar from "~icons/material-symbols/event-outline";
+import Link from "~icons/material-symbols/link-outline";
+import Note from "~icons/material-symbols/note-add-outline";
+import Photo from "~icons/material-symbols/photo-camera-outline";
 import { Button } from "nvp.ui/button";
 import { Menu } from "nvp.ui/menu";
 
@@ -104,21 +104,21 @@ const noop = () => {};
   <div class="fab-radial-demo">
     <Menu @placement="top-end" as |menu|>
       <Button @variant="primary" class="fab-radial-trigger" aria-label="Create" {{menu.trigger}}>
-        <Add width="1.5em" height="1.5em" fill="currentColor" aria-hidden="true" />
+        <Add aria-hidden="true" />
       </Button>
 
       <menu.Content class="fab-radial-menu" aria-label="Create" as |Items|>
         <Items.Item @onSelect={{noop}} class="fab-radial-item" style="--i: 0" aria-label="Note">
-          <Note width="1.25em" height="1.25em" fill="currentColor" aria-hidden="true" />
+          <Note aria-hidden="true" />
         </Items.Item>
         <Items.Item @onSelect={{noop}} class="fab-radial-item" style="--i: 1" aria-label="Photo">
-          <Photo width="1.25em" height="1.25em" fill="currentColor" aria-hidden="true" />
+          <Photo aria-hidden="true" />
         </Items.Item>
         <Items.Item @onSelect={{noop}} class="fab-radial-item" style="--i: 2" aria-label="Link">
-          <Link width="1.25em" height="1.25em" fill="currentColor" aria-hidden="true" />
+          <Link aria-hidden="true" />
         </Items.Item>
         <Items.Item @onSelect={{noop}} class="fab-radial-item" style="--i: 3" aria-label="Event">
-          <Calendar width="1.25em" height="1.25em" fill="currentColor" aria-hidden="true" />
+          <Calendar aria-hidden="true" />
         </Items.Item>
       </menu.Content>
     </Menu>
@@ -147,6 +147,8 @@ const noop = () => {};
       /* A block svg, so the line box does not push the icon up */
       svg {
         display: block;
+        width: 1.5em;
+        height: 1.5em;
         transition: rotate var(--fade-duration);
       }
 
@@ -199,6 +201,11 @@ const noop = () => {};
       transition:
         background 0.1s,
         translate var(--fade-duration) calc(var(--i) * 30ms);
+
+      svg {
+        width: 1.25em;
+        height: 1.25em;
+      }
 
       &:hover,
       &:focus,

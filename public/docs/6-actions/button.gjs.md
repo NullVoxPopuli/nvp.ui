@@ -59,31 +59,18 @@ Put the shortcut key in it, so that people find the shortcut too.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
-import Flip from "@material-symbols/svg-600/outlined/flip.svg";
-import Redo from "@material-symbols/svg-600/outlined/redo.svg";
-import Undo from "@material-symbols/svg-600/outlined/undo.svg";
+import Flip from "~icons/material-symbols/flip-outline";
+import Redo from "~icons/material-symbols/redo-outline";
+import Undo from "~icons/material-symbols/undo-outline";
 
 const Hint = <template>
   Undo the last change (<kbd>Ctrl</kbd> + <kbd>Z</kbd>)
 </template>;
 
 <template>
-  <Button aria-label="Mirror" @tooltip="Mirror the video (H)"><Flip
-      width="1em"
-      height="1em"
-      fill="currentColor"
-      aria-hidden="true"
-    /></Button>
-  <Button aria-label="Undo" @tooltip={{Hint}}><Undo
-      width="1em"
-      height="1em"
-      fill="currentColor"
-      aria-hidden="true"
-    /></Button>
+  <Button aria-label="Mirror" @tooltip="Mirror the video (H)"><Flip aria-hidden="true" /></Button>
+  <Button aria-label="Undo" @tooltip={{Hint}}><Undo aria-hidden="true" /></Button>
   <Button aria-label="Redo" @tooltip="Redo" @disabled="Nothing to redo"><Redo
-      width="1em"
-      height="1em"
-      fill="currentColor"
       aria-hidden="true"
     /></Button>
 </template>

@@ -1,10 +1,9 @@
-import ArrowBackSvg from "@material-symbols/svg-600/outlined/arrow_back.svg";
-import CodeSvg from "@material-symbols/svg-600/outlined/code.svg";
 import { pascalCase } from "change-case";
 import { pageTitle } from "ember-page-title";
 
-import { Icon } from "#src/components/-private/icon.gts";
 import { ExternalLink, Shell, ThemeToggle } from "#src/index.ts";
+import ArrowBackSvg from "~icons/material-symbols/arrow-back-outline";
+import CodeSvg from "~icons/material-symbols/code-outline";
 
 import type { DemoModel } from "../routes/demo.ts";
 import type { TOC } from "@ember/component/template-only";
@@ -27,12 +26,12 @@ export default <template>
     <div class="docs-demo-page">
       <header class="docs-demo-page__header">
         <a class="docs-demo-page__back" href={{@model.demo.docs}}>
-          <Icon @svg={{ArrowBackSvg}} />
+          <ArrowBackSvg aria-hidden="true" />
           <span>&lt;{{pascalCase @model.demo.component}} /&gt;</span>
         </a>
         <h1>{{@model.demo.title}}</h1>
         <ExternalLink class="docs-demo-page__source" href={{sourceOf @model.demo.source}}>
-          <Icon @svg={{CodeSvg}} />
+          <CodeSvg aria-hidden="true" />
           Code
         </ExternalLink>
         <ThemeToggle />

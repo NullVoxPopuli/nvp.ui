@@ -39,10 +39,10 @@ import { Button } from "nvp.ui/button";
 import { ToggleButton } from "nvp.ui/toggle-button";
 import { Toolbar } from "nvp.ui/toolbar";
 import { tracked } from "@glimmer/tracking";
-import CropSquare from "@material-symbols/svg-600/outlined/crop_square.svg";
-import FolderOpen from "@material-symbols/svg-600/outlined/folder_open.svg";
-import FormatAlignLeft from "@material-symbols/svg-600/outlined/format_align_left.svg";
-import Rotate from "@material-symbols/svg-600/outlined/rotate_90_degrees_cw.svg";
+import CropSquare from "~icons/material-symbols/crop-square-outline";
+import FolderOpen from "~icons/material-symbols/folder-open-outline";
+import FormatAlignLeft from "~icons/material-symbols/format-align-left-outline";
+import Rotate from "~icons/material-symbols/rotate-90-degrees-cw-outline";
 
 <template>
   <div class="editor">
@@ -50,7 +50,7 @@ import Rotate from "@material-symbols/svg-600/outlined/rotate_90_degrees_cw.svg"
 
     <Toolbar aria-label="Editor" class="controls" as |t|>
       <Button @variant="bare" title="Maximize editor" @onClick={{run "Maximize editor"}}>
-        <CropSquare width="1em" height="1em" fill="currentColor" aria-hidden="true" />
+        <CropSquare aria-hidden="true" />
         <t.Label>Maximize editor</t.Label>
       </Button>
       <ToggleButton
@@ -59,15 +59,15 @@ import Rotate from "@material-symbols/svg-600/outlined/rotate_90_degrees_cw.svg"
         @pressed={{files.value}}
         @onClick={{toggleFiles}}
       >
-        <FolderOpen width="1em" height="1em" fill="currentColor" aria-hidden="true" />
+        <FolderOpen aria-hidden="true" />
         <t.Label>Show files</t.Label>
       </ToggleButton>
       <Button @variant="bare" title="Format document" @onClick={{run "Format document"}}>
-        <FormatAlignLeft width="1em" height="1em" fill="currentColor" aria-hidden="true" />
+        <FormatAlignLeft aria-hidden="true" />
         <t.Label>Format document</t.Label>
       </Button>
       <Button @variant="bare" title="Rotate layout" @onClick={{run "Rotate layout"}}>
-        <Rotate width="1em" height="1em" fill="currentColor" aria-hidden="true" />
+        <Rotate aria-hidden="true" />
         <t.Label>Rotate layout</t.Label>
       </Button>
       <t.LabelsToggle @showOn="always" />
@@ -156,9 +156,9 @@ Drag the resize handle of the frame (bottom-right corner) to see the change.
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
 import { Toolbar } from "nvp.ui/toolbar";
-import Add from "@material-symbols/svg-600/outlined/add.svg";
-import Remove from "@material-symbols/svg-600/outlined/remove.svg";
-import Fit from "@material-symbols/svg-600/outlined/fit_screen.svg";
+import Add from "~icons/material-symbols/add-outline";
+import Remove from "~icons/material-symbols/remove-outline";
+import Fit from "~icons/material-symbols/fit-screen-outline";
 
 <template>
   <div class="frame">
@@ -166,15 +166,15 @@ import Fit from "@material-symbols/svg-600/outlined/fit_screen.svg";
 
     <Toolbar @orientation="auto" aria-label="Zoom" class="controls" as |t|>
       <Button @variant="bare" title="Zoom in">
-        <Add width="1em" height="1em" fill="currentColor" aria-hidden="true" />
+        <Add aria-hidden="true" />
         <t.Label>Zoom in</t.Label>
       </Button>
       <Button @variant="bare" title="Zoom out">
-        <Remove width="1em" height="1em" fill="currentColor" aria-hidden="true" />
+        <Remove aria-hidden="true" />
         <t.Label>Zoom out</t.Label>
       </Button>
       <Button @variant="bare" title="Fit to screen">
-        <Fit width="1em" height="1em" fill="currentColor" aria-hidden="true" />
+        <Fit aria-hidden="true" />
         <t.Label>Fit to screen</t.Label>
       </Button>
       <t.LabelsToggle @showOn="always" />

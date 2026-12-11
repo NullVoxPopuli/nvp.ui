@@ -19,6 +19,11 @@
   color: var(--color-text);
   vertical-align: middle;
 
+  .nvp__avatar__person {
+    width: 60%;
+    height: 60%;
+  }
+
   &[data-size="small"] {
     --avatar-size: 2rem;
     --avatar-font-size: 0.75rem;

@@ -5,27 +5,26 @@ import { tracked } from "@glimmer/tracking";
 import { trackedArray, trackedSet } from "@ember/reactive/collections";
 import { htmlSafe } from "@ember/template";
 
-import ArchiveSvg from "@material-symbols/svg-600/outlined/archive.svg";
-import BarChartSvg from "@material-symbols/svg-600/outlined/bar_chart.svg";
-import CenterFocusSvg from "@material-symbols/svg-600/outlined/center_focus_strong.svg";
-import DraftSvg from "@material-symbols/svg-600/outlined/draft.svg";
-import InboxSvg from "@material-symbols/svg-600/outlined/inbox.svg";
-import MailSvg from "@material-symbols/svg-600/outlined/mail.svg";
-import NoteAddSvg from "@material-symbols/svg-600/outlined/note_add.svg";
-import PersonSvg from "@material-symbols/svg-600/outlined/person.svg";
-import SendSvg from "@material-symbols/svg-600/outlined/send.svg";
-import SpaceDashboardSvg from "@material-symbols/svg-600/outlined/space_dashboard.svg";
-import StarSvg from "@material-symbols/svg-600/outlined/star.svg";
-import StarFillSvg from "@material-symbols/svg-600/outlined/star-fill.svg";
-import ViewSidebarSvg from "@material-symbols/svg-600/outlined/view_sidebar.svg";
-import WebAssetSvg from "@material-symbols/svg-600/outlined/web_asset.svg";
-
-import { Icon } from "#src/components/-private/icon.gts";
 import { Button, Tile, TileTree, windowShortcuts } from "#src/index.ts";
+import ArchiveSvg from "~icons/material-symbols/archive-outline";
+import BarChartSvg from "~icons/material-symbols/bar-chart-outline";
+import CenterFocusSvg from "~icons/material-symbols/center-focus-strong-outline";
+import DraftSvg from "~icons/material-symbols/draft-outline";
+import InboxSvg from "~icons/material-symbols/inbox-outline";
+import MailSvg from "~icons/material-symbols/mail-outline";
+import NoteAddSvg from "~icons/material-symbols/note-add-outline";
+import PersonSvg from "~icons/material-symbols/person-outline";
+import SendSvg from "~icons/material-symbols/send-outline";
+import SpaceDashboardSvg from "~icons/material-symbols/space-dashboard-outline";
+import StarFillSvg from "~icons/material-symbols/star";
+import StarSvg from "~icons/material-symbols/star-outline";
+import ViewSidebarSvg from "~icons/material-symbols/view-sidebar-outline";
+import WebAssetSvg from "~icons/material-symbols/web-asset-outline";
 
 import type { TOC } from "@ember/component/template-only";
-import type { SvgComponent } from "@svg-jar/plugin/types/ember";
+import type { ComponentLike } from "@glint/template";
 
+type IconComponent = ComponentLike<{ Element: SVGSVGElement }>;
 type Kind = "nav" | "list" | "reader" | "contact" | "stats" | "draft";
 type FolderId = "inbox" | "starred" | "sent" | "drafts" | "archive";
 type DraftField = "to" | "subject" | "body";
@@ -46,7 +45,7 @@ type Layout =
 interface Preset {
   id: string;
   label: string;
-  icon: SvgComponent;
+  icon: IconComponent;
   windows: Kind[];
   layout: Layout;
 }
@@ -70,7 +69,7 @@ interface Message {
 const STORAGE_KEY = "nvp.ui/demos/app-layout";
 const LAYOUT_KEY = "nvp.ui/demos/app-layout/layout";
 
-const KINDS: Record<Kind, { title: string; icon: SvgComponent }> = {
+const KINDS: Record<Kind, { title: string; icon: IconComponent }> = {
   nav: { title: "Navigation", icon: WebAssetSvg },
   list: { title: "Messages", icon: InboxSvg },
   reader: { title: "Message", icon: MailSvg },
@@ -86,7 +85,7 @@ const KIND_IDS = Object.keys(KINDS) as Kind[];
  */
 const LAUNCHERS: Kind[] = ["list", "contact", "stats", "draft"];
 
-const FOLDERS: { id: FolderId; label: string; icon: SvgComponent }[] = [
+const FOLDERS: { id: FolderId; label: string; icon: IconComponent }[] = [
   { id: "inbox", label: "Inbox", icon: InboxSvg },
   { id: "starred", label: "Starred", icon: StarSvg },
   { id: "sent", label: "Sent", icon: SendSvg },
@@ -671,7 +670,7 @@ export default class AppLayoutDemo extends Component {
         <div class="app-demo__group app-demo__presets" role="group" aria-label="Layouts">
           {{#each PRESETS as |preset|}}
             <Button @onClick={{fn this.usePreset preset}}>
-              <:start><Icon @svg={{preset.icon}} /></:start>
+              <:start><preset.icon aria-hidden="true" /></:start>
               <:text>{{preset.label}}</:text>
             </Button>
           {{/each}}
@@ -679,7 +678,7 @@ export default class AppLayoutDemo extends Component {
 
         {{#unless this.hasNav}}
           <Button @onClick={{fn this.open "nav"}}>
-            <:start><Icon @svg={{WebAssetSvg}} /></:start>
+            <:start><WebAssetSvg aria-hidden="true" /></:start>
             <:text>Open Navigation</:text>
           </Button>
         {{/unless}}
@@ -705,14 +704,16 @@ export default class AppLayoutDemo extends Component {
             {{#if (eq pane.kind "nav")}}
               <div class="app-demo__pane"><nav class="app-demo__nav" aria-label="Open a window">
                   <span class="app-demo__brand">
-                    <Icon @svg={{MailSvg}} />
+                    <MailSvg aria-hidden="true" />
                     <span class="app-demo__label">Postbox</span>
                   </span>
                   <ul>
                     {{#each LAUNCHERS as |kind|}}
                       <li>
                         <button type="button" {{on "click" (fn this.open kind)}}>
-                          <Icon @svg={{iconOf kind}} />
+                          {{#let (iconOf kind) as |KindIcon|}}
+                            <KindIcon aria-hidden="true" />
+                          {{/let}}
                           <span class="app-demo__label">{{titleOfKind kind}}</span>
                         </button>
                       </li>
@@ -728,7 +729,7 @@ export default class AppLayoutDemo extends Component {
                         aria-pressed={{this.isFiltered pane folder.id}}
                         {{on "click" (fn this.toggleFilter pane folder.id)}}
                       >
-                        <Icon @svg={{folder.icon}} />
+                        <folder.icon aria-hidden="true" />
                         <span class="app-demo__label">{{folder.label}}</span>
                         <span class="app-demo__count">{{this.countIn folder.id}}</span>
                       </button>
@@ -779,12 +780,16 @@ export default class AppLayoutDemo extends Component {
                               @onClick={{fn this.toggleStar message.id}}
                             >
                               <:start>
-                                <Icon @svg={{if (this.isStarred message.id) StarFillSvg StarSvg}} />
+                                {{#if (this.isStarred message.id)}}
+                                  <StarFillSvg aria-hidden="true" />
+                                {{else}}
+                                  <StarSvg aria-hidden="true" />
+                                {{/if}}
                               </:start>
                               <:text>Star</:text>
                             </Button>
                             <Button @onClick={{fn this.archive pane message.id}}>
-                              <:start><Icon @svg={{ArchiveSvg}} /></:start>
+                              <:start><ArchiveSvg aria-hidden="true" /></:start>
                               <:text>Archive</:text>
                             </Button>
                           </span>
@@ -840,7 +845,7 @@ export default class AppLayoutDemo extends Component {
                   </label>
                   <div class="app-demo__draft-actions">
                     <Button @onClick={{fn this.saveDraft pane}}>
-                      <:start><Icon @svg={{DraftSvg}} /></:start>
+                      <:start><DraftSvg aria-hidden="true" /></:start>
                       <:text>Save to Drafts</:text>
                     </Button>
                   </div>

@@ -4,12 +4,11 @@ import "./theme-toggle.css";
 import "./-private/sr-only.css";
 import "./button.css";
 
-import DarkModeSvg from "@material-symbols/svg-600/outlined/dark_mode-fill.svg";
-import LightModeSvg from "@material-symbols/svg-600/outlined/light_mode-fill.svg";
 import { colorScheme } from "ember-primitives/color-scheme";
 import { Switch } from "ember-primitives/components/switch";
 
-import { Icon } from "./-private/icon.gts";
+import DarkModeSvg from "~icons/material-symbols/dark-mode";
+import LightModeSvg from "~icons/material-symbols/light-mode";
 
 import type { TOC } from "@ember/component/template-only";
 
@@ -38,8 +37,8 @@ export const ThemeToggle: TOC<Signature> = <template>
         🎵 It's raining, it's pouring, ... 🎵
         https://www.youtube.com/watch?v=ll5ykbAumD4
       }}
-      <Icon @svg={{DarkModeSvg}} class="nvp__site-theme-toggle__moon" />
-      <Icon @svg={{LightModeSvg}} class="nvp__site-theme-toggle__sun" />
+      <DarkModeSvg aria-hidden="true" class="nvp__site-theme-toggle__moon" />
+      <LightModeSvg aria-hidden="true" class="nvp__site-theme-toggle__sun" />
       <span class="ball nvp__button"></span>
     </s.Label>
   </Switch>
