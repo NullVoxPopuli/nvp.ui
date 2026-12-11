@@ -411,9 +411,11 @@ If the user asks for reduced motion (`prefers-reduced-motion`), the icons change
 ## Brand icons
 
 Material Symbols has no brand logos, such as GitHub.
-Use the SVG file from the brand, and import it the same way.
+nvp.ui has the GitHub and Ember logos as components. See [Logos](/Docs/7-data-display/logos).
+For other brands, use the SVG file from the brand, and import it the same way.
 
 ## Credit
 
 Material Symbols are by Google, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 The Sparkles star is drawn for nvp.ui, under the nvp.ui MIT license.
+The GitHub mark is from Octicons, under the MIT license. The Ember logo belongs to the Ember project.

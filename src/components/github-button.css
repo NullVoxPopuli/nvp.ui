@@ -1,0 +1,13 @@
+.nvp__github-button {
+  text-decoration: none;
+
+  /**
+   * The button aligns its children on the text baseline,
+   * which puts the logo bottom on the baseline.
+   * The offset moves the logo center to the middle of the capital letters.
+   */
+  .nvp__github-logo {
+    position: relative;
+    top: calc((1em - 1cap) / 2);
+  }
+}
