@@ -282,7 +282,7 @@
 
 .nvp__file-tree__problem {
   margin: var(--padding-1) var(--file-tree-padding-x);
-  color: var(--color-danger);
+  color: var(--color-danger-text);
   font-size: 0.75rem;
 }
 
