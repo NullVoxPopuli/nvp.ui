@@ -103,6 +103,11 @@
   --color-primary: #88cdff;
   --color-secondary: #aaaaff;
   --color-danger: #ff66bb;
+  /**
+   * For danger text on the page, such as an error message.
+   * The danger color is a background under the text color, so it is too close to the page.
+   */
+  --color-danger-text: color-mix(in oklab, var(--color-danger), var(--color-text) 40%);
   --color-disable-mix: #bbb;
   --color-page-background: #eee;
 
@@ -173,6 +178,7 @@ body,
   --color-primary: #00cdff;
   --color-secondary: #5555ff;
   --color-danger: #ee0055;
+  --color-danger-text: color-mix(in oklab, var(--color-danger), var(--color-text) 25%);
   --color-disable-mix: #000;
   --color-page-background: #111;
 
