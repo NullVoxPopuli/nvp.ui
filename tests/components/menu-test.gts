@@ -23,6 +23,27 @@ module("Menu", function (hooks) {
     assert.dom(".nvp__menu__trigger").hasText("Actions");
   });
 
+  test("the trigger ends with a caret that screen readers skip", async function (assert) {
+    await render(
+      <template>
+        <Menu as |menu|>
+          <menu.Trigger>Actions</menu.Trigger>
+          <menu.Content as |Items|>
+            <Items.Item>One</Items.Item>
+          </menu.Content>
+        </Menu>
+      </template>,
+    );
+
+    assert.dom(".nvp__menu__trigger > .nvp__menu__caret:last-child").exists();
+    assert.dom(".nvp__menu__caret").hasAttribute("aria-hidden", "true");
+    assert.dom(".nvp__menu__trigger").hasAttribute("aria-expanded", "false");
+
+    await click(".nvp__menu__trigger");
+
+    assert.dom(".nvp__menu__trigger").hasAttribute("aria-expanded", "true");
+  });
+
   test("opens content on trigger click", async function (assert) {
     await render(
       <template>

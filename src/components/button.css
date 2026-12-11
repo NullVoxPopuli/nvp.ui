@@ -16,6 +16,7 @@
   /* Behaviors */
   transition: all 0.2s;
   user-select: none;
+  white-space: nowrap;
 
   /**
    * The focus styles make the outline transparent. Without this,
@@ -204,6 +205,8 @@
    * and does not go past the edge of the page.
    */
   max-width: min(20rem, 90vw);
+  /* The button does not wrap, and the tooltip is inside it. */
+  white-space: normal;
   position: absolute;
   text-align: left;
   background: var(--reason-background-color);
