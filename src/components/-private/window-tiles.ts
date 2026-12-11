@@ -28,6 +28,21 @@ export function createSlot(host: TileHost, item: unknown) {
   return slot;
 }
 
+const asked = new WeakMap<HTMLElement, number>();
+
+/**
+ * A window renders before the container splits a tile for it,
+ * so the container can read the size that the window asks for.
+ */
+export function askSize(slot: HTMLElement | undefined, size: number | undefined): undefined {
+  if (!slot) return;
+
+  if (size === undefined) asked.delete(slot);
+  else asked.set(slot, size);
+}
+
+export const sizeAskedBy = (slot: HTMLElement) => asked.get(slot);
+
 /**
  * A window inside the body of a tiled window is not a tile.
  * It floats, as it does outside of a container.

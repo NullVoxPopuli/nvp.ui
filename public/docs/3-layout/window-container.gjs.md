@@ -505,6 +505,48 @@ function store() {
 }
 ```
 
+## Ask for a size
+
+A new split gives each half the same size.
+Give a `Window` a `@size`, in percent, to ask for a different part of its new split.
+The other half gets the rest.
+A window asks when it opens, and when a drag moves it to another tile.
+
+In this demo, the file list asks for 25% each time it opens.
+
+```gjs live preview no-shadow
+import { Button } from "nvp.ui/button";
+import { Window } from "nvp.ui/window";
+import { WindowContainer } from "nvp.ui/window-container";
+import { trackedArray } from "@ember/reactive/collections";
+
+<template>
+  <Button @onClick={{toggleFiles}}>Toggle files</Button>
+
+  <WindowContainer @windows={{windows}} class="size-demo" as |item|>
+    <Window @title={{item}} @size={{sizeOf item}}>{{item}}</Window>
+  </WindowContainer>
+
+  <style>
+    .size-demo {
+      height: 14rem;
+      margin-block-start: var(--gap-2);
+    }
+  </style>
+</template>
+
+const windows = trackedArray(["Editor", "Files"]);
+
+const sizeOf = (item) => (item === "Files" ? 25 : undefined);
+
+function toggleFiles() {
+  const index = windows.indexOf("Files");
+
+  if (index === -1) windows.push("Files");
+  else windows.splice(index, 1);
+}
+```
+
 ## Keep the layout after a reload
 
 Give `@storageKey` a name. The container saves the tiles and their sizes in `localStorage` under that name, after each change.

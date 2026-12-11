@@ -13,13 +13,14 @@ import {
   isSplit,
   itemsOf,
   move,
+  parentOf,
   restore,
   save,
   shapeOf,
   splitAt,
   without,
 } from "./-private/tile-tree.ts";
-import { createSlot, tileOf } from "./-private/window-tiles.ts";
+import { createSlot, sizeAskedBy, tileOf } from "./-private/window-tiles.ts";
 
 import type { Split, Tile, Zone } from "./-private/tile-tree.ts";
 import type { TileHost } from "./-private/window-tiles.ts";
@@ -482,8 +483,29 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
             box.height || DEFAULT_SHAPE.height,
           ) ?? DEFAULT_SHAPE);
     const zone: Zone = shape.width >= shape.height ? "right" : "bottom";
+    const split = splitAt(tree, target, item, zone);
 
-    return splitAt(tree, target, item, zone);
+    this.#askSize(split, item);
+
+    return split;
+  }
+
+  /**
+   * A window that gets a new split, as a new or a moved window,
+   * gets the `@size` that it asks for, and the other half gets the rest.
+   * Each half keeps `MIN_SIZE`.
+   */
+  #askSize(tree: Tile<unknown> | null, item: unknown) {
+    const slot = this.#slots.get(item);
+    const asked = slot ? sizeAskedBy(slot) : undefined;
+    const split = parentOf(tree, item);
+
+    if (asked === undefined || !split) return;
+
+    const size = Math.min(Math.max(asked, MIN_SIZE), 100 - MIN_SIZE);
+    const first = !isSplit(split.first) && split.first.item === item;
+
+    this.#sizes.set(split.id, first ? [size, 100 - size] : [100 - size, size]);
   }
 
   slotFor = (item: unknown) => {
@@ -625,6 +647,7 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
 
     this.#shown.active = item;
     this.arranged = move(this.#shown.tree, item, target.item, target.zone);
+    this.#askSize(this.arranged, item);
   }
 
   cancel() {
@@ -632,6 +655,13 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
   }
 
   <template>
+    {{! The windows render first, so the tree knows the @size that each one asks for. }}
+    {{#each @windows as |item|}}
+      {{#in-element (this.slotFor item) insertBefore=null}}
+        {{yield item}}
+      {{/in-element}}
+    {{/each}}
+
     <div class="nvp__window-container" {{this.attach}} ...attributes>
       {{#if this.tree}}
         <TileView @tile={{this.tree}} @container={{this}} />
@@ -639,11 +669,5 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
 
       <div class="nvp__window-container__drop" hidden {{this.attachDrop}}></div>
     </div>
-
-    {{#each @windows as |item|}}
-      {{#in-element (this.slotFor item) insertBefore=null}}
-        {{yield item}}
-      {{/in-element}}
-    {{/each}}
   </template>
 }

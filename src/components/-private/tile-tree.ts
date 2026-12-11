@@ -93,6 +93,19 @@ export function splitAt<T>(tile: Tile<T>, target: T, item: T, zone: Zone): Tile<
 }
 
 /**
+ * The split that has the tile of `item` as one of its two halves.
+ */
+export function parentOf<T>(tile: Tile<T> | null, item: T): Split<T> | undefined {
+  if (!tile || !isSplit(tile)) return;
+
+  for (const half of [tile.first, tile.second]) {
+    if (!isSplit(half) && half.item === item) return tile;
+  }
+
+  return parentOf(tile.first, item) ?? parentOf(tile.second, item);
+}
+
+/**
  * Moves the tile of `item` to the `zone` side of the tile of `target`.
  */
 export function move<T>(tile: Tile<T> | null, item: T, target: T, zone: Zone): Tile<T> | null {

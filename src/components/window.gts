@@ -9,7 +9,7 @@ import { dragDialog } from "./-private/drag-dialog.ts";
 import { dragTile } from "./-private/drag-tile.ts";
 import { resizeDialog } from "./-private/resize-dialog.ts";
 import { windowStack } from "./-private/window-stack.ts";
-import { slotOf } from "./-private/window-tiles.ts";
+import { askSize, slotOf } from "./-private/window-tiles.ts";
 
 import type { ResizeEdge } from "./-private/resize-dialog.ts";
 import type { TOC } from "@ember/component/template-only";
@@ -49,6 +49,16 @@ export interface WindowSignature {
      * Default: `true`.
      */
     decorations?: boolean;
+
+    /**
+     * Inside a `WindowContainer`: the part of a new split that this window asks for,
+     * in percent. The window asks when it opens and when a drag moves it to a new tile.
+     * The other half of the split gets the rest.
+     *
+     * Without it, the two halves of a new split are the same size.
+     * Outside a container, it does nothing.
+     */
+    size?: number;
   };
   Blocks: {
     /**
@@ -110,6 +120,7 @@ export const Window: TOC<WindowSignature> = <template>
   {{#let (marker) as |here|}}
     {{here}}
     {{#let (slotOf here) as |slot|}}
+      {{askSize slot @size}}
       {{#in-element (if slot slot (pageBody)) insertBefore=null}}
         {{#let (uniqueId) as |titleId|}}
           <dialog

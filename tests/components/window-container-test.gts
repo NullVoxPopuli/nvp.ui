@@ -176,6 +176,103 @@ module("WindowContainer", function (hooks) {
     assert.deepEqual(titles(), ["One", "Four", "Two", "Three"]);
   });
 
+  test("a new window asks for its @size, and the other half takes the rest", async function (assert) {
+    const notes = trackedArray(["Editor"]);
+    const sizes: Record<string, number> = { Files: 30, Wide: 95 };
+    const sizeOf = (note: string) => sizes[note];
+
+    await render(
+      <template>
+        <WindowContainer
+          @windows={{notes}}
+          @storageKey={{STORAGE_KEY}}
+          style="width: 600px; height: 300px"
+          as |note|
+        >
+          <Window @title={{note}} @size={{sizeOf note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    notes.push("Files");
+    await rerender();
+
+    assert.deepEqual(stored(), { orientation: "horizontal", sizes: [70, 30], first: 0, second: 1 });
+
+    const editor = windowNamed("Editor").getBoundingClientRect();
+    const files = windowNamed("Files").getBoundingClientRect();
+
+    assert.true(editor.width > files.width * 2, "Files takes 30% of the split");
+
+    notes.splice(1, 1);
+    await rerender();
+    notes.push("Files");
+    await rerender();
+
+    assert.deepEqual(
+      stored(),
+      { orientation: "horizontal", sizes: [70, 30], first: 0, second: 1 },
+      "a window that comes back asks again",
+    );
+
+    notes.splice(1, 1);
+    notes.push("Wide");
+    await rerender();
+
+    assert.deepEqual(
+      stored(),
+      { orientation: "horizontal", sizes: [10, 90], first: 0, second: 1 },
+      "a size that leaves no room for the other half is cut",
+    );
+  });
+
+  test("the windows of the first render ask for their @size too", async function (assert) {
+    const notes = trackedArray(["Editor", "Files"]);
+    const sizeOf = (note: string) => (note === "Files" ? 25 : undefined);
+
+    await render(
+      <template>
+        <WindowContainer
+          @windows={{notes}}
+          @storageKey={{STORAGE_KEY}}
+          style="width: 600px; height: 300px"
+          as |note|
+        >
+          <Window @title={{note}} @size={{sizeOf note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    assert.deepEqual(stored(), { orientation: "horizontal", sizes: [75, 25], first: 0, second: 1 });
+  });
+
+  test("a moved window asks for its @size in its new split", async function (assert) {
+    const notes = trackedArray(["One", "Two", "Three"]);
+    const sizeOf = (note: string) => (note === "Three" ? 20 : undefined);
+
+    await render(
+      <template>
+        <WindowContainer
+          @windows={{notes}}
+          @storageKey={{STORAGE_KEY}}
+          style="width: 600px; height: 300px"
+          as |note|
+        >
+          <Window @title={{note}} @size={{sizeOf note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    await dragTo("Three", "One", 0.1, 0.5);
+
+    assert.deepEqual(stored(), {
+      orientation: "horizontal",
+      sizes: [50, 50],
+      first: { orientation: "horizontal", sizes: [20, 80], first: 2, second: 0 },
+      second: 1,
+    });
+  });
+
   test("the other half of a split takes the space of a closed window", async function (assert) {
     const notes = trackedArray(["One", "Two", "Three"]);
     const close = (note: string) => notes.splice(notes.indexOf(note), 1);

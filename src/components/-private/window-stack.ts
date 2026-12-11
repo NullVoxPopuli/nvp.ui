@@ -55,9 +55,17 @@ export const windowStack = modifier(
 
     /**
      * `show()`, not `showModal()`: the page behind stays usable.
-     * It also moves the focus into the window.
+     * It also moves the focus into the window, but only on the page.
+     * A `WindowContainer` puts the slot of a new window in its tile
+     * after this runs, in the same render.
      */
-    element.show();
+    if (element.isConnected) {
+      element.show();
+    } else {
+      queueMicrotask(() => {
+        if (element.isConnected) element.show();
+      });
+    }
 
     let lastFocused: HTMLElement | undefined;
 
