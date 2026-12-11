@@ -81,6 +81,29 @@ const moving = buildWaiter("nvp.ui:window-container-move");
 const MOVE = { duration: 200, easing: "cubic-bezier(0.2, 0, 0, 1)" };
 
 /**
+ * The body of the window in a slot, and not of a window inside it.
+ */
+const bodyOf = (slot: HTMLElement) =>
+  slot.querySelector<HTMLElement>(":scope > .nvp__window > .nvp__window__body");
+
+/**
+ * While a window changes size, its body keeps the larger of the two sizes,
+ * and the window clips it. The text in it does not wrap again on each frame.
+ */
+function holdSize(body: HTMLElement, width: number, height: number) {
+  body.style.boxSizing = "border-box";
+  body.style.flex = "none";
+  body.style.width = `${width}px`;
+  body.style.height = `${height}px`;
+}
+
+function releaseSize(body: HTMLElement) {
+  for (const property of ["box-sizing", "flex", "width", "height"]) {
+    body.style.removeProperty(property);
+  }
+}
+
+/**
  * The aspect of a container that is not on the page yet.
  */
 const DEFAULT_SHAPE = { width: 16, height: 9 };
@@ -279,7 +302,7 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
   /**
    * Where each window was before the tree changed, as on the screen.
    */
-  #before: Map<HTMLElement, DOMRect> | undefined;
+  #before: Map<HTMLElement, { slot: DOMRect; body: DOMRect | undefined }> | undefined;
 
   /**
    * Only the last move ends the overflow of the splits.
@@ -293,10 +316,15 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
   #queueMove() {
     if (this.#before) return;
 
-    const before = new Map<HTMLElement, DOMRect>();
+    const before = new Map<HTMLElement, { slot: DOMRect; body: DOMRect | undefined }>();
 
     for (const slot of this.#slots.values()) {
-      if (slot.isConnected) before.set(slot, slot.getBoundingClientRect());
+      if (!slot.isConnected) continue;
+
+      before.set(slot, {
+        slot: slot.getBoundingClientRect(),
+        body: bodyOf(slot)?.getBoundingClientRect(),
+      });
     }
 
     this.#before = before;
@@ -310,7 +338,7 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
     });
   }
 
-  async #move(before: Map<HTMLElement, DOMRect>) {
+  async #move(before: Map<HTMLElement, { slot: DOMRect; body: DOMRect | undefined }>) {
     const element = this.#element;
 
     if (!element || isDestroying(this)) return;
@@ -334,12 +362,16 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
        */
       for (const running of slot.getAnimations()) running.cancel();
 
+      const body = bodyOf(slot);
+
+      if (body) releaseSize(body);
+
       /**
        * The window with the focus, such as the one that a drag moved, flies on top.
        */
       slot.toggleAttribute("data-moving", slot === active);
 
-      const first = before.get(slot);
+      const first = before.get(slot)?.slot;
       const last = slot.getBoundingClientRect();
 
       if (!first) {
@@ -357,27 +389,61 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
 
       const x = (first.left - last.left) / scale;
       const y = (first.top - last.top) / scale;
-      const width = first.width / last.width;
-      const height = first.height / last.height;
 
       if (
         Math.abs(x) < 1 &&
         Math.abs(y) < 1 &&
-        Math.abs(width - 1) < 0.01 &&
-        Math.abs(height - 1) < 0.01
+        Math.abs(first.width - last.width) < 1 &&
+        Math.abs(first.height - last.height) < 1
       ) {
         continue;
       }
 
-      animations.push(
-        slot.animate(
-          [
-            { transform: `translate(${x}px, ${y}px) scale(${width}, ${height})` },
-            { transform: "none" },
-          ],
-          MOVE,
-        ),
+      const was = before.get(slot)?.body;
+
+      if (body && was) {
+        const now = body.getBoundingClientRect();
+
+        holdSize(
+          body,
+          Math.max(was.width, now.width) / scale,
+          Math.max(was.height, now.height) / scale,
+        );
+      }
+
+      /**
+       * The size changes, not the scale, so that the text is not stretched.
+       */
+      const animation = slot.animate(
+        [
+          {
+            transform: `translate(${x}px, ${y}px)`,
+            width: `${first.width / scale}px`,
+            height: `${first.height / scale}px`,
+          },
+          {
+            transform: "none",
+            width: `${last.width / scale}px`,
+            height: `${last.height / scale}px`,
+          },
+        ],
+        MOVE,
       );
+
+      /**
+       * A pending animation does not apply to the next frame,
+       * and the window would show its new tile for that frame.
+       */
+      animation.startTime = document.timeline.currentTime;
+
+      if (body) {
+        void animation.finished.then(
+          () => releaseSize(body),
+          () => {},
+        );
+      }
+
+      animations.push(animation);
     }
 
     if (animations.length === 0) return;

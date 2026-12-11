@@ -6,6 +6,7 @@ import {
   findAll,
   render,
   rerender,
+  settled,
   triggerEvent,
   triggerKeyEvent,
   waitFor,
@@ -357,6 +358,37 @@ module("WindowContainer", function (hooks) {
     assert.deepEqual(titles(), ["Two", "One"]);
     assert.true(flying.left > landed.left + 1, "Two starts from its old tile, on the right");
     assert.dom(".nvp__window-container").doesNotHaveAttribute("data-moving", "the move ended");
+  });
+
+  test("a window that changes size does not stretch its content", async function (assert) {
+    const notes = trackedArray(["Editor"]);
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Window @title={{note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    const body = the(windowNamed("Editor").querySelector<HTMLElement>(".nvp__window__body"));
+    const wide = body.offsetWidth;
+
+    notes.push("Files");
+
+    const moved = settled();
+
+    await waitFor(".nvp__window-container[data-moving]");
+
+    const slot = the(body.closest<HTMLElement>(".nvp__window-container__slot"));
+    const { a, d } = new DOMMatrix(getComputedStyle(slot).transform);
+
+    assert.deepEqual([a, d], [1, 1], "the window is not scaled");
+    assert.strictEqual(body.offsetWidth, wide, "the body keeps its width while the window shrinks");
+
+    await moved;
+
+    assert.strictEqual(body.getAttribute("style"), "", "the body has no held size");
   });
 
   test("the drop preview shows the half that the window takes", async function (assert) {
