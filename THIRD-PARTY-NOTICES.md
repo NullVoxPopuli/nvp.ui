@@ -3,12 +3,55 @@
 nvp.ui draws its icons from Material Symbols.
 nvp.ui does not copy the icon files. The components import them from the `@material-symbols/svg-600` package, which has its own copy of the license.
 
+nvp.ui has a copy of two brand logos in `src/components/-private/icons/`: the GitHub mark and the Ember logo.
+
 The docs site shows the icons on the [Icons page](https://ui.nullvoxpopuli.com/Docs/1-get-started/icons).
 
 ## Material Symbols
 
 - Source: [Material Symbols](https://fonts.google.com/icons) by Google, from [`@material-symbols/svg-600`](https://www.npmjs.com/package/@material-symbols/svg-600).
 - License: [Apache License 2.0](#apache-license-20).
+
+## GitHub mark
+
+- File: `src/components/-private/icons/github.svg`, used by `GitHubLogo` and `GitHubButton`.
+- Source: `mark-github-24` from [Octicons](https://github.com/primer/octicons) by GitHub.
+- License: [MIT License](#mit-license-octicons). The GitHub name and logo are trademarks of GitHub, Inc.
+
+## Ember logo
+
+- File: `src/components/-private/icons/ember.svg`, used by `EmberLogo`.
+- Source: the Ember wordmark from the [Ember logos page](https://emberjs.com/logos/).
+- The Ember name and logo are trademarks of Tilde Inc. The logo files have no open source license.
+- Use the logo only as the [Ember brand guidelines](https://emberjs.com/logos/) say: in the approved colors (`EmberLogo` allows only these), with the ® mark, and with no implied endorsement by the Ember project.
+
+## MIT License (Octicons)
+
+The GitHub mark uses this license.
+
+```
+MIT License
+
+Copyright (c) 2025 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## Apache License 2.0
 

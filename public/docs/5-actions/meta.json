@@ -6,6 +6,7 @@
     "menu",
     "button-group",
     "menu-button",
-    "theme-toggle"
+    "theme-toggle",
+    "github-button"
   ]
 }

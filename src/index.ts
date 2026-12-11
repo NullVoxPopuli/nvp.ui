@@ -1,3 +1,4 @@
+export type { EmberLogoColor } from "./components/-private/ember-logo-color.ts";
 export type { FileTreeEntry, FileTreeInfo } from "./components/-private/file-tree.ts";
 export { pageSlots } from "./components/-private/page-slots.ts";
 export type { SearchItem } from "./components/-private/search-item.ts";
@@ -15,9 +16,12 @@ export { Button } from "./components/button.gts";
 export { ButtonGroup } from "./components/button-group.gts";
 export type { DialogContentSignature } from "./components/dialog.gts";
 export { Dialog } from "./components/dialog.gts";
+export { EmberLogo } from "./components/ember-logo.gts";
 export { ExternalLink } from "./components/external-link.gts";
 export { FileDrop } from "./components/file-drop.gts";
 export { FileTree } from "./components/file-tree.gts";
+export { GitHubButton } from "./components/github-button.gts";
+export { GitHubLogo } from "./components/github-logo.gts";
 export type { GlitchSignature } from "./components/glitch.gts";
 export { Glitch } from "./components/glitch.gts";
 export { Header } from "./components/header.gts";

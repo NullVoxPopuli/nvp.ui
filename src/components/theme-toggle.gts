@@ -1,6 +1,7 @@
 import "./variables.css";
 import "./focus.css";
 import "./theme-toggle.css";
+import "./-private/sr-only.css";
 import "./button.css";
 
 import DarkModeSvg from "@material-symbols/svg-600/outlined/dark_mode-fill.svg";
