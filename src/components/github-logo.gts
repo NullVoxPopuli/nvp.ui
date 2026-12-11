@@ -1,4 +1,5 @@
 import "./logo.css";
+import "./-private/sr-only.css";
 
 import GitHubSvg from "./-private/icons/github.svg";
 

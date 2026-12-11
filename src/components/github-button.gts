@@ -2,6 +2,7 @@ import "./variables.css";
 import "./focus.css";
 import "./button.css";
 import "./github-button.css";
+import "./-private/sr-only.css";
 
 import { ExternalLink } from "ember-primitives/components/external-link";
 
@@ -36,7 +37,7 @@ export interface Signature {
 export const GitHubButton: TOC<Signature> = <template>
   <ExternalLink class="nvp__button nvp__github-button" href={{githubUrl @repo}} ...attributes>
     <GitHubLogo />
-    <span>
+    <span class="nvp__github-button__text">
       {{~#if (has-block)}}{{yield}}{{else}}GitHub{{/if~}}
     </span>
   </ExternalLink>

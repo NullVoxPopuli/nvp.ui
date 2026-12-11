@@ -34,6 +34,22 @@ module("Logos", function (hooks) {
     assert.dom("[data-test-github]").hasAttribute("fill", "currentColor");
   });
 
+  test("the Ember logo has only the colors of the Ember brand", async function (assert) {
+    await render(
+      <template>
+        <EmberLogo data-test-default />
+        <EmberLogo @color="black" data-test-black />
+        <EmberLogo @color="white" data-test-white />
+        <EmberLogo fill="hotpink" data-test-caller />
+      </template>,
+    );
+
+    assert.dom("[data-test-default]").hasAttribute("fill", "#DB3122");
+    assert.dom("[data-test-black]").hasAttribute("fill", "#212121");
+    assert.dom("[data-test-white]").hasAttribute("fill", "#FDFDFD");
+    assert.dom("[data-test-caller]").hasAttribute("fill", "#DB3122");
+  });
+
   test("attributes from the caller win", async function (assert) {
     await render(
       <template><EmberLogo role="img" aria-label="Ember" aria-hidden="false" /></template>,

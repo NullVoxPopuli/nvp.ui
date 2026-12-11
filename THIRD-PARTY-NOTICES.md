@@ -21,8 +21,9 @@ The docs site shows the icons on the [Icons page](https://ui.nullvoxpopuli.com/D
 ## Ember logo
 
 - File: `src/components/-private/icons/ember.svg`, used by `EmberLogo`.
-- Source: the one-color Ember wordmark from the [Ember project](https://emberjs.com).
-- The Ember name and logo belong to the Ember project. Use the logo to link to Ember or to show that a project uses Ember.
+- Source: the Ember wordmark from the [Ember logos page](https://emberjs.com/logos/).
+- The Ember name and logo are trademarks of Tilde Inc. The logo files have no open source license.
+- Use the logo only as the [Ember brand guidelines](https://emberjs.com/logos/) say: in the approved colors (`EmberLogo` allows only these), with the ® mark, and with no implied endorsement by the Ember project.
 
 ## MIT License (Octicons)
 

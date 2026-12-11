@@ -1,3 +1,4 @@
+export type { EmberLogoColor } from "./components/-private/ember-logo-color.ts";
 export type { FileTreeEntry, FileTreeInfo } from "./components/-private/file-tree.ts";
 export { pageSlots } from "./components/-private/page-slots.ts";
 export type { SearchItem } from "./components/-private/search-item.ts";
