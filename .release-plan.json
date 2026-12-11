@@ -1,11 +1,15 @@
 {
   "solution": {
     "nvp.ui": {
-      "impact": "patch",
-      "oldVersion": "0.21.0",
-      "newVersion": "0.21.1",
+      "impact": "minor",
+      "oldVersion": "0.21.1",
+      "newVersion": "0.22.0",
       "tagName": "latest",
       "constraints": [
+        {
+          "impact": "minor",
+          "reason": "Appears in changelog section :rocket: Enhancement"
+        },
         {
           "impact": "patch",
           "reason": "Appears in changelog section :bug: Bug Fix"
@@ -14,5 +18,5 @@
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-10)\n\n* nvp.ui 0.21.1 (patch)\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#206](https://github.com/NullVoxPopuli/nvp.ui/pull/206) Menu trigger: no white ring flash on keyboard focus ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
+  "description": "## Release (2026-12-11)\n\n* nvp.ui 0.22.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#212](https://github.com/NullVoxPopuli/nvp.ui/pull/212) WindowContainer: Window @size asks for its part of a new split ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n  * [#208](https://github.com/NullVoxPopuli/nvp.ui/pull/208) EmberLogo, GitHubLogo, and GitHubButton ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n  * [#209](https://github.com/NullVoxPopuli/nvp.ui/pull/209) Menu caret, no-wrap buttons, icon rows in menus, ExternalLink underline ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#214](https://github.com/NullVoxPopuli/nvp.ui/pull/214) Upgrade ember-primitives to 0.68.0 ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n  * [#212](https://github.com/NullVoxPopuli/nvp.ui/pull/212) WindowContainer: Window @size asks for its part of a new split ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n  * [#209](https://github.com/NullVoxPopuli/nvp.ui/pull/209) Menu caret, no-wrap buttons, icon rows in menus, ExternalLink underline ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n  * [#210](https://github.com/NullVoxPopuli/nvp.ui/pull/210) Danger text color with AA contrast ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
 }

@@ -1,5 +1,25 @@
 # Changelog
 
+## Release (2026-12-11)
+
+* nvp.ui 0.22.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#212](https://github.com/NullVoxPopuli/nvp.ui/pull/212) WindowContainer: Window @size asks for its part of a new split ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#208](https://github.com/NullVoxPopuli/nvp.ui/pull/208) EmberLogo, GitHubLogo, and GitHubButton ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#209](https://github.com/NullVoxPopuli/nvp.ui/pull/209) Menu caret, no-wrap buttons, icon rows in menus, ExternalLink underline ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#214](https://github.com/NullVoxPopuli/nvp.ui/pull/214) Upgrade ember-primitives to 0.68.0 ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#212](https://github.com/NullVoxPopuli/nvp.ui/pull/212) WindowContainer: Window @size asks for its part of a new split ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#209](https://github.com/NullVoxPopuli/nvp.ui/pull/209) Menu caret, no-wrap buttons, icon rows in menus, ExternalLink underline ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#210](https://github.com/NullVoxPopuli/nvp.ui/pull/210) Danger text color with AA contrast ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-10)
 
 * nvp.ui 0.21.1 (patch)
