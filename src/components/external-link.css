@@ -35,8 +35,9 @@
 
 /**
  * The arrow moves toward its corner, which shows where the link goes.
+ * One pixel is enough, because the underline already marks the hover.
  */
 .nvp__external-link:hover svg,
 .nvp__external-link:focus-visible svg {
-  translate: 0.125em -0.125em;
+  translate: 1px -1px;
 }
