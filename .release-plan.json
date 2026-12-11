@@ -2,17 +2,17 @@
   "solution": {
     "nvp.ui": {
       "impact": "patch",
-      "oldVersion": "0.22.0",
-      "newVersion": "0.22.1",
+      "oldVersion": "0.22.1",
+      "newVersion": "0.22.2",
       "tagName": "latest",
       "constraints": [
         {
           "impact": "patch",
-          "reason": "Appears in changelog section :bug: Bug Fix"
+          "reason": "Appears in changelog section :memo: Documentation"
         }
       ],
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-11)\n\n* nvp.ui 0.22.1 (patch)\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#215](https://github.com/NullVoxPopuli/nvp.ui/pull/215) FileTree: keep the focus ring inside rows and actions ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
+  "description": "## Release (2026-12-11)\n\n* nvp.ui 0.22.2 (patch)\n\n#### :memo: Documentation\n* `nvp.ui`\n  * [#217](https://github.com/NullVoxPopuli/nvp.ui/pull/217) Tabular data docs: load with a WarpDrive Request ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
 }

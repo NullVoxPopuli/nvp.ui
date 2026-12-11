@@ -2,6 +2,17 @@
 
 ## Release (2026-12-11)
 
+* nvp.ui 0.22.2 (patch)
+
+#### :memo: Documentation
+* `nvp.ui`
+  * [#217](https://github.com/NullVoxPopuli/nvp.ui/pull/217) Tabular data docs: load with a WarpDrive Request ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-12-11)
+
 * nvp.ui 0.22.1 (patch)
 
 #### :bug: Bug Fix
