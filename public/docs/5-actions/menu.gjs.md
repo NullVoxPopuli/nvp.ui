@@ -54,9 +54,9 @@ const noop = () => {};
 Each item is a row, so an icon and its label line up with no extra CSS.
 
 ```gjs live preview no-shadow
-import ContentCopy from "@material-symbols/svg-600/outlined/content_copy.svg";
-import Delete from "@material-symbols/svg-600/outlined/delete.svg";
-import Share from "@material-symbols/svg-600/outlined/share.svg";
+import ContentCopy from "~icons/material-symbols/content-copy-outline";
+import Delete from "~icons/material-symbols/delete-outline";
+import Share from "~icons/material-symbols/share-outline";
 import { Menu } from "nvp.ui/menu";
 
 const noop = () => {};
@@ -66,16 +66,16 @@ const noop = () => {};
     <menu.Trigger>File</menu.Trigger>
     <menu.Content as |Items|>
       <Items.Item @onSelect={{noop}}>
-        <ContentCopy width="1em" height="1em" fill="currentColor" aria-hidden="true" />
+        <ContentCopy aria-hidden="true" />
         Copy link
       </Items.Item>
       <Items.Item @onSelect={{noop}}>
-        <Share width="1em" height="1em" fill="currentColor" aria-hidden="true" />
+        <Share aria-hidden="true" />
         Share
       </Items.Item>
       <Items.Separator />
       <Items.Item @onSelect={{noop}}>
-        <Delete width="1em" height="1em" fill="currentColor" aria-hidden="true" />
+        <Delete aria-hidden="true" />
         Delete
       </Items.Item>
     </menu.Content>

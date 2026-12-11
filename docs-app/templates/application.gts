@@ -3,9 +3,6 @@ import "../docs.css";
 import Component from "@glimmer/component";
 import { service } from "@ember/service";
 
-import CodeSvg from "@material-symbols/svg-600/outlined/code.svg";
-import CodeOffSvg from "@material-symbols/svg-600/outlined/code_off.svg";
-import SearchIconSvg from "@material-symbols/svg-600/outlined/search.svg";
 import { pascalCase, sentenceCase } from "change-case";
 import { pageTitle } from "ember-page-title";
 import { Switch } from "ember-primitives/components/switch";
@@ -14,7 +11,6 @@ import Route from "ember-route-template";
 import { docsManager, isIndex, isPageTree } from "kolay";
 import { Search } from "kolay/components";
 
-import { Icon } from "#src/components/-private/icon.gts";
 import {
   ApplicationShell,
   Button,
@@ -25,6 +21,9 @@ import {
   ThemeToggle,
 } from "#src/index.ts";
 import { abbreviatedSha } from "~build/git";
+import CodeOffSvg from "~icons/material-symbols/code-off-outline";
+import CodeSvg from "~icons/material-symbols/code-outline";
+import SearchIconSvg from "~icons/material-symbols/search-outline";
 
 import type RouterService from "@ember/routing/router-service";
 import type { Page, PageTree } from "kolay";
@@ -112,8 +111,8 @@ class CodeToggle extends Component {
       <s.Control name="show-code" checked={{this.isShown}} {{on "change" this.toggle}} />
       <s.Label>
         <span class="nvp__sr-only">Show code</span>
-        <Icon @svg={{CodeSvg}} class="docs-code-toggle__on" />
-        <Icon @svg={{CodeOffSvg}} class="docs-code-toggle__off" />
+        <CodeSvg aria-hidden="true" class="docs-code-toggle__on" />
+        <CodeOffSvg aria-hidden="true" class="docs-code-toggle__off" />
         <span class="ball nvp__button"></span>
       </s.Label>
     </Switch>
@@ -133,7 +132,7 @@ export default Route(
           <Search>
             <:trigger as |open focusOnClose|>
               <Button class="docs-search" @onClick={{open}} {{focusOnClose}}>
-                <:start><Icon @svg={{SearchIconSvg}} class="docs-search__icon" /></:start>
+                <:start><SearchIconSvg aria-hidden="true" class="docs-search__icon" /></:start>
                 <:text>Search</:text>
                 <:end><KeyCombo @keys="Ctrl+K" @mac="⌘+K" /></:end>
               </Button>

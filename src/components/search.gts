@@ -4,11 +4,10 @@ import "./search.css";
 
 import Component from "@glimmer/component";
 
-import CloseSvg from "@material-symbols/svg-600/outlined/close.svg";
-import SearchIconSvg from "@material-symbols/svg-600/outlined/search.svg";
 import { CommandPalette } from "ember-primitives/components/command-palette";
 
-import { Icon } from "./-private/icon.gts";
+import CloseSvg from "~icons/material-symbols/close-outline";
+import SearchIconSvg from "~icons/material-symbols/search-outline";
 
 import type { SearchItem } from "./-private/search-item.ts";
 
@@ -158,7 +157,7 @@ export class Search<T extends SearchItem = SearchItem> extends Component<SearchS
         as |c|
       >
         <div class="nvp__search__field">
-          <Icon @svg={{SearchIconSvg}} class="nvp__search__icon" />
+          <SearchIconSvg aria-hidden="true" class="nvp__search__icon" />
           {{! A dialog focuses its descendant with autofocus when it opens. }}
           {{! template-lint-disable no-autofocus-attribute }}
           <c.Input
@@ -174,7 +173,7 @@ export class Search<T extends SearchItem = SearchItem> extends Component<SearchS
               aria-label="Clear the search"
               {{on "click" (fn this.clear c.setQuery)}}
             >
-              <Icon @svg={{CloseSvg}} />
+              <CloseSvg aria-hidden="true" />
             </button>
           {{/if}}
         </div>

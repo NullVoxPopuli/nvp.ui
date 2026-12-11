@@ -3,10 +3,9 @@ import "./menu-button.css";
 
 import { uniqueId } from "@ember/helper";
 
-import ArrowDropDownSvg from "@material-symbols/svg-600/outlined/arrow_drop_down.svg";
-import CheckSvg from "@material-symbols/svg-600/outlined/check.svg";
+import ArrowDropDownSvg from "~icons/material-symbols/arrow-drop-down-outline";
+import CheckSvg from "~icons/material-symbols/check-outline";
 
-import { Icon } from "./-private/icon.gts";
 import { currentAction } from "./-private/menu-button.ts";
 import { Button } from "./button.gts";
 import { ButtonGroup } from "./button-group.gts";
@@ -211,7 +210,7 @@ const Choice: TOC<ChoiceSignature & { Args: { Item: MenuItems["Item"] } }> = <te
       @onSelect={{fn choose @disabled @onSelect}}
       ...attributes
     >
-      <Icon @svg={{CheckSvg}} class="nvp__menu-button__check" />
+      <CheckSvg aria-hidden="true" class="nvp__menu-button__check" />
       <span id={{titleId}} class="nvp__menu-button__title">{{yield}}</span>
       {{#if @description}}
         <span id={{descriptionId}} class="nvp__menu-button__description">
@@ -254,7 +253,7 @@ export const MenuButton: TOC<Signature> = <template>
           disabled={{if @disabled true}}
           {{menu.trigger}}
         >
-          <Icon @svg={{ArrowDropDownSvg}} class="nvp__menu-button__caret" />
+          <ArrowDropDownSvg aria-hidden="true" class="nvp__menu-button__caret" />
         </Button>
 
         <menu.Content class="nvp__menu-button__menu" as |Items|>

@@ -1,9 +1,6 @@
 import "./variables.css";
 import "./sparkles.css";
 
-import { Icon } from "./-private/icon.gts";
-import Sparkle from "./-private/icons/sparkle.svg";
-
 import type { TOC } from "@ember/component/template-only";
 
 export interface SparklesSignature {
@@ -19,6 +16,18 @@ export interface SparklesSignature {
   };
 }
 
+const Star: TOC<{ Element: SVGSVGElement }> = <template>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 20 20"
+    width="1em"
+    height="1em"
+    fill="currentColor"
+    aria-hidden="true"
+    ...attributes
+  ><path d="M10 0Q10 10 20 10Q10 10 10 20Q10 10 0 10Q10 10 10 0Z" /></svg>
+</template>;
+
 /**
  * Decorative stars that twinkle around some content.
  *
@@ -30,8 +39,8 @@ export interface SparklesSignature {
 export const Sparkles: TOC<SparklesSignature> = <template>
   <span class="nvp__sparkles" ...attributes>
     {{yield}}
-    <Icon @svg={{Sparkle}} class="nvp__sparkles__star" data-at="start" />
-    <Icon @svg={{Sparkle}} class="nvp__sparkles__star" data-at="top" />
-    <Icon @svg={{Sparkle}} class="nvp__sparkles__star" data-at="end" />
+    <Star class="nvp__sparkles__star" data-at="start" />
+    <Star class="nvp__sparkles__star" data-at="top" />
+    <Star class="nvp__sparkles__star" data-at="end" />
   </span>
 </template>;

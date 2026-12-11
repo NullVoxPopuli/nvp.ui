@@ -12,30 +12,44 @@ pnpm add nvp.ui
 
 ### Icons
 
-nvp.ui imports its icons as `.svg` files, and the app turns them into components with [@svg-jar/plugin](https://github.com/svg-jar/plugin).
-The app collects every icon into one sprite sheet, so each icon downloads once.
+nvp.ui imports its icons from `~icons/material-symbols/*`, and the app turns them into components with [unplugin-icons](https://github.com/unplugin/unplugin-icons).
 
 ```bash
-pnpm add -D @svg-jar/plugin
+pnpm add -D unplugin-icons @iconify-json/material-symbols
 ```
 
 Add the plugin to `vite.config.mjs`:
 
 ```js
-import svgJar from "@svg-jar/plugin/vite";
+import icons from "unplugin-icons/vite";
 
 export default defineConfig({
-  plugins: [ember(), svgJar({ target: "ember" }), babel({ babelHelpers: "runtime", extensions })],
+  plugins: [
+    ember(),
+    icons({
+      scale: 1,
+      compiler: {
+        extension: "gjs",
+        compiler: (svg) =>
+          `export default <template>${svg.replace("<svg", "<svg ...attributes")}</template>;`,
+      },
+    }),
+    babel({ babelHelpers: "runtime", extensions }),
+  ],
 });
 ```
 
-Add the types to `tsconfig.json`, before `vite/client`:
+`scale: 1` makes each icon as big as the text.
+Do not use `compiler: "ember"`. It compiles each icon in the browser, so the app must ship the template compiler.
 
-```json
-{
-  "compilerOptions": {
-    "types": ["ember-source/types", "@svg-jar/plugin/client/ember", "vite/client"]
-  }
+The types that unplugin-icons ships for Ember do not work. Add this file to the app, for example `types/icons.d.ts`:
+
+```ts
+declare module "~icons/*" {
+  import type { ComponentLike } from "@glint/template";
+
+  const Icon: ComponentLike<{ Element: SVGSVGElement }>;
+  export default Icon;
 }
 ```
 
