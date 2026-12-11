@@ -52,8 +52,8 @@ importers:
         specifier: '>= 4.2.0'
         version: 4.2.2(@babel/core@7.28.5)
       ember-primitives:
-        specifier: ^0.67.0
-        version: 0.67.0(8ce7d0fda214ad455f8f3e6a0febc08d)
+        specifier: ^0.68.0
+        version: 0.68.0(8ce7d0fda214ad455f8f3e6a0febc08d)
       ember-resources:
         specifier: '>= 7.0.4'
         version: 7.0.7(d9a65d822b1da6b8a0e95d45deba6f2d)
@@ -4243,8 +4243,8 @@ packages:
       '@glint/template':
         optional: true
 
-  ember-primitives@0.67.0:
-    resolution: {integrity: sha512-v+o6Qa1ueQEV1oy7RpRHA/Q4TjTbU5aHJwqw4vYQ+jR3UiKdalFIWicIZaSTLGLBStWeVgOM7+MVr4pVt4bpAQ==}
+  ember-primitives@0.68.0:
+    resolution: {integrity: sha512-M8PVGcjDVb7i5pUDlfdrtBcZc5Kty5FwPXETmGRNevZN/0gi0Q7uGxN29JBcFDIGLsvEfpoJP0LqDZpmiGgFiQ==}
     hasBin: true
     peerDependencies:
       '@ember/test-helpers': '>= 3.2.0'
@@ -13537,7 +13537,7 @@ snapshots:
       - '@babel/core'
       - supports-color
 
-  ember-primitives@0.67.0(8ce7d0fda214ad455f8f3e6a0febc08d):
+  ember-primitives@0.68.0(8ce7d0fda214ad455f8f3e6a0febc08d):
     dependencies:
       '@babel/runtime': 7.29.2
       '@ember/test-waiters': 4.1.1(43e1560687bcde2da87aa1090c9177a4)
