@@ -6,7 +6,7 @@ import { apiDocs, docs } from "kolay/vite";
 import remarkFrontmatter from "remark-frontmatter";
 import info from "unplugin-info/vite";
 import { defineConfig } from "vite";
-import svgJar from "@svg-jar/plugin/vite";
+import icons from "unplugin-icons/vite";
 
 import { rehypeCodeToggle } from "./rehype-code-toggle.mjs";
 
@@ -59,7 +59,18 @@ export default defineConfig({
   },
   plugins: [
     ember(),
-    svgJar({ target: "ember" }),
+    icons({
+      scale: 1,
+      /**
+       * The built-in "ember" compiler calls the runtime template compiler, because
+       * Babel skips its extensionless modules. A `.gjs` module is compiled at build time.
+       */
+      compiler: {
+        extension: "gjs",
+        compiler: (svg) =>
+          `export default <template>${svg.replace("<svg", "<svg ...attributes")}</template>;`,
+      },
+    }),
     babel({
       babelHelpers: "inline",
       extensions,

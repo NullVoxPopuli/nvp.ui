@@ -8,15 +8,15 @@ import { uniqueId } from "@ember/helper";
 import { trackedSet } from "@ember/reactive/collections";
 import { htmlSafe } from "@ember/template";
 
-import ChevronRightSvg from "@material-symbols/svg-600/outlined/chevron_right.svg";
-import CloseSvg from "@material-symbols/svg-600/outlined/close.svg";
-import EditOutlineSvg from "@material-symbols/svg-600/outlined/edit.svg";
-import NoteAddOutlineSvg from "@material-symbols/svg-600/outlined/note_add.svg";
-import UploadSvg from "@material-symbols/svg-600/outlined/upload.svg";
 import { modifier } from "ember-modifier";
 
+import ChevronRightSvg from "~icons/material-symbols/chevron-right-outline";
+import CloseSvg from "~icons/material-symbols/close-outline";
+import EditOutlineSvg from "~icons/material-symbols/edit-outline";
+import NoteAddOutlineSvg from "~icons/material-symbols/note-add-outline";
+import UploadSvg from "~icons/material-symbols/upload-outline";
+
 import { buildTree, toInfo } from "./-private/file-tree.ts";
-import { Icon } from "./-private/icon.gts";
 import { InlineConfirmButton } from "./inline-confirm-button.gts";
 
 import type { FileTreeEntry, TreeNode } from "./-private/file-tree.ts";
@@ -204,7 +204,7 @@ const FileRow: TOC<FileRowSignature> = <template>
             aria-label="Rename {{@path}}"
             title="Rename {{@path}}"
             {{on "click" (fn @tree.startRenaming @path false)}}
-          ><Icon @svg={{EditOutlineSvg}} /></button>
+          ><EditOutlineSvg aria-hidden="true" /></button>
         {{/if}}
         {{#if @tree.args.onRemove}}
           <InlineConfirmButton
@@ -214,7 +214,7 @@ const FileRow: TOC<FileRowSignature> = <template>
             @onConfirm={{fn @tree.remove @path}}
             class="nvp__file-tree__action"
             title="Delete {{@path}}"
-          ><Icon @svg={{CloseSvg}} /></InlineConfirmButton>
+          ><CloseSvg aria-hidden="true" /></InlineConfirmButton>
         {{/if}}
       {{/unless}}
     {{/if}}
@@ -246,7 +246,7 @@ const Level: TOC<LevelSignature> = <template>
           data-path={{node.path}}
           {{on "click" (fn @tree.toggle node.path)}}
         >
-          <span class="nvp__file-tree__chevron"><Icon @svg={{ChevronRightSvg}} /></span>
+          <span class="nvp__file-tree__chevron"><ChevronRightSvg aria-hidden="true" /></span>
           <span class="nvp__file-tree__name">{{node.name}}</span>
         </button>
       </li>
@@ -419,11 +419,11 @@ export class FileTree extends Component<Signature> {
               title="New file"
               data-file-tree-add
               {{on "click" this.startAdding}}
-            ><Icon @svg={{NoteAddOutlineSvg}} /></button>
+            ><NoteAddOutlineSvg aria-hidden="true" /></button>
           {{/if}}
           {{#if @onImport}}
             <label class="nvp__file-tree__action" title="Import files">
-              <Icon @svg={{UploadSvg}} />
+              <UploadSvg aria-hidden="true" />
               <span class="nvp__file-tree__hidden">Import files</span>
               <input
                 type="file"

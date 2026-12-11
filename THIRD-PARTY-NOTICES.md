@@ -1,26 +1,26 @@
 # Third-party notices
 
 nvp.ui draws its icons from Material Symbols.
-nvp.ui does not copy the icon files. The components import them from the `@material-symbols/svg-600` package, which has its own copy of the license.
+nvp.ui does not copy the icon files. The components import them from the `@iconify-json/material-symbols` package, which has its own copy of the license.
 
-nvp.ui has a copy of two brand logos in `src/components/-private/icons/`: the GitHub mark and the Ember logo.
+nvp.ui has a copy of two brand logos: the GitHub mark and the Ember logo.
 
 The docs site shows the icons on the [Icons page](https://ui.nullvoxpopuli.com/Docs/1-get-started/icons).
 
 ## Material Symbols
 
-- Source: [Material Symbols](https://fonts.google.com/icons) by Google, from [`@material-symbols/svg-600`](https://www.npmjs.com/package/@material-symbols/svg-600).
+- Source: [Material Symbols](https://fonts.google.com/icons) by Google, from [`@iconify-json/material-symbols`](https://www.npmjs.com/package/@iconify-json/material-symbols).
 - License: [Apache License 2.0](#apache-license-20).
 
 ## GitHub mark
 
-- File: `src/components/-private/icons/github.svg`, used by `GitHubLogo` and `GitHubButton`.
+- File: `src/components/github-logo.gts`, used by `GitHubLogo` and `GitHubButton`.
 - Source: `mark-github-24` from [Octicons](https://github.com/primer/octicons) by GitHub.
 - License: [MIT License](#mit-license-octicons). The GitHub name and logo are trademarks of GitHub, Inc.
 
 ## Ember logo
 
-- File: `src/components/-private/icons/ember.svg`, used by `EmberLogo`.
+- File: `src/components/ember-logo.gts`, used by `EmberLogo`.
 - Source: the Ember wordmark from the [Ember logos page](https://emberjs.com/logos/).
 - The Ember name and logo are trademarks of Tilde Inc. The logo files have no open source license.
 - Use the logo only as the [Ember brand guidelines](https://emberjs.com/logos/) say: in the approved colors (`EmberLogo` allows only these), with the ® mark, and with no implied endorsement by the Ember project.

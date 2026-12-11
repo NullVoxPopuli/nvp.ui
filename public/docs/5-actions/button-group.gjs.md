@@ -130,8 +130,8 @@ Like every Button, it stays focusable and tells why it is disabled.
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
 import { ButtonGroup } from "nvp.ui/button-group";
-import Redo from "@material-symbols/svg-600/outlined/redo.svg";
-import Undo from "@material-symbols/svg-600/outlined/undo.svg";
+import Redo from "~icons/material-symbols/redo-outline";
+import Undo from "~icons/material-symbols/undo-outline";
 
 <template>
   <ButtonGroup aria-label="History">
