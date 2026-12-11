@@ -41,7 +41,7 @@ Each column is a [`TableColumn`](#tablecolumn): a `@universal-ember/table` colum
 
 The `sort` query param holds the sort, in the {json:api} syntax: `?sort=count` is ascending, `?sort=-count` is descending. Each sortable header is a link that sets `sort` for its column: ascending first, then it toggles. The link keeps every other query param, so the current page stays. The header carries `aria-sort`, from the `DataSorting` plugin.
 
-The table does not sort the rows. The route passes `sort` to the endpoint, which sorts. Only columns that the endpoint can sort by opt in with `sortable: true`. See [Tabular Data](/Docs/1-get-started/tabular-data) for the route.
+The table does not sort the rows. The app passes `sort` to the endpoint, which sorts. Only columns that the endpoint can sort by opt in with `sortable: true`. See [Tabular Data](/Docs/1-get-started/tabular-data#loading-the-data) to load the data.
 
 ```gjs live preview no-shadow
 import { Table } from "nvp.ui/table";

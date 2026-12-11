@@ -22,10 +22,11 @@ const current = (page) => Number(page ?? 1);
 
 ## Setup
 
-The app needs two things, both described on [Tabular Data](/Docs/1-get-started/tabular-data):
+The app needs three things, all described on [Tabular Data](/Docs/1-get-started/tabular-data):
 
 - `properLinks` from ember-primitives, so that anchor clicks reach the router
-- `page` declared in the `queryParams` of the route, so that a page change loads the new page from the endpoint
+- `page` declared in the `queryParams` of the route, so that the router keeps it in the URL
+- a request that reads `page`, as in [Tabular Data](/Docs/1-get-started/tabular-data#loading-the-data), so that a page change loads the new page from the endpoint
 
 The endpoint returns the total, and the template passes it through:
 
