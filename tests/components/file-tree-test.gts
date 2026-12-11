@@ -16,6 +16,8 @@ import { FileTree } from "#src/index.ts";
 
 import { setupTabster } from "ember-primitives/test-support";
 
+import { forceState, setupForcedStates } from "../helpers/force-state.ts";
+
 const ROW = ".nvp__file-tree__item";
 const NAME_INPUT = ".nvp__file-tree__form input";
 const PROBLEM = ".nvp__file-tree__problem";
@@ -30,6 +32,7 @@ function rowTexts() {
 module("FileTree", function (hooks) {
   setupRenderingTest(hooks);
   setupTabster(hooks);
+  setupForcedStates(hooks);
 
   test("pinned files first, then folders, then files, each by name", async function (assert) {
     const files = [
@@ -245,5 +248,27 @@ module("FileTree", function (hooks) {
     assert.verifySteps(["import a.js"]);
     assert.dom(".nvp__file-tree").doesNotHaveAttribute("data-drop-target");
     assert.dom(PROBLEM).hasText("a.js is already here");
+  });
+
+  test("the focus ring is inside rows and actions", async function (assert) {
+    const files = ["src/a.js", "b.js"];
+    const add = () => undefined;
+
+    await render(<template><FileTree @files={{files}} @onAdd={{add}} /></template>);
+
+    for (const selector of [file("b.js"), folder("src"), "[data-file-tree-add]"]) {
+      const element = find(selector);
+
+      if (!element) throw new Error(`${selector} did not render`);
+
+      forceState(element, "focus-visible");
+
+      const shadows = getComputedStyle(element).boxShadow.split(/,(?![^(]*\))/);
+
+      assert.true(
+        shadows.every((shadow) => shadow.includes("inset")),
+        `${selector} has only inset rings: ${shadows.join(",")}`,
+      );
+    }
   });
 });
