@@ -6,7 +6,7 @@ Every list of records that a user reads supports sort, filter, and page. This is
 
 ## Query params
 
-The endpoint and the app URL use the same query params, with no brackets. The route passes them through unchanged.
+The endpoint and the app URL use the same query params, with no brackets. The app passes them to the endpoint unchanged.
 
 | Param    | Example               |                                                              |
 | -------- | --------------------- | ------------------------------------------------------------ |
@@ -20,9 +20,84 @@ The response tells the client how many pages there are, for example in `meta.tot
 
 The server does the work. The client never sorts, filters, or pages a full collection in memory, because the full collection does not fit on the client as the data grows.
 
-## The route
+## Loading the data
 
-The app URL holds the state, so a user can reload, share, or go back and get the same view. The components write the params with plain links. The route declares them and sends them to the endpoint:
+The app URL holds the state, so a user can reload, share, or go back and get the same view. The components write the params with plain links. A [WarpDrive](https://warp-drive.io) `<Request>` reads them and sends them to the endpoint. WarpDrive caches each response, so a sort or page that the user already saw shows at once, and it can refresh the list after a change.
+
+A builder turns the params into the request:
+
+```ts
+import type { RequestInfo } from "@warp-drive/core/types/request";
+import { buildQueryParams, filterEmpty } from "@warp-drive/utilities";
+
+interface LinksQuery {
+  sort?: string;
+  page?: string;
+  status?: string;
+}
+
+export function queryLinks(query: LinksQuery): RequestInfo {
+  const params = buildQueryParams(filterEmpty(query));
+
+  return {
+    url: params ? `/api/links?${params}` : "/api/links",
+    method: "GET",
+    op: "query",
+    cacheOptions: { types: ["link"] },
+  };
+}
+```
+
+The component reads the params from the URL with `qp`, and gives the response to the [Table](/Docs/7-data-display/table) and [Pagination](/Docs/4-navigation/pagination):
+
+```gjs
+import { Request } from "@warp-drive/ember";
+import { qp } from "ember-primitives/qp";
+import { Pagination } from "nvp.ui/pagination";
+import { Table } from "nvp.ui/table";
+import { queryLinks } from "../builders/links.ts";
+
+const columns = [
+  { key: "title", name: "Title", sortable: true },
+  { key: "created", name: "Created", sortable: true },
+];
+
+<template>
+  <Request
+    @query={{queryLinks (hash sort=(qp "sort") page=(qp "page") status=(qp "status"))}}
+    @autorefresh={{true}}
+    @autorefreshBehavior="refresh"
+  >
+    <:loading>Loading links...</:loading>
+
+    <:content as |result|>
+      <Table @caption="Links" @columns={{columns}} @data={{result.data}} />
+      <Pagination @totalPages={{result.meta.totalPages}} />
+    </:content>
+
+    <:error as |error|>{{error.message}}</:error>
+  </Request>
+</template>
+```
+
+`cacheOptions.types` lets the store mark the list as stale when the app creates or deletes a `link`. Then `@autorefresh` loads the list again, and the current rows stay on the screen until the new response arrives.
+
+The route declares the params, so that the router keeps them in the URL. The route loads no data, so the params need no `refreshModel`:
+
+```ts
+import Route from "@ember/routing/route";
+
+export default class LinksRoute extends Route {
+  queryParams = { sort: {}, page: {}, status: {} };
+}
+```
+
+The route needs no controller. Ember makes one for query params declared only on the route.
+
+<details>
+<summary>Loading the data in the route, without WarpDrive</summary>
+
+A route can send the params to the endpoint with `fetch`. With `refreshModel`, each param change runs `model` again. Nothing caches the response, so going back to a page sends the request again.
 
 ```ts
 import Route from "@ember/routing/route";
@@ -46,7 +121,7 @@ export default class LinksRoute extends Route {
 }
 ```
 
-The route needs no controller. Ember makes one for query params declared only on the route.
+</details>
 
 Anchor clicks must reach the router. `properLinks` from ember-primitives does that for every anchor in the app:
 
