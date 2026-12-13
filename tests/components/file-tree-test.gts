@@ -5,7 +5,9 @@ import {
   fillIn,
   find,
   findAll,
+  focus,
   render,
+  tab,
   triggerEvent,
   triggerKeyEvent,
 } from "@ember/test-helpers";
@@ -24,6 +26,14 @@ const PROBLEM = ".nvp__file-tree__problem";
 
 const file = (path: string) => `.nvp__file-tree__file[data-path="${path}"]`;
 const folder = (path: string) => `.nvp__file-tree__folder[data-path="${path}"]`;
+
+function press(key: string) {
+  const focused = document.activeElement;
+
+  if (!focused) throw new Error("Nothing has the focus");
+
+  return triggerKeyEvent(focused, "keydown", key);
+}
 
 function rowTexts() {
   return findAll(ROW).map((row) => row.querySelector(".nvp__file-tree__name")?.textContent?.trim());
@@ -248,6 +258,110 @@ module("FileTree", function (hooks) {
     assert.verifySteps(["import a.js"]);
     assert.dom(".nvp__file-tree").doesNotHaveAttribute("data-drop-target");
     assert.dom(PROBLEM).hasText("a.js is already here");
+  });
+
+  test("the list is one tab stop, and Tab goes to the current file", async function (assert) {
+    const files = ["a.js", "b.js", "c.js"];
+    const noop = () => undefined;
+
+    await render(
+      <template>
+        <button type="button" data-test="before">Before</button>
+        <FileTree @files={{files}} @current="b.js" @onRename={{noop}} @onRemove={{noop}} />
+        <button type="button" data-test="after">After</button>
+      </template>,
+    );
+
+    await focus('[data-test="before"]');
+
+    await tab();
+    assert.dom(file("b.js")).isFocused("Tab goes to the current file");
+
+    await tab();
+    assert.dom('[data-test="after"]').isFocused("Tab leaves the tree");
+
+    await focus(file("b.js"));
+    await press("ArrowDown");
+    await tab({ backwards: true });
+    assert.dom('[data-test="before"]').isFocused("Shift+Tab leaves the tree");
+
+    await tab();
+    assert.dom(file("c.js")).isFocused("Tab comes back to the last row");
+  });
+
+  test("Up and Down go to the next row, Left and Right to the buttons in a row", async function (assert) {
+    const files = ["src/a.js", "b.js"];
+    const noop = () => undefined;
+
+    await render(
+      <template><FileTree @files={{files}} @onRename={{noop}} @onRemove={{noop}} /></template>,
+    );
+
+    await focus(folder("src"));
+
+    await press("ArrowDown");
+    assert.dom(file("src/a.js")).isFocused();
+
+    await press("ArrowDown");
+    assert.dom(file("b.js")).isFocused("Down skips the buttons of the row");
+
+    await press("ArrowRight");
+    assert.dom('[aria-label="Rename b.js"]').isFocused();
+
+    await press("ArrowRight");
+    assert.dom('[aria-label="Delete b.js"]').isFocused();
+
+    await press("ArrowLeft");
+    await press("ArrowLeft");
+    assert.dom(file("b.js")).isFocused();
+
+    await press("ArrowUp");
+    assert.dom(file("src/a.js")).isFocused();
+
+    await press("ArrowUp");
+    assert.dom(folder("src")).isFocused();
+  });
+
+  test("Right opens a folder, Left closes it, and Left on a file goes to its folder", async function (assert) {
+    const files = ["src/lib/util.js", "src/a.js"];
+
+    await render(<template><FileTree @files={{files}} /></template>);
+
+    await focus(file("src/lib/util.js"));
+
+    await press("ArrowLeft");
+    assert.dom(folder("src/lib")).isFocused("Left goes to the folder of the file");
+
+    await press("ArrowLeft");
+    assert.dom(folder("src/lib")).hasAttribute("aria-expanded", "false");
+    assert.dom(file("src/lib/util.js")).doesNotExist();
+    assert.dom(folder("src/lib")).isFocused();
+
+    await press("ArrowLeft");
+    assert.dom(folder("src")).isFocused("Left on a closed folder goes to its folder");
+    assert.dom(folder("src")).hasAttribute("aria-expanded", "true");
+
+    await focus(folder("src/lib"));
+    await press("ArrowRight");
+    assert.dom(folder("src/lib")).hasAttribute("aria-expanded", "true");
+    assert.dom(folder("src/lib")).isFocused();
+
+    await press("ArrowRight");
+    assert.dom(folder("src/lib")).isFocused("Right on an open folder does nothing");
+  });
+
+  test("the arrow keys in the name field do not move the focus", async function (assert) {
+    const files = ["a.js", "b.js"];
+    const rename = () => undefined;
+
+    await render(<template><FileTree @files={{files}} @onRename={{rename}} /></template>);
+
+    await doubleClick(file("a.js"));
+
+    for (const key of ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"]) {
+      await press(key);
+      assert.dom(NAME_INPUT).isFocused(`${key} keeps the focus in the field`);
+    }
   });
 
   test("the focus ring is inside rows and actions", async function (assert) {

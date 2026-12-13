@@ -14,6 +14,7 @@ import EditOutlineSvg from "@material-symbols/svg-600/outlined/edit.svg";
 import NoteAddOutlineSvg from "@material-symbols/svg-600/outlined/note_add.svg";
 import UploadSvg from "@material-symbols/svg-600/outlined/upload.svg";
 import { modifier } from "ember-modifier";
+import { getTabsterAttribute, MoverDirections } from "tabster";
 
 import { buildTree, toInfo } from "./-private/file-tree.ts";
 import { Icon } from "./-private/icon.gts";
@@ -98,6 +99,42 @@ export interface Signature {
   };
 }
 
+/**
+ * Tabster (set up by `setupTabster` from ember-primitives) moves the focus.
+ * The list is one tab stop. Tab comes back to the row that had the focus last,
+ * or to the current file.
+ *
+ * The grid direction moves Up and Down between rows,
+ * and Left and Right between the buttons of one row.
+ */
+const ROWS = getTabsterAttribute(
+  { mover: { direction: MoverDirections.Grid, memorizeCurrent: true } },
+  true,
+);
+
+const DEFAULT_ROW = getTabsterAttribute({ focusable: { isDefault: true } }, true);
+
+/**
+ * The arrow keys move the caret in the name field, not the focus.
+ */
+const TYPING = getTabsterAttribute(
+  {
+    focusable: {
+      ignoreKeydown: {
+        ArrowUp: true,
+        ArrowDown: true,
+        ArrowLeft: true,
+        ArrowRight: true,
+        Home: true,
+        End: true,
+        PageUp: true,
+        PageDown: true,
+      },
+    },
+  },
+  true,
+);
+
 const focusAndSelectName = modifier((input: HTMLInputElement) => {
   input.focus();
 
@@ -145,6 +182,7 @@ class NameForm extends Component<NameFormSignature> {
           value={{@initial}}
           autocomplete="off"
           spellcheck="false"
+          data-tabster={{TYPING}}
           {{focusAndSelectName}}
           {{on "keydown" this.handleKey}}
           {{on "blur" @cancel}}
@@ -167,6 +205,7 @@ interface FileRowSignature {
     path: string;
     name: string;
     depth: number;
+    parent?: string;
     pinned?: boolean;
   };
   Blocks: {
@@ -189,8 +228,11 @@ const FileRow: TOC<FileRowSignature> = <template>
         class="nvp__file-tree__file"
         aria-current={{if (@tree.isCurrent @path) "true"}}
         data-path={{@path}}
+        data-parent={{@parent}}
+        data-tabster={{if (@tree.isCurrent @path) DEFAULT_ROW}}
         {{on "click" (fn @tree.open @path)}}
         {{on "dblclick" (fn @tree.startRenaming @path @pinned)}}
+        {{on "keydown" @tree.handleRowKey}}
       >
         <span class="nvp__file-tree__name">{{@name}}</span>
         {{yield @path to="badge"}}
@@ -226,6 +268,7 @@ interface LevelSignature {
     tree: FileTree;
     nodes: TreeNode[];
     depth: number;
+    parent?: string;
   };
   Blocks: {
     badge: [path: string];
@@ -244,19 +287,32 @@ const Level: TOC<LevelSignature> = <template>
           class="nvp__file-tree__folder"
           aria-expanded={{if (@tree.isCollapsed node.path) "false" "true"}}
           data-path={{node.path}}
+          data-parent={{@parent}}
           {{on "click" (fn @tree.toggle node.path)}}
+          {{on "keydown" @tree.handleRowKey}}
         >
           <span class="nvp__file-tree__chevron"><Icon @svg={{ChevronRightSvg}} /></span>
           <span class="nvp__file-tree__name">{{node.name}}</span>
         </button>
       </li>
       {{#unless (@tree.isCollapsed node.path)}}
-        <Level @tree={{@tree}} @nodes={{node.children}} @depth={{next @depth}}>
+        <Level
+          @tree={{@tree}}
+          @nodes={{node.children}}
+          @depth={{next @depth}}
+          @parent={{node.path}}
+        >
           <:badge as |path|>{{yield path to="badge"}}</:badge>
         </Level>
       {{/unless}}
     {{else}}
-      <FileRow @tree={{@tree}} @path={{node.path}} @name={{node.name}} @depth={{@depth}}>
+      <FileRow
+        @tree={{@tree}}
+        @path={{node.path}}
+        @name={{node.name}}
+        @depth={{@depth}}
+        @parent={{@parent}}
+      >
         <:badge as |path|>{{yield path to="badge"}}</:badge>
       </FileRow>
     {{/if}}
@@ -303,6 +359,48 @@ export class FileTree extends Component<Signature> {
     } else {
       this.collapsed.add(path);
     }
+  };
+
+  /**
+   * Left and Right on a row follow the APG tree view:
+   * Right opens a folder and Left closes it.
+   * Left on a file or on a closed folder goes to the folder above it.
+   * Tabster finds no button to the side of these rows, so it does not move the focus.
+   */
+  handleRowKey = (event: KeyboardEvent) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+
+    const row = event.currentTarget as HTMLElement;
+    const path = row.dataset["path"];
+    const isFolder = row.matches(".nvp__file-tree__folder");
+
+    if (path === undefined) return;
+
+    if (event.key === "ArrowRight") {
+      if (isFolder && this.collapsed.has(path)) {
+        event.preventDefault();
+        this.collapsed.delete(path);
+      }
+
+      return;
+    }
+
+    event.preventDefault();
+
+    if (isFolder && !this.collapsed.has(path)) {
+      this.collapsed.add(path);
+
+      return;
+    }
+
+    const parent = row.dataset["parent"];
+
+    if (parent === undefined) return;
+
+    row
+      .closest(".nvp__file-tree__list")
+      ?.querySelector<HTMLElement>(`.nvp__file-tree__folder[data-path="${CSS.escape(parent)}"]`)
+      ?.focus();
   };
 
   open = (path: string) => {
@@ -437,7 +535,7 @@ export class FileTree extends Component<Signature> {
         </span>
       </header>
 
-      <ul class="nvp__file-tree__list">
+      <ul class="nvp__file-tree__list" data-tabster={{ROWS}}>
         {{#each this.pinned as |path|}}
           <FileRow @tree={{this}} @path={{path}} @name={{path}} @depth={{0}} @pinned={{true}}>
             <:badge as |p|>{{yield p to="badge"}}</:badge>
