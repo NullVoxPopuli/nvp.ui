@@ -144,6 +144,9 @@ pnpm add nvp.ui
 - The tree is a `<nav>`, named by `@label`.
 - Each file is a button. The current file has `aria-current="true"`.
 - Each folder is a button with `aria-expanded`.
+- The list is one tab stop. Tab goes to the row that had the focus last, or to the current file. This needs [Tabster](/Docs/1-get-started/intro#set-up).
+- `ArrowUp` and `ArrowDown` move to the row above or below. `ArrowLeft` and `ArrowRight` move between the buttons of a row.
+- On a folder, `ArrowRight` opens it and `ArrowLeft` closes it. On a file or a closed folder, `ArrowLeft` goes to the folder above it.
 - The rename and delete buttons show on hover and on focus. On a touch screen, they always show.
 - Delete asks for a confirmation first, with `InlineConfirmButton`.
 - `Escape` closes the name field without a change. A problem from `@onAdd` or `@onRename` is in an alert, linked to the field with `aria-describedby`.
