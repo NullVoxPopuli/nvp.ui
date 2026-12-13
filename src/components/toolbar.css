@@ -48,3 +48,79 @@
     }
   }
 }
+
+/**
+ * Hidden on the screen, but still the name of the control for screen readers.
+ * The same rules as .nvp__sr-only, but the labels show later.
+ */
+.nvp__toolbar__label {
+  width: 0px;
+  max-width: 0px;
+  height: 0px;
+  max-height: 0px;
+  overflow: hidden;
+  position: absolute;
+}
+
+/**
+ * Zero specificity, so a class from the app wins.
+ */
+:where(.nvp__toolbar__labels-toggle) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--button-padding-y, var(--padding-1)) var(--button-padding-x, var(--padding-3));
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    background: color-mix(in oklab, var(--color-text) 15%, transparent);
+  }
+}
+
+/**
+ * Touch screens show no `title` and no hover tooltips,
+ * so only they need the labels.
+ */
+@media not (any-pointer: coarse) {
+  .nvp__toolbar__labels-toggle[data-show-on="touch"] {
+    display: none;
+  }
+}
+
+/**
+ * The icons become text buttons in a column.
+ * aria-orientation is "vertical" then, so the rules for vertical toolbars apply too.
+ */
+.nvp__toolbar[data-labels] {
+  .nvp__toolbar__label {
+    position: static;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    white-space: nowrap;
+  }
+
+  :is(button, a):has(> .nvp__toolbar__label) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--gap-2);
+  }
+
+  > .nvp__button-group {
+    flex-direction: column;
+  }
+
+  /**
+   * The toggle stays at the top, close to where the finger tapped it.
+   */
+  .nvp__toolbar__labels-toggle {
+    order: -1;
+  }
+}

@@ -1,11 +1,15 @@
 import { tracked } from "@glimmer/tracking";
-import { click, focus, render, tab, triggerKeyEvent } from "@ember/test-helpers";
+import { fn } from "@ember/helper";
+import { on } from "@ember/modifier";
+import { click, focus, render, tab, triggerEvent, triggerKeyEvent } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
 import { Button, ButtonGroup, Menu, ToggleButton, Toolbar } from "#src/index.ts";
 
 import { setupTabster } from "ember-primitives/test-support";
+
+import type { TOC } from "@ember/component/template-only";
 
 const bold = tracked(false);
 const toggleBold = () => (bold.value = !bold.value);
@@ -136,5 +140,121 @@ module("Toolbar", function (hooks) {
 
     assert.dom('[data-test="bold"]').hasAttribute("aria-pressed", "true");
     assert.dom('[data-test="left"]').hasAttribute("aria-pressed", "true");
+  });
+
+  module("labels", function () {
+    const Labeled: TOC<{
+      Args: {
+        step: (name: string, event: Event) => void;
+        showOn?: "touch" | "always";
+      };
+    }> = <template>
+      <Toolbar aria-label="Editor" as |t|>
+        <button
+          type="button"
+          data-test="max"
+          title="Maximize editor"
+          {{on "click" (fn @step "max")}}
+        >
+          <span aria-hidden="true">▢</span>
+          <t.Label>Maximize editor</t.Label>
+        </button>
+        <a href="#" data-test="docs" {{on "click" (fn @step "docs")}}>
+          <span aria-hidden="true">?</span>
+          <t.Label>Docs</t.Label>
+        </a>
+        <t.LabelsToggle @showOn={{@showOn}} data-test="labels" />
+      </Toolbar>
+      <p data-test="outside">Outside</p>
+    </template>;
+
+    test("labels name the controls, but show only after the toggle", async function (assert) {
+      const step = (name: string, event: Event) => {
+        event.preventDefault();
+        assert.step(name);
+      };
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      assert.dom('[data-test="max"] .nvp__toolbar__label').hasText("Maximize editor");
+      assert.dom('[data-test="max"] .nvp__toolbar__label').isNotVisible();
+      assert.dom('[role="toolbar"]').doesNotHaveAttribute("data-labels");
+      assert.dom('[data-test="labels"]').hasAttribute("aria-pressed", "false");
+
+      await click('[data-test="labels"]');
+
+      assert.dom('[data-test="max"] .nvp__toolbar__label').isVisible();
+      assert.dom('[data-test="docs"] .nvp__toolbar__label').isVisible();
+      assert.dom('[role="toolbar"]').hasAttribute("data-labels");
+      assert.dom('[role="toolbar"]').hasAttribute("aria-orientation", "vertical");
+      assert.dom('[data-test="labels"]').hasAttribute("aria-pressed", "true");
+
+      await click('[data-test="labels"]');
+
+      assert.dom('[data-test="max"] .nvp__toolbar__label').isNotVisible();
+      assert.dom('[role="toolbar"]').hasAttribute("aria-orientation", "horizontal");
+      assert.verifySteps([]);
+    });
+
+    test("an action runs and hides the labels", async function (assert) {
+      const step = (name: string, event: Event) => {
+        event.preventDefault();
+        assert.step(name);
+      };
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      await click('[data-test="labels"]');
+      await click('[data-test="max"]');
+
+      assert.verifySteps(["max"]);
+      assert.dom('[role="toolbar"]').doesNotHaveAttribute("data-labels");
+
+      await click('[data-test="labels"]');
+      await click('[data-test="docs"]');
+
+      assert.verifySteps(["docs"]);
+      assert.dom('[role="toolbar"]').doesNotHaveAttribute("data-labels");
+    });
+
+    test("Escape hides the labels and focuses the toggle", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      await click('[data-test="labels"]');
+      await focus('[data-test="max"]');
+      await press("Escape");
+
+      assert.dom('[role="toolbar"]').doesNotHaveAttribute("data-labels");
+      assert.dom('[data-test="labels"]').isFocused();
+      assert.verifySteps([]);
+    });
+
+    test("a tap outside of the toolbar hides the labels", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      await click('[data-test="labels"]');
+      await triggerEvent('[data-test="outside"]', "pointerdown");
+
+      assert.dom('[role="toolbar"]').doesNotHaveAttribute("data-labels");
+      assert.verifySteps([]);
+    });
+
+    test("by default, the toggle shows only on touch screens", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} /></template>);
+
+      assert.dom('[data-test="labels"]').hasAttribute("data-show-on", "touch");
+
+      if (matchMedia("(any-pointer: coarse)").matches) {
+        assert.dom('[data-test="labels"]').isVisible();
+      } else {
+        assert.dom('[data-test="labels"]').isNotVisible();
+      }
+    });
   });
 });
