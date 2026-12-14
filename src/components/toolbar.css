@@ -103,6 +103,7 @@
     max-width: none;
     height: auto;
     max-height: none;
+    overflow: visible;
     white-space: nowrap;
   }
 
