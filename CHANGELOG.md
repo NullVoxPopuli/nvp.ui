@@ -2,6 +2,17 @@
 
 ## Release (2026-12-14)
 
+* nvp.ui 0.23.2 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#227](https://github.com/NullVoxPopuli/nvp.ui/pull/227) Toolbar: animate the labels with CSS transitions ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-12-14)
+
 * nvp.ui 0.23.1 (patch)
 
 #### :bug: Bug Fix
