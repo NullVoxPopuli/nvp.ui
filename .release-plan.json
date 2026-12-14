@@ -2,8 +2,8 @@
   "solution": {
     "nvp.ui": {
       "impact": "patch",
-      "oldVersion": "0.23.1",
-      "newVersion": "0.23.2",
+      "oldVersion": "0.23.2",
+      "newVersion": "0.23.3",
       "tagName": "latest",
       "constraints": [
         {
@@ -14,5 +14,5 @@
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-14)\n\n* nvp.ui 0.23.2 (patch)\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#227](https://github.com/NullVoxPopuli/nvp.ui/pull/227) Toolbar: animate the labels with CSS transitions ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
+  "description": "## Release (2026-12-14)\n\n* nvp.ui 0.23.3 (patch)\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#229](https://github.com/NullVoxPopuli/nvp.ui/pull/229) Move the toast timer and the nudge restart to CSS ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
 }
