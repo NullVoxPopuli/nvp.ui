@@ -243,12 +243,27 @@ function labelsOf(element: HTMLElement) {
  * Without an old or a new image, it does not stretch from a zero size:
  * it only fades, at its place in the menu.
  */
-function nameLabels(element: HTMLElement, name: string) {
+/**
+ * toolbar.css has a delay for each step up to this one.
+ */
+const MAX_STEP = 7;
+
+function nameLabels(element: HTMLElement, name: string, fromBottom = false) {
   const labels = labelsOf(element);
 
+  /**
+   * The labels show one after the other, from the fixed corner of the menu.
+   */
+  const order = labels
+    .map((label) => ({ label, top: label.getBoundingClientRect().top }))
+    .sort((a, b) => (fromBottom ? b.top - a.top : a.top - b.top))
+    .map(({ label }) => label);
+
   labels.forEach((label, index) => {
+    const step = Math.min(order.indexOf(label), MAX_STEP);
+
     label.style.viewTransitionName = `${name}-label-${index}`;
-    label.style.setProperty("view-transition-class", "nvp-toolbar-label");
+    label.style.setProperty("view-transition-class", `nvp-toolbar-label nvp-toolbar-step-${step}`);
   });
 
   return () => {
@@ -349,11 +364,13 @@ export class Toolbar extends Component<Signature> {
       this.labelsShown = shown;
       await renderSettled();
 
+      const corner = fixedCorner(before, element.getBoundingClientRect());
+
       removeLabelNames();
 
-      removeLabelNames = shown ? nameLabels(element, this.#transitionName) : () => {};
-
-      const corner = fixedCorner(before, element.getBoundingClientRect());
+      removeLabelNames = shown
+        ? nameLabels(element, this.#transitionName, corner.includes("bottom"))
+        : () => {};
 
       element.style.setProperty("view-transition-class", `nvp-toolbar ${corner}`);
     });

@@ -222,6 +222,28 @@
   animation: nvp-toolbar-label-out 80ms linear both;
 }
 
+::view-transition-new(*.nvp-toolbar-step-1) {
+  animation-delay: 165ms;
+}
+::view-transition-new(*.nvp-toolbar-step-2) {
+  animation-delay: 190ms;
+}
+::view-transition-new(*.nvp-toolbar-step-3) {
+  animation-delay: 215ms;
+}
+::view-transition-new(*.nvp-toolbar-step-4) {
+  animation-delay: 240ms;
+}
+::view-transition-new(*.nvp-toolbar-step-5) {
+  animation-delay: 265ms;
+}
+::view-transition-new(*.nvp-toolbar-step-6) {
+  animation-delay: 290ms;
+}
+::view-transition-new(*.nvp-toolbar-step-7) {
+  animation-delay: 315ms;
+}
+
 @keyframes nvp-toolbar-label-in {
   from {
     opacity: 0;
