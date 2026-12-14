@@ -245,8 +245,9 @@ function labelsOf(element: HTMLElement) {
  */
 /**
  * toolbar.css has a delay for each step up to this one.
+ * Later labels share the last step, so a long menu still takes 200ms.
  */
-const MAX_STEP = 7;
+const MAX_STEP = 4;
 
 function nameLabels(element: HTMLElement, name: string, fromBottom = false) {
   const labels = labelsOf(element);
