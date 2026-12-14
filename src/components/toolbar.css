@@ -106,7 +106,7 @@
     white-space: nowrap;
   }
 
-  :is(button, a):has(> .nvp__toolbar__label) {
+  :has(> .nvp__toolbar__label) {
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -115,13 +115,6 @@
 
   > .nvp__button-group {
     flex-direction: column;
-  }
-
-  /**
-   * The toggle stays at the top, close to where the finger tapped it.
-   */
-  .nvp__toolbar__labels-toggle {
-    order: -1;
   }
 }
 
@@ -137,9 +130,21 @@
 }
 
 /**
- * The toolbar gets a view-transition-name only while it changes,
+ * The toolbar and its icons get a view-transition-name only while they change,
  * so many toolbars can be on one page.
  */
-::view-transition-group(*.nvp-toolbar) {
-  animation-duration: 180ms;
+::view-transition-group(*.nvp-toolbar),
+::view-transition-group(*.nvp-toolbar-icon) {
+  animation-duration: 200ms;
+}
+
+/**
+ * An icon keeps its size: it moves, and does not cross-fade.
+ */
+::view-transition-old(*.nvp-toolbar-icon) {
+  display: none;
+}
+
+::view-transition-new(*.nvp-toolbar-icon) {
+  animation: none;
 }

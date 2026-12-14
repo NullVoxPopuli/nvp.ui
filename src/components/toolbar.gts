@@ -160,6 +160,41 @@ const VERTICAL = getTabsterAttribute(
 
 const TOGGLE = ".nvp__toolbar__labels-toggle";
 
+/**
+ * Gives the toolbar and each icon a view-transition-name,
+ * so that each icon moves to its new place on its own.
+ * Returns a function that removes the names.
+ */
+function nameForTransition(element: HTMLElement, name: string) {
+  const named: [HTMLElement | SVGElement, string][] = [[element, "nvp-toolbar"]];
+
+  /**
+   * The icon is next to the label, but not always a child of the control:
+   * Button wraps its content in a span.
+   */
+  for (const label of Array.from(element.querySelectorAll(".nvp__toolbar__label"))) {
+    for (const sibling of Array.from(label.parentElement?.children ?? [])) {
+      if (sibling === label) continue;
+
+      if (sibling instanceof HTMLElement || sibling instanceof SVGElement) {
+        named.push([sibling, "nvp-toolbar-icon"]);
+      }
+    }
+  }
+
+  named.forEach(([item, className], index) => {
+    item.style.viewTransitionName = `${name}-${index}`;
+    item.style.setProperty("view-transition-class", className);
+  });
+
+  return () => {
+    for (const [item] of named) {
+      item.style.viewTransitionName = "";
+      item.style.removeProperty("view-transition-class");
+    }
+  };
+}
+
 const transitions = buildWaiter("nvp.ui:toolbar-labels");
 
 let count = 0;
@@ -170,6 +205,7 @@ export class Toolbar extends Component<Signature> {
 
   /**
    * A view-transition-name must be unique on the page.
+   * The toolbar and its icons add a number to it.
    */
   #transitionName = `nvp-toolbar-${++count}`;
   #element?: HTMLDivElement;
@@ -208,8 +244,7 @@ export class Toolbar extends Component<Signature> {
       return;
     }
 
-    element.style.viewTransitionName = this.#transitionName;
-    element.style.setProperty("view-transition-class", "nvp-toolbar");
+    const removeNames = nameForTransition(element, this.#transitionName);
 
     const token = transitions.beginAsync();
     const transition = document.startViewTransition(async () => {
@@ -218,8 +253,7 @@ export class Toolbar extends Component<Signature> {
     });
 
     void transition.finished.finally(() => {
-      element.style.viewTransitionName = "";
-      element.style.removeProperty("view-transition-class");
+      removeNames();
       transitions.endAsync(token);
     });
   }

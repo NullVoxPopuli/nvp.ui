@@ -205,6 +205,33 @@ module("Toolbar", function (hooks) {
       assert.verifySteps([]);
     });
 
+    test("the controls keep their order: left to right becomes top to bottom", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      const controls = ['[data-test="max"]', '[data-test="docs"]', '[data-test="labels"]'];
+      const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
+      const lefts = controls.map((selector) => box(selector)?.left ?? 0);
+
+      assert.deepEqual(
+        lefts.toSorted((a, b) => a - b),
+        lefts,
+        "in the row, the order is left to right",
+      );
+
+      await click('[data-test="labels"]');
+
+      const tops = controls.map((selector) => box(selector)?.top ?? 0);
+
+      assert.deepEqual(
+        tops.toSorted((a, b) => a - b),
+        tops,
+        "in the menu, the order is top to bottom",
+      );
+      assert.verifySteps([]);
+    });
+
     test("an action runs and hides the labels", async function (assert) {
       const step = (name: string, event: Event) => {
         event.preventDefault();

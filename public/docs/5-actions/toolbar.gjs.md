@@ -28,6 +28,7 @@ import { Toolbar } from "nvp.ui/toolbar";
 A touch screen shows no `title` and no tooltips, so an icon alone does not say what a button does.
 Put a `Label` in each icon button, and add a `LabelsToggle`.
 The toggle changes the icons into a menu of text buttons, until the next action.
+The controls keep their order: left to right in the row is top to bottom in the menu.
 
 By default, the toggle shows only on touch screens.
 This demo uses `@showOn="always"`, so that you can try it with a mouse.
@@ -119,7 +120,7 @@ const toggleFiles = () => (files.value = !files.value);
 A component that renders a control in a toolbar can import `ToolbarLabel` from `nvp.ui/toolbar`.
 It is the same component as the yielded `Label`.
 
-The change from a row to a menu uses a [view transition](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API), so that the controls do not jump.
+The change from a row to a menu uses a [view transition](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API): each icon moves to its new place.
 With `prefers-reduced-motion: reduce`, or in a browser without view transitions, the change is immediate.
 
 ## Orientation
@@ -232,5 +233,5 @@ import { ComponentSignature } from "kolay";
 
 The toggle has the class `nvp__toolbar__labels-toggle`. Its styles have zero specificity, so a class from your app wins.
 
-During the change to and from the labels, the toolbar has the view transition class `nvp-toolbar`.
-To change the animation, style `::view-transition-group(*.nvp-toolbar)`.
+During the change to and from the labels, the toolbar has the view transition class `nvp-toolbar`, and each icon has the class `nvp-toolbar-icon`.
+To change the animation, style `::view-transition-group(*.nvp-toolbar)` and `::view-transition-group(*.nvp-toolbar-icon)`.
