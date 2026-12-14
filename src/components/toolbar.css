@@ -73,11 +73,6 @@
   --toolbar-menu-background: var(--color-page-background);
 
   /**
-   * The menu background is behind all controls, and stays in the toolbar.
-   */
-  isolation: isolate;
-
-  /**
    * A tap during the change turns the transition around, from where it is.
    * The curve starts slowly, so a control that turns around does not jump.
    */
@@ -191,7 +186,7 @@
 
 .nvp__toolbar[data-labels][data-reversed] {
   flex-direction: column-reverse;
-  align-items: flex-end;
+  align-items: stretch;
 
   > .nvp__button-group {
     flex-direction: column-reverse;
@@ -209,9 +204,10 @@
 }
 
 /**
- * The animation: the row keeps its layout, and each control moves
- * along a diagonal into the column below the last control.
- * All controls have the same size, so the index gives each place.
+ * The animation for a horizontal toolbar with labels.
+ * The toolbar is always laid out as its menu: a column below the last control,
+ * as wide as the longest label. In the row, each control moves up along a diagonal,
+ * by its index. All controls have the same size, so the index gives each place.
  * A CSS transition turns around from where it is, so a fast second tap is smooth.
  */
 @supports (order: sibling-index()) {
@@ -219,67 +215,55 @@
     --toolbar-step: calc(sibling-index() - 1);
   }
 
-  .nvp__toolbar[data-labels][data-reversed]:not(:has(> .nvp__button-group)) {
-    flex-direction: row;
-    align-items: center;
+  /**
+   * The box of the toolbar is the menu, also when the controls show a row,
+   * so only the controls take taps.
+   */
+  .nvp__toolbar:is([aria-orientation="horizontal"], [data-reversed]):has(.nvp__toolbar__label):not(
+      :has(> .nvp__button-group)
+    ) {
+    flex-direction: column-reverse;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    pointer-events: none;
 
     > * {
       --toolbar-step: calc(sibling-count() - sibling-index());
 
-      translate: calc(var(--toolbar-step) * (100% + var(--toolbar-gap)))
-        calc(var(--toolbar-step) * (100% + var(--toolbar-gap)));
+      pointer-events: auto;
     }
+  }
 
-    /**
-     * The menu background is on the last control, which does not move.
-     * A translate makes a stacking context, and the background must be behind the other controls.
-     */
-    > :last-child {
-      translate: none;
-    }
-
-    /**
-     * The controls move out of the row, so the labels stay out of flow.
-     */
-    .nvp__toolbar__label {
-      position: absolute;
-      padding-inline: var(--padding-3);
-    }
+  .nvp__toolbar[aria-orientation="horizontal"]:has(.nvp__toolbar__label):not(
+      :has(> .nvp__button-group)
+    )
+    > * {
+    translate: calc(-1 * var(--toolbar-step) * (100% + var(--toolbar-gap)))
+      calc(-1 * var(--toolbar-step) * (100% + var(--toolbar-gap)));
   }
 
   /**
-   * One background for the menu: as wide as the row, and as tall as the column.
-   * It grows down from the row with the controls, and hides when it is a row again.
+   * A translate in % uses the width of the control. The label goes in flow,
+   * and so makes the control wider, only after the control arrives.
+   * The background and the labels show then too.
    */
-  .nvp__toolbar:is([aria-orientation="horizontal"], [data-reversed]):not(:has(> .nvp__button-group))
-    > :last-child:has(.nvp__toolbar__label)::after {
-    --toolbar-row: calc(sibling-count() * 100% + (sibling-count() - 1) * var(--toolbar-gap));
+  .nvp__toolbar[data-reversed]:not(:has(> .nvp__button-group)) {
+    transition: background-color 60ms linear 200ms;
 
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    inline-size: var(--toolbar-row);
-    block-size: 100%;
-    background: var(--toolbar-menu-background);
-    opacity: 0;
-    transition:
-      block-size 200ms cubic-bezier(0.65, 0, 0.35, 1),
-      opacity 0s linear 200ms;
-  }
+    .nvp__toolbar__label {
+      --toolbar-label-delay: calc(200ms + min(var(--toolbar-step), 4) * 15ms);
 
-  .nvp__toolbar[data-reversed]:not(:has(> .nvp__button-group))
-    > :last-child:has(.nvp__toolbar__label)::after {
-    block-size: var(--toolbar-row);
-    opacity: 1;
-    transition: block-size 200ms cubic-bezier(0.65, 0, 0.35, 1);
+      transition:
+        position 0s 200ms allow-discrete,
+        opacity 60ms cubic-bezier(0.2, 0, 0, 1) var(--toolbar-label-delay),
+        translate 60ms cubic-bezier(0.2, 0, 0, 1) var(--toolbar-label-delay);
+    }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .nvp__toolbar,
   .nvp__toolbar > *,
-  .nvp__toolbar > ::after,
   .nvp__toolbar .nvp__toolbar__label {
     transition: none;
   }

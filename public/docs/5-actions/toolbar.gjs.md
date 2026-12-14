@@ -95,9 +95,12 @@ import Rotate from "@material-symbols/svg-600/outlined/rotate_90_degrees_cw.svg"
         position: absolute;
         top: 0;
         right: 0;
+      }
+      .controls > * {
         background: var(--color-page-background);
-        border-bottom-left-radius: 0.5rem;
-        box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+      }
+      .controls[data-labels] {
+        filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.3));
       }
     }
   </style>
@@ -121,8 +124,10 @@ const toggleFiles = () => (files.value = !files.value);
 A component that renders a control in a toolbar can import `ToolbarLabel` from `nvp.ui/toolbar`.
 It is the same component as the yielded `Label`.
 
-Each label shows on the left side of its icon, and one background is behind the icons and the labels.
-The menu of a horizontal toolbar is as wide as the row. The menu of a vertical toolbar is as wide as its longest label and its icon.
+Each label shows on the left side of its icon.
+The menu is as wide as the longest label and its icon, and the background of the toolbar is behind the whole menu.
+A horizontal toolbar with labels is always laid out as its menu, also while it shows a row of icons.
+So style the controls for the row, not the box of the toolbar.
 In a horizontal toolbar, each icon moves along a diagonal to the column below the last control, and the labels show after the icons arrive.
 The change uses CSS transitions, so a second tap during the change turns it around from where it is.
 
@@ -210,9 +215,12 @@ import Fit from "@material-symbols/svg-600/outlined/fit_screen.svg";
         position: absolute;
         top: 0;
         right: 0;
+      }
+      .controls > * {
         background: var(--color-page-background);
-        border-bottom-left-radius: 0.5rem;
-        box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+      }
+      .controls[data-labels] {
+        filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.3));
       }
     }
   </style>
