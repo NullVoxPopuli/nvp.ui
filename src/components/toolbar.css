@@ -157,7 +157,44 @@
  */
 ::view-transition-group(*.nvp-toolbar),
 ::view-transition-group(*.nvp-toolbar-icon) {
-  animation-duration: 200ms;
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/**
+ * The box grows from its fixed corner, and the menu shows through it.
+ * A stretched image of the box also stretches its shadow, its corners,
+ * and the pressed toggle. The clip leaves room for the shadow.
+ */
+::view-transition-image-pair(*.nvp-toolbar) {
+  clip-path: inset(-1rem);
+}
+
+::view-transition-old(*.nvp-toolbar),
+::view-transition-new(*.nvp-toolbar) {
+  inline-size: auto;
+  block-size: auto;
+  animation-duration: 120ms;
+}
+
+::view-transition-old(*.nvp-toolbar-top-right),
+::view-transition-new(*.nvp-toolbar-top-right) {
+  inset: 0 0 auto auto;
+}
+
+::view-transition-old(*.nvp-toolbar-top-left),
+::view-transition-new(*.nvp-toolbar-top-left) {
+  inset: 0 auto auto 0;
+}
+
+::view-transition-old(*.nvp-toolbar-bottom-right),
+::view-transition-new(*.nvp-toolbar-bottom-right) {
+  inset: auto 0 0 auto;
+}
+
+::view-transition-old(*.nvp-toolbar-bottom-left),
+::view-transition-new(*.nvp-toolbar-bottom-left) {
+  inset: auto auto 0 0;
 }
 
 /**
@@ -169,4 +206,30 @@
 
 ::view-transition-new(*.nvp-toolbar-icon) {
   animation: none;
+}
+
+/**
+ * A label shows after its icon is almost in place,
+ * so that no icon moves across the text.
+ * A label goes before the icons move.
+ */
+::view-transition-new(*.nvp-toolbar-label) {
+  animation: nvp-toolbar-label-in 140ms cubic-bezier(0.2, 0, 0, 1) 140ms both;
+}
+
+::view-transition-old(*.nvp-toolbar-label) {
+  animation: nvp-toolbar-label-out 80ms linear both;
+}
+
+@keyframes nvp-toolbar-label-in {
+  from {
+    opacity: 0;
+    translate: -0.25rem 0;
+  }
+}
+
+@keyframes nvp-toolbar-label-out {
+  to {
+    opacity: 0;
+  }
 }

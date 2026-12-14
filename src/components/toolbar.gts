@@ -211,7 +211,7 @@ function nameForTransition(element: HTMLElement, name: string) {
    * The icon is next to the label, but not always a child of the control:
    * Button wraps its content in a span.
    */
-  for (const label of Array.from(element.querySelectorAll(".nvp__toolbar__label"))) {
+  for (const label of labelsOf(element)) {
     for (const sibling of Array.from(label.parentElement?.children ?? [])) {
       if (sibling === label) continue;
 
@@ -232,6 +232,45 @@ function nameForTransition(element: HTMLElement, name: string) {
       item.style.removeProperty("view-transition-class");
     }
   };
+}
+
+function labelsOf(element: HTMLElement) {
+  return Array.from(element.querySelectorAll<HTMLElement>(".nvp__toolbar__label"));
+}
+
+/**
+ * A label is named only in the state where it shows.
+ * Without an old or a new image, it does not stretch from a zero size:
+ * it only fades, at its place in the menu.
+ */
+function nameLabels(element: HTMLElement, name: string) {
+  const labels = labelsOf(element);
+
+  labels.forEach((label, index) => {
+    label.style.viewTransitionName = `${name}-label-${index}`;
+    label.style.setProperty("view-transition-class", "nvp-toolbar-label");
+  });
+
+  return () => {
+    for (const label of labels) {
+      label.style.viewTransitionName = "";
+      label.style.removeProperty("view-transition-class");
+    }
+  };
+}
+
+/**
+ * The edges of the toolbar that stay in place, for example the top and the right
+ * of a toolbar in the top-right corner of a panel.
+ * The box grows from there, and its content does not stretch.
+ */
+function fixedCorner(before: DOMRect, after: DOMRect) {
+  const x =
+    Math.abs(after.right - before.right) < Math.abs(after.left - before.left) ? "right" : "left";
+  const y =
+    Math.abs(after.bottom - before.bottom) < Math.abs(after.top - before.top) ? "bottom" : "top";
+
+  return `nvp-toolbar-${y}-${x}`;
 }
 
 const transitions = buildWaiter("nvp.ui:toolbar-labels");
@@ -302,15 +341,26 @@ export class Toolbar extends Component<Signature> {
     }
 
     const removeNames = nameForTransition(element, this.#transitionName);
+    const before = element.getBoundingClientRect();
+    let removeLabelNames = shown ? () => {} : nameLabels(element, this.#transitionName);
 
     const token = transitions.beginAsync();
     const transition = document.startViewTransition(async () => {
       this.labelsShown = shown;
       await renderSettled();
+
+      removeLabelNames();
+
+      removeLabelNames = shown ? nameLabels(element, this.#transitionName) : () => {};
+
+      const corner = fixedCorner(before, element.getBoundingClientRect());
+
+      element.style.setProperty("view-transition-class", `nvp-toolbar ${corner}`);
     });
 
     void transition.finished.finally(() => {
       removeNames();
+      removeLabelNames();
       transitions.endAsync(token);
     });
   }
