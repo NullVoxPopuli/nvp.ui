@@ -1,11 +1,24 @@
 import { tracked } from "@glimmer/tracking";
-import { click, focus, render, tab, triggerKeyEvent } from "@ember/test-helpers";
+import { fn } from "@ember/helper";
+import { on } from "@ember/modifier";
+import { htmlSafe } from "@ember/template";
+import {
+  click,
+  focus,
+  render,
+  settled,
+  tab,
+  triggerEvent,
+  triggerKeyEvent,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
 import { Button, ButtonGroup, Menu, ToggleButton, Toolbar } from "#src/index.ts";
 
 import { setupTabster } from "ember-primitives/test-support";
+
+import type { TOC } from "@ember/component/template-only";
 
 const bold = tracked(false);
 const toggleBold = () => (bold.value = !bold.value);
@@ -136,5 +149,273 @@ module("Toolbar", function (hooks) {
 
     assert.dom('[data-test="bold"]').hasAttribute("aria-pressed", "true");
     assert.dom('[data-test="left"]').hasAttribute("aria-pressed", "true");
+  });
+
+  module("labels", function () {
+    const Labeled: TOC<{
+      Args: {
+        step: (name: string, event: Event) => void;
+        showOn?: "touch" | "always";
+        orientation?: "horizontal" | "vertical";
+      };
+    }> = <template>
+      <Toolbar aria-label="Editor" @orientation={{@orientation}} as |t|>
+        <button
+          type="button"
+          data-test="max"
+          title="Maximize editor"
+          {{on "click" (fn @step "max")}}
+        >
+          <span aria-hidden="true">▢</span>
+          <t.Label>Maximize editor</t.Label>
+        </button>
+        <a href="#" data-test="docs" {{on "click" (fn @step "docs")}}>
+          <span aria-hidden="true">?</span>
+          <t.Label>Docs</t.Label>
+        </a>
+        <t.LabelsToggle @showOn={{@showOn}} data-test="labels" />
+      </Toolbar>
+      <p data-test="outside">Outside</p>
+    </template>;
+
+    test("labels name the controls, but show only after the toggle", async function (assert) {
+      const step = (name: string, event: Event) => {
+        event.preventDefault();
+        assert.step(name);
+      };
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      assert.dom('[data-test="max"] .nvp__toolbar__label').hasText("Maximize editor");
+      assert.dom('[data-test="max"] .nvp__toolbar__label').isNotVisible();
+      assert.dom('[role="toolbar"]').doesNotHaveAttribute("data-labels");
+      assert.dom('[data-test="labels"]').hasAttribute("aria-pressed", "false");
+
+      await click('[data-test="labels"]');
+
+      assert.dom('[data-test="max"] .nvp__toolbar__label').isVisible();
+      assert.dom('[data-test="docs"] .nvp__toolbar__label').isVisible();
+      assert.dom('[role="toolbar"]').hasAttribute("data-labels");
+      assert.dom('[role="toolbar"]').hasAttribute("aria-orientation", "vertical");
+      assert.dom('[data-test="labels"]').hasAttribute("aria-pressed", "true");
+
+      await click('[data-test="labels"]');
+
+      assert.dom('[data-test="max"] .nvp__toolbar__label').isNotVisible();
+      assert.dom('[role="toolbar"]').hasAttribute("aria-orientation", "horizontal");
+      assert.verifySteps([]);
+    });
+
+    const controls = ['[data-test="max"]', '[data-test="docs"]', '[data-test="labels"]'];
+    const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
+    const ascending = (values: number[]) => values.toSorted((a, b) => a - b);
+    const descending = (values: number[]) => values.toSorted((a, b) => b - a);
+
+    test("the menu of a row starts at the right end of the row", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      const lefts = controls.map((selector) => box(selector)?.left ?? 0);
+
+      assert.deepEqual(lefts, ascending(lefts), "in the row, the order is left to right");
+
+      await click('[data-test="labels"]');
+
+      const tops = controls.map((selector) => box(selector)?.top ?? 0);
+
+      assert.deepEqual(tops, descending(tops), "in the menu, the last control is at the top");
+      assert.verifySteps([]);
+    });
+
+    test("the menu of a column keeps the order of the column", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(
+        <template><Labeled @step={{step}} @showOn="always" @orientation="vertical" /></template>,
+      );
+
+      await click('[data-test="labels"]');
+
+      const tops = controls.map((selector) => box(selector)?.top ?? 0);
+
+      assert.deepEqual(tops, ascending(tops));
+      assert.verifySteps([]);
+    });
+
+    test("in the reversed menu, the arrow keys follow the screen", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+      await click('[data-test="labels"]');
+
+      await triggerKeyEvent('[data-test="labels"]', "keydown", "ArrowDown");
+      assert.dom('[data-test="docs"]').isFocused("Down goes to the control below");
+
+      await triggerKeyEvent('[data-test="docs"]', "keydown", "ArrowDown");
+      assert.dom('[data-test="max"]').isFocused();
+
+      await triggerKeyEvent('[data-test="max"]', "keydown", "ArrowDown");
+      assert.dom('[data-test="max"]').isFocused("the bottom control stays focused");
+
+      await triggerKeyEvent('[data-test="max"]', "keydown", "ArrowUp");
+      assert.dom('[data-test="docs"]').isFocused("Up goes to the control above");
+
+      await triggerKeyEvent('[data-test="docs"]', "keydown", "Home");
+      assert.dom('[data-test="labels"]').isFocused("Home goes to the top");
+
+      await triggerKeyEvent('[data-test="labels"]', "keydown", "End");
+      assert.dom('[data-test="max"]').isFocused("End goes to the bottom");
+
+      assert.verifySteps([]);
+    });
+
+    test("an action runs and hides the labels", async function (assert) {
+      const step = (name: string, event: Event) => {
+        event.preventDefault();
+        assert.step(name);
+      };
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      await click('[data-test="labels"]');
+      await click('[data-test="max"]');
+
+      assert.verifySteps(["max"]);
+      assert.dom('[role="toolbar"]').doesNotHaveAttribute("data-labels");
+
+      await click('[data-test="labels"]');
+      await click('[data-test="docs"]');
+
+      assert.verifySteps(["docs"]);
+      assert.dom('[role="toolbar"]').doesNotHaveAttribute("data-labels");
+    });
+
+    test("Escape hides the labels and focuses the toggle", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      await click('[data-test="labels"]');
+      await focus('[data-test="max"]');
+      await press("Escape");
+
+      assert.dom('[role="toolbar"]').doesNotHaveAttribute("data-labels");
+      assert.dom('[data-test="labels"]').isFocused();
+      assert.verifySteps([]);
+    });
+
+    test("a tap outside of the toolbar hides the labels", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      await click('[data-test="labels"]');
+      await triggerEvent('[data-test="outside"]', "pointerdown");
+
+      assert.dom('[role="toolbar"]').doesNotHaveAttribute("data-labels");
+      assert.verifySteps([]);
+    });
+
+    test("by default, the toggle shows only on touch screens", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} /></template>);
+
+      assert.dom('[data-test="labels"]').hasAttribute("data-show-on", "touch");
+
+      if (matchMedia("(any-pointer: coarse)").matches) {
+        assert.dom('[data-test="labels"]').isVisible();
+      } else {
+        assert.dom('[data-test="labels"]').isNotVisible();
+      }
+    });
+  });
+
+  module("auto orientation", function () {
+    const frame = (width: string, height: string) =>
+      htmlSafe(`container-type: size; position: relative; width: ${width}; height: ${height};`);
+
+    const Framed: TOC<{ Args: { width: string; height: string } }> = <template>
+      <div data-test="frame" style={{frame @width @height}}>
+        <Toolbar
+          @orientation="auto"
+          aria-label="Zoom"
+          style="position: absolute; top: 0; right: 0;"
+        >
+          <Button>In</Button>
+          <Button>Out</Button>
+          <Button>Fit</Button>
+        </Toolbar>
+      </div>
+    </template>;
+
+    /**
+     * Records each change of aria-orientation after the first render.
+     * It starts before the render, because the first change can come before render() returns.
+     */
+    const recordOrientation = (assert: Assert) => {
+      const observer = new MutationObserver((records) => {
+        for (const record of records) {
+          if (record.target instanceof Element) {
+            assert.step(record.target.getAttribute("aria-orientation") ?? "none");
+          }
+        }
+      });
+
+      observer.observe(document.querySelector("#ember-testing") ?? document.body, {
+        subtree: true,
+        attributeFilter: ["aria-orientation"],
+      });
+
+      return observer;
+    };
+
+    /**
+     * The ResizeObserver and the render after it take a few frames.
+     */
+    const frames = async (count: number) => {
+      for (let i = 0; i < count; i++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+
+      await settled();
+    };
+
+    test("a narrow container makes the toolbar vertical", async function (assert) {
+      const observer = recordOrientation(assert);
+
+      await render(<template><Framed @width="300px" @height="400px" /></template>);
+
+      await frames(5);
+      observer.disconnect();
+
+      assert.dom('[role="toolbar"]').hasAttribute("aria-orientation", "vertical");
+      assert.verifySteps(["vertical"]);
+    });
+
+    test("a wide container keeps the toolbar horizontal", async function (assert) {
+      const observer = recordOrientation(assert);
+
+      await render(<template><Framed @width="600px" @height="400px" /></template>);
+
+      await frames(5);
+      observer.disconnect();
+
+      assert.dom('[role="toolbar"]').hasAttribute("aria-orientation", "horizontal");
+      assert.verifySteps([]);
+    });
+
+    test("a column that does not fit stays a row", async function (assert) {
+      const observer = recordOrientation(assert);
+
+      await render(<template><Framed @width="300px" @height="60px" /></template>);
+
+      await frames(5);
+      observer.disconnect();
+
+      assert.dom('[role="toolbar"]').hasAttribute("aria-orientation", "horizontal");
+      assert.verifySteps(["vertical", "horizontal"], "the toolbar measures the column once");
+    });
   });
 });

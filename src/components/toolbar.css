@@ -48,3 +48,125 @@
     }
   }
 }
+
+/**
+ * Hidden on the screen, but still the name of the control for screen readers.
+ * The same rules as .nvp__sr-only, but the labels show later.
+ */
+.nvp__toolbar__label {
+  width: 0px;
+  max-width: 0px;
+  height: 0px;
+  max-height: 0px;
+  overflow: hidden;
+  position: absolute;
+}
+
+/**
+ * Zero specificity, so a class from the app wins.
+ */
+:where(.nvp__toolbar__labels-toggle) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--button-padding-y, var(--padding-1)) var(--button-padding-x, var(--padding-3));
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  line-height: var(--line-height);
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    background: color-mix(in oklab, var(--color-text) 15%, transparent);
+  }
+}
+
+/**
+ * Touch screens show no `title` and no hover tooltips,
+ * so only they need the labels.
+ */
+@media not (any-pointer: coarse) {
+  .nvp__toolbar__labels-toggle[data-show-on="touch"] {
+    display: none;
+  }
+}
+
+/**
+ * The icons become text buttons in a column.
+ * aria-orientation is "vertical" then, so the rules for vertical toolbars apply too.
+ */
+.nvp__toolbar[data-labels] {
+  .nvp__toolbar__label {
+    position: static;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    white-space: nowrap;
+  }
+
+  :has(> .nvp__toolbar__label) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--gap-2);
+  }
+
+  > .nvp__button-group {
+    flex-direction: column;
+  }
+}
+
+/**
+ * The menu of a horizontal toolbar: the right end of the row is at the top.
+ * The line between two groups moves to the other side of the later group.
+ */
+.nvp__toolbar[data-labels][data-reversed] {
+  flex-direction: column-reverse;
+
+  > .nvp__button-group {
+    flex-direction: column-reverse;
+  }
+
+  > .nvp__button-group ~ .nvp__button-group {
+    margin-block-start: 0;
+    margin-block-end: var(--toolbar-gap);
+
+    &::before {
+      inset-block-start: auto;
+      inset-block-end: calc(-1 * var(--toolbar-gap) - var(--border-width) / 2);
+    }
+  }
+}
+
+/**
+ * @orientation="auto": the toolbar reads `--toolbar-auto`
+ * and sets aria-orientation, which the rules above use.
+ * Without a container ancestor, this rule never matches.
+ */
+@container (max-width: 480px) {
+  .nvp__toolbar[data-orientation="auto"] {
+    --toolbar-auto: vertical;
+  }
+}
+
+/**
+ * The toolbar and its icons get a view-transition-name only while they change,
+ * so many toolbars can be on one page.
+ */
+::view-transition-group(*.nvp-toolbar),
+::view-transition-group(*.nvp-toolbar-icon) {
+  animation-duration: 200ms;
+}
+
+/**
+ * An icon keeps its size: it moves, and does not cross-fade.
+ */
+::view-transition-old(*.nvp-toolbar-icon) {
+  display: none;
+}
+
+::view-transition-new(*.nvp-toolbar-icon) {
+  animation: none;
+}

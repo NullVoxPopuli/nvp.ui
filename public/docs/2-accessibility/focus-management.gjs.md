@@ -86,7 +86,7 @@ The arrow keys move the focus in the widget.
 So <kbd>Tab</kbd> goes past the widget in one press, and a long toolbar does not slow down the user.
 
 - [Tabs](/Docs/4-navigation/tabs): the arrow keys move between the tabs.
-- [Toolbar](/Docs/5-actions/button-group): the arrow keys move between all controls, and <kbd>Home</kbd> and <kbd>End</kbd> go to the ends.
+- [Toolbar](/Docs/5-actions/toolbar): the arrow keys move between all controls, and <kbd>Home</kbd> and <kbd>End</kbd> go to the ends.
 - [Menu](/Docs/5-actions/menu): the arrow keys move between the items.
 
 These widgets and the focus trap of `InlineConfirmButton` need [tabster](https://tabster.io).
