@@ -1,18 +1,18 @@
 {
   "solution": {
     "nvp.ui": {
-      "impact": "minor",
-      "oldVersion": "0.22.2",
-      "newVersion": "0.23.0",
+      "impact": "patch",
+      "oldVersion": "0.23.0",
+      "newVersion": "0.23.1",
       "tagName": "latest",
       "constraints": [
         {
-          "impact": "minor",
-          "reason": "Appears in changelog section :rocket: Enhancement"
+          "impact": "patch",
+          "reason": "Appears in changelog section :bug: Bug Fix"
         }
       ],
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-14)\n\n* nvp.ui 0.23.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#220](https://github.com/NullVoxPopuli/nvp.ui/pull/220) Toolbar: text labels for icon buttons on touch screens ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
+  "description": "## Release (2026-12-14)\n\n* nvp.ui 0.23.1 (patch)\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#225](https://github.com/NullVoxPopuli/nvp.ui/pull/225) Toolbar: 200ms change, labels show one after the other ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n  * [#224](https://github.com/NullVoxPopuli/nvp.ui/pull/224) Toolbar: shown labels are not clipped ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n  * [#222](https://github.com/NullVoxPopuli/nvp.ui/pull/222) Toolbar: smoother change between the row and the menu ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
 }
