@@ -178,6 +178,14 @@ module("Toolbar", function (hooks) {
       <p data-test="outside">Outside</p>
     </template>;
 
+    /**
+     * The controls move with CSS transitions, which test waiters do not see.
+     */
+    const animationsDone = () =>
+      Promise.all(document.getAnimations().map((animation) => animation.finished));
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
     test("labels name the controls, but show only after the toggle", async function (assert) {
       const step = (name: string, event: Event) => {
         event.preventDefault();
@@ -187,21 +195,23 @@ module("Toolbar", function (hooks) {
       await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
 
       assert.dom('[data-test="max"] .nvp__toolbar__label').hasText("Maximize editor");
-      assert.dom('[data-test="max"] .nvp__toolbar__label').isNotVisible();
+      assert.dom('[data-test="max"] .nvp__toolbar__label').hasStyle({ opacity: "0" });
       assert.dom('[role="toolbar"]').doesNotHaveAttribute("data-labels");
       assert.dom('[data-test="labels"]').hasAttribute("aria-pressed", "false");
 
       await click('[data-test="labels"]');
+      await animationsDone();
 
-      assert.dom('[data-test="max"] .nvp__toolbar__label').isVisible();
-      assert.dom('[data-test="docs"] .nvp__toolbar__label').isVisible();
+      assert.dom('[data-test="max"] .nvp__toolbar__label').hasStyle({ opacity: "1" });
+      assert.dom('[data-test="docs"] .nvp__toolbar__label').hasStyle({ opacity: "1" });
       assert.dom('[role="toolbar"]').hasAttribute("data-labels");
       assert.dom('[role="toolbar"]').hasAttribute("aria-orientation", "vertical");
       assert.dom('[data-test="labels"]').hasAttribute("aria-pressed", "true");
 
       await click('[data-test="labels"]');
+      await animationsDone();
 
-      assert.dom('[data-test="max"] .nvp__toolbar__label').isNotVisible();
+      assert.dom('[data-test="max"] .nvp__toolbar__label').hasStyle({ opacity: "0" });
       assert.dom('[role="toolbar"]').hasAttribute("aria-orientation", "horizontal");
       assert.verifySteps([]);
     });
@@ -221,10 +231,43 @@ module("Toolbar", function (hooks) {
       assert.deepEqual(lefts, ascending(lefts), "in the row, the order is left to right");
 
       await click('[data-test="labels"]');
+      await animationsDone();
 
       const tops = controls.map((selector) => box(selector)?.top ?? 0);
 
       assert.deepEqual(tops, descending(tops), "in the menu, the last control is at the top");
+      assert.verifySteps([]);
+    });
+
+    test("a second tap during the change turns it around", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      const top = () => box('[data-test="max"]')?.top ?? 0;
+      const start = top();
+
+      await click('[data-test="labels"]');
+      await wait(60);
+
+      const middle = top();
+
+      await click('[data-test="labels"]');
+      await nextFrame();
+
+      const turned = top();
+
+      await wait(40);
+
+      const back = top();
+
+      await animationsDone();
+
+      assert.true(middle > start, "the control moves down to the menu");
+      assert.true(turned - middle < middle - start, "it does not jump to the menu");
+      assert.true(back < turned, "it goes back up from where it was");
+      assert.strictEqual(top(), start, "it ends in the row");
+      assert.dom('[role="toolbar"]').doesNotHaveAttribute("data-labels");
       assert.verifySteps([]);
     });
 
@@ -236,6 +279,7 @@ module("Toolbar", function (hooks) {
       );
 
       await click('[data-test="labels"]');
+      await animationsDone();
 
       const tops = controls.map((selector) => box(selector)?.top ?? 0);
 

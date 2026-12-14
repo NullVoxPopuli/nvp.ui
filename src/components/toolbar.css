@@ -50,16 +50,76 @@
 }
 
 /**
+ * The index of a control, counted from the corner where the menu opens.
+ * A registered property computes on the control, so its label inherits the number.
+ */
+/**
+ * A length, also when an app sets it to 0,
+ * so that calc() can add it to a percentage.
+ */
+@property --toolbar-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --toolbar-step {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.nvp__toolbar {
+  --toolbar-menu-background: var(--color-page-background);
+
+  > :has(.nvp__toolbar__label) {
+    position: relative;
+    transition:
+      translate 160ms cubic-bezier(0.2, 0, 0, 1),
+      background-color 160ms;
+  }
+}
+
+/**
  * Hidden on the screen, but still the name of the control for screen readers.
- * The same rules as .nvp__sr-only, but the labels show later.
+ * It shows on the start side of its control, so the control keeps its size and place.
+ * It hides at once, and shows after its control is most of the way there.
  */
 .nvp__toolbar__label {
-  width: 0px;
-  max-width: 0px;
-  height: 0px;
-  max-height: 0px;
-  overflow: hidden;
   position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--padding-3);
+  white-space: nowrap;
+  background: var(--toolbar-menu-background);
+  opacity: 0;
+  translate: 0.25rem 0;
+  pointer-events: none;
+  transition:
+    opacity 50ms linear,
+    translate 50ms linear;
+}
+
+/**
+ * Zero specificity, so the background of a pressed toggle or a class from the app wins.
+ */
+:where(.nvp__toolbar[data-labels] > :has(.nvp__toolbar__label)) {
+  background: var(--toolbar-menu-background);
+}
+
+.nvp__toolbar[data-labels] {
+  .nvp__toolbar__label {
+    --toolbar-label-delay: calc(60ms + min(var(--toolbar-step), 4) * 20ms);
+
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+    transition:
+      opacity 60ms cubic-bezier(0.2, 0, 0, 1) var(--toolbar-label-delay),
+      translate 60ms cubic-bezier(0.2, 0, 0, 1) var(--toolbar-label-delay);
+  }
 }
 
 /**
@@ -69,7 +129,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: var(--button-padding-y, var(--padding-1)) var(--button-padding-x, var(--padding-3));
+  /**
+   * The same size as a Button with one line of text,
+   * so the menu has the same space between all controls.
+   * A Button has a border, so the padding includes its width.
+   */
+  --toggle-padding-y: calc(var(--button-padding-y, var(--padding-1)) + var(--border-width));
+  --toggle-padding-x: calc(var(--button-padding-x, var(--padding-3)) + var(--border-width));
+
+  box-sizing: border-box;
+  min-block-size: calc(1lh + 2 * var(--toggle-padding-y));
+  padding: var(--toggle-padding-y) var(--toggle-padding-x);
   border: none;
   border-radius: var(--radius);
   background: transparent;
@@ -93,38 +163,18 @@
 }
 
 /**
- * The icons become text buttons in a column.
- * aria-orientation is "vertical" then, so the rules for vertical toolbars apply too.
+ * The menu of a horizontal toolbar is a column below the last control:
+ * the right end of the row is at the top.
+ * This layout is the fallback, without the animation:
+ * for a toolbar with ButtonGroups, and in browsers without sibling-index().
  */
-.nvp__toolbar[data-labels] {
-  .nvp__toolbar__label {
-    position: static;
-    width: auto;
-    max-width: none;
-    height: auto;
-    max-height: none;
-    overflow: visible;
-    white-space: nowrap;
-  }
-
-  :has(> .nvp__toolbar__label) {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: var(--gap-2);
-  }
-
-  > .nvp__button-group {
-    flex-direction: column;
-  }
+.nvp__toolbar[data-labels] > .nvp__button-group {
+  flex-direction: column;
 }
 
-/**
- * The menu of a horizontal toolbar: the right end of the row is at the top.
- * The line between two groups moves to the other side of the later group.
- */
 .nvp__toolbar[data-labels][data-reversed] {
   flex-direction: column-reverse;
+  align-items: flex-end;
 
   > .nvp__button-group {
     flex-direction: column-reverse;
@@ -142,6 +192,37 @@
 }
 
 /**
+ * The animation: the row keeps its layout, and each control moves
+ * along a diagonal into the column below the last control.
+ * All controls have the same size, so the index gives each place.
+ * A CSS transition turns around from where it is, so a fast second tap is smooth.
+ */
+@supports (order: sibling-index()) {
+  .nvp__toolbar:not(:has(> .nvp__button-group)) > * {
+    --toolbar-step: calc(sibling-index() - 1);
+  }
+
+  .nvp__toolbar[data-labels][data-reversed]:not(:has(> .nvp__button-group)) {
+    flex-direction: row;
+    align-items: center;
+
+    > * {
+      --toolbar-step: calc(sibling-count() - sibling-index());
+
+      translate: calc(var(--toolbar-step) * (100% + var(--toolbar-gap)))
+        calc(var(--toolbar-step) * (100% + var(--toolbar-gap)));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nvp__toolbar > *,
+  .nvp__toolbar .nvp__toolbar__label {
+    transition: none;
+  }
+}
+
+/**
  * @orientation="auto": the toolbar reads `--toolbar-auto`
  * and sets aria-orientation, which the rules above use.
  * Without a container ancestor, this rule never matches.
@@ -149,105 +230,5 @@
 @container (max-width: 480px) {
   .nvp__toolbar[data-orientation="auto"] {
     --toolbar-auto: vertical;
-  }
-}
-
-/**
- * The toolbar and its icons get a view-transition-name only while they change,
- * so many toolbars can be on one page.
- */
-::view-transition-group(*.nvp-toolbar),
-::view-transition-group(*.nvp-toolbar-icon) {
-  animation-duration: 160ms;
-  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-}
-
-/**
- * The box grows from its fixed corner, and the menu shows through it.
- * A stretched image of the box also stretches its shadow, its corners,
- * and the pressed toggle. The clip leaves room for the shadow.
- */
-::view-transition-image-pair(*.nvp-toolbar) {
-  clip-path: inset(-1rem);
-}
-
-::view-transition-old(*.nvp-toolbar),
-::view-transition-new(*.nvp-toolbar) {
-  inline-size: auto;
-  block-size: auto;
-  animation-duration: 100ms;
-}
-
-::view-transition-old(*.nvp-toolbar-top-right),
-::view-transition-new(*.nvp-toolbar-top-right) {
-  inset: 0 0 auto auto;
-}
-
-::view-transition-old(*.nvp-toolbar-top-left),
-::view-transition-new(*.nvp-toolbar-top-left) {
-  inset: 0 auto auto 0;
-}
-
-::view-transition-old(*.nvp-toolbar-bottom-right),
-::view-transition-new(*.nvp-toolbar-bottom-right) {
-  inset: auto 0 0 auto;
-}
-
-::view-transition-old(*.nvp-toolbar-bottom-left),
-::view-transition-new(*.nvp-toolbar-bottom-left) {
-  inset: auto auto 0 0;
-}
-
-/**
- * An icon keeps its size: it moves, and does not cross-fade.
- */
-::view-transition-old(*.nvp-toolbar-icon) {
-  display: none;
-}
-
-::view-transition-new(*.nvp-toolbar-icon) {
-  animation: none;
-}
-
-/**
- * The whole change takes 200ms.
- * A label starts when its icon is most of the way there,
- * and each row starts 20ms after the one before it.
- * A label goes before the icons move.
- */
-::view-transition-new(*.nvp-toolbar-label) {
-  animation: nvp-toolbar-label-in 60ms cubic-bezier(0.2, 0, 0, 1) 60ms both;
-}
-
-::view-transition-old(*.nvp-toolbar-label) {
-  animation: nvp-toolbar-label-out 50ms linear both;
-}
-
-::view-transition-new(*.nvp-toolbar-step-1) {
-  animation-delay: 80ms;
-}
-
-::view-transition-new(*.nvp-toolbar-step-2) {
-  animation-delay: 100ms;
-}
-
-::view-transition-new(*.nvp-toolbar-step-3) {
-  animation-delay: 120ms;
-}
-
-::view-transition-new(*.nvp-toolbar-step-4) {
-  animation-delay: 140ms;
-}
-
-@keyframes nvp-toolbar-label-in {
-  from {
-    opacity: 0;
-    translate: -0.25rem 0;
-  }
-}
-
-@keyframes nvp-toolbar-label-out {
-  to {
-    opacity: 0;
   }
 }

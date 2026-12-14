@@ -8,8 +8,6 @@ import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { hash } from "@ember/helper";
 import { on } from "@ember/modifier";
-import { renderSettled } from "@ember/renderer";
-import { buildWaiter } from "@ember/test-waiters";
 
 import HelpSvg from "@material-symbols/svg-600/outlined/help.svg";
 import { modifier } from "ember-modifier";
@@ -199,114 +197,9 @@ function focusInReverse(element: HTMLElement, event: KeyboardEvent) {
   controls[move(index, controls.length - 1)]?.focus();
 }
 
-/**
- * Gives the toolbar and each icon a view-transition-name,
- * so that each icon moves to its new place on its own.
- * Returns a function that removes the names.
- */
-function nameForTransition(element: HTMLElement, name: string) {
-  const named: [HTMLElement | SVGElement, string][] = [[element, "nvp-toolbar"]];
-
-  /**
-   * The icon is next to the label, but not always a child of the control:
-   * Button wraps its content in a span.
-   */
-  for (const label of labelsOf(element)) {
-    for (const sibling of Array.from(label.parentElement?.children ?? [])) {
-      if (sibling === label) continue;
-
-      if (sibling instanceof HTMLElement || sibling instanceof SVGElement) {
-        named.push([sibling, "nvp-toolbar-icon"]);
-      }
-    }
-  }
-
-  named.forEach(([item, className], index) => {
-    item.style.viewTransitionName = `${name}-${index}`;
-    item.style.setProperty("view-transition-class", className);
-  });
-
-  return () => {
-    for (const [item] of named) {
-      item.style.viewTransitionName = "";
-      item.style.removeProperty("view-transition-class");
-    }
-  };
-}
-
-function labelsOf(element: HTMLElement) {
-  return Array.from(element.querySelectorAll<HTMLElement>(".nvp__toolbar__label"));
-}
-
-/**
- * A label is named only in the state where it shows.
- * Without an old or a new image, it does not stretch from a zero size:
- * it only fades, at its place in the menu.
- */
-/**
- * toolbar.css has a delay for each step up to this one.
- * Later labels share the last step, so a long menu still takes 200ms.
- */
-const MAX_STEP = 4;
-
-function nameLabels(element: HTMLElement, name: string, fromBottom = false) {
-  const labels = labelsOf(element);
-
-  /**
-   * The labels show one after the other, from the fixed corner of the menu.
-   */
-  const order = labels
-    .map((label) => ({ label, top: label.getBoundingClientRect().top }))
-    .sort((a, b) => (fromBottom ? b.top - a.top : a.top - b.top))
-    .map(({ label }) => label);
-
-  labels.forEach((label, index) => {
-    const step = Math.min(order.indexOf(label), MAX_STEP);
-
-    label.style.viewTransitionName = `${name}-label-${index}`;
-    label.style.setProperty("view-transition-class", `nvp-toolbar-label nvp-toolbar-step-${step}`);
-  });
-
-  return () => {
-    for (const label of labels) {
-      label.style.viewTransitionName = "";
-      label.style.removeProperty("view-transition-class");
-    }
-  };
-}
-
-/**
- * The edges of the toolbar that stay in place, for example the top and the right
- * of a toolbar in the top-right corner of a panel.
- * The box grows from there, and its content does not stretch.
- */
-function fixedCorner(before: DOMRect, after: DOMRect) {
-  const x =
-    Math.abs(after.right - before.right) < Math.abs(after.left - before.left) ? "right" : "left";
-  const y =
-    Math.abs(after.bottom - before.bottom) < Math.abs(after.top - before.top) ? "bottom" : "top";
-
-  return `nvp-toolbar-${y}-${x}`;
-}
-
-const transitions = buildWaiter("nvp.ui:toolbar-labels");
-
-let count = 0;
-
 export class Toolbar extends Component<Signature> {
   @tracked labelsShown = false;
   @tracked autoVertical = false;
-
-  /**
-   * A view-transition-name must be unique on the page.
-   * The toolbar and its icons add a number to it.
-   */
-  #transitionName = `nvp-toolbar-${++count}`;
-  #element?: HTMLDivElement;
-  /**
-   * The state at the end of a running view transition.
-   */
-  #wanted = false;
 
   get isVertical() {
     return this.labelsShown || this.isVerticalWithoutLabels;
@@ -333,59 +226,15 @@ export class Toolbar extends Component<Signature> {
     return this.isVertical ? VERTICAL : HORIZONTAL;
   }
 
-  toggleLabels = () => this.showLabels(!this.#wanted);
+  toggleLabels = () => this.showLabels(!this.labelsShown);
 
   /**
-   * The change from a row of icons to a column of text buttons is large,
-   * so a view transition shows where each control goes.
+   * toolbar.css animates the change with CSS transitions.
+   * A transition turns around from where it is, so a fast second tap is smooth.
    */
   showLabels(shown: boolean) {
-    if (shown === this.#wanted) return;
-
-    this.#wanted = shown;
-
-    const element = this.#element;
-
-    if (
-      !element ||
-      !document.startViewTransition ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      this.labelsShown = shown;
-
-      return;
-    }
-
-    const removeNames = nameForTransition(element, this.#transitionName);
-    const before = element.getBoundingClientRect();
-    let removeLabelNames = shown ? () => {} : nameLabels(element, this.#transitionName);
-
-    const token = transitions.beginAsync();
-    const transition = document.startViewTransition(async () => {
-      this.labelsShown = shown;
-      await renderSettled();
-
-      const corner = fixedCorner(before, element.getBoundingClientRect());
-
-      removeLabelNames();
-
-      removeLabelNames = shown
-        ? nameLabels(element, this.#transitionName, corner.includes("bottom"))
-        : () => {};
-
-      element.style.setProperty("view-transition-class", `nvp-toolbar ${corner}`);
-    });
-
-    void transition.finished.finally(() => {
-      removeNames();
-      removeLabelNames();
-      transitions.endAsync(token);
-    });
+    this.labelsShown = shown;
   }
-
-  rememberElement = modifier((element: HTMLDivElement) => {
-    this.#element = element;
-  });
 
   /**
    * The container query only sets `--toolbar-auto`.
@@ -475,7 +324,6 @@ export class Toolbar extends Component<Signature> {
       data-reversed={{this.isReversed}}
       data-orientation={{@orientation}}
       data-labels={{this.labelsShown}}
-      {{this.rememberElement}}
       {{this.hideLabelsAfterAction}}
       {{this.followContainer @orientation}}
       ...attributes

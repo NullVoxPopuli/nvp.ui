@@ -121,8 +121,16 @@ const toggleFiles = () => (files.value = !files.value);
 A component that renders a control in a toolbar can import `ToolbarLabel` from `nvp.ui/toolbar`.
 It is the same component as the yielded `Label`.
 
-The change from a row to a menu uses a [view transition](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API): each icon moves to its new place, the box grows from the corner that stays in place, and the labels show after the icons arrive.
-With `prefers-reduced-motion: reduce`, or in a browser without view transitions, the change is immediate.
+Each label shows on the left side of its icon.
+In a horizontal toolbar, each icon moves along a diagonal to the column below the last control, and the labels show after the icons arrive.
+The change uses CSS transitions, so a second tap during the change turns it around from where it is.
+
+The animation needs:
+
+- Controls of the same size, directly in the toolbar, with no `ButtonGroup`.
+- A browser with [`sibling-index()`](https://developer.mozilla.org/en-US/docs/Web/CSS/sibling-index).
+
+Without these, or with `prefers-reduced-motion: reduce`, the change is immediate.
 
 ## Orientation
 
@@ -240,12 +248,10 @@ import { ComponentSignature } from "kolay";
 
 ### Styling
 
-| CSS variable              | description                               |
-| :------------------------ | :---------------------------------------- |
-| `--toolbar-gap`           | the space between two groups in a toolbar |
-| `--toolbar-divider-color` | the line between two groups in a toolbar  |
+| CSS variable                | description                                                          |
+| :-------------------------- | :------------------------------------------------------------------- |
+| `--toolbar-gap`             | the space between two groups in a toolbar                            |
+| `--toolbar-divider-color`   | the line between two groups in a toolbar                             |
+| `--toolbar-menu-background` | the background of the controls and the labels, while the labels show |
 
 The toggle has the class `nvp__toolbar__labels-toggle`. Its styles have zero specificity, so a class from your app wins.
-
-During the change to and from the labels, the toolbar has the view transition class `nvp-toolbar`, and each icon has the class `nvp-toolbar-icon`.
-To change the animation, style `::view-transition-group(*.nvp-toolbar)` and `::view-transition-group(*.nvp-toolbar-icon)`.
