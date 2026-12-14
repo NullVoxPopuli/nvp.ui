@@ -121,7 +121,8 @@ const toggleFiles = () => (files.value = !files.value);
 A component that renders a control in a toolbar can import `ToolbarLabel` from `nvp.ui/toolbar`.
 It is the same component as the yielded `Label`.
 
-Each label shows on the left side of its icon.
+Each label shows on the left side of its icon, and one background is behind the icons and the labels.
+The menu of a horizontal toolbar is as wide as the row. The menu of a vertical toolbar is as wide as its longest label and its icon.
 In a horizontal toolbar, each icon moves along a diagonal to the column below the last control, and the labels show after the icons arrive.
 The change uses CSS transitions, so a second tap during the change turns it around from where it is.
 
@@ -248,10 +249,10 @@ import { ComponentSignature } from "kolay";
 
 ### Styling
 
-| CSS variable                | description                                                          |
-| :-------------------------- | :------------------------------------------------------------------- |
-| `--toolbar-gap`             | the space between two groups in a toolbar                            |
-| `--toolbar-divider-color`   | the line between two groups in a toolbar                             |
-| `--toolbar-menu-background` | the background of the controls and the labels, while the labels show |
+| CSS variable                | description                                       |
+| :-------------------------- | :------------------------------------------------ |
+| `--toolbar-gap`             | the space between two groups in a toolbar         |
+| `--toolbar-divider-color`   | the line between two groups in a toolbar          |
+| `--toolbar-menu-background` | the background of the menu, while the labels show |
 
 The toggle has the class `nvp__toolbar__labels-toggle`. Its styles have zero specificity, so a class from your app wins.
