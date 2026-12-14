@@ -72,11 +72,15 @@
 .nvp__toolbar {
   --toolbar-menu-background: var(--color-page-background);
 
+  /**
+   * A tap during the change turns the transition around, from where it is.
+   * The curve starts slowly, so a control that turns around does not jump.
+   */
   > :has(.nvp__toolbar__label) {
     position: relative;
     transition:
-      translate 160ms cubic-bezier(0.2, 0, 0, 1),
-      background-color 160ms;
+      translate 200ms cubic-bezier(0.65, 0, 0.35, 1),
+      background-color 200ms;
   }
 }
 
@@ -111,7 +115,7 @@
 
 .nvp__toolbar[data-labels] {
   .nvp__toolbar__label {
-    --toolbar-label-delay: calc(60ms + min(var(--toolbar-step), 4) * 20ms);
+    --toolbar-label-delay: calc(120ms + min(var(--toolbar-step), 4) * 15ms);
 
     opacity: 1;
     translate: 0 0;

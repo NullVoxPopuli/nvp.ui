@@ -248,7 +248,14 @@ module("Toolbar", function (hooks) {
       const start = top();
 
       await click('[data-test="labels"]');
-      await wait(60);
+      await animationsDone();
+
+      const end = top();
+
+      await click('[data-test="labels"]');
+      await animationsDone();
+      await click('[data-test="labels"]');
+      await wait(100);
 
       const middle = top();
 
@@ -257,14 +264,14 @@ module("Toolbar", function (hooks) {
 
       const turned = top();
 
-      await wait(40);
+      await wait(60);
 
       const back = top();
 
       await animationsDone();
 
       assert.true(middle > start, "the control moves down to the menu");
-      assert.true(turned - middle < middle - start, "it does not jump to the menu");
+      assert.true(turned < end, "it turns around before it is in the menu");
       assert.true(back < turned, "it goes back up from where it was");
       assert.strictEqual(top(), start, "it ends in the row");
       assert.dom('[role="toolbar"]').doesNotHaveAttribute("data-labels");
