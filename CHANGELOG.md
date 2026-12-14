@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-14)
+
+* nvp.ui 0.23.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#220](https://github.com/NullVoxPopuli/nvp.ui/pull/220) Toolbar: text labels for icon buttons on touch screens ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-13)
 
 * nvp.ui 0.22.2 (patch)
