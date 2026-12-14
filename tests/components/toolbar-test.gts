@@ -346,6 +346,73 @@ module("Toolbar", function (hooks) {
       assert.deepEqual(icons(), before, "the labels hide, and the icons are back");
     });
 
+    /**
+     * When every running transition of the change ends, from the click.
+     */
+    const changeEnds = () =>
+      document
+        .getAnimations()
+        .reduce(
+          (end, animation) =>
+            Math.max(end, Number(animation.effect?.getComputedTiming().endTime ?? 0)),
+          0,
+        );
+
+    /**
+     * The first value of the background slide, for example "100% 0%" for a slide from the top.
+     */
+    const backgroundStart = () => {
+      const slide = document
+        .getAnimations()
+        .find(
+          (animation) =>
+            animation instanceof CSSTransition &&
+            animation.transitionProperty === "background-size",
+        );
+
+      return (slide?.effect as KeyframeEffect | undefined)?.getKeyframes()[0]?.["backgroundSize"];
+    };
+
+    test("in a horizontal toolbar, the change takes 200ms and the background slides from the top", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      await click('[data-test="labels"]');
+
+      assert.true(changeEnds() <= 200, `the labels show in ${changeEnds()}ms`);
+      assert.strictEqual(backgroundStart(), "100% 0%", "the background slides from the top");
+
+      await animationsDone();
+      await click('[data-test="labels"]');
+
+      assert.true(changeEnds() <= 200, `the labels hide in ${changeEnds()}ms`);
+
+      await animationsDone();
+      assert.verifySteps([]);
+    });
+
+    test("in a vertical toolbar, the change takes 200ms and the background slides from the right", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(
+        <template><Labeled @step={{step}} @showOn="always" @orientation="vertical" /></template>,
+      );
+
+      await click('[data-test="labels"]');
+
+      assert.true(changeEnds() <= 200, `the labels show in ${changeEnds()}ms`);
+      assert.strictEqual(backgroundStart(), "0% 100%", "the background slides from the right");
+
+      await animationsDone();
+      await click('[data-test="labels"]');
+
+      assert.true(changeEnds() <= 200, `the labels hide in ${changeEnds()}ms`);
+
+      await animationsDone();
+      assert.verifySteps([]);
+    });
+
     test("in the reversed menu, the arrow keys follow the screen", async function (assert) {
       const step = (name: string) => assert.step(name);
 
