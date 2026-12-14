@@ -130,9 +130,10 @@ Set `@orientation="vertical"` to put the controls in a column.
 Up and Down Arrow then move the focus.
 
 Set `@orientation="auto"` for a toolbar on the side of a panel.
-In a container that is 480px wide or less, the toolbar is vertical.
-If the column is taller than the parent element, the toolbar stays horizontal.
-A container is an element with `container-type`. Without one, the toolbar stays horizontal.
+The toolbar is vertical when its CSS container is 480px wide or less.
+The CSS container is the nearest ancestor with a `container-type`, for example `container-type: inline-size`.
+If no ancestor has a `container-type`, the toolbar stays horizontal.
+If the column is taller than the parent element, the toolbar also stays horizontal.
 
 Drag the resize handle of the frame (bottom-right corner) to see the change.
 
@@ -212,7 +213,7 @@ pnpm add nvp.ui
 - `Toolbar` follows the [WAI-ARIA toolbar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/). The toolbar is one tab stop. The arrow keys move the focus between all controls in all groups. Home and End go to the first and the last control. When the focus comes back with Tab, it goes to the control that had it last.
 - `aria-orientation` always matches the layout, also with `@orientation="auto"` and while the labels show.
 - Use a `Toolbar` for 3 or more controls only.
-- A `Label` is the name of its control for screen readers, also while it is hidden. So an icon button with a `Label` needs no `aria-label`. Keep one label per control: a toggle says its state with `aria-pressed`, not with a new label.
+- A `Label` is the name of its control for screen readers, also while it is hidden.
 - In the menu, Down Arrow always moves the focus down on the screen, also when the menu is in reverse order.
 - The `LabelsToggle` is a toggle button with the name "Show labels". Escape hides the labels and puts the focus back on it.
 

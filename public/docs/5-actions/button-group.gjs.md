@@ -143,6 +143,12 @@ import { ButtonGroup } from "nvp.ui/button-group";
 </template>
 ```
 
+## Installation
+
+```bash
+pnpm add nvp.ui
+```
+
 ## Accessibility
 
 - `ButtonGroup` has `role="group"`. Give it a name with `aria-label` or `aria-labelledby`.
