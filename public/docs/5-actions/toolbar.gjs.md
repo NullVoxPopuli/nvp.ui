@@ -129,11 +129,22 @@ With `prefers-reduced-motion: reduce`, or in a browser without view transitions,
 Set `@orientation="vertical"` to put the controls in a column.
 Up and Down Arrow then move the focus.
 
-Set `@orientation="auto"` for a toolbar on the side of a panel.
-The toolbar is vertical when its CSS container is 480px wide or less.
-The CSS container is the nearest ancestor with a `container-type`, for example `container-type: inline-size`.
-If no ancestor has a `container-type`, the toolbar stays horizontal.
-If the column is taller than the parent element, the toolbar also stays horizontal.
+Set `@orientation="auto"` for a toolbar on the edge of a panel that can be narrow, for example a code editor on a phone.
+The toolbar then picks its direction from the size of the panel:
+
+- If the panel is 480px wide or less, the toolbar is a column.
+- If the panel is wider, the toolbar is a row.
+- If the column is taller than the panel, the toolbar stays a row.
+
+To let the toolbar measure the panel, put the toolbar directly in the panel, and make the panel a [CSS container](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries):
+
+```css
+.panel {
+  container-type: inline-size;
+}
+```
+
+Without `container-type`, the toolbar cannot measure the width, so it stays a row.
 
 Drag the resize handle of the frame (bottom-right corner) to see the change.
 
