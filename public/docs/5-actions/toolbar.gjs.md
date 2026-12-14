@@ -95,9 +95,12 @@ import Rotate from "@material-symbols/svg-600/outlined/rotate_90_degrees_cw.svg"
         position: absolute;
         top: 0;
         right: 0;
+      }
+      .controls > * {
         background: var(--color-page-background);
-        border-bottom-left-radius: 0.5rem;
-        box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+      }
+      .controls[data-labels] {
+        filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.3));
       }
     }
   </style>
@@ -122,6 +125,9 @@ A component that renders a control in a toolbar can import `ToolbarLabel` from `
 It is the same component as the yielded `Label`.
 
 Each label shows on the left side of its icon.
+The menu is as wide as the longest label and its icon, and the background of the toolbar is behind the whole menu.
+A horizontal toolbar with labels is always laid out as its menu, also while it shows a row of icons.
+So style the controls for the row, not the box of the toolbar.
 In a horizontal toolbar, each icon moves along a diagonal to the column below the last control, and the labels show after the icons arrive.
 The change uses CSS transitions, so a second tap during the change turns it around from where it is.
 
@@ -209,9 +215,12 @@ import Fit from "@material-symbols/svg-600/outlined/fit_screen.svg";
         position: absolute;
         top: 0;
         right: 0;
+      }
+      .controls > * {
         background: var(--color-page-background);
-        border-bottom-left-radius: 0.5rem;
-        box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+      }
+      .controls[data-labels] {
+        filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.3));
       }
     }
   </style>
@@ -248,10 +257,10 @@ import { ComponentSignature } from "kolay";
 
 ### Styling
 
-| CSS variable                | description                                                          |
-| :-------------------------- | :------------------------------------------------------------------- |
-| `--toolbar-gap`             | the space between two groups in a toolbar                            |
-| `--toolbar-divider-color`   | the line between two groups in a toolbar                             |
-| `--toolbar-menu-background` | the background of the controls and the labels, while the labels show |
+| CSS variable                | description                                       |
+| :-------------------------- | :------------------------------------------------ |
+| `--toolbar-gap`             | the space between two groups in a toolbar         |
+| `--toolbar-divider-color`   | the line between two groups in a toolbar          |
+| `--toolbar-menu-background` | the background of the menu, while the labels show |
 
 The toggle has the class `nvp__toolbar__labels-toggle`. Its styles have zero specificity, so a class from your app wins.

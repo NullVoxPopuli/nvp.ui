@@ -50,10 +50,6 @@
 }
 
 /**
- * The index of a control, counted from the corner where the menu opens.
- * A registered property computes on the control, so its label inherits the number.
- */
-/**
  * A length, also when an app sets it to 0,
  * so that calc() can add it to a percentage.
  */
@@ -63,6 +59,10 @@
   initial-value: 0px;
 }
 
+/**
+ * The index of a control, counted from the corner where the menu opens.
+ * A registered property computes on the control, so its label inherits the number.
+ */
 @property --toolbar-step {
   syntax: "<integer>";
   inherits: true;
@@ -72,17 +72,18 @@
 .nvp__toolbar {
   --toolbar-menu-background: var(--color-page-background);
 
+  /**
+   * A tap during the change turns the transition around, from where it is.
+   * The curve starts slowly, so a control that turns around does not jump.
+   */
   > :has(.nvp__toolbar__label) {
     position: relative;
-    transition:
-      translate 160ms cubic-bezier(0.2, 0, 0, 1),
-      background-color 160ms;
+    transition: translate 200ms cubic-bezier(0.65, 0, 0.35, 1);
   }
 }
 
 /**
  * Hidden on the screen, but still the name of the control for screen readers.
- * It shows on the start side of its control, so the control keeps its size and place.
  * It hides at once, and shows after its control is most of the way there.
  */
 .nvp__toolbar__label {
@@ -91,9 +92,7 @@
   inset-inline-end: 100%;
   display: flex;
   align-items: center;
-  padding-inline: var(--padding-3);
   white-space: nowrap;
-  background: var(--toolbar-menu-background);
   opacity: 0;
   translate: 0.25rem 0;
   pointer-events: none;
@@ -103,16 +102,29 @@
 }
 
 /**
- * Zero specificity, so the background of a pressed toggle or a class from the app wins.
+ * The labels are in flow, on the start side of their icons.
+ * A vertical toolbar stretches all controls to the widest one,
+ * so the background of the toolbar is behind the icons and the labels.
  */
-:where(.nvp__toolbar[data-labels] > :has(.nvp__toolbar__label)) {
-  background: var(--toolbar-menu-background);
-}
-
 .nvp__toolbar[data-labels] {
-  .nvp__toolbar__label {
-    --toolbar-label-delay: calc(60ms + min(var(--toolbar-step), 4) * 20ms);
+  background: var(--toolbar-menu-background);
 
+  > :has(.nvp__toolbar__label) {
+    justify-content: end;
+  }
+
+  :has(> .nvp__toolbar__label) {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: var(--gap-2);
+  }
+
+  .nvp__toolbar__label {
+    --toolbar-label-delay: calc(120ms + min(var(--toolbar-step), 4) * 15ms);
+
+    position: static;
+    order: -1;
     opacity: 1;
     translate: 0 0;
     pointer-events: auto;
@@ -174,7 +186,7 @@
 
 .nvp__toolbar[data-labels][data-reversed] {
   flex-direction: column-reverse;
-  align-items: flex-end;
+  align-items: stretch;
 
   > .nvp__button-group {
     flex-direction: column-reverse;
@@ -192,9 +204,10 @@
 }
 
 /**
- * The animation: the row keeps its layout, and each control moves
- * along a diagonal into the column below the last control.
- * All controls have the same size, so the index gives each place.
+ * The animation for a horizontal toolbar with labels.
+ * The toolbar is always laid out as its menu: a column below the last control,
+ * as wide as the longest label. In the row, each control moves up along a diagonal,
+ * by its index. All controls have the same size, so the index gives each place.
  * A CSS transition turns around from where it is, so a fast second tap is smooth.
  */
 @supports (order: sibling-index()) {
@@ -202,20 +215,54 @@
     --toolbar-step: calc(sibling-index() - 1);
   }
 
-  .nvp__toolbar[data-labels][data-reversed]:not(:has(> .nvp__button-group)) {
-    flex-direction: row;
-    align-items: center;
+  /**
+   * The box of the toolbar is the menu, also when the controls show a row,
+   * so only the controls take taps.
+   */
+  .nvp__toolbar:is([aria-orientation="horizontal"], [data-reversed]):has(.nvp__toolbar__label):not(
+      :has(> .nvp__button-group)
+    ) {
+    flex-direction: column-reverse;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    pointer-events: none;
 
     > * {
       --toolbar-step: calc(sibling-count() - sibling-index());
 
-      translate: calc(var(--toolbar-step) * (100% + var(--toolbar-gap)))
-        calc(var(--toolbar-step) * (100% + var(--toolbar-gap)));
+      pointer-events: auto;
+    }
+  }
+
+  .nvp__toolbar[aria-orientation="horizontal"]:has(.nvp__toolbar__label):not(
+      :has(> .nvp__button-group)
+    )
+    > * {
+    translate: calc(-1 * var(--toolbar-step) * (100% + var(--toolbar-gap)))
+      calc(-1 * var(--toolbar-step) * (100% + var(--toolbar-gap)));
+  }
+
+  /**
+   * A translate in % uses the width of the control. The label goes in flow,
+   * and so makes the control wider, only after the control arrives.
+   * The background and the labels show then too.
+   */
+  .nvp__toolbar[data-reversed]:not(:has(> .nvp__button-group)) {
+    transition: background-color 60ms linear 200ms;
+
+    .nvp__toolbar__label {
+      --toolbar-label-delay: calc(200ms + min(var(--toolbar-step), 4) * 15ms);
+
+      transition:
+        position 0s 200ms allow-discrete,
+        opacity 60ms cubic-bezier(0.2, 0, 0, 1) var(--toolbar-label-delay),
+        translate 60ms cubic-bezier(0.2, 0, 0, 1) var(--toolbar-label-delay);
     }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .nvp__toolbar,
   .nvp__toolbar > *,
   .nvp__toolbar .nvp__toolbar__label {
     transition: none;
