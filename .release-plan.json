@@ -1,22 +1,18 @@
 {
   "solution": {
     "nvp.ui": {
-      "impact": "patch",
-      "oldVersion": "0.22.1",
-      "newVersion": "0.22.2",
+      "impact": "minor",
+      "oldVersion": "0.22.2",
+      "newVersion": "0.23.0",
       "tagName": "latest",
       "constraints": [
         {
-          "impact": "patch",
-          "reason": "Appears in changelog section :bug: Bug Fix"
-        },
-        {
-          "impact": "patch",
-          "reason": "Appears in changelog section :memo: Documentation"
+          "impact": "minor",
+          "reason": "Appears in changelog section :rocket: Enhancement"
         }
       ],
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-13)\n\n* nvp.ui 0.22.2 (patch)\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#219](https://github.com/NullVoxPopuli/nvp.ui/pull/219) FileTree: move the focus with the arrow keys ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### :memo: Documentation\n* `nvp.ui`\n  * [#217](https://github.com/NullVoxPopuli/nvp.ui/pull/217) Tabular data docs: load with a WarpDrive Request ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
+  "description": "## Release (2026-12-14)\n\n* nvp.ui 0.23.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#220](https://github.com/NullVoxPopuli/nvp.ui/pull/220) Toolbar: text labels for icon buttons on touch screens ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
 }
