@@ -121,7 +121,7 @@ const toggleFiles = () => (files.value = !files.value);
 A component that renders a control in a toolbar can import `ToolbarLabel` from `nvp.ui/toolbar`.
 It is the same component as the yielded `Label`.
 
-The change from a row to a menu uses a [view transition](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API): each icon moves to its new place.
+The change from a row to a menu uses a [view transition](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API): each icon moves to its new place, the box grows from the corner that stays in place, and the labels show after the icons arrive.
 With `prefers-reduced-motion: reduce`, or in a browser without view transitions, the change is immediate.
 
 ## Orientation
