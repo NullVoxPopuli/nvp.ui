@@ -2,6 +2,19 @@
 
 ## Release (2026-12-14)
 
+* nvp.ui 0.23.1 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#225](https://github.com/NullVoxPopuli/nvp.ui/pull/225) Toolbar: 200ms change, labels show one after the other ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#224](https://github.com/NullVoxPopuli/nvp.ui/pull/224) Toolbar: shown labels are not clipped ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#222](https://github.com/NullVoxPopuli/nvp.ui/pull/222) Toolbar: smoother change between the row and the menu ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-12-14)
+
 * nvp.ui 0.23.0 (minor)
 
 #### :rocket: Enhancement
