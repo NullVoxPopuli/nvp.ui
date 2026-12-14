@@ -206,6 +206,39 @@ module("Toolbar", function (hooks) {
       assert.verifySteps([]);
     });
 
+    test("a fast second click waits for the first change", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      const toolbar = document.querySelector<HTMLElement>('[role="toolbar"]');
+      const toggle = document.querySelector<HTMLElement>('[data-test="labels"]');
+
+      if (!toolbar || !toggle) throw new Error("The toolbar did not render");
+
+      /**
+       * Without its view-transition-name, the toolbar does not animate:
+       * the whole page cross-fades.
+       */
+      const observer = new MutationObserver(() => {
+        const state = toolbar.hasAttribute("data-labels") ? "shown" : "hidden";
+        const named = toolbar.style.viewTransitionName ? "animated" : "not animated";
+
+        assert.step(`${state}, ${named}`);
+      });
+
+      observer.observe(toolbar, { attributeFilter: ["data-labels"] });
+
+      toggle.click();
+      toggle.click();
+      await settled();
+      observer.disconnect();
+
+      assert.verifySteps(["shown, animated", "hidden, animated"]);
+      assert.dom(toolbar).doesNotHaveAttribute("data-labels");
+      assert.dom(toggle).hasAttribute("aria-pressed", "false");
+    });
+
     const controls = ['[data-test="max"]', '[data-test="docs"]', '[data-test="labels"]'];
     const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
     const ascending = (values: number[]) => values.toSorted((a, b) => a - b);

@@ -307,6 +307,7 @@ export class Toolbar extends Component<Signature> {
    * The state at the end of a running view transition.
    */
   #wanted = false;
+  #changing = false;
 
   get isVertical() {
     return this.labelsShown || this.isVerticalWithoutLabels;
@@ -344,6 +345,17 @@ export class Toolbar extends Component<Signature> {
 
     this.#wanted = shown;
 
+    /**
+     * A new view transition skips the running one: the icons jump to the end,
+     * and the page cross-fades. So a fast second click waits for the first change.
+     */
+    if (this.#changing) return;
+
+    this.#change();
+  }
+
+  #change() {
+    const shown = this.#wanted;
     const element = this.#element;
 
     if (
@@ -359,6 +371,8 @@ export class Toolbar extends Component<Signature> {
     const removeNames = nameForTransition(element, this.#transitionName);
     const before = element.getBoundingClientRect();
     let removeLabelNames = shown ? () => {} : nameLabels(element, this.#transitionName);
+
+    this.#changing = true;
 
     const token = transitions.beginAsync();
     const transition = document.startViewTransition(async () => {
@@ -376,9 +390,19 @@ export class Toolbar extends Component<Signature> {
       element.style.setProperty("view-transition-class", `nvp-toolbar ${corner}`);
     });
 
+    /**
+     * Another view transition on the page can skip this one.
+     * The change still happens, without the animation.
+     */
+    transition.ready.catch(() => {});
+
     void transition.finished.finally(() => {
       removeNames();
       removeLabelNames();
+      this.#changing = false;
+
+      if (this.#wanted !== this.labelsShown) this.#change();
+
       transitions.endAsync(token);
     });
   }
