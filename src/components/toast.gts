@@ -93,69 +93,25 @@ const showPopover = modifier((element: HTMLElement) => {
 /**
  * Calls `onTimeout` after `duration` milliseconds.
  *
- * The pointer on the toast, or the focus in it, stops the time,
- * so that the user can read the message and reach the button.
- * When both leave, the time continues from where it stopped.
+ * The time is a CSS animation, which toast.css pauses
+ * while the pointer is on the toast or the focus is in it.
  */
 const autoDismiss = modifier(
   (element: HTMLElement, [duration, onTimeout]: [number, () => void]) => {
     if (!Number.isFinite(duration)) return;
 
-    let remaining = duration;
-    let startedAt = 0;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let hovered = false;
-    let focused = false;
-
-    const run = () => {
-      if (timer !== undefined || hovered || focused) return;
-
-      element.removeAttribute("data-paused");
-      startedAt = performance.now();
-      timer = setTimeout(onTimeout, remaining);
+    const end = (event: AnimationEvent) => {
+      if (event.target === element && event.animationName === "nvp__toast__time") onTimeout();
     };
 
-    const stop = () => {
-      element.setAttribute("data-paused", "");
-
-      if (timer === undefined) return;
-
-      clearTimeout(timer);
-      timer = undefined;
-      remaining -= performance.now() - startedAt;
-    };
-
-    const enter = () => {
-      hovered = true;
-      stop();
-    };
-    const leave = () => {
-      hovered = false;
-      run();
-    };
-    const focusIn = () => {
-      focused = true;
-      stop();
-    };
-    const focusOut = (event: FocusEvent) => {
-      if (element.contains(event.relatedTarget as Node | null)) return;
-
-      focused = false;
-      run();
-    };
-
-    element.addEventListener("pointerenter", enter);
-    element.addEventListener("pointerleave", leave);
-    element.addEventListener("focusin", focusIn);
-    element.addEventListener("focusout", focusOut);
-    run();
+    element.style.setProperty("--toast-duration", `${duration}ms`);
+    element.setAttribute("data-timed", "");
+    element.addEventListener("animationend", end);
 
     return () => {
-      clearTimeout(timer);
-      element.removeEventListener("pointerenter", enter);
-      element.removeEventListener("pointerleave", leave);
-      element.removeEventListener("focusin", focusIn);
-      element.removeEventListener("focusout", focusOut);
+      element.style.removeProperty("--toast-duration");
+      element.removeAttribute("data-timed");
+      element.removeEventListener("animationend", end);
     };
   },
 );
