@@ -444,16 +444,22 @@ export class InlineConfirmButton extends Component<Signature> {
     if (event.clientY < echo.top || event.clientY > echo.bottom) return;
 
     /**
-     * A new value each time, so a second click shakes the tab again.
+     * A second click shakes the tab again.
+     * The CSS animation fills `both`, so it is still on the tab after it ends.
      */
-    this.nudged = false;
-    clearTimeout(this.nudgeTimer);
-    requestAnimationFrame(() => {
-      if (isDestroying(this) || !this.confirming) return;
+    if (this.nudged) {
+      for (const animation of this.group.getAnimations({ subtree: true })) {
+        if ((animation as CSSAnimation).animationName !== "nvp-inline-confirm-button-nudge")
+          continue;
 
-      this.nudged = true;
-      this.nudgeTimer = setTimeout(() => (this.nudged = false), NUDGE_DURATION);
-    });
+        animation.currentTime = 0;
+        animation.play();
+      }
+    }
+
+    this.nudged = true;
+    clearTimeout(this.nudgeTimer);
+    this.nudgeTimer = setTimeout(() => (this.nudged = false), NUDGE_DURATION);
   };
 
   handleKeydown = (event: KeyboardEvent) => {

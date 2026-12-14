@@ -1,20 +1,17 @@
 import { trackedArray } from "@ember/reactive/collections";
-import {
-  click,
-  focus,
-  render,
-  triggerEvent,
-  triggerKeyEvent,
-  waitUntil,
-} from "@ember/test-helpers";
+import { click, focus, render, triggerKeyEvent, waitUntil } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
 import { Toast, Toaster } from "#src/index.ts";
 
+import { forceState, setupForcedStates } from "../helpers/force-state.ts";
+
 import type { DismissReason } from "#src/components/toast.gts";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const playState = () =>
+  getComputedStyle(document.querySelector(".nvp__toast") as Element).animationPlayState;
 
 module("Toast", function (hooks) {
   setupRenderingTest(hooks);
@@ -67,36 +64,17 @@ module("Toast", function (hooks) {
     );
 
     assert.dom(".nvp__toast button").hasAttribute("aria-label", "Close");
+    assert.strictEqual(
+      getComputedStyle(document.querySelector(".nvp__toast") as Element).animationName,
+      "none",
+      "an infinite toast has no timer",
+    );
 
     await click(".nvp__toast button");
     assert.verifySteps(["dismiss"]);
 
     await triggerKeyEvent(".nvp__toast button", "keydown", "Escape");
     assert.verifySteps(["dismiss"]);
-  });
-
-  test("the pointer on the toast stops the time", async function (assert) {
-    const dismiss = (reason: DismissReason) => assert.step(reason);
-
-    await render(
-      <template>
-        <Toaster>
-          <Toast @duration={{30}} @onDismiss={{dismiss}}>Saved</Toast>
-        </Toaster>
-      </template>,
-    );
-
-    await triggerEvent(".nvp__toast", "pointerenter");
-    assert.dom(".nvp__toast").hasAttribute("data-paused");
-
-    await wait(60);
-    assert.verifySteps([], "no timeout while the pointer is on the toast");
-
-    await triggerEvent(".nvp__toast", "pointerleave");
-    assert.dom(".nvp__toast").doesNotHaveAttribute("data-paused");
-
-    await wait(60);
-    assert.verifySteps(["timeout"]);
   });
 
   test("the focus in the toast stops the time", async function (assert) {
@@ -112,13 +90,13 @@ module("Toast", function (hooks) {
     );
 
     await focus(".nvp__toast button");
-    assert.dom(".nvp__toast").hasAttribute("data-paused");
+    assert.strictEqual(playState(), "paused");
 
     await wait(60);
     assert.verifySteps([], "no timeout while the focus is in the toast");
 
     await focus(".outside");
-    assert.dom(".nvp__toast").doesNotHaveAttribute("data-paused");
+    assert.strictEqual(playState(), "running");
 
     await wait(60);
     assert.verifySteps(["timeout"]);
@@ -201,5 +179,35 @@ module("Toast", function (hooks) {
 
     assert.dom(".nvp__toast[data-stack-count]").doesNotExist("one toast is not a stack");
     assert.dom(".nvp__toast[data-stacked]").doesNotExist();
+  });
+
+  module("with forced states", function (hooks) {
+    setupForcedStates(hooks);
+
+    test("the pointer on the toast stops the time", async function (assert) {
+      const dismiss = (reason: DismissReason) => assert.step(reason);
+
+      await render(
+        <template>
+          <Toaster>
+            <Toast @duration={{30}} @onDismiss={{dismiss}}>Saved</Toast>
+          </Toaster>
+        </template>,
+      );
+
+      const toast = document.querySelector(".nvp__toast") as HTMLElement;
+
+      forceState(toast, "hover");
+      assert.strictEqual(playState(), "paused");
+
+      await wait(60);
+      assert.verifySteps([], "no timeout while the pointer is on the toast");
+
+      toast.removeAttribute("data-force-hover");
+      assert.strictEqual(playState(), "running");
+
+      await wait(60);
+      assert.verifySteps(["timeout"]);
+    });
   });
 });

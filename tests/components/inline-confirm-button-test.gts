@@ -496,6 +496,23 @@ module("InlineConfirmButton", function (hooks) {
     assert.dom(TAB).hasText("please confirm or cancel");
     assert.dom(GROUP).exists("the click does not cancel");
     assert.verifySteps([]);
+
+    const nudge = () =>
+      (find(TAB)?.getAnimations() ?? []).find(
+        (animation) =>
+          (animation as CSSAnimation).animationName === "nvp-inline-confirm-button-nudge",
+      );
+
+    nudge()?.finish();
+    assert.strictEqual(nudge()?.playState, "finished");
+
+    await triggerEvent(GROUP, "click", {
+      clientX: echo.left + echo.width / 2,
+      clientY: echo.top + echo.height / 2,
+    });
+
+    assert.strictEqual(nudge()?.playState, "running", "a second click shakes the tab again");
+    assert.dom(TAB).hasText("please confirm or cancel");
   });
 
   test("a disabled button does not ask", async function (assert) {

@@ -138,13 +138,13 @@ import { APIDocs } from "kolay";
 
 ### State Attributes
 
-|         key          | description                                            |
-| :------------------: | :----------------------------------------------------- |
-|  `[data-position]`   | the corner of the `.nvp__toaster`                      |
-|   `[data-variant]`   | the variant of a `.nvp__toast`                         |
-|   `[data-paused]`    | present on a toast while the pointer or focus is on it |
-|   `[data-stacked]`   | present on a toast behind the front toast of a stack   |
-| `[data-stack-count]` | the number of toasts in the stack, on the front toast  |
+|         key          | description                                                                       |
+| :------------------: | :-------------------------------------------------------------------------------- |
+|  `[data-position]`   | the corner of the `.nvp__toaster`                                                 |
+|   `[data-variant]`   | the variant of a `.nvp__toast`                                                    |
+|    `[data-timed]`    | present on a toast that goes away by itself, so not with `@duration={{Infinity}}` |
+|   `[data-stacked]`   | present on a toast behind the front toast of a stack                              |
+| `[data-stack-count]` | the number of toasts in the stack, on the front toast                             |
 
 ### Styling
 

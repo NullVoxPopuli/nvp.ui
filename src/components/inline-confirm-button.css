@@ -313,7 +313,7 @@
     color: var(--color-text);
 
     @media (prefers-reduced-motion: no-preference) {
-      animation: nvp-inline-confirm-button-nudge 300ms ease-in-out;
+      animation: nvp-inline-confirm-button-nudge 300ms ease-in-out both;
     }
   }
 

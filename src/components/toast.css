@@ -98,6 +98,26 @@
     translate: 0 0.5rem;
   }
 
+  /**
+   * The time until the toast goes away. It changes nothing on the screen.
+   *
+   * The duration is `!important`, because a common reduced-motion reset
+   * sets every animation to 0.01ms, and the toast would go away at once.
+   */
+  &[data-timed] {
+    animation-name: nvp__toast__time;
+    animation-duration: var(--toast-duration) !important;
+    animation-timing-function: linear;
+  }
+
+  /**
+   * The user can read the message and reach the button.
+   */
+  &[data-timed]:hover,
+  &[data-timed]:focus-within {
+    animation-play-state: paused;
+  }
+
   &[data-variant="success"] {
     --toast-color: light-dark(#1a7f37, #3fb950);
   }
@@ -133,6 +153,12 @@
     font-weight: 600;
     line-height: 1.5;
     text-align: center;
+  }
+}
+
+@keyframes nvp__toast__time {
+  to {
+    --toast-time: 1;
   }
 }
 
