@@ -83,6 +83,19 @@
 }
 
 /**
+ * The icon has the same layout with and without the label,
+ * so the icons do not move up or down when the labels show.
+ * At least one line tall, as text in the control would be.
+ */
+.nvp__toolbar :has(> .nvp__toolbar__label) {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: var(--gap-2);
+  min-block-size: 1lh;
+}
+
+/**
  * Hidden on the screen, but still the name of the control for screen readers.
  * It hides at once, and shows after its control is most of the way there.
  */
@@ -113,17 +126,15 @@
     justify-content: end;
   }
 
-  :has(> .nvp__toolbar__label) {
-    display: flex;
-    align-items: center;
-    justify-content: end;
-    gap: var(--gap-2);
-  }
-
+  /**
+   * The label adds no height, so the controls keep their height.
+   * Its text is centered on the icon.
+   */
   .nvp__toolbar__label {
     --toolbar-label-delay: calc(120ms + min(var(--toolbar-step), 4) * 15ms);
 
     position: static;
+    block-size: 0;
     order: -1;
     opacity: 1;
     translate: 0 0;
