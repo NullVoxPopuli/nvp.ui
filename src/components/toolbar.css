@@ -74,7 +74,7 @@
   border-radius: var(--radius);
   background: transparent;
   color: inherit;
-  font: inherit;
+  line-height: var(--line-height);
   cursor: pointer;
 
   &[aria-pressed="true"] {
@@ -123,4 +123,23 @@
   .nvp__toolbar__labels-toggle {
     order: -1;
   }
+}
+
+/**
+ * @orientation="auto": the toolbar reads `--toolbar-auto`
+ * and sets aria-orientation, which the rules above use.
+ * Without a container ancestor, this rule never matches.
+ */
+@container (max-width: 480px) {
+  .nvp__toolbar[data-orientation="auto"] {
+    --toolbar-auto: vertical;
+  }
+}
+
+/**
+ * The toolbar gets a view-transition-name only while it changes,
+ * so many toolbars can be on one page.
+ */
+::view-transition-group(*.nvp-toolbar) {
+  animation-duration: 180ms;
 }

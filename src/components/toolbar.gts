@@ -8,6 +8,8 @@ import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { hash } from "@ember/helper";
 import { on } from "@ember/modifier";
+import { renderSettled } from "@ember/renderer";
+import { buildWaiter } from "@ember/test-waiters";
 
 import HelpSvg from "@material-symbols/svg-600/outlined/help.svg";
 import { modifier } from "ember-modifier";
@@ -108,9 +110,13 @@ export interface Signature {
      * Defaults to "horizontal": Left and Right Arrow.
      * With "vertical": Up and Down Arrow.
      *
+     * With "auto": vertical in a container that is 480px wide or less,
+     * but only if the column fits in the height of the parent element.
+     * Without a container ancestor (`container-type`), it stays horizontal.
+     *
      * While the toolbar shows its labels, it is vertical.
      */
-    orientation?: "horizontal" | "vertical";
+    orientation?: "horizontal" | "vertical" | "auto";
   };
   Blocks: {
     /**
@@ -154,14 +160,112 @@ const VERTICAL = getTabsterAttribute(
 
 const TOGGLE = ".nvp__toolbar__labels-toggle";
 
+const transitions = buildWaiter("nvp.ui:toolbar-labels");
+
+let count = 0;
+
 export class Toolbar extends Component<Signature> {
   @tracked labelsShown = false;
+  @tracked autoVertical = false;
+
+  /**
+   * A view-transition-name must be unique on the page.
+   */
+  #transitionName = `nvp-toolbar-${++count}`;
+  #element?: HTMLDivElement;
+  /**
+   * The state at the end of a running view transition.
+   */
+  #wanted = false;
 
   get isVertical() {
-    return this.labelsShown || this.args.orientation === "vertical";
+    if (this.labelsShown) return true;
+    if (this.args.orientation === "auto") return this.autoVertical;
+
+    return this.args.orientation === "vertical";
   }
 
-  toggleLabels = () => (this.labelsShown = !this.labelsShown);
+  toggleLabels = () => this.showLabels(!this.#wanted);
+
+  /**
+   * The change from a row of icons to a column of text buttons is large,
+   * so a view transition shows where each control goes.
+   */
+  showLabels(shown: boolean) {
+    if (shown === this.#wanted) return;
+
+    this.#wanted = shown;
+
+    const element = this.#element;
+
+    if (
+      !element ||
+      !document.startViewTransition ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      this.labelsShown = shown;
+
+      return;
+    }
+
+    element.style.viewTransitionName = this.#transitionName;
+    element.style.setProperty("view-transition-class", "nvp-toolbar");
+
+    const token = transitions.beginAsync();
+    const transition = document.startViewTransition(async () => {
+      this.labelsShown = shown;
+      await renderSettled();
+    });
+
+    void transition.finished.finally(() => {
+      element.style.viewTransitionName = "";
+      element.style.removeProperty("view-transition-class");
+      transitions.endAsync(token);
+    });
+  }
+
+  rememberElement = modifier((element: HTMLDivElement) => {
+    this.#element = element;
+  });
+
+  /**
+   * The container query only sets `--toolbar-auto`.
+   * The toolbar reads it here, so that aria-orientation
+   * and the arrow keys always match the layout.
+   */
+  followContainer = modifier(
+    (element: HTMLDivElement, [orientation]: [Signature["Args"]["orientation"]]) => {
+      const parent = element.parentElement;
+
+      if (orientation !== "auto" || !parent) return;
+
+      /**
+       * 0 until the toolbar was vertical once.
+       */
+      let columnHeight = 0;
+
+      const update = () => {
+        if (this.labelsShown) return;
+
+        if (element.getAttribute("aria-orientation") === "vertical") {
+          columnHeight = element.offsetHeight;
+        }
+
+        const narrow = getComputedStyle(element).getPropertyValue("--toolbar-auto").trim();
+        const fits = columnHeight <= parent.clientHeight;
+        const vertical = narrow === "vertical" && fits;
+
+        if (vertical !== this.autoVertical) this.autoVertical = vertical;
+      };
+
+      const observer = new ResizeObserver(update);
+
+      observer.observe(parent);
+      observer.observe(element);
+
+      return () => observer.disconnect();
+    },
+  );
 
   /**
    * The labels are a help for the next action, not a mode:
@@ -174,13 +278,13 @@ export class Toolbar extends Component<Signature> {
       if (event.target.closest(TOGGLE)) return;
       if (!event.target.closest("button, a")) return;
 
-      this.labelsShown = false;
+      this.showLabels(false);
     };
 
     const onKeydown = (event: KeyboardEvent) => {
       if (!this.labelsShown || event.key !== "Escape") return;
 
-      this.labelsShown = false;
+      this.showLabels(false);
       element.querySelector<HTMLElement>(TOGGLE)?.focus();
     };
 
@@ -188,7 +292,7 @@ export class Toolbar extends Component<Signature> {
       if (!this.labelsShown) return;
       if (event.target instanceof Node && element.contains(event.target)) return;
 
-      this.labelsShown = false;
+      this.showLabels(false);
     };
 
     element.addEventListener("click", onClick);
@@ -208,8 +312,11 @@ export class Toolbar extends Component<Signature> {
       role="toolbar"
       aria-orientation={{if this.isVertical "vertical" "horizontal"}}
       data-tabster={{if this.isVertical VERTICAL HORIZONTAL}}
+      data-orientation={{@orientation}}
       data-labels={{this.labelsShown}}
+      {{this.rememberElement}}
       {{this.hideLabelsAfterAction}}
+      {{this.followContainer @orientation}}
       ...attributes
     >
       {{yield

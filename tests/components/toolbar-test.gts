@@ -1,7 +1,16 @@
 import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
-import { click, focus, render, tab, triggerEvent, triggerKeyEvent } from "@ember/test-helpers";
+import { htmlSafe } from "@ember/template";
+import {
+  click,
+  focus,
+  render,
+  settled,
+  tab,
+  triggerEvent,
+  triggerKeyEvent,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
@@ -255,6 +264,93 @@ module("Toolbar", function (hooks) {
       } else {
         assert.dom('[data-test="labels"]').isNotVisible();
       }
+    });
+  });
+
+  module("auto orientation", function () {
+    const frame = (width: string, height: string) =>
+      htmlSafe(`container-type: size; position: relative; width: ${width}; height: ${height};`);
+
+    const Framed: TOC<{ Args: { width: string; height: string } }> = <template>
+      <div data-test="frame" style={{frame @width @height}}>
+        <Toolbar
+          @orientation="auto"
+          aria-label="Zoom"
+          style="position: absolute; top: 0; right: 0;"
+        >
+          <Button>In</Button>
+          <Button>Out</Button>
+          <Button>Fit</Button>
+        </Toolbar>
+      </div>
+    </template>;
+
+    /**
+     * Records each change of aria-orientation after the first render.
+     * It starts before the render, because the first change can come before render() returns.
+     */
+    const recordOrientation = (assert: Assert) => {
+      const observer = new MutationObserver((records) => {
+        for (const record of records) {
+          if (record.target instanceof Element) {
+            assert.step(record.target.getAttribute("aria-orientation") ?? "none");
+          }
+        }
+      });
+
+      observer.observe(document.querySelector("#ember-testing") ?? document.body, {
+        subtree: true,
+        attributeFilter: ["aria-orientation"],
+      });
+
+      return observer;
+    };
+
+    /**
+     * The ResizeObserver and the render after it take a few frames.
+     */
+    const frames = async (count: number) => {
+      for (let i = 0; i < count; i++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+
+      await settled();
+    };
+
+    test("a narrow container makes the toolbar vertical", async function (assert) {
+      const observer = recordOrientation(assert);
+
+      await render(<template><Framed @width="300px" @height="400px" /></template>);
+
+      await frames(5);
+      observer.disconnect();
+
+      assert.dom('[role="toolbar"]').hasAttribute("aria-orientation", "vertical");
+      assert.verifySteps(["vertical"]);
+    });
+
+    test("a wide container keeps the toolbar horizontal", async function (assert) {
+      const observer = recordOrientation(assert);
+
+      await render(<template><Framed @width="600px" @height="400px" /></template>);
+
+      await frames(5);
+      observer.disconnect();
+
+      assert.dom('[role="toolbar"]').hasAttribute("aria-orientation", "horizontal");
+      assert.verifySteps([]);
+    });
+
+    test("a column that does not fit stays a row", async function (assert) {
+      const observer = recordOrientation(assert);
+
+      await render(<template><Framed @width="300px" @height="60px" /></template>);
+
+      await frames(5);
+      observer.disconnect();
+
+      assert.dom('[role="toolbar"]').hasAttribute("aria-orientation", "horizontal");
+      assert.verifySteps(["vertical", "horizontal"], "the toolbar measures the column once");
     });
   });
 });
