@@ -158,7 +158,46 @@ const VERTICAL = getTabsterAttribute(
   true,
 );
 
+/**
+ * The menu of a horizontal toolbar is in reverse order, so the toolbar
+ * moves the focus with Up, Down, Home, and End itself.
+ */
+const REVERSED = getTabsterAttribute(
+  {
+    mover: { direction: MoverDirections.Vertical, memorizeCurrent: true },
+    focusable: { ignoreKeydown: { ArrowUp: true, ArrowDown: true, Home: true, End: true } },
+  },
+  true,
+);
+
 const TOGGLE = ".nvp__toolbar__labels-toggle";
+
+/**
+ * Down moves the focus to the previous control in the DOM,
+ * because the menu shows the last control at the top.
+ */
+const REVERSED_KEYS: Record<string, (index: number, last: number) => number> = {
+  ArrowDown: (index) => Math.max(index - 1, 0),
+  ArrowUp: (index, last) => Math.min(index + 1, last),
+  Home: (_index, last) => last,
+  End: () => 0,
+};
+
+function focusInReverse(element: HTMLElement, event: KeyboardEvent) {
+  const move = REVERSED_KEYS[event.key];
+
+  if (!move || !(event.target instanceof HTMLElement)) return;
+
+  const controls = Array.from(element.querySelectorAll<HTMLElement>("button, a[href]")).filter(
+    (control) => !control.matches(":disabled") && control.checkVisibility(),
+  );
+  const index = controls.indexOf(event.target);
+
+  if (index === -1) return;
+
+  event.preventDefault();
+  controls[move(index, controls.length - 1)]?.focus();
+}
 
 /**
  * Gives the toolbar and each icon a view-transition-name,
@@ -215,10 +254,28 @@ export class Toolbar extends Component<Signature> {
   #wanted = false;
 
   get isVertical() {
-    if (this.labelsShown) return true;
+    return this.labelsShown || this.isVerticalWithoutLabels;
+  }
+
+  get isVerticalWithoutLabels() {
     if (this.args.orientation === "auto") return this.autoVertical;
 
     return this.args.orientation === "vertical";
+  }
+
+  /**
+   * The menu of a horizontal toolbar shows the right end of the row at the top,
+   * next to the corner where the menu opens.
+   * The menu of a vertical toolbar keeps the order of the column.
+   */
+  get isReversed() {
+    return this.labelsShown && !this.isVerticalWithoutLabels;
+  }
+
+  get tabster() {
+    if (this.isReversed) return REVERSED;
+
+    return this.isVertical ? VERTICAL : HORIZONTAL;
   }
 
   toggleLabels = () => this.showLabels(!this.#wanted);
@@ -316,6 +373,7 @@ export class Toolbar extends Component<Signature> {
     };
 
     const onKeydown = (event: KeyboardEvent) => {
+      if (this.isReversed) focusInReverse(element, event);
       if (!this.labelsShown || event.key !== "Escape") return;
 
       this.showLabels(false);
@@ -345,7 +403,8 @@ export class Toolbar extends Component<Signature> {
       class="nvp__toolbar"
       role="toolbar"
       aria-orientation={{if this.isVertical "vertical" "horizontal"}}
-      data-tabster={{if this.isVertical VERTICAL HORIZONTAL}}
+      data-tabster={{this.tabster}}
+      data-reversed={{this.isReversed}}
       data-orientation={{@orientation}}
       data-labels={{this.labelsShown}}
       {{this.rememberElement}}

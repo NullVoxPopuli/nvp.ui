@@ -156,9 +156,10 @@ module("Toolbar", function (hooks) {
       Args: {
         step: (name: string, event: Event) => void;
         showOn?: "touch" | "always";
+        orientation?: "horizontal" | "vertical";
       };
     }> = <template>
-      <Toolbar aria-label="Editor" as |t|>
+      <Toolbar aria-label="Editor" @orientation={{@orientation}} as |t|>
         <button
           type="button"
           data-test="max"
@@ -205,30 +206,67 @@ module("Toolbar", function (hooks) {
       assert.verifySteps([]);
     });
 
-    test("the controls keep their order: left to right becomes top to bottom", async function (assert) {
+    const controls = ['[data-test="max"]', '[data-test="docs"]', '[data-test="labels"]'];
+    const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
+    const ascending = (values: number[]) => values.toSorted((a, b) => a - b);
+    const descending = (values: number[]) => values.toSorted((a, b) => b - a);
+
+    test("the menu of a row starts at the right end of the row", async function (assert) {
       const step = (name: string) => assert.step(name);
 
       await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
 
-      const controls = ['[data-test="max"]', '[data-test="docs"]', '[data-test="labels"]'];
-      const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
       const lefts = controls.map((selector) => box(selector)?.left ?? 0);
 
-      assert.deepEqual(
-        lefts.toSorted((a, b) => a - b),
-        lefts,
-        "in the row, the order is left to right",
+      assert.deepEqual(lefts, ascending(lefts), "in the row, the order is left to right");
+
+      await click('[data-test="labels"]');
+
+      const tops = controls.map((selector) => box(selector)?.top ?? 0);
+
+      assert.deepEqual(tops, descending(tops), "in the menu, the last control is at the top");
+      assert.verifySteps([]);
+    });
+
+    test("the menu of a column keeps the order of the column", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(
+        <template><Labeled @step={{step}} @showOn="always" @orientation="vertical" /></template>,
       );
 
       await click('[data-test="labels"]');
 
       const tops = controls.map((selector) => box(selector)?.top ?? 0);
 
-      assert.deepEqual(
-        tops.toSorted((a, b) => a - b),
-        tops,
-        "in the menu, the order is top to bottom",
-      );
+      assert.deepEqual(tops, ascending(tops));
+      assert.verifySteps([]);
+    });
+
+    test("in the reversed menu, the arrow keys follow the screen", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+      await click('[data-test="labels"]');
+
+      await triggerKeyEvent('[data-test="labels"]', "keydown", "ArrowDown");
+      assert.dom('[data-test="docs"]').isFocused("Down goes to the control below");
+
+      await triggerKeyEvent('[data-test="docs"]', "keydown", "ArrowDown");
+      assert.dom('[data-test="max"]').isFocused();
+
+      await triggerKeyEvent('[data-test="max"]', "keydown", "ArrowDown");
+      assert.dom('[data-test="max"]').isFocused("the bottom control stays focused");
+
+      await triggerKeyEvent('[data-test="max"]', "keydown", "ArrowUp");
+      assert.dom('[data-test="docs"]').isFocused("Up goes to the control above");
+
+      await triggerKeyEvent('[data-test="docs"]', "keydown", "Home");
+      assert.dom('[data-test="labels"]').isFocused("Home goes to the top");
+
+      await triggerKeyEvent('[data-test="labels"]', "keydown", "End");
+      assert.dom('[data-test="max"]').isFocused("End goes to the bottom");
+
       assert.verifySteps([]);
     });
 

@@ -28,7 +28,8 @@ import { Toolbar } from "nvp.ui/toolbar";
 A touch screen shows no `title` and no tooltips, so an icon alone does not say what a button does.
 Put a `Label` in each icon button, and add a `LabelsToggle`.
 The toggle changes the icons into a menu of text buttons, until the next action.
-The controls keep their order: left to right in the row is top to bottom in the menu.
+The menu of a horizontal toolbar is in reverse order: the right end of the row is at the top, next to the corner where the menu opens.
+The menu of a vertical toolbar keeps the order of the column.
 
 By default, the toggle shows only on touch screens.
 This demo uses `@showOn="always"`, so that you can try it with a mouse.
@@ -212,6 +213,7 @@ pnpm add nvp.ui
 - `aria-orientation` always matches the layout, also with `@orientation="auto"` and while the labels show.
 - Use a `Toolbar` for 3 or more controls only.
 - A `Label` is the name of its control for screen readers, also while it is hidden. So an icon button with a `Label` needs no `aria-label`. Keep one label per control: a toggle says its state with `aria-pressed`, not with a new label.
+- In the menu, Down Arrow always moves the focus down on the screen, also when the menu is in reverse order.
 - The `LabelsToggle` is a toggle button with the name "Show labels". Escape hides the labels and puts the focus back on it.
 
 ## API Reference

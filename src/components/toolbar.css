@@ -119,6 +119,28 @@
 }
 
 /**
+ * The menu of a horizontal toolbar: the right end of the row is at the top.
+ * The line between two groups moves to the other side of the later group.
+ */
+.nvp__toolbar[data-labels][data-reversed] {
+  flex-direction: column-reverse;
+
+  > .nvp__button-group {
+    flex-direction: column-reverse;
+  }
+
+  > .nvp__button-group ~ .nvp__button-group {
+    margin-block-start: 0;
+    margin-block-end: var(--toolbar-gap);
+
+    &::before {
+      inset-block-start: auto;
+      inset-block-end: calc(-1 * var(--toolbar-gap) - var(--border-width) / 2);
+    }
+  }
+}
+
+/**
  * @orientation="auto": the toolbar reads `--toolbar-auto`
  * and sets aria-orientation, which the rules above use.
  * Without a container ancestor, this rule never matches.
