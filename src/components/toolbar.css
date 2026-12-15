@@ -78,8 +78,45 @@
    */
   > :has(.nvp__toolbar__label) {
     position: relative;
-    transition: translate 200ms cubic-bezier(0.65, 0, 0.35, 1);
+    justify-content: end;
+    transition: translate 140ms cubic-bezier(0.65, 0, 0.35, 1);
   }
+}
+
+/**
+ * The menu background is an image layer, so it can slide in:
+ * from the right in a vertical toolbar, and from the top in a horizontal one.
+ * A color from the app stays under it.
+ */
+.nvp__toolbar:has(.nvp__toolbar__label) {
+  background-image: linear-gradient(var(--toolbar-menu-background), var(--toolbar-menu-background));
+  background-repeat: no-repeat;
+  background-position: top right;
+  background-size: 0% 100%;
+  transition: background-size 100ms ease-in;
+}
+
+.nvp__toolbar:is([aria-orientation="horizontal"], [data-reversed]):has(.nvp__toolbar__label) {
+  background-size: 100% 0%;
+}
+
+/**
+ * The icon has the same layout with and without the label,
+ * so the icons do not move up or down when the labels show.
+ * At least one line tall, as text in the control would be.
+ */
+.nvp__toolbar :has(> .nvp__toolbar__label) {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: var(--gap-2);
+}
+
+/**
+ * Zero specificity, so the size of the toggle or a class from the app wins.
+ */
+:where(.nvp__toolbar :has(> .nvp__toolbar__label)) {
+  min-block-size: 1lh;
 }
 
 /**
@@ -88,17 +125,37 @@
  */
 .nvp__toolbar__label {
   position: absolute;
-  inset-block: 0;
+  inset-block: 50%;
   inset-inline-end: 100%;
+  /**
+   * These rules hold in both states, because a label stays in flow for a moment
+   * after the labels hide: before its icon, and with no height.
+   * Its text is centered on the icon.
+   */
+  order: -1;
+  block-size: 0;
   display: flex;
   align-items: center;
   white-space: nowrap;
   opacity: 0;
   translate: 0.25rem 0;
   pointer-events: none;
+  /**
+   * The label leaves the layout after the background slides out,
+   * so the menu keeps its width while it closes.
+   */
   transition:
     opacity 50ms linear,
-    translate 50ms linear;
+    translate 50ms linear,
+    position 0s 100ms allow-discrete;
+}
+
+/**
+ * The whole change takes 200ms.
+ */
+.nvp__toolbar[data-labels]:has(.nvp__toolbar__label) {
+  background-size: 100% 100%;
+  transition: background-size 150ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 /**
@@ -107,24 +164,10 @@
  * so the background of the toolbar is behind the icons and the labels.
  */
 .nvp__toolbar[data-labels] {
-  background: var(--toolbar-menu-background);
-
-  > :has(.nvp__toolbar__label) {
-    justify-content: end;
-  }
-
-  :has(> .nvp__toolbar__label) {
-    display: flex;
-    align-items: center;
-    justify-content: end;
-    gap: var(--gap-2);
-  }
-
   .nvp__toolbar__label {
-    --toolbar-label-delay: calc(120ms + min(var(--toolbar-step), 4) * 15ms);
+    --toolbar-label-delay: calc(40ms + min(var(--toolbar-step), 4) * 25ms);
 
     position: static;
-    order: -1;
     opacity: 1;
     translate: 0 0;
     pointer-events: auto;
@@ -236,27 +279,38 @@
 
   .nvp__toolbar[aria-orientation="horizontal"]:has(.nvp__toolbar__label):not(
       :has(> .nvp__button-group)
-    )
+    ) {
     > * {
-    translate: calc(-1 * var(--toolbar-step) * (100% + var(--toolbar-gap)))
-      calc(-1 * var(--toolbar-step) * (100% + var(--toolbar-gap)));
+      translate: calc(-1 * var(--toolbar-step) * (100% + var(--toolbar-gap)))
+        calc(-1 * var(--toolbar-step) * (100% + var(--toolbar-gap)));
+    }
+
+    /**
+     * The control must have the width of its icon while it moves,
+     * so the label leaves the layout at once.
+     */
+    .nvp__toolbar__label {
+      transition:
+        opacity 50ms linear,
+        translate 50ms linear;
+    }
   }
 
   /**
    * A translate in % uses the width of the control. The label goes in flow,
-   * and so makes the control wider, only after the control arrives.
-   * The background and the labels show then too.
+   * and so makes the control wider, only after the control arrives at 140ms.
+   * The background and the labels show in the last 60ms.
    */
   .nvp__toolbar[data-reversed]:not(:has(> .nvp__button-group)) {
-    transition: background-color 60ms linear 200ms;
+    transition: background-size 60ms linear 140ms;
 
     .nvp__toolbar__label {
-      --toolbar-label-delay: calc(200ms + min(var(--toolbar-step), 4) * 15ms);
+      --toolbar-label-delay: calc(140ms + min(var(--toolbar-step), 4) * 5ms);
 
       transition:
-        position 0s 200ms allow-discrete,
-        opacity 60ms cubic-bezier(0.2, 0, 0, 1) var(--toolbar-label-delay),
-        translate 60ms cubic-bezier(0.2, 0, 0, 1) var(--toolbar-label-delay);
+        position 0s 140ms allow-discrete,
+        opacity 40ms cubic-bezier(0.2, 0, 0, 1) var(--toolbar-label-delay),
+        translate 40ms cubic-bezier(0.2, 0, 0, 1) var(--toolbar-label-delay);
     }
   }
 }

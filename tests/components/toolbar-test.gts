@@ -294,6 +294,171 @@ module("Toolbar", function (hooks) {
       assert.verifySteps([]);
     });
 
+    test("in a vertical toolbar, the icons keep their places when the labels show", async function (assert) {
+      await render(
+        <template>
+          <Toolbar aria-label="Editor" @orientation="vertical" as |t|>
+            <Button @variant="bare" data-test="button">
+              <svg class="icon" width="1em" height="1em" aria-hidden="true"><rect
+                  width="100%"
+                  height="100%"
+                /></svg>
+              <t.Label>A Button with a long label</t.Label>
+            </Button>
+            <button type="button" data-test="plain">
+              <svg class="icon" width="1em" height="1em" aria-hidden="true"><rect
+                  width="100%"
+                  height="100%"
+                /></svg>
+              <t.Label>Plain</t.Label>
+            </button>
+            <a href="#" data-test="link">
+              <svg class="icon" width="1em" height="1em" aria-hidden="true"><rect
+                  width="100%"
+                  height="100%"
+                /></svg>
+              <t.Label>Link</t.Label>
+            </a>
+            <t.LabelsToggle @showOn="always" data-test="labels" />
+          </Toolbar>
+        </template>,
+      );
+
+      const icons = () =>
+        Array.from(document.querySelectorAll<HTMLElement>(".icon, [data-test='labels'] svg")).map(
+          (icon) => {
+            const { top, bottom } = icon.getBoundingClientRect();
+
+            return `${Math.round(top)}-${Math.round(bottom)}`;
+          },
+        );
+
+      const before = icons();
+      const height = (selector: string) =>
+        document.querySelector(selector)?.getBoundingClientRect().height;
+
+      assert.strictEqual(
+        height('[data-test="labels"]'),
+        height('[data-test="button"]'),
+        "the toggle is as tall as a Button",
+      );
+
+      await click('[data-test="labels"]');
+      await animationsDone();
+
+      assert.deepEqual(icons(), before, "the labels show, and the icons do not move up or down");
+
+      await click('[data-test="labels"]');
+      await animationsDone();
+
+      assert.deepEqual(icons(), before, "the labels hide, and the icons are back");
+    });
+
+    test("in a vertical toolbar, a label that stays in flow while it hides does not move its icon", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(
+        <template><Labeled @step={{step}} @showOn="always" @orientation="vertical" /></template>,
+      );
+
+      const icons = () =>
+        Array.from(document.querySelectorAll<HTMLElement>('[role="toolbar"] [aria-hidden="true"]'))
+          .map((icon) => {
+            const { left, top } = icon.getBoundingClientRect();
+
+            return `${Math.round(left)},${Math.round(top)}`;
+          })
+          .join(" ");
+
+      await click('[data-test="labels"]');
+      await animationsDone();
+
+      const open = icons();
+
+      await click('[data-test="labels"]');
+
+      /**
+       * A label leaves the layout 100ms after the labels hide.
+       * Until then it is in flow, without the styles of the open menu.
+       */
+      for (const label of document.querySelectorAll<HTMLElement>(".nvp__toolbar__label")) {
+        label.style.transition = "none";
+        label.style.position = "static";
+      }
+
+      assert.strictEqual(icons(), open, "the icons stay where they were in the menu");
+
+      await animationsDone();
+      assert.verifySteps([]);
+    });
+
+    /**
+     * When every running transition of the change ends, from the click.
+     */
+    const changeEnds = () =>
+      document
+        .getAnimations()
+        .reduce(
+          (end, animation) =>
+            Math.max(end, Number(animation.effect?.getComputedTiming().endTime ?? 0)),
+          0,
+        );
+
+    /**
+     * The first value of the background slide, for example "100% 0%" for a slide from the top.
+     */
+    const backgroundStart = () => {
+      const slide = document
+        .getAnimations()
+        .find(
+          (animation) =>
+            animation instanceof CSSTransition &&
+            animation.transitionProperty === "background-size",
+        );
+
+      return (slide?.effect as KeyframeEffect | undefined)?.getKeyframes()[0]?.["backgroundSize"];
+    };
+
+    test("in a horizontal toolbar, the change takes 200ms and the background slides from the top", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      await click('[data-test="labels"]');
+
+      assert.true(changeEnds() <= 200, `the labels show in ${changeEnds()}ms`);
+      assert.strictEqual(backgroundStart(), "100% 0%", "the background slides from the top");
+
+      await animationsDone();
+      await click('[data-test="labels"]');
+
+      assert.true(changeEnds() <= 200, `the labels hide in ${changeEnds()}ms`);
+
+      await animationsDone();
+      assert.verifySteps([]);
+    });
+
+    test("in a vertical toolbar, the change takes 200ms and the background slides from the right", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(
+        <template><Labeled @step={{step}} @showOn="always" @orientation="vertical" /></template>,
+      );
+
+      await click('[data-test="labels"]');
+
+      assert.true(changeEnds() <= 200, `the labels show in ${changeEnds()}ms`);
+      assert.strictEqual(backgroundStart(), "0% 100%", "the background slides from the right");
+
+      await animationsDone();
+      await click('[data-test="labels"]');
+
+      assert.true(changeEnds() <= 200, `the labels hide in ${changeEnds()}ms`);
+
+      await animationsDone();
+      assert.verifySteps([]);
+    });
+
     test("in the reversed menu, the arrow keys follow the screen", async function (assert) {
       const step = (name: string) => assert.step(name);
 
