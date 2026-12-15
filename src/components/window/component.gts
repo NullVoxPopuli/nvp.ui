@@ -133,7 +133,14 @@ export const Window: TOC<WindowSignature> = <template>
             {{windowStack @onClose}}
             ...attributes
           >
-            {{#unless (eq @decorations false)}}
+            {{#if (eq @decorations false)}}
+              <div
+                class="nvp__window__drag-strip"
+                aria-hidden="true"
+                {{dragDialog}}
+                {{dragTile}}
+              ></div>
+            {{else}}
               <div class="nvp__window__title-bar" {{dragDialog}} {{dragTile}}>
                 <h2 id={{titleId}} class="nvp__window__title">{{@title}}</h2>
 
@@ -145,14 +152,7 @@ export const Window: TOC<WindowSignature> = <template>
                   />
                 {{/if}}
               </div>
-            {{else}}
-              <div
-                class="nvp__window__drag-strip"
-                aria-hidden="true"
-                {{dragDialog}}
-                {{dragTile}}
-              ></div>
-            {{/unless}}
+            {{/if}}
 
             <div class="nvp__window__body">
               {{yield}}
