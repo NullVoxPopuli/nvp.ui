@@ -419,7 +419,25 @@ module("Toolbar", function (hooks) {
       return (slide?.effect as KeyframeEffect | undefined)?.getKeyframes()[0]?.["backgroundSize"];
     };
 
-    test("in a horizontal toolbar, the change takes 200ms and the background slides from the top", async function (assert) {
+    const toolbar = () => {
+      const element = document.querySelector<HTMLElement>('[role="toolbar"]');
+
+      if (!element) throw new Error("No toolbar");
+
+      return element;
+    };
+
+    /**
+     * Stops every transition of the change at one time, in ms from the click.
+     */
+    const seek = (ms: number) => {
+      for (const animation of document.getAnimations()) {
+        animation.pause();
+        animation.currentTime = ms;
+      }
+    };
+
+    test("in a horizontal toolbar, the change takes 200ms, and the background slides from the top after the icons", async function (assert) {
       const step = (name: string) => assert.step(name);
 
       await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
@@ -430,32 +448,84 @@ module("Toolbar", function (hooks) {
       assert.strictEqual(backgroundStart(), "100% 0%", "the background slides from the top");
 
       await animationsDone();
+
+      const menu = box('[data-test="max"]')?.top ?? 0;
+
       await click('[data-test="labels"]');
 
       assert.true(changeEnds() <= 200, `the labels hide in ${changeEnds()}ms`);
 
-      await animationsDone();
+      seek(100);
+
+      assert.notEqual(box('[data-test="max"]')?.top, menu, "the icons move back to the row");
+      assert.strictEqual(
+        getComputedStyle(toolbar()).backgroundSize,
+        "100% 100%",
+        "the background waits for the icons",
+      );
+
+      seek(200);
+
+      assert.strictEqual(
+        getComputedStyle(toolbar()).backgroundSize,
+        "100% 0%",
+        "then it slides up",
+      );
       assert.verifySteps([]);
     });
 
-    test("in a vertical toolbar, the change takes 200ms and the background slides from the right", async function (assert) {
+    test("in a vertical toolbar, the controls grow with their labels in 200ms", async function (assert) {
       const step = (name: string) => assert.step(name);
 
       await render(
         <template><Labeled @step={{step}} @showOn="always" @orientation="vertical" /></template>,
       );
 
+      /**
+       * As at the right edge of an editor: the toolbar is as wide as its controls.
+       */
+      toolbar().style.inlineSize = "fit-content";
+      toolbar().style.marginInlineStart = "auto";
+
+      const width = () => Math.round(box('[data-test="labels"]')?.width ?? 0);
+      const icon = () => Math.round(box('[data-test="labels"] svg')?.left ?? 0);
+      const closed = width();
+      const place = icon();
+
       await click('[data-test="labels"]');
 
       assert.true(changeEnds() <= 200, `the labels show in ${changeEnds()}ms`);
-      assert.strictEqual(backgroundStart(), "0% 100%", "the background slides from the right");
 
-      await animationsDone();
+      seek(0);
+      assert.strictEqual(width(), closed, "the toggle starts as wide as its icon");
+
+      seek(70);
+
+      const middle = width();
+
+      assert.true(middle > closed, `the toggle grows (${middle}px)`);
+
+      seek(200);
+
+      const open = width();
+
+      assert.true(open > middle, `the toggle ends as wide as its label (${open}px)`);
+      assert.strictEqual(icon(), place, "the icon stays in its place");
+
       await click('[data-test="labels"]');
 
       assert.true(changeEnds() <= 200, `the labels hide in ${changeEnds()}ms`);
 
-      await animationsDone();
+      seek(70);
+
+      const shrinking = width();
+
+      assert.true(shrinking < open, `the toggle shrinks (${shrinking}px)`);
+      assert.true(shrinking > closed, "it is still wider than its icon");
+      assert.strictEqual(icon(), place, "the icon stays in its place");
+
+      seek(200);
+      assert.strictEqual(width(), closed, "the toggle is as wide as its icon again");
       assert.verifySteps([]);
     });
 

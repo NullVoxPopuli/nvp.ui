@@ -85,7 +85,8 @@
 
 /**
  * The menu background is an image layer, so it can slide in:
- * from the right in a vertical toolbar, and from the top in a horizontal one.
+ * from the top in a horizontal toolbar, and from the right in a vertical one
+ * in browsers without interpolate-size.
  * A color from the app stays under it.
  */
 .nvp__toolbar:has(.nvp__toolbar__label) {
@@ -280,6 +281,11 @@
   .nvp__toolbar[aria-orientation="horizontal"]:has(.nvp__toolbar__label):not(
       :has(> .nvp__button-group)
     ) {
+    /**
+     * The icons go back to the row first, then the background slides up.
+     */
+    transition: background-size 60ms linear 140ms;
+
     > * {
       translate: calc(-1 * var(--toolbar-step) * (100% + var(--toolbar-gap)))
         calc(-1 * var(--toolbar-step) * (100% + var(--toolbar-gap)));
@@ -311,6 +317,53 @@
         position 0s 140ms allow-discrete,
         opacity 40ms cubic-bezier(0.2, 0, 0, 1) var(--toolbar-label-delay),
         translate 40ms cubic-bezier(0.2, 0, 0, 1) var(--toolbar-label-delay);
+    }
+  }
+}
+
+/**
+ * In a vertical toolbar, each label grows from zero width,
+ * so the controls, their focus rings and the menu grow with it.
+ * The background covers the toolbar while it is wider than the icons.
+ * With reduced motion, the layout without this animation applies.
+ */
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .nvp__toolbar[aria-orientation="vertical"]:not([data-reversed]):has(.nvp__toolbar__label) {
+      interpolate-size: allow-keywords;
+      transition: background-size 0s 150ms;
+
+      .nvp__toolbar__label {
+        position: static;
+        inline-size: 0;
+        /**
+       * Cancels the gap of the control, so the icon keeps its place.
+       */
+        margin-inline-end: calc(-1 * var(--gap-2));
+        overflow-x: clip;
+        transition:
+          opacity 50ms linear,
+          translate 50ms linear,
+          inline-size 150ms cubic-bezier(0.65, 0, 0.35, 1),
+          margin-inline-end 150ms cubic-bezier(0.65, 0, 0.35, 1);
+      }
+    }
+
+    .nvp__toolbar[aria-orientation="vertical"][data-labels]:not([data-reversed]):has(
+        .nvp__toolbar__label
+      ) {
+      background-size: 100% 100%;
+      transition: none;
+
+      .nvp__toolbar__label {
+        inline-size: max-content;
+        margin-inline-end: 0;
+        transition:
+          inline-size 150ms cubic-bezier(0.65, 0, 0.35, 1),
+          margin-inline-end 150ms cubic-bezier(0.65, 0, 0.35, 1),
+          opacity 60ms cubic-bezier(0.2, 0, 0, 1) var(--toolbar-label-delay),
+          translate 60ms cubic-bezier(0.2, 0, 0, 1) var(--toolbar-label-delay);
+      }
     }
   }
 }
