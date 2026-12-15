@@ -109,6 +109,12 @@
   align-items: center;
   justify-content: end;
   gap: var(--gap-2);
+}
+
+/**
+ * Zero specificity, so the size of the toggle or a class from the app wins.
+ */
+:where(.nvp__toolbar :has(> .nvp__toolbar__label)) {
   min-block-size: 1lh;
 }
 

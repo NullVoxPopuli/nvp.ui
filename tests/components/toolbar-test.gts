@@ -334,6 +334,14 @@ module("Toolbar", function (hooks) {
         );
 
       const before = icons();
+      const height = (selector: string) =>
+        document.querySelector(selector)?.getBoundingClientRect().height;
+
+      assert.strictEqual(
+        height('[data-test="labels"]'),
+        height('[data-test="button"]'),
+        "the toggle is as tall as a Button",
+      );
 
       await click('[data-test="labels"]');
       await animationsDone();
