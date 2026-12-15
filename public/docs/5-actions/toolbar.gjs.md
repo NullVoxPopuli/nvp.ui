@@ -127,11 +127,7 @@ Each label shows on the start side of its icon, and the menu is as wide as the l
 The menu is a column, so the box of the toolbar changes size.
 To show the menu over other content, put the toolbar in a corner with `position: absolute`, as in the demo.
 
-Each control moves from its place in the row to its place in the menu, and its label fades in on the way.
-A second tap during the change turns it around from where it is.
-With `prefers-reduced-motion: reduce`, the change is immediate.
-
-Set `--toolbar-menu-shadow` for a shadow under the menu. It moves and fades with the background of the menu.
+Set `--toolbar-menu-shadow` for a shadow under the menu.
 
 ## Orientation
 
