@@ -16,7 +16,7 @@ module("Application | Window container shortcuts", function (hooks) {
     await waitFor(".keys-demo .nvp__window");
 
     assert.deepEqual(
-      findAll(".nvp__window-shortcut-hints dt").map((term) => term.textContent.trim()),
+      findAll(".nvp__window-shortcut-hints dt").map((term) => term.textContent?.trim()),
       ["Direction", "Focus", "Move", "Rotate"],
     );
 

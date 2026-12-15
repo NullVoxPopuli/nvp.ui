@@ -16,10 +16,10 @@ const DVORAK = new Map([
 
 const directions = () =>
   findAll(".nvp__window-shortcut-hints dd:first-of-type .nvp__key").map((key) =>
-    key.textContent.trim(),
+    key.textContent?.trim(),
   );
 
-const titles = () => findAll(".nvp__window__title").map((title) => title.textContent.trim());
+const titles = () => findAll(".nvp__window__title").map((title) => title.textContent?.trim());
 
 const orientations = () =>
   findAll(".nvp__window-container__split").map((split) => split.getAttribute("data-orientation"));
