@@ -5,10 +5,11 @@ import "./table.css";
 import Component from "@glimmer/component";
 import { service } from "@ember/service";
 
-import ArrowDownwardSvg from "@material-symbols/svg-600/outlined/arrow_downward.svg";
-import ArrowUpwardSvg from "@material-symbols/svg-600/outlined/arrow_upward.svg";
-import UnfoldMoreSvg from "@material-symbols/svg-600/outlined/unfold_more.svg";
 import { withQP } from "ember-primitives/qp";
+
+import ArrowDownwardSvg from "~icons/material-symbols/arrow-downward-outline";
+import ArrowUpwardSvg from "~icons/material-symbols/arrow-upward-outline";
+import UnfoldMoreSvg from "~icons/material-symbols/unfold-more-outline";
 
 import { headlessTable } from "@universal-ember/table";
 import { columns } from "@universal-ember/table/plugins";
@@ -19,8 +20,6 @@ import {
   SortDirection,
   sortDirection,
 } from "@universal-ember/table/plugins/data-sorting";
-
-import { Icon } from "./-private/icon.gts";
 
 import type RouterService from "@ember/routing/router-service";
 import type { ComponentLike } from "@glint/template";
@@ -244,11 +243,15 @@ export class Table<T = unknown> extends Component<Signature<T>> {
                     {{column.name}}
                     {{#let (sortDirection column) as |direction|}}
                       {{#if (eq direction "ascending")}}
-                        <Icon @svg={{ArrowUpwardSvg}} class="nvp__table__sort-icon" />
+                        <ArrowUpwardSvg aria-hidden="true" class="nvp__table__sort-icon" />
                       {{else if (eq direction "descending")}}
-                        <Icon @svg={{ArrowDownwardSvg}} class="nvp__table__sort-icon" />
+                        <ArrowDownwardSvg aria-hidden="true" class="nvp__table__sort-icon" />
                       {{else}}
-                        <Icon @svg={{UnfoldMoreSvg}} class="nvp__table__sort-icon" data-unsorted />
+                        <UnfoldMoreSvg
+                          aria-hidden="true"
+                          class="nvp__table__sort-icon"
+                          data-unsorted
+                        />
                       {{/if}}
                     {{/let}}
                   </a>

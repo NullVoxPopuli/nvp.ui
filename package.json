@@ -72,7 +72,6 @@
     "@embroider/macros": "1.20.2",
     "@glimmer/component": "^2.2.1",
     "@glint/template": "^1.11.1",
-    "@material-symbols/svg-600": "^0.50.0",
     "@universal-ember/table": "4.1.1",
     "decorator-transforms": "^2.3.1",
     "ember-mobile-menu": "^6.1.0",
@@ -83,7 +82,8 @@
     "tabster": "^8.7.0"
   },
   "peerDependencies": {
-    "@svg-jar/plugin": "^1.2.0"
+    "@iconify-json/material-symbols": "^1.2.0",
+    "unplugin-icons": "^24.0.0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.1",
@@ -102,12 +102,12 @@
     "@embroider/vite": "^1.7.2",
     "@glint/ember-tsc": "^1.14.4",
     "@glint/tsserver-plugin": "^2.7.17",
+    "@iconify-json/material-symbols": "^1.2.102",
     "@nullvoxpopuli/eslint-configs": "^5.5.0",
     "@rollup/plugin-babel": "^6.1.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-typescript": "^12.3.0",
     "@shikijs/rehype": "^3.21.0",
-    "@svg-jar/plugin": "^1.2.0",
     "@tsconfig/ember": "^3.0.12",
     "@types/qunit": "^2.19.12",
     "@types/rsvp": "^4.0.9",
@@ -154,6 +154,7 @@
     "testem": "^3.17.0",
     "typedoc": "^0.28.20",
     "typescript": "^5.9.3",
+    "unplugin-icons": "^24.0.0",
     "unplugin-info": "^1.2.2",
     "vite": "^7.3.1"
   },

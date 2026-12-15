@@ -1,9 +1,8 @@
 import "./avatar.css";
 
-import PersonSvg from "@material-symbols/svg-600/outlined/person-fill.svg";
 import { Avatar as PrimitiveAvatar } from "ember-primitives/components/avatar";
 
-import { Icon } from "./-private/icon.gts";
+import PersonSvg from "~icons/material-symbols/person";
 
 import type { TOC } from "@ember/component/template-only";
 
@@ -66,7 +65,7 @@ export const Avatar: TOC<AvatarSignature> = <template>
       {{#if (has-block "fallback")}}
         {{yield to="fallback"}}
       {{else}}
-        <Icon @svg={{PersonSvg}} width="60%" height="60%" />
+        <PersonSvg class="nvp__avatar__person" aria-hidden="true" />
       {{/if}}
     </avatar.Fallback>
   </PrimitiveAvatar>

@@ -71,7 +71,7 @@ so they fit in a small tooltip too.
 import { Button } from "nvp.ui/button";
 import { KeyCombo } from "nvp.ui/keys";
 import { Menu } from "nvp.ui/menu";
-import Undo from "@material-symbols/svg-600/outlined/undo.svg";
+import Undo from "~icons/material-symbols/undo-outline";
 
 const noop = () => {};
 
