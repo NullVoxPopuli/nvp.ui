@@ -1,5 +1,17 @@
 # Changelog
 
+## Release (2026-12-15)
+
+* nvp.ui 0.23.4 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#233](https://github.com/NullVoxPopuli/nvp.ui/pull/233) Toolbar: icons keep their places, the background slides in, and the change takes 200ms ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#231](https://github.com/NullVoxPopuli/nvp.ui/pull/231) Toolbar: smooth turn-around, and a menu as wide as the longest label ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-14)
 
 * nvp.ui 0.23.3 (patch)
