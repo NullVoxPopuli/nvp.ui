@@ -8,8 +8,6 @@ import { pageSlots } from "./page-slots.ts";
 
 import type { TOC } from "@ember/component/template-only";
 
-export { pageSlots };
-
 /**
  * Anyone can type a query param,
  * and a collection can shrink after a link to its last page is shared.
