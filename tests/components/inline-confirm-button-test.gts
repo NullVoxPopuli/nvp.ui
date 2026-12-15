@@ -24,16 +24,19 @@ const TAB = ".nvp__inline-confirm-button__tab";
 const HINT = ".nvp__inline-confirm-button__kbd-hints";
 
 /**
- * The slide of the confirm step, and not a CSS transition of the group.
- * Read it while it runs: a finished slide is not in `getAnimations()`.
- * After a turn, wait for its `ready`, because the new direction is pending until then.
+ * The slide of the confirm step and its buttons, and not the CSS transitions.
  */
 function slideOf(group: Element | null) {
-  return group
-    ?.getAnimations()
-    .find(
-      (animation) => !(animation instanceof CSSTransition || animation instanceof CSSAnimation),
-    );
+  return (group?.getAnimations({ subtree: true }) ?? []).filter(
+    (animation) => !(animation instanceof CSSTransition || animation instanceof CSSAnimation),
+  );
+}
+
+/**
+ * In CSS pixels, as the keyframes are. The test container is scaled.
+ */
+function widthOf(element: Element | null) {
+  return element ? parseFloat(getComputedStyle(element).width) : 0;
 }
 
 function deferred() {
@@ -208,15 +211,12 @@ module("InlineConfirmButton", function (hooks) {
 
     await click(TRIGGER);
 
-    const grow = slideOf(find(GROUP));
-
     for (const animation of document.getAnimations()) animation.finish();
 
-    const full = find(GROUP)?.getBoundingClientRect().width ?? 0;
+    const full = widthOf(find(GROUP));
     const cancelled = click(CANCEL);
 
     await waitUntil(() => find(GROUP)?.hasAttribute("inert"));
-    await grow?.ready;
 
     /**
      * The first-state button shows under the sliding step, and has the focus already.
@@ -224,12 +224,20 @@ module("InlineConfirmButton", function (hooks) {
     assert.dom(TRIGGER).isFocused();
     assert.dom(TRIGGER).hasStyle({ visibility: "visible" });
 
-    assert.true((grow?.playbackRate ?? 0) < 0, "the slide plays back");
+    const parts = slideOf(find(GROUP));
+    const [back] = parts;
 
-    if (grow) grow.currentTime = Number(grow.effect?.getComputedTiming().duration) / 2;
+    assert.strictEqual(parts.length, 3, "the step, cancel, and confirm slide back");
+    assert.deepEqual(
+      parts.map((part) => part.startTime),
+      parts.map(() => back?.startTime),
+      "all parts turn in the same frame",
+    );
 
-    const halfway = find(GROUP)?.getBoundingClientRect().width ?? 0;
-    const copy = find(ECHO)?.getBoundingClientRect().width ?? 0;
+    if (back) back.currentTime = Number(back.effect?.getComputedTiming().duration) / 2;
+
+    const halfway = widthOf(find(GROUP));
+    const copy = widthOf(find(ECHO));
 
     assert.true(halfway < full, `${halfway} < ${full}`);
     assert.true(halfway > copy, `${halfway} > ${copy}`);
@@ -252,36 +260,38 @@ module("InlineConfirmButton", function (hooks) {
 
     await click(TRIGGER);
 
-    const grow = slideOf(find(GROUP));
-
     for (const animation of document.getAnimations()) animation.finish();
 
     void click(CANCEL);
 
     await waitUntil(() => find(GROUP)?.hasAttribute("inert"));
-    await grow?.ready;
 
-    const duration = Number(grow?.effect?.getComputedTiming().duration);
+    const [back] = slideOf(find(GROUP));
 
     /**
      * Paused, so the slide does not go on closing while the click runs.
      */
-    grow?.pause();
+    back?.pause();
 
-    if (grow) grow.currentTime = duration / 2;
+    if (back) back.currentTime = Number(back.effect?.getComputedTiming().duration) / 2;
+
+    const halfway = widthOf(find(GROUP));
 
     await click(TRIGGER);
-    await grow?.ready;
 
-    assert.true((grow?.playbackRate ?? 0) > 0, "the slide plays forward again");
+    const [again] = slideOf(find(GROUP));
+    const [from, to] = (again?.effect as KeyframeEffect | undefined)?.getKeyframes() ?? [];
+
+    assert.notStrictEqual(again, back, "a new slide opens the step");
     assert.true(
-      Number(grow?.currentTime) > duration / 2 - 1,
-      `the slide goes on from where it turned, not from the start: ${String(grow?.currentTime)}`,
+      Math.abs(parseFloat(String(from?.["width"])) - halfway) < 1,
+      `it starts from where the step was: ${String(from?.["width"])}, ${halfway}px`,
     );
+    assert.true(parseFloat(String(to?.["width"])) > halfway, "and it opens");
     assert.dom(GROUP).doesNotHaveAttribute("inert");
     assert.dom(CANCEL).isFocused();
 
-    grow?.finish();
+    again?.finish();
     await settled();
 
     assert.dom(GROUP).exists();

@@ -194,9 +194,9 @@ function sideThatFits(anchor: HTMLElement, width: number, preferred: Side): Side
  * `data-sliding` clips the step sideways, keeps its content on the side
  * of the copy, and hides the focus ring until the buttons are in place.
  *
- * Returns the animations, so that a cancel can play them back.
+ * Returns the parts, so that a cancel can slide them back.
  */
-function slideOut(element: HTMLElement, echo: HTMLElement): Animation[] {
+function slideOut(element: HTMLElement, echo: HTMLElement): SlidePart[] {
   if (reducedMotion()) return [];
 
   const rtl = getComputedStyle(element).direction === "rtl";
@@ -206,14 +206,7 @@ function slideOut(element: HTMLElement, echo: HTMLElement): Animation[] {
   const echoBox = echo.getBoundingClientRect();
   const echoWidth = echoBox.width / scale;
   const hidden = Math.max(0, full - echoWidth);
-  /**
-   * Played back to the start, the step keeps its first keyframe until it goes away.
-   */
-  const timing: KeyframeAnimationOptions = {
-    duration: SLIDE_DURATION,
-    easing: "cubic-bezier(0.2, 0, 0, 1)",
-    fill: "backwards",
-  };
+  const timing = { duration: SLIDE_DURATION, easing: "cubic-bezier(0.2, 0, 0, 1)" };
 
   /**
    * Each button is clipped at the inner edge of the copy, so it shows
@@ -234,32 +227,89 @@ function slideOut(element: HTMLElement, echo: HTMLElement): Animation[] {
 
   element.dataset["sliding"] = "";
 
-  const grow = element.animate(
-    [
-      { width: `${echoWidth}px`, filter: "drop-shadow(0px 0px 0px rgba(0, 0, 0, 0))" },
-      { width: `${full}px`, filter: getComputedStyle(element).filter },
-    ],
-    timing,
-  );
-
   const clip = (px: number) =>
     onRight ? `inset(-1rem ${px}px -1rem -1rem)` : `inset(-1rem -1rem -1rem ${px}px)`;
 
-  const animations = [grow];
+  const parts: SlidePart[] = [
+    {
+      element,
+      closed: { width: `${echoWidth}px`, filter: "drop-shadow(0px 0px 0px rgba(0, 0, 0, 0))" },
+      open: { width: `${full}px`, filter: getComputedStyle(element).filter },
+    },
+  ];
 
   for (const { option, under } of options) {
-    animations.push(
-      option.animate(
-        [
-          { translate: `${onRight ? hidden : -hidden}px 0`, clipPath: clip(under + hidden) },
-          { translate: "0 0", clipPath: clip(under) },
-        ],
-        timing,
-      ),
-    );
+    parts.push({
+      element: option,
+      closed: { translate: `${onRight ? hidden : -hidden}px 0`, clipPath: clip(under + hidden) },
+      open: { translate: "0px 0px", clipPath: clip(under) },
+    });
   }
 
-  return animations;
+  for (const part of parts) {
+    part.animation = part.element.animate([part.closed, part.open], timing);
+  }
+
+  return parts;
+}
+
+interface SlidePart {
+  element: HTMLElement;
+  /**
+   * Under the copy.
+   */
+  closed: Keyframe;
+  open: Keyframe;
+  animation?: Animation;
+}
+
+/**
+ * Starts slowly, so a part that turns around does not change its speed at once,
+ * and ends slowly, so the step does not snap shut.
+ */
+const TURN_EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
+
+function cssName(property: string) {
+  return property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+}
+
+/**
+ * Slides every part from where it is now, to open or to closed.
+ * New animations, all started together, so the parts turn in the same frame.
+ * `reverse()` turns each animation on its own, and they can turn in different frames.
+ */
+function turn(parts: SlidePart[], open: boolean) {
+  const [grow] = parts;
+
+  if (!grow) return;
+
+  const closedWidth = parseFloat(String(grow.closed["width"]));
+  const openWidth = parseFloat(String(grow.open["width"]));
+  const width = parseFloat(getComputedStyle(grow.element).width);
+  const shown = openWidth > closedWidth ? (width - closedWidth) / (openWidth - closedWidth) : 1;
+  const left = open ? 1 - shown : shown;
+  const now = parts.map((part) => {
+    const style = getComputedStyle(part.element);
+    const frame: Keyframe = {};
+
+    for (const property of Object.keys(part.open)) {
+      frame[property] = style.getPropertyValue(cssName(property));
+    }
+
+    return frame;
+  });
+
+  for (const [index, part] of parts.entries()) {
+    part.animation?.cancel();
+    part.animation = part.element.animate([now[index] ?? {}, open ? part.open : part.closed], {
+      duration: Math.max(1, SLIDE_DURATION * Math.min(1, Math.max(0, left))),
+      easing: TURN_EASE,
+      /**
+       * Closed, the step keeps its last keyframe until it goes away.
+       */
+      fill: open ? "none" : "forwards",
+    });
+  }
 }
 
 /**
@@ -308,7 +358,7 @@ export class InlineConfirmButton extends Component<Signature> {
   nudgeTimer: ReturnType<typeof setTimeout> | undefined;
   pointerInside = false;
   returnFocus = false;
-  slide: Animation[] = [];
+  slide: SlidePart[] = [];
   closeToken: unknown;
 
   constructor(owner: Owner, args: Signature["Args"]) {
@@ -408,44 +458,41 @@ export class InlineConfirmButton extends Component<Signature> {
 
     this.closing = true;
     this.closeToken = closing.beginAsync();
-    this.turnSlide();
+    this.turnSlide(false);
   };
 
   /**
-   * Plays the slide the other way, from where it is now.
+   * Slides the confirm step the other way, from where it is now.
    */
-  turnSlide() {
+  turnSlide(open: boolean) {
     if (this.group) this.group.dataset["sliding"] = "";
 
-    for (const animation of this.slide) animation.reverse();
-
+    turn(this.slide, open);
     this.watchSlide();
   }
 
-  /**
-   * Until the turn is ready, `finished` is still the promise of the last end,
-   * which can be resolved already.
-   */
   watchSlide() {
-    const grow = this.slide[0];
+    const animation = this.slide[0]?.animation;
 
-    if (!grow) return;
+    if (!animation) return;
 
-    void grow.ready.then(() => grow.finished).then(this.slideEnded, () => {});
+    void animation.finished.then(
+      () => this.slideEnded(animation),
+      () => {},
+    );
   }
 
-  slideEnded = () => {
-    const grow = this.slide[0];
+  /**
+   * A turn cancels the animations, so only the current one ends the slide.
+   */
+  slideEnded = (animation: Animation) => {
+    if (isDestroying(this) || animation !== this.slide[0]?.animation) return;
 
-    if (isDestroying(this) || grow?.playState !== "finished") return;
-
-    if (grow.playbackRate > 0) {
+    if (!this.closing) {
       if (this.group) delete this.group.dataset["sliding"];
 
       return;
     }
-
-    if (!this.closing) return;
 
     this.closing = false;
     this.confirming = false;
@@ -482,7 +529,7 @@ export class InlineConfirmButton extends Component<Signature> {
     if (this.closing) {
       this.closing = false;
       this.endClose();
-      this.turnSlide();
+      this.turnSlide(true);
     }
 
     this.confirming = true;
