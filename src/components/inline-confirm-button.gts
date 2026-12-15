@@ -13,6 +13,7 @@ import { modifier } from "ember-modifier";
 import { getPromiseState } from "reactiveweb/get-promise-state";
 import { getModalizer, getTabster, getTabsterAttribute, MoverDirections } from "tabster";
 
+import { reducedMotion, scaleOf } from "./-private/animations.ts";
 import { Button } from "./button.gts";
 import { ButtonGroup } from "./button-group.gts";
 import { Key } from "./keys.gts";
@@ -188,13 +189,15 @@ function sideThatFits(anchor: HTMLElement, width: number, preferred: Side): Side
  * of the copy, and hides the focus ring until the buttons are in place.
  */
 function slideOut(element: HTMLElement, echo: HTMLElement) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (reducedMotion()) return;
 
   const rtl = getComputedStyle(element).direction === "rtl";
   const onRight = (element.dataset["side"] === "end") !== rtl;
-  const full = element.getBoundingClientRect().width;
+  const scale = scaleOf(element);
+  const full = element.getBoundingClientRect().width / scale;
   const echoBox = echo.getBoundingClientRect();
-  const hidden = Math.max(0, full - echoBox.width);
+  const echoWidth = echoBox.width / scale;
+  const hidden = Math.max(0, full - echoWidth);
   const timing = { duration: SLIDE_DURATION, easing: "cubic-bezier(0.2, 0, 0, 1)" };
 
   /**
@@ -208,7 +211,9 @@ function slideOut(element: HTMLElement, echo: HTMLElement) {
     (option) => {
       const box = option.getBoundingClientRect();
 
-      return { option, under: onRight ? box.right - echoBox.left : echoBox.right - box.left };
+      const under = onRight ? box.right - echoBox.left : echoBox.right - box.left;
+
+      return { option, under: under / scale };
     },
   );
 
@@ -216,7 +221,7 @@ function slideOut(element: HTMLElement, echo: HTMLElement) {
 
   const grow = element.animate(
     [
-      { width: `${echoBox.width}px`, filter: "drop-shadow(0px 0px 0px rgba(0, 0, 0, 0))" },
+      { width: `${echoWidth}px`, filter: "drop-shadow(0px 0px 0px rgba(0, 0, 0, 0))" },
       { width: `${full}px`, filter: getComputedStyle(element).filter },
     ],
     timing,

@@ -9,6 +9,7 @@ import { buildWaiter } from "@ember/test-waiters";
 import { modifier } from "ember-modifier";
 import { Handle, Panel, Resizable } from "ember-primitives/components/resizable";
 
+import { reducedMotion, scaleOf } from "../-private/animations.ts";
 import { createSlot, sizeAskedBy, tileOf } from "../-private/window-tiles.ts";
 import {
   isSplit,
@@ -342,13 +343,9 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
     const element = this.#element;
 
     if (!element || isDestroying(this)) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reducedMotion()) return;
 
-    /**
-     * The box of the container can be scaled, as in a test.
-     * A transform is in the pixels of the slot.
-     */
-    const scale = element.getBoundingClientRect().width / element.offsetWidth || 1;
+    const scale = scaleOf(element);
     const animations: Animation[] = [];
     const run = ++this.#lastMove;
     const active = this.#slots.get(this.#shown.active);
@@ -429,12 +426,6 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
         ],
         MOVE,
       );
-
-      /**
-       * A pending animation does not apply to the next frame,
-       * and the window would show its new tile for that frame.
-       */
-      animation.startTime = document.timeline.currentTime;
 
       if (body) {
         void animation.finished.then(
