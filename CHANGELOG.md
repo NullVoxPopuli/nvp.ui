@@ -2,6 +2,17 @@
 
 ## Release (2026-12-15)
 
+* nvp.ui 0.23.5 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#234](https://github.com/NullVoxPopuli/nvp.ui/pull/234) Toolbar: a smooth change between the icons and the labels menu ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-12-15)
+
 * nvp.ui 0.23.4 (patch)
 
 #### :bug: Bug Fix
