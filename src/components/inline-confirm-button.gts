@@ -8,6 +8,7 @@ import { tracked } from "@glimmer/tracking";
 import { assert } from "@ember/debug";
 import { isDestroying, registerDestructor } from "@ember/destroyable";
 import { uniqueId } from "@ember/helper";
+import { buildWaiter } from "@ember/test-waiters";
 
 import { modifier } from "ember-modifier";
 import { getPromiseState } from "reactiveweb/get-promise-state";
@@ -137,6 +138,11 @@ let instances = 0;
 const supportsAnchors = () => CSS.supports("anchor-name: --nvp-inline-confirm-button");
 const SLIDE_DURATION = 220;
 
+/**
+ * Tests wait for the confirm step to slide back under the copy.
+ */
+const closing = buildWaiter("nvp.ui:inline-confirm-button-close");
+
 type Side = "start" | "end";
 
 /**
@@ -187,9 +193,11 @@ function sideThatFits(anchor: HTMLElement, width: number, preferred: Side): Side
  *
  * `data-sliding` clips the step sideways, keeps its content on the side
  * of the copy, and hides the focus ring until the buttons are in place.
+ *
+ * Returns the animations, so that a cancel can play them back.
  */
-function slideOut(element: HTMLElement, echo: HTMLElement) {
-  if (reducedMotion()) return;
+function slideOut(element: HTMLElement, echo: HTMLElement): Animation[] {
+  if (reducedMotion()) return [];
 
   const rtl = getComputedStyle(element).direction === "rtl";
   const onRight = (element.dataset["side"] === "end") !== rtl;
@@ -198,7 +206,14 @@ function slideOut(element: HTMLElement, echo: HTMLElement) {
   const echoBox = echo.getBoundingClientRect();
   const echoWidth = echoBox.width / scale;
   const hidden = Math.max(0, full - echoWidth);
-  const timing = { duration: SLIDE_DURATION, easing: "cubic-bezier(0.2, 0, 0, 1)" };
+  /**
+   * Played back to the start, the step keeps its first keyframe until it goes away.
+   */
+  const timing: KeyframeAnimationOptions = {
+    duration: SLIDE_DURATION,
+    easing: "cubic-bezier(0.2, 0, 0, 1)",
+    fill: "backwards",
+  };
 
   /**
    * Each button is clipped at the inner edge of the copy, so it shows
@@ -230,19 +245,21 @@ function slideOut(element: HTMLElement, echo: HTMLElement) {
   const clip = (px: number) =>
     onRight ? `inset(-1rem ${px}px -1rem -1rem)` : `inset(-1rem -1rem -1rem ${px}px)`;
 
+  const animations = [grow];
+
   for (const { option, under } of options) {
-    option.animate(
-      [
-        { translate: `${onRight ? hidden : -hidden}px 0`, clipPath: clip(under + hidden) },
-        { translate: "0 0", clipPath: clip(under) },
-      ],
-      timing,
+    animations.push(
+      option.animate(
+        [
+          { translate: `${onRight ? hidden : -hidden}px 0`, clipPath: clip(under + hidden) },
+          { translate: "0 0", clipPath: clip(under) },
+        ],
+        timing,
+      ),
     );
   }
 
-  const done = () => delete element.dataset["sliding"];
-
-  void grow.finished.then(done, done);
+  return animations;
 }
 
 /**
@@ -259,6 +276,10 @@ function isPromise(value: unknown): value is Promise<unknown> {
 
 export class InlineConfirmButton extends Component<Signature> {
   @tracked confirming = false;
+  /**
+   * The confirm step slides back under the copy, and then goes away.
+   */
+  @tracked closing = false;
   @tracked request: Promise<unknown> | undefined;
   @tracked nudged = false;
 
@@ -287,10 +308,19 @@ export class InlineConfirmButton extends Component<Signature> {
   nudgeTimer: ReturnType<typeof setTimeout> | undefined;
   pointerInside = false;
   returnFocus = false;
+  slide: Animation[] = [];
+  closeToken: unknown;
 
   constructor(owner: Owner, args: Signature["Args"]) {
     super(owner, args);
-    registerDestructor(this, () => this.stopTimers());
+    registerDestructor(this, () => {
+      this.stopTimers();
+      this.endClose();
+    });
+  }
+
+  get isOpen() {
+    return this.confirming && !this.closing;
   }
 
   get isPending() {
@@ -362,12 +392,72 @@ export class InlineConfirmButton extends Component<Signature> {
    */
   leave = () => {
     this.stopTimers();
+
+    if (this.closing) return;
+
     this.returnFocus = Boolean(this.group?.contains(document.activeElement));
     this.pointerInside = false;
     this.request = undefined;
     this.nudged = false;
-    this.confirming = false;
+
+    if (this.slide.length === 0) {
+      this.confirming = false;
+
+      return;
+    }
+
+    this.closing = true;
+    this.closeToken = closing.beginAsync();
+    this.turnSlide();
   };
+
+  /**
+   * Plays the slide the other way, from where it is now.
+   */
+  turnSlide() {
+    if (this.group) this.group.dataset["sliding"] = "";
+
+    for (const animation of this.slide) animation.reverse();
+
+    this.watchSlide();
+  }
+
+  /**
+   * Until the turn is ready, `finished` is still the promise of the last end,
+   * which can be resolved already.
+   */
+  watchSlide() {
+    const grow = this.slide[0];
+
+    if (!grow) return;
+
+    void grow.ready.then(() => grow.finished).then(this.slideEnded, () => {});
+  }
+
+  slideEnded = () => {
+    const grow = this.slide[0];
+
+    if (isDestroying(this) || grow?.playState !== "finished") return;
+
+    if (grow.playbackRate > 0) {
+      if (this.group) delete this.group.dataset["sliding"];
+
+      return;
+    }
+
+    if (!this.closing) return;
+
+    this.closing = false;
+    this.confirming = false;
+    this.endClose();
+  };
+
+  endClose() {
+    if (this.closeToken === undefined) return;
+
+    closing.endAsync(this.closeToken);
+    this.closeToken = undefined;
+  }
 
   ask = () => {
     if (this.args.disabled) return;
@@ -384,6 +474,16 @@ export class InlineConfirmButton extends Component<Signature> {
     );
 
     getModalizer(tabster);
+
+    /**
+     * A click on the first-state button while the confirm step slides back
+     * slides it out again, from where it is.
+     */
+    if (this.closing) {
+      this.closing = false;
+      this.endClose();
+      this.turnSlide();
+    }
 
     this.confirming = true;
     this.startTimer();
@@ -497,8 +597,24 @@ export class InlineConfirmButton extends Component<Signature> {
     this.startTimer();
   };
 
-  registerTrigger = modifier((element: HTMLButtonElement) => {
+  /**
+   * The confirm step is inert while it slides back, so the focus moves at once:
+   * to the first-state button, or to the cancel button when the step opens again.
+   */
+  registerTrigger = modifier((element: HTMLButtonElement, [closing]: [boolean]) => {
     this.trigger = element;
+
+    if (closing && this.returnFocus) {
+      this.returnFocus = false;
+      element.focus();
+    } else if (
+      !closing &&
+      this.confirming &&
+      this.group &&
+      !this.group.contains(document.activeElement)
+    ) {
+      this.group.querySelector<HTMLElement>("[data-cancel]")?.focus();
+    }
   });
 
   /**
@@ -537,7 +653,8 @@ export class InlineConfirmButton extends Component<Signature> {
         element.getBoundingClientRect().width,
         this.align,
       );
-      slideOut(element, echo);
+      this.slide = slideOut(element, echo);
+      this.watchSlide();
     }
 
     element.addEventListener("keydown", this.handleKeydown);
@@ -558,6 +675,7 @@ export class InlineConfirmButton extends Component<Signature> {
       element.removeEventListener("pointerleave", this.handlePointerLeave);
       document.removeEventListener("pointerdown", this.handlePointerDownOutside, true);
       this.group = undefined;
+      this.slide = [];
 
       if (this.returnFocus && this.trigger?.isConnected) {
         this.trigger.focus();
@@ -571,8 +689,8 @@ export class InlineConfirmButton extends Component<Signature> {
     <span
       class="nvp__inline-confirm-button"
       data-align={{this.align}}
-      data-confirming={{this.confirming}}
-      data-tabster={{if this.confirming this.trap}}
+      data-confirming={{this.isOpen}}
+      data-tabster={{if this.isOpen this.trap}}
     >
       <Button
         class="nvp__inline-confirm-button__trigger"
@@ -582,7 +700,7 @@ export class InlineConfirmButton extends Component<Signature> {
         @disabled={{@disabled}}
         @tooltip={{@tooltip}}
         @onClick={{this.ask}}
-        {{this.registerTrigger}}
+        {{this.registerTrigger this.closing}}
       >
         {{yield}}
       </Button>
@@ -600,6 +718,8 @@ export class InlineConfirmButton extends Component<Signature> {
             data-succeeded={{this.succeeded}}
             data-nudged={{this.nudged}}
             data-side={{this.align}}
+            data-closing={{this.closing}}
+            inert={{this.closing}}
             popover="manual"
             {{this.registerGroup}}
           >

@@ -23,6 +23,22 @@ const ECHO = "[data-echo]";
 const TAB = ".nvp__inline-confirm-button__tab";
 const HINT = ".nvp__inline-confirm-button__kbd-hints";
 
+/**
+ * A turned animation takes its new direction in the next frame.
+ */
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+/**
+ * The slide of the confirm step, and not a CSS transition of the group.
+ */
+function slideOf(group: Element | null) {
+  return group
+    ?.getAnimations()
+    .find(
+      (animation) => !(animation instanceof CSSTransition || animation instanceof CSSAnimation),
+    );
+}
+
 function deferred() {
   let resolve!: () => void;
   let reject!: (reason: unknown) => void;
@@ -182,6 +198,95 @@ module("InlineConfirmButton", function (hooks) {
     assert.verifySteps([]);
     assert.dom(GROUP).doesNotExist();
     assert.dom(TRIGGER).isFocused();
+  });
+
+  test("cancel slides the confirm step back under the copy, and then removes it", async function (assert) {
+    const remove = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <InlineConfirmButton @onConfirm={{remove}}>Clear all</InlineConfirmButton>
+      </template>,
+    );
+
+    await click(TRIGGER);
+
+    for (const animation of document.getAnimations()) animation.finish();
+
+    const full = find(GROUP)?.getBoundingClientRect().width ?? 0;
+    const cancelled = click(CANCEL);
+
+    await waitUntil(() => find(GROUP)?.hasAttribute("inert"));
+    await nextFrame();
+
+    /**
+     * The first-state button shows under the sliding step, and has the focus already.
+     */
+    assert.dom(TRIGGER).isFocused();
+    assert.dom(TRIGGER).hasStyle({ visibility: "visible" });
+
+    const grow = slideOf(find(GROUP));
+
+    assert.true((grow?.playbackRate ?? 0) < 0, "the slide plays back");
+
+    if (grow) grow.currentTime = Number(grow.effect?.getComputedTiming().duration) / 2;
+
+    const halfway = find(GROUP)?.getBoundingClientRect().width ?? 0;
+    const copy = find(ECHO)?.getBoundingClientRect().width ?? 0;
+
+    assert.true(halfway < full, `${halfway} < ${full}`);
+    assert.true(halfway > copy, `${halfway} > ${copy}`);
+
+    await cancelled;
+
+    assert.verifySteps([]);
+    assert.dom(GROUP).doesNotExist();
+    assert.dom(TRIGGER).isFocused();
+  });
+
+  test("a click on the first-state button while the step slides back opens it again from there", async function (assert) {
+    const remove = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <InlineConfirmButton @onConfirm={{remove}}>Clear all</InlineConfirmButton>
+      </template>,
+    );
+
+    await click(TRIGGER);
+
+    for (const animation of document.getAnimations()) animation.finish();
+
+    void click(CANCEL);
+
+    await waitUntil(() => find(GROUP)?.hasAttribute("inert"));
+    await nextFrame();
+
+    const grow = slideOf(find(GROUP));
+    const duration = Number(grow?.effect?.getComputedTiming().duration);
+
+    if (grow) grow.currentTime = duration / 2;
+
+    await click(TRIGGER);
+    await nextFrame();
+
+    assert.true((grow?.playbackRate ?? 0) > 0, "the slide plays forward again");
+    assert.true(
+      Number(grow?.currentTime) >= duration / 2,
+      "the slide goes on from where it turned, not from the start",
+    );
+    assert.dom(GROUP).doesNotHaveAttribute("inert");
+    assert.dom(CANCEL).isFocused();
+
+    grow?.finish();
+    await settled();
+
+    assert.dom(GROUP).exists();
+    assert.dom(".nvp__inline-confirm-button").hasAttribute("data-confirming");
+
+    await click(CONFIRM);
+
+    assert.verifySteps(["confirmed"]);
   });
 
   test("the timeout waits while the focus is inside, and does not take the focus", async function (assert) {
