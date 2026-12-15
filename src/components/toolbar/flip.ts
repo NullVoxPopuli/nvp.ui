@@ -9,6 +9,8 @@
  * so the way back starts from there, with no jump.
  */
 
+import { reducedMotion, scaleOf } from "../-private/animations.ts";
+
 const DURATION = 240;
 
 /**
@@ -92,14 +94,6 @@ interface Running {
 }
 
 const running = new WeakMap<HTMLElement, Running>();
-
-/**
- * The box of the toolbar can be scaled, as in a test.
- * The animations are in the pixels of the toolbar, not of the screen.
- */
-function scaleOf(toolbar: HTMLElement) {
-  return toolbar.getBoundingClientRect().width / toolbar.offsetWidth || 1;
-}
 
 function isRtl(toolbar: HTMLElement) {
   return getComputedStyle(toolbar).direction === "rtl";
@@ -202,7 +196,7 @@ export function play(toolbar: HTMLElement, first: Snapshot, labelsShown: boolean
 
   running.delete(toolbar);
 
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (reducedMotion()) return;
 
   const scale = scaleOf(toolbar);
   const rtl = isRtl(toolbar);
@@ -212,13 +206,7 @@ export function play(toolbar: HTMLElement, first: Snapshot, labelsShown: boolean
   const next: Running = { animations: [], clips: new Map() };
   const moved = new Map<HTMLElement, Place>();
 
-  /**
-   * A pending animation does not apply to the next frame,
-   * and the parts would show their new places for that frame.
-   */
-  const start = document.timeline.currentTime;
   const add = (animation: Animation) => {
-    animation.startTime = start;
     next.animations.push(animation);
 
     return animation;
