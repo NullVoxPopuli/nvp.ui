@@ -29,12 +29,12 @@ export const WindowShortcutHints: TOC<WindowShortcutHintsSignature> = <template>
     </dd>
 
     <dt>Focus</dt>
-    <dd><KeyCombo @keys="Super" @mac="⌘" /> + <em>direction</em></dd>
+    <dd><KeyCombo @keys="Alt" @mac="⌥" /> + <em>direction</em></dd>
 
     <dt>Move</dt>
-    <dd><KeyCombo @keys="Super+Shift" @mac="⌘+Shift" /> + <em>direction</em></dd>
+    <dd><KeyCombo @keys="Alt+Shift" @mac="⌥+Shift" /> + <em>direction</em></dd>
 
     <dt>Rotate</dt>
-    <dd><KeyCombo @keys="Super+R" @mac="⌘+R" /></dd>
+    <dd><KeyCombo @keys="Alt+R" @mac="⌥+R" /></dd>
   </dl>
 </template>;

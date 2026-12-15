@@ -21,7 +21,7 @@ module("Application | Window container shortcuts", function (hooks) {
     );
 
     await click(notesIn("One"));
-    await triggerEvent(notesIn("One"), "keydown", { code: "KeyL", key: "l", metaKey: true });
+    await triggerEvent(notesIn("One"), "keydown", { code: "KeyL", key: "l", altKey: true });
 
     assert.dom(notesIn("Two")).isFocused();
   });

@@ -15,24 +15,27 @@ export const DIRECTION_KEYS: readonly { code: string; direction: Direction }[] =
   { code: "KeyL", direction: "right" },
 ];
 
-const QWERTY: Record<string, string> = { KeyI: "I", KeyJ: "J", KeyK: "K", KeyL: "L" };
-
 const STORAGE_KEY = "nvp.ui/keyboard-layout";
 
+const LETTER_KEY = /^Key[A-Z]$/;
+
 /**
- * The letter on each direction key, for the layout of the user.
+ * The letter on each letter key, for the layout of the user.
+ * A key that is not here has its QWERTY letter.
  */
-const letters = trackedObject<Record<string, string>>({ ...QWERTY });
+const letters = trackedObject<Record<string, string>>({});
 
-export const letterOf = (code: string) => letters[code] ?? code;
+export const letterOf = (code: string) =>
+  letters[code] ?? (LETTER_KEY.test(code) ? code.slice(3) : code);
 
 /**
- * On a Mac, ⌘ can type the QWERTY letter, as in the "Dvorak - QWERTY ⌘" layout.
+ * On a Mac, Option changes the character that a key types, such as ® for R,
+ * and ⌘ can type the QWERTY letter, as in the "Dvorak - QWERTY ⌘" layout.
  */
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
 interface LayoutMap {
-  get(code: string): string | undefined;
+  forEach(each: (key: string, code: string) => void): void;
 }
 
 /**
@@ -65,7 +68,7 @@ function store() {
 }
 
 /**
- * While it is on the page, learns the letters of the direction keys.
+ * While it is on the page, learns the letters of the letter keys.
  * A key press is the truth. Some browsers report QWERTY in the layout map
  * for other layouts, so the map counts only until the first key press.
  * The letters stay in `localStorage` for the next visit.
@@ -74,23 +77,28 @@ export const learnLayout = modifier(() => {
   const learned = load();
   let pressed = learned !== undefined;
 
-  Object.assign(letters, QWERTY, learned);
+  /**
+   * Writes each key and reads none, because this runs in a render.
+   */
+  for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+    const code = `Key${letter}`;
+
+    letters[code] = learned?.[code] ?? letter;
+  }
 
   (navigator as WithKeyboard).keyboard?.getLayoutMap?.().then(
     (layout) => {
       if (pressed) return;
 
-      for (const { code } of DIRECTION_KEYS) {
-        const key = layout.get(code);
-
-        if (key) letters[code] = key.toUpperCase();
-      }
+      layout.forEach((key, code) => {
+        if (LETTER_KEY.test(code)) letters[code] = key.toUpperCase();
+      });
     },
     () => {},
   );
 
   const learn = (event: KeyboardEvent) => {
-    if (!(event.code in letters) || event.key.length !== 1) return;
+    if (!LETTER_KEY.test(event.code) || event.key.length !== 1) return;
     if (event.ctrlKey || event.altKey || (isMac() && event.metaKey)) return;
 
     pressed = true;
@@ -103,33 +111,42 @@ export const learnLayout = modifier(() => {
   return () => window.removeEventListener("keydown", learn, { capture: true });
 });
 
+const letterTyped = (event: KeyboardEvent) =>
+  isMac() ? letterOf(event.code) : event.key.toUpperCase();
+
 /**
  * Keyboard shortcuts for a window in a `WindowContainer`,
  * with the focus in the window:
  *
- * - Super (⌘ on a Mac) and a direction key moves the focus to the next window.
- * - Super, Shift, and a direction key moves the window.
- * - Super and R turns the split of the window.
+ * - Alt (Option on a Mac) and a direction key moves the focus to the next window.
+ * - Alt, Shift, and a direction key moves the window.
+ * - Alt and R turns the split of the window.
  *
+ * Alt, and not Super, because operating systems use Super to move their own windows.
  * The direction keys are in the places of I, J, K, and L on a QWERTY keyboard.
- * R goes by its letter.
+ * R goes by its letter. On a Mac, that is the letter that `WindowShortcutHints`
+ * learned for the key, because Option changes the character that the key types.
  */
 export const windowShortcuts = modifier<{
   Element: HTMLElement;
   Args: { Positional: [tile: WindowTile] };
 }>((element, [tile]) => {
   const press = (event: KeyboardEvent) => {
-    if (!event.metaKey || event.ctrlKey || event.altKey) return;
+    /**
+     * AltGr on Windows is Ctrl and Alt, and types a character.
+     */
+    if (!event.altKey || event.ctrlKey || event.metaKey) return;
 
     const found = DIRECTION_KEYS.find((each) => each.code === event.code);
 
     if (found && event.shiftKey) tile.move(found.direction);
     else if (found) tile.focus(found.direction);
-    else if (!event.shiftKey && event.key.toLowerCase() === "r") tile.rotate();
+    else if (!event.shiftKey && letterTyped(event) === "R") tile.rotate();
     else return;
 
     /**
-     * ⌘R reloads the page, and an app can listen for ⌘K on the document.
+     * Option on a Mac types a character, Alt can open a browser menu,
+     * and the app can have its own listeners on the document.
      */
     event.preventDefault();
     event.stopPropagation();

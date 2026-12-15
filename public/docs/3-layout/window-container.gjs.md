@@ -551,11 +551,13 @@ function toggleFiles() {
 ## Keyboard shortcuts
 
 Put `{{windowShortcuts tile}}` on each `Window`, with the `tile` that the block yields after the item.
-Then, with the focus in a window, hold <kbd>Super</kbd> (<kbd>⌘</kbd> on a Mac):
+Then, with the focus in a window, hold <kbd>Alt</kbd> (<kbd>⌥</kbd> Option on a Mac):
 
 - The keys in the places of <kbd>I</kbd>, <kbd>J</kbd>, <kbd>K</kbd>, and <kbd>L</kbd> on a QWERTY keyboard move the focus to the next window. On Dvorak, they are <kbd>C</kbd>, <kbd>H</kbd>, <kbd>T</kbd>, and <kbd>N</kbd>.
 - Add <kbd>Shift</kbd> to move the window instead.
 - <kbd>R</kbd> rotates the split of the window.
+
+The shortcuts use Alt and not Super, because many operating systems use Super to move their own windows.
 
 `WindowShortcutHints` lists these keys, with the letters of the layout of the user.
 Some browsers tell the page the layout when it loads, and others only tell it the letter of each key that you press.
@@ -570,6 +572,7 @@ On each layout, the shape stays and only the letters on it change.
 
 <kbd>R</kbd> is for "rotate". You remember the letter, so `windowShortcuts` reads `event.key`, which is the letter that the key types.
 On Dvorak, <kbd>R</kbd> is where <kbd>O</kbd> is on QWERTY.
+On a Mac, Option changes the character that a key types, so there the letter comes from what `WindowShortcutHints` learned about the layout.
 
 The places come first.
 If a layout puts <kbd>R</kbd> in one of the four places, that key moves the focus.

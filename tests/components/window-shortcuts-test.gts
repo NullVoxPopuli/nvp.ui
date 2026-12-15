@@ -66,7 +66,7 @@ async function threeWindows() {
 }
 
 const press = (title: string, options: KeyboardEventInit) =>
-  triggerEvent(notesIn(title), "keydown", { metaKey: true, ...options });
+  triggerEvent(notesIn(title), "keydown", { altKey: true, ...options });
 
 module("windowShortcuts and WindowShortcutHints", function (hooks) {
   setupRenderingTest(hooks);
@@ -110,6 +110,14 @@ module("windowShortcuts and WindowShortcutHints", function (hooks) {
       "Super does not change the letter off a Mac",
     );
 
+    await triggerEvent(document.body, "keydown", { code: "KeyK", key: "˚", altKey: true });
+
+    assert.deepEqual(
+      directions(),
+      ["C", "J", "K", "N"],
+      "Alt can change the character, so it does not count",
+    );
+
     await render(<template></template>);
     await hints();
 
@@ -120,7 +128,7 @@ module("windowShortcuts and WindowShortcutHints", function (hooks) {
     );
   });
 
-  test("Super and a direction key moves the focus", async function (assert) {
+  test("Alt and a direction key moves the focus", async function (assert) {
     await threeWindows();
     await click(notesIn("One"));
     await press("One", { code: "KeyL", key: "l" });
@@ -136,7 +144,7 @@ module("windowShortcuts and WindowShortcutHints", function (hooks) {
     assert.dom(notesIn("Three")).isFocused("with no window there, the focus stays");
   });
 
-  test("Super, Shift, and a direction key moves the window", async function (assert) {
+  test("Alt, Shift, and a direction key moves the window", async function (assert) {
     await threeWindows();
     await click(notesIn("One"));
     await press("One", { code: "KeyL", key: "L", shiftKey: true });
@@ -145,7 +153,7 @@ module("windowShortcuts and WindowShortcutHints", function (hooks) {
     assert.dom(notesIn("One")).isFocused();
   });
 
-  test("Super and R rotates the split of the window", async function (assert) {
+  test("Alt and R rotates the split of the window", async function (assert) {
     await threeWindows();
     await click(notesIn("Two"));
     await press("Two", { code: "KeyR", key: "r" });
@@ -170,10 +178,49 @@ module("windowShortcuts and WindowShortcutHints", function (hooks) {
     assert.deepEqual(orientations(), ["horizontal", "vertical"]);
   });
 
-  test("keys without Super do nothing", async function (assert) {
+  test("on a Mac, Option and R goes by the letter that the hints learned", async function (assert) {
+    Object.defineProperty(navigator, "platform", { configurable: true, value: "MacIntel" });
+    layoutMap(
+      new Map([
+        ["KeyO", "r"],
+        ["KeyR", "p"],
+      ]),
+    );
+
+    const notes = trackedArray(["One", "Two"]);
+
+    await render(
+      <template>
+        <WindowShortcutHints aria-label="Window shortcuts" />
+        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note tile|>
+          <Window @title={{note}} {{windowShortcuts tile}}>
+            <textarea aria-label="Notes in {{note}}"></textarea>
+          </Window>
+        </WindowContainer>
+      </template>,
+    );
+    await Promise.resolve();
+    await click(notesIn("One"));
+
+    /**
+     * Option and the key of R types "®". On Dvorak, that key is P.
+     */
+    await press("One", { code: "KeyR", key: "®" });
+
+    assert.deepEqual(orientations(), ["horizontal"], "P does not rotate");
+
+    await press("One", { code: "KeyO", key: "ø" });
+
+    assert.deepEqual(orientations(), ["vertical"], "R, in the place of O, rotates");
+
+    Reflect.deleteProperty(navigator, "platform");
+  });
+
+  test("keys without Alt, or with another modifier, do nothing", async function (assert) {
     await threeWindows();
     await click(notesIn("One"));
-    await press("One", { code: "KeyL", key: "l", metaKey: false });
+    await press("One", { code: "KeyL", key: "l", altKey: false, metaKey: true });
+    await press("One", { code: "KeyL", key: "l", metaKey: true });
     await press("One", { code: "KeyL", key: "l", ctrlKey: true });
 
     assert.dom(notesIn("One")).isFocused();
