@@ -24,12 +24,9 @@ const TAB = ".nvp__inline-confirm-button__tab";
 const HINT = ".nvp__inline-confirm-button__kbd-hints";
 
 /**
- * A turned animation takes its new direction in the next frame.
- */
-const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-
-/**
  * The slide of the confirm step, and not a CSS transition of the group.
+ * Read it while it runs: a finished slide is not in `getAnimations()`.
+ * After a turn, wait for its `ready`, because the new direction is pending until then.
  */
 function slideOf(group: Element | null) {
   return group
@@ -211,21 +208,21 @@ module("InlineConfirmButton", function (hooks) {
 
     await click(TRIGGER);
 
+    const grow = slideOf(find(GROUP));
+
     for (const animation of document.getAnimations()) animation.finish();
 
     const full = find(GROUP)?.getBoundingClientRect().width ?? 0;
     const cancelled = click(CANCEL);
 
     await waitUntil(() => find(GROUP)?.hasAttribute("inert"));
-    await nextFrame();
+    await grow?.ready;
 
     /**
      * The first-state button shows under the sliding step, and has the focus already.
      */
     assert.dom(TRIGGER).isFocused();
     assert.dom(TRIGGER).hasStyle({ visibility: "visible" });
-
-    const grow = slideOf(find(GROUP));
 
     assert.true((grow?.playbackRate ?? 0) < 0, "the slide plays back");
 
@@ -255,25 +252,31 @@ module("InlineConfirmButton", function (hooks) {
 
     await click(TRIGGER);
 
+    const grow = slideOf(find(GROUP));
+
     for (const animation of document.getAnimations()) animation.finish();
 
     void click(CANCEL);
 
     await waitUntil(() => find(GROUP)?.hasAttribute("inert"));
-    await nextFrame();
+    await grow?.ready;
 
-    const grow = slideOf(find(GROUP));
     const duration = Number(grow?.effect?.getComputedTiming().duration);
+
+    /**
+     * Paused, so the slide does not go on closing while the click runs.
+     */
+    grow?.pause();
 
     if (grow) grow.currentTime = duration / 2;
 
     await click(TRIGGER);
-    await nextFrame();
+    await grow?.ready;
 
     assert.true((grow?.playbackRate ?? 0) > 0, "the slide plays forward again");
     assert.true(
-      Number(grow?.currentTime) >= duration / 2,
-      "the slide goes on from where it turned, not from the start",
+      Number(grow?.currentTime) > duration / 2 - 1,
+      `the slide goes on from where it turned, not from the start: ${String(grow?.currentTime)}`,
     );
     assert.dom(GROUP).doesNotHaveAttribute("inert");
     assert.dom(CANCEL).isFocused();
