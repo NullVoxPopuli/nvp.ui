@@ -59,93 +59,56 @@
   initial-value: 0px;
 }
 
-/**
- * The index of a control, counted from the corner where the menu opens.
- */
-@property --toolbar-step {
-  syntax: "<integer>";
-  inherits: true;
-  initial-value: 0;
-}
-
-/**
- * A length that computes on the toolbar, so all controls get the same width,
- * also when a control has its own font size.
- */
-@property --toolbar-control-size {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 40px;
-}
-
 .nvp__toolbar {
   --toolbar-menu-background: var(--color-page-background);
 
   /**
-   * The width of a control that shows only its icon. The default is a 1em icon in a Button.
-   * CSS cannot measure a control. The toolbar needs this width
-   * to hide the labels, and to place the icons in a row.
+   * The background of the menu is behind the controls, but in front of what is behind the toolbar.
    */
-  --toolbar-control-size: calc(
-    1em + 2 * (var(--button-padding-x, var(--padding-3)) + var(--border-width))
-  );
-
-  /**
-   * 0s is no animation. The rules below give a time to each toolbar that can animate.
-   * All parts use this time with no delay, so a second tap turns all parts around together.
-   */
-  --toolbar-duration: 0s;
-
-  /**
-   * The icons and the background move early when the labels show, and late when they hide.
-   * So a label is over the background while it shows.
-   * Both curves start slowly, so a part that turns around does not jump.
-   */
-  --toolbar-ease: cubic-bezier(0.8, 0, 0.6, 1);
-
-  &[data-labels] {
-    --toolbar-ease: cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  > :has(.nvp__toolbar__label) {
-    position: relative;
-    justify-content: end;
-  }
+  isolation: isolate;
 }
 
 /**
- * The menu background is an image layer, so it can slide in:
- * from the right in a vertical toolbar, and from the top in a horizontal one.
- * A color from the app stays under it.
+ * Zero specificity, so `position: absolute` from the app wins.
  */
-.nvp__toolbar:has(.nvp__toolbar__label) {
-  background-image: linear-gradient(var(--toolbar-menu-background), var(--toolbar-menu-background));
-  background-repeat: no-repeat;
-  background-position: top right;
-  background-size: 0% 100%;
-  /**
-   * A shadow that an app gives to the toolbar with labels changes with the background.
-   */
-  transition:
-    background-size var(--toolbar-duration) var(--toolbar-ease),
-    filter var(--toolbar-duration) var(--toolbar-ease),
-    box-shadow var(--toolbar-duration) var(--toolbar-ease);
+:where(.nvp__toolbar) {
+  position: relative;
 }
 
-.nvp__toolbar:is([aria-orientation="horizontal"], [data-reversed]):has(.nvp__toolbar__label) {
-  background-size: 100% 0%;
+/**
+ * The background of the menu.
+ * The animation in toolbar-flip.ts moves and scales it
+ * from the box of the icons to the box of the menu.
+ */
+.nvp__toolbar__background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform-origin: 0 0;
+  background: var(--toolbar-menu-background);
+  box-shadow: var(--toolbar-menu-shadow, none);
+  opacity: 0;
+  pointer-events: none;
 }
 
-.nvp__toolbar[data-labels]:has(.nvp__toolbar__label) {
-  background-size: 100% 100%;
+.nvp__toolbar[data-labels] > .nvp__toolbar__background {
+  opacity: 1;
+}
+
+/**
+ * The icon is at the end of its control, also in a Button, which starts its content.
+ * Two classes, so this wins over the Button styles in any order of the CSS files.
+ */
+:is(.nvp__toolbar.nvp__toolbar, .nvp__toolbar .nvp__button-group) > :has(.nvp__toolbar__label) {
+  justify-content: end;
 }
 
 /**
  * The icon has the same layout with and without the label,
  * so the icons do not move up or down when the labels show.
- * At least one line tall, as text in the control would be.
  */
 .nvp__toolbar :has(> .nvp__toolbar__label) {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: end;
@@ -154,6 +117,7 @@
 
 /**
  * Zero specificity, so the size of the toggle or a class from the app wins.
+ * At least one line tall, as text in the control would be.
  */
 :where(.nvp__toolbar :has(> .nvp__toolbar__label)) {
   min-block-size: 1lh;
@@ -162,7 +126,6 @@
 /**
  * The label is before its icon, and has no height,
  * so the control is as tall with the label as without it.
- * It shows late, when the background is behind it.
  */
 .nvp__toolbar__label {
   order: -1;
@@ -170,13 +133,11 @@
   display: flex;
   align-items: center;
   white-space: nowrap;
-  transition: opacity var(--toolbar-duration) cubic-bezier(0.6, 0, 0.9, 0.6);
 }
 
 /**
  * Hidden on the screen, but still the name of the control for screen readers.
- * The label fades early, with the reverse of the curve above,
- * and leaves the layout when the change ends.
+ * It waits next to its icon, so it fades out there.
  */
 .nvp__toolbar:not([data-labels]) .nvp__toolbar__label {
   position: absolute;
@@ -184,9 +145,6 @@
   inset-inline-end: 100%;
   opacity: 0;
   pointer-events: none;
-  transition:
-    opacity var(--toolbar-duration) cubic-bezier(0.1, 0.4, 0.4, 1),
-    position 0s var(--toolbar-duration) allow-discrete;
 }
 
 /**
@@ -230,10 +188,8 @@
 }
 
 /**
- * The menu of a horizontal toolbar is a column below the last control:
- * the right end of the row is at the top.
- * This layout has no animation. It is for a toolbar with ButtonGroups,
- * and for browsers without sibling-index().
+ * The menu is a column, with each label on the start side of its icon.
+ * The menu of a horizontal toolbar is in reverse order: the right end of the row is at the top.
  */
 .nvp__toolbar[data-labels] > .nvp__button-group {
   flex-direction: column;
@@ -254,113 +210,6 @@
     &::before {
       inset-block-start: auto;
       inset-block-end: calc(-1 * var(--toolbar-gap) - var(--border-width) / 2);
-    }
-  }
-}
-
-/**
- * The animation, for controls directly in the toolbar.
- * The labels go into the layout at once, so each control gets its full width at once.
- * A clip shows only the icon end of the control, and then opens to the full width.
- * The clip also cuts the focus ring and the hover area, so they grow with it.
- * Only `translate`, `clip-path`, `opacity`, and `background-size` change, so no layout runs.
- */
-.nvp__toolbar:has(.nvp__toolbar__label):not(:has(> .nvp__button-group)) {
-  --toolbar-clip-room: var(--ring-size, 4px);
-
-  /**
-   * The labels show on the start side of the icons, so the icon end of the box stays:
-   * the box is as wide as its controls, at the end of its line.
-   */
-  inline-size: fit-content;
-  margin-inline-start: auto;
-
-  > * {
-    /**
-     * A control with `transition: all`, as a Button, keeps only its color transitions.
-     */
-    --toolbar-transitions:
-      clip-path var(--toolbar-duration) cubic-bezier(0.6, 0, 0.4, 1),
-      translate var(--toolbar-duration) var(--toolbar-ease), color 0.2s, background-color 0.2s,
-      border-color 0.2s, box-shadow 0.2s;
-
-    /**
-     * The width of the label side. It is 0 while the label is not in the layout,
-     * and then the clip gives room to the focus ring on that side too.
-     */
-    --toolbar-cut: calc(100% - var(--toolbar-control-size));
-
-    box-sizing: border-box;
-    min-inline-size: var(--toolbar-control-size);
-    /**
-     * Only the label side is cut. The other sides keep the focus ring and tooltips.
-     */
-    clip-path: inset(
-      -100vmax -100vmax -100vmax
-        calc(var(--toolbar-cut) - max(0px, var(--toolbar-clip-room) - var(--toolbar-cut)))
-    );
-    transition: var(--toolbar-transitions);
-  }
-
-  /**
-   * The clip and the row use `--toolbar-control-size`, so a control has that width
-   * while its label is hidden. The width applies when the change ends.
-   */
-  &:not([data-labels]) > * {
-    max-inline-size: var(--toolbar-control-size);
-    transition:
-      var(--toolbar-transitions),
-      max-inline-size 0s var(--toolbar-duration);
-  }
-
-  &[data-labels] > * {
-    max-inline-size: 100vmax;
-    clip-path: inset(-100vmax -100vmax -100vmax calc(-1 * var(--toolbar-clip-room)));
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .nvp__toolbar[aria-orientation="vertical"]:not([data-reversed]):has(.nvp__toolbar__label):not(
-      :has(> .nvp__button-group)
-    ) {
-    --toolbar-duration: 220ms;
-  }
-}
-
-/**
- * A horizontal toolbar is always laid out as its menu: a column below the last control.
- * In the row, each control is moved up and to the left by its index.
- */
-@supports (order: sibling-index()) {
-  .nvp__toolbar:is([aria-orientation="horizontal"], [data-reversed]):has(.nvp__toolbar__label):not(
-      :has(> .nvp__button-group)
-    ) {
-    flex-direction: column-reverse;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    /**
-     * The box of the toolbar is the menu, also when the controls show a row,
-     * so only the controls take taps.
-     */
-    pointer-events: none;
-
-    > * {
-      --toolbar-step: calc(sibling-count() - sibling-index());
-
-      pointer-events: auto;
-    }
-
-    &:not([data-labels]) > * {
-      translate: calc(-1 * var(--toolbar-step) * (var(--toolbar-control-size) + var(--toolbar-gap)))
-        calc(-1 * var(--toolbar-step) * (100% + var(--toolbar-gap)));
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .nvp__toolbar:is([aria-orientation="horizontal"], [data-reversed]):has(
-        .nvp__toolbar__label
-      ):not(:has(> .nvp__button-group)) {
-      --toolbar-duration: 260ms;
     }
   }
 }

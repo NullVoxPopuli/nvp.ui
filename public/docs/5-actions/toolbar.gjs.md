@@ -92,15 +92,14 @@ import Rotate from "@material-symbols/svg-600/outlined/rotate_90_degrees_cw.svg"
         opacity: 0.6;
       }
       .controls {
+        --toolbar-menu-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+
         position: absolute;
         top: 0;
         right: 0;
       }
       .controls > * {
         background: var(--color-page-background);
-      }
-      .controls[data-labels] {
-        filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.3));
       }
     }
   </style>
@@ -124,22 +123,15 @@ const toggleFiles = () => (files.value = !files.value);
 A component that renders a control in a toolbar can import `ToolbarLabel` from `nvp.ui/toolbar`.
 It is the same component as the yielded `Label`.
 
-Each label shows on the left side of its icon, and its control grows with it.
-The menu is as wide as the longest label and its icon, and the background of the toolbar is behind the whole menu.
-A horizontal toolbar with labels is always laid out as its menu, also while it shows a row of icons.
-So style the controls for the row, not the box of the toolbar.
-The row ends at the right edge of that box, so the toolbar goes to the end of its line, and the menu opens below that corner.
-In a horizontal toolbar, each icon moves along a diagonal to the column below the last control, and its label shows on the way.
-The change uses CSS transitions with no delays, so a second tap during the change turns it around from where it is.
-A `filter` or a `box-shadow` that you give to the toolbar with `[data-labels]` changes with the menu.
+Each label shows on the start side of its icon, and the menu is as wide as the longest label and its icon.
+The menu is a column, so the box of the toolbar changes size.
+To show the menu over other content, put the toolbar in a corner with `position: absolute`, as in the demo.
 
-The animation needs:
+Each control moves from its place in the row to its place in the menu, and its label fades in on the way.
+A second tap during the change turns it around from where it is.
+With `prefers-reduced-motion: reduce`, the change is immediate.
 
-- Controls directly in the toolbar, with no `ButtonGroup`.
-- `--toolbar-control-size`: the width of a control that shows only its icon. CSS cannot measure a control. The default is a 1em icon in a `Button`. Set it if your controls have another size.
-- In a horizontal toolbar: controls of the same height, and a browser with [`sibling-index()`](https://developer.mozilla.org/en-US/docs/Web/CSS/sibling-index).
-
-Without these, or with `prefers-reduced-motion: reduce`, the change is immediate.
+Set `--toolbar-menu-shadow` for a shadow under the menu. It moves and fades with the background of the menu.
 
 ## Orientation
 
@@ -215,15 +207,14 @@ import Fit from "@material-symbols/svg-600/outlined/fit_screen.svg";
         opacity: 0.6;
       }
       .controls {
+        --toolbar-menu-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+
         position: absolute;
         top: 0;
         right: 0;
       }
       .controls > * {
         background: var(--color-page-background);
-      }
-      .controls[data-labels] {
-        filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.3));
       }
     }
   </style>
@@ -265,6 +256,6 @@ import { ComponentSignature } from "kolay";
 | `--toolbar-gap`             | the space between two groups in a toolbar         |
 | `--toolbar-divider-color`   | the line between two groups in a toolbar          |
 | `--toolbar-menu-background` | the background of the menu, while the labels show |
-| `--toolbar-control-size`    | the width of a control that shows only its icon   |
+| `--toolbar-menu-shadow`     | the `box-shadow` of the menu                      |
 
 The toggle has the class `nvp__toolbar__labels-toggle`. Its styles have zero specificity, so a class from your app wins.

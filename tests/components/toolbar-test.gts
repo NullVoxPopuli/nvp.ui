@@ -159,27 +159,35 @@ module("Toolbar", function (hooks) {
         orientation?: "horizontal" | "vertical";
       };
     }> = <template>
-      <Toolbar aria-label="Editor" @orientation={{@orientation}} as |t|>
-        <button
-          type="button"
-          data-test="max"
-          title="Maximize editor"
-          {{on "click" (fn @step "max")}}
+      {{! A toolbar with labels sits in a corner, so its menu goes over the content. }}
+      <div style="position: relative; height: 200px;">
+        <Toolbar
+          aria-label="Editor"
+          @orientation={{@orientation}}
+          style="position: absolute; top: 0; right: 0;"
+          as |t|
         >
-          <span aria-hidden="true">▢</span>
-          <t.Label>Maximize editor</t.Label>
-        </button>
-        <a href="#" data-test="docs" {{on "click" (fn @step "docs")}}>
-          <span aria-hidden="true">?</span>
-          <t.Label>Docs</t.Label>
-        </a>
-        <t.LabelsToggle @showOn={{@showOn}} data-test="labels" />
-      </Toolbar>
+          <button
+            type="button"
+            data-test="max"
+            title="Maximize editor"
+            {{on "click" (fn @step "max")}}
+          >
+            <span aria-hidden="true">▢</span>
+            <t.Label>Maximize editor</t.Label>
+          </button>
+          <a href="#" data-test="docs" {{on "click" (fn @step "docs")}}>
+            <span aria-hidden="true">?</span>
+            <t.Label>Docs</t.Label>
+          </a>
+          <t.LabelsToggle @showOn={{@showOn}} data-test="labels" />
+        </Toolbar>
+      </div>
       <p data-test="outside">Outside</p>
     </template>;
 
     /**
-     * The controls move with CSS transitions, which test waiters do not see.
+     * Test waiters do not see the animations of the change.
      */
     const animationsDone = () =>
       Promise.all(document.getAnimations().map((animation) => animation.finished));
@@ -215,7 +223,7 @@ module("Toolbar", function (hooks) {
     });
 
     /**
-     * Stops all transitions of the change at a part of its time: 0 is the start, 1 is the end.
+     * Stops all animations of the change at a part of its time: 0 is the start, 1 is the end.
      */
     const stopAt = (part: number, animations = document.getAnimations()) => {
       const end = Math.max(
@@ -261,6 +269,7 @@ module("Toolbar", function (hooks) {
     /**
      * The width of the part of a control that takes taps.
      * The clip of a control hides its label side, and a hidden part takes no taps.
+     * Controls can pass over each other while they move, so all elements at a point count.
      */
     const shownWidth = (selector: string) => {
       const control = document.querySelector(selector);
@@ -269,7 +278,8 @@ module("Toolbar", function (hooks) {
       if (!control || !rect) throw new Error(`No ${selector}`);
 
       const y = rect.top + rect.height / 2;
-      const takesTaps = (x: number) => control.contains(document.elementFromPoint(x, y));
+      const takesTaps = (x: number) =>
+        document.elementsFromPoint(x, y).some((element) => control.contains(element));
       let hidden = rect.left;
       let shown = rect.right - 1;
 
@@ -290,14 +300,6 @@ module("Toolbar", function (hooks) {
      */
     const same = (a: number[] = [], b: number[] = []) =>
       a.length === b.length && a.every((value, index) => Math.abs(value - (b[index] ?? 0)) <= 1);
-
-    const toolbar = () => {
-      const element = document.querySelector<HTMLElement>('[role="toolbar"]');
-
-      if (!element) throw new Error("No toolbar");
-
-      return element;
-    };
 
     const controls = ['[data-test="max"]', '[data-test="docs"]', '[data-test="labels"]'];
     const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
@@ -340,7 +342,10 @@ module("Toolbar", function (hooks) {
       await click('[data-test="labels"]');
       stopAt(0);
 
-      assert.strictEqual(top(), middle, "the way back starts where the control was");
+      assert.true(
+        Math.abs(top() - middle) < 0.5,
+        `the way back starts where the control was (${top()}, ${middle})`,
+      );
 
       const back = document.getAnimations();
 
@@ -469,6 +474,56 @@ module("Toolbar", function (hooks) {
       assert.verifySteps([]);
     });
 
+    test("each label stays next to its icon while the controls move", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(<template><Labeled @step={{step}} @showOn="always" /></template>);
+
+      /**
+       * For each control: the distance from its label to its control,
+       * across and down.
+       */
+      const read = () =>
+        controls.flatMap((selector) => {
+          const control = box(selector);
+          const label = box(`${selector} .nvp__toolbar__label`);
+
+          return [
+            (control?.right ?? 0) - (label?.right ?? 0),
+            (control?.top ?? 0) - (label?.top ?? 0),
+          ];
+        });
+
+      const row = read();
+
+      await click('[data-test="labels"]');
+
+      const showing = during(read);
+      const menu = read();
+
+      await click('[data-test="labels"]');
+
+      const hiding = during(read);
+
+      for (const [frames, first, last] of [
+        [showing, row, menu],
+        [hiding, menu, row],
+      ] as const) {
+        for (const frame of frames) {
+          frame.forEach((distance, index) => {
+            const low = Math.min(first[index] ?? 0, last[index] ?? 0) - 1;
+            const high = Math.max(first[index] ?? 0, last[index] ?? 0) + 1;
+
+            const between = distance >= low && distance <= high;
+
+            assert.true(between, `${distance} is between ${low} and ${high}`);
+          });
+        }
+      }
+
+      assert.verifySteps([]);
+    });
+
     test("in a vertical toolbar, the controls grow with their labels, and the icons stay", async function (assert) {
       const step = (name: string) => assert.step(name);
 
@@ -520,27 +575,6 @@ module("Toolbar", function (hooks) {
         assert.true(part < 0.25, `the labels hide with no jump (${part})`);
       });
       assert.deepEqual(Array.from(moved), [], "no icon moves");
-      assert.verifySteps([]);
-    });
-
-    test("a horizontal toolbar in the flow of the page keeps its row in its parent", async function (assert) {
-      const step = (name: string) => assert.step(name);
-
-      await render(
-        <template>
-          <div data-test="parent"><Labeled @step={{step}} @showOn="always" /></div>
-        </template>,
-      );
-
-      const parent = box('[data-test="parent"]');
-      const first = box('[data-test="max"]');
-
-      assert.true((first?.left ?? 0) >= (parent?.left ?? 0), "the first control is in the parent");
-      assert.strictEqual(
-        toolbar().getBoundingClientRect().right,
-        parent?.right,
-        "the row ends at the end of the parent",
-      );
       assert.verifySteps([]);
     });
 
