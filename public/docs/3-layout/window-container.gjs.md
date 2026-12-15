@@ -563,7 +563,9 @@ In this demo, put the focus in a window and hold <kbd>Super</kbd> (<kbd>⌘</kbd
 - Add <kbd>Shift</kbd> to move the window instead.
 - <kbd>R</kbd> rotates the split.
 
-The hints show the letters of your layout, where the browser tells them.
+The hints show the letters of your layout.
+Some browsers tell the page the layout when it loads, and others only tell it the letter of each key that you press.
+So the hints can change after your first key press, and the demo remembers them for your next visit.
 
 <details>
 <summary>Why the direction keys go by place, and R goes by letter</summary>
@@ -582,40 +584,29 @@ So give a letter shortcut a letter that is not in those places on common layouts
 </details>
 
 ```gjs live preview no-shadow
-import { KeyCombo } from "nvp.ui/keys";
+import { Key, KeyCombo } from "nvp.ui/keys";
 import { Window } from "nvp.ui/window";
 import { WindowContainer } from "nvp.ui/window-container";
 import { trackedObject } from "@ember/reactive/collections";
 import { modifier } from "ember-modifier";
 
 <template>
-  <div class="keys-demo" {{on "keydown" learnKey}}>
+  <div class="keys-demo" {{learnLayout}}>
     <dl class="keys-demo__keys">
-      <dt>Focus</dt>
+      <dt>Direction</dt>
       <dd>
-        {{#each DIRECTIONS as |shortcut|}}
-          <span>
-            <KeyCombo
-              @keys={{array "Super" (labelOf shortcut.code)}}
-              @mac={{array "⌘" (labelOf shortcut.code)}}
-            />
-            {{shortcut.direction}}
-          </span>
+        {{#each DIRECTIONS as |shortcut index|}}
+          {{~#if index}}, {{/if}}<Key>{{labelOf shortcut.code}}</Key>
+          -
+          {{shortcut.direction~}}
         {{/each}}
       </dd>
 
+      <dt>Focus</dt>
+      <dd><KeyCombo @keys="Super" @mac="⌘" /> + <em>direction</em></dd>
+
       <dt>Move</dt>
-      <dd>
-        {{#each DIRECTIONS as |shortcut|}}
-          <span>
-            <KeyCombo
-              @keys={{array "Super" "Shift" (labelOf shortcut.code)}}
-              @mac={{array "⌘" "Shift" (labelOf shortcut.code)}}
-            />
-            {{shortcut.direction}}
-          </span>
-        {{/each}}
-      </dd>
+      <dd><KeyCombo @keys="Super+Shift" @mac="⌘+Shift" /> + <em>direction</em></dd>
 
       <dt>Rotate</dt>
       <dd><KeyCombo @keys="Super+R" @mac="⌘+R" /></dd>
@@ -644,9 +635,6 @@ import { modifier } from "ember-modifier";
     }
 
     .keys-demo__keys dd {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--gap-1) var(--gap-3);
       margin: 0;
     }
 
@@ -676,32 +664,69 @@ const DIRECTIONS = [
   { code: "KeyL", direction: "right" },
 ];
 
-const labels = trackedObject({ KeyI: "I", KeyJ: "J", KeyK: "K", KeyL: "L" });
+const QWERTY = { KeyI: "I", KeyJ: "J", KeyK: "K", KeyL: "L" };
+
+const STORAGE_KEY = "nvp.ui/window-container-demo/keys";
+
+const labels = trackedObject({ ...QWERTY });
 
 const labelOf = (code) => labels[code];
 
 /**
- * Only Chromium has the layout map. Other browsers learn the letters from what you type.
+ * A key press is the truth. Some browsers report QWERTY in the layout map
+ * for other layouts, so the map counts only until the first key press.
  */
-navigator.keyboard?.getLayoutMap?.().then(
-  (layout) => {
-    for (const { code } of DIRECTIONS) {
-      const key = layout.get(code);
+const learnLayout = modifier(() => {
+  const learned = load();
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+  let pressed = learned !== undefined;
 
-      if (key) labels[code] = key.toUpperCase();
-    }
-  },
-  () => {},
-);
+  Object.assign(labels, QWERTY, learned);
 
-/**
- * With a modifier, some platforms report the QWERTY letter, so only plain keys count.
- */
-function learnKey(event) {
-  if (!(event.code in labels) || event.metaKey || event.ctrlKey || event.altKey) return;
-  if (event.key.length !== 1) return;
+  navigator.keyboard?.getLayoutMap?.().then(
+    (layout) => {
+      if (pressed) return;
 
-  labels[event.code] = event.key.toUpperCase();
+      for (const { code } of DIRECTIONS) {
+        const key = layout.get(code);
+
+        if (key) labels[code] = key.toUpperCase();
+      }
+    },
+    () => {},
+  );
+
+  /**
+   * On a Mac, ⌘ can type the QWERTY letter, as in the "Dvorak - QWERTY ⌘" layout.
+   */
+  const learn = (event) => {
+    if (!(event.code in labels) || event.key.length !== 1) return;
+    if (event.ctrlKey || event.altKey || (isMac && event.metaKey)) return;
+
+    pressed = true;
+    labels[event.code] = event.key.toUpperCase();
+    store();
+  };
+
+  window.addEventListener("keydown", learn, { capture: true });
+
+  return () => window.removeEventListener("keydown", learn, { capture: true });
+});
+
+function load() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function store() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...labels }));
+  } catch {
+    /* Private windows can block storage. The demo learns again on the next visit. */
+  }
 }
 
 const shortcuts = modifier((element, [tile]) => {
