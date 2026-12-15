@@ -234,6 +234,17 @@ module("InlineConfirmButton", function (hooks) {
       "all parts turn in the same frame",
     );
 
+    /**
+     * `none` does not blend with an inset, and the buttons would vanish halfway.
+     */
+    assert.deepEqual(
+      parts.map(
+        (part) => (part.effect as KeyframeEffect).getKeyframes()[0]?.["clipPath"] === "none",
+      ),
+      parts.map(() => false),
+      "each part starts from a clip that blends",
+    );
+
     if (back) back.currentTime = Number(back.effect?.getComputedTiming().duration) / 2;
 
     const halfway = widthOf(find(GROUP));

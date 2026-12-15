@@ -289,6 +289,14 @@ function turn(parts: SlidePart[], open: boolean) {
   const shown = openWidth > closedWidth ? (width - closedWidth) / (openWidth - closedWidth) : 1;
   const left = open ? 1 - shown : shown;
   const now = parts.map((part) => {
+    /**
+     * After the slide out, the computed clip-path is `none`, which does not blend
+     * with an inset, so the buttons would vanish halfway. The open keyframe is the same place.
+     */
+    const state = part.animation?.playState;
+
+    if (state !== "running" && state !== "paused") return part.open;
+
     const style = getComputedStyle(part.element);
     const frame: Keyframe = {};
 
