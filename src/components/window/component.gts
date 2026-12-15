@@ -43,7 +43,8 @@ export interface WindowSignature {
 
     /**
      * Set to `false` for a window with no title bar, such as a command palette.
-     * The window then has no close button, and a drag cannot move it.
+     * The window then has no close button.
+     * A thin strip at the top shows on hover, and a drag on it moves the window.
      * The `@title` is still its accessible name, and Escape still calls `@onClose`.
      *
      * Default: `true`.
@@ -115,6 +116,7 @@ const EDGES: ResizeEdge[] = [
  *
  * Inside a `WindowContainer`, the window fills its tile and does not float.
  * A drag on the title bar moves it to another tile.
+ * Without decorations, a drag on the strip at the top does the same.
  */
 export const Window: TOC<WindowSignature> = <template>
   {{#let (marker) as |here|}}
@@ -131,7 +133,14 @@ export const Window: TOC<WindowSignature> = <template>
             {{windowStack @onClose}}
             ...attributes
           >
-            {{#unless (eq @decorations false)}}
+            {{#if (eq @decorations false)}}
+              <div
+                class="nvp__window__drag-strip"
+                aria-hidden="true"
+                {{dragDialog}}
+                {{dragTile}}
+              ></div>
+            {{else}}
               <div class="nvp__window__title-bar" {{dragDialog}} {{dragTile}}>
                 <h2 id={{titleId}} class="nvp__window__title">{{@title}}</h2>
 
@@ -143,7 +152,7 @@ export const Window: TOC<WindowSignature> = <template>
                   />
                 {{/if}}
               </div>
-            {{/unless}}
+            {{/if}}
 
             <div class="nvp__window__body">
               {{yield}}
