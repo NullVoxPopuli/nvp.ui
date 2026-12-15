@@ -354,6 +354,44 @@ module("Toolbar", function (hooks) {
       assert.deepEqual(icons(), before, "the labels hide, and the icons are back");
     });
 
+    test("in a vertical toolbar, a label that stays in flow while it hides does not move its icon", async function (assert) {
+      const step = (name: string) => assert.step(name);
+
+      await render(
+        <template><Labeled @step={{step}} @showOn="always" @orientation="vertical" /></template>,
+      );
+
+      const icons = () =>
+        Array.from(document.querySelectorAll<HTMLElement>('[role="toolbar"] [aria-hidden="true"]'))
+          .map((icon) => {
+            const { left, top } = icon.getBoundingClientRect();
+
+            return `${Math.round(left)},${Math.round(top)}`;
+          })
+          .join(" ");
+
+      await click('[data-test="labels"]');
+      await animationsDone();
+
+      const open = icons();
+
+      await click('[data-test="labels"]');
+
+      /**
+       * A label leaves the layout 100ms after the labels hide.
+       * Until then it is in flow, without the styles of the open menu.
+       */
+      for (const label of document.querySelectorAll<HTMLElement>(".nvp__toolbar__label")) {
+        label.style.transition = "none";
+        label.style.position = "static";
+      }
+
+      assert.strictEqual(icons(), open, "the icons stay where they were in the menu");
+
+      await animationsDone();
+      assert.verifySteps([]);
+    });
+
     /**
      * When every running transition of the change ends, from the click.
      */

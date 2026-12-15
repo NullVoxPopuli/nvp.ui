@@ -78,6 +78,7 @@
    */
   > :has(.nvp__toolbar__label) {
     position: relative;
+    justify-content: end;
     transition: translate 140ms cubic-bezier(0.65, 0, 0.35, 1);
   }
 }
@@ -124,8 +125,15 @@
  */
 .nvp__toolbar__label {
   position: absolute;
-  inset-block: 0;
+  inset-block: 50%;
   inset-inline-end: 100%;
+  /**
+   * These rules hold in both states, because a label stays in flow for a moment
+   * after the labels hide: before its icon, and with no height.
+   * Its text is centered on the icon.
+   */
+  order: -1;
+  block-size: 0;
   display: flex;
   align-items: center;
   white-space: nowrap;
@@ -156,20 +164,10 @@
  * so the background of the toolbar is behind the icons and the labels.
  */
 .nvp__toolbar[data-labels] {
-  > :has(.nvp__toolbar__label) {
-    justify-content: end;
-  }
-
-  /**
-   * The label adds no height, so the controls keep their height.
-   * Its text is centered on the icon.
-   */
   .nvp__toolbar__label {
     --toolbar-label-delay: calc(40ms + min(var(--toolbar-step), 4) * 25ms);
 
     position: static;
-    block-size: 0;
-    order: -1;
     opacity: 1;
     translate: 0 0;
     pointer-events: auto;
