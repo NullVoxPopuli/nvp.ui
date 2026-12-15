@@ -14,7 +14,9 @@ import { modifier } from "ember-modifier";
 import { getTabsterAttribute, MoverDirections } from "tabster";
 
 import { Icon } from "./-private/icon.gts";
+import { measure, play } from "./-private/toolbar-flip.ts";
 
+import type { Snapshot } from "./-private/toolbar-flip.ts";
 import type { TOC } from "@ember/component/template-only";
 import type { WithBoundArgs } from "@glint/template";
 
@@ -228,13 +230,31 @@ export class Toolbar extends Component<Signature> {
 
   toggleLabels = () => this.showLabels(!this.labelsShown);
 
+  #element: HTMLElement | undefined;
+
   /**
-   * toolbar.css animates the change with CSS transitions.
-   * A transition turns around from where it is, so a fast second tap is smooth.
+   * Where the parts were before the labels changed.
    */
+  #first: Snapshot | undefined;
+
   showLabels(shown: boolean) {
+    if (shown === this.labelsShown) return;
+    if (this.#element) this.#first = measure(this.#element);
+
     this.labelsShown = shown;
   }
+
+  /**
+   * A modifier runs after the render changed the layout, and before the next frame.
+   */
+  animate = modifier((element: HTMLDivElement, [labelsShown]: [boolean]) => {
+    const first = this.#first;
+
+    this.#element = element;
+    this.#first = undefined;
+
+    if (first) play(element, first, labelsShown);
+  });
 
   /**
    * The container query only sets `--toolbar-auto`.
@@ -326,8 +346,10 @@ export class Toolbar extends Component<Signature> {
       data-labels={{this.labelsShown}}
       {{this.hideLabelsAfterAction}}
       {{this.followContainer @orientation}}
+      {{this.animate this.labelsShown}}
       ...attributes
     >
+      <span class="nvp__toolbar__background"></span>
       {{yield
         (hash
           Label=ToolbarLabel
