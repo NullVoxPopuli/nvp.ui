@@ -89,10 +89,13 @@
    * The side is set after the first style, when the room around the
    * first-state button is known. A transition of order would swap
    * the buttons halfway through the slide.
+   *
+   * The slide animates translate and clip-path. Firefox starts a transition
+   * of them when a turn cancels the slide, and the button jumps back after it.
    */
   > .nvp__button {
-    transition-property: all, order, margin, border-radius;
-    transition-duration: 0.2s, 0s, 0s, 0s;
+    transition-property: all, order, margin, border-radius, translate, clip-path;
+    transition-duration: 0.2s, 0s, 0s, 0s, 0s, 0s;
   }
 
   /**

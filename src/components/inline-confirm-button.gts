@@ -8,6 +8,7 @@ import { tracked } from "@glimmer/tracking";
 import { assert } from "@ember/debug";
 import { isDestroying, registerDestructor } from "@ember/destroyable";
 import { uniqueId } from "@ember/helper";
+import { buildWaiter } from "@ember/test-waiters";
 
 import { modifier } from "ember-modifier";
 import { getPromiseState } from "reactiveweb/get-promise-state";
@@ -137,6 +138,11 @@ let instances = 0;
 const supportsAnchors = () => CSS.supports("anchor-name: --nvp-inline-confirm-button");
 const SLIDE_DURATION = 220;
 
+/**
+ * Tests wait for the confirm step to slide back under the copy.
+ */
+const closing = buildWaiter("nvp.ui:inline-confirm-button-close");
+
 type Side = "start" | "end";
 
 /**
@@ -187,9 +193,11 @@ function sideThatFits(anchor: HTMLElement, width: number, preferred: Side): Side
  *
  * `data-sliding` clips the step sideways, keeps its content on the side
  * of the copy, and hides the focus ring until the buttons are in place.
+ *
+ * Returns the parts, so that a cancel can slide them back.
  */
-function slideOut(element: HTMLElement, echo: HTMLElement) {
-  if (reducedMotion()) return;
+function slideOut(element: HTMLElement, echo: HTMLElement): SlidePart[] {
+  if (reducedMotion()) return [];
 
   const rtl = getComputedStyle(element).direction === "rtl";
   const onRight = (element.dataset["side"] === "end") !== rtl;
@@ -219,30 +227,97 @@ function slideOut(element: HTMLElement, echo: HTMLElement) {
 
   element.dataset["sliding"] = "";
 
-  const grow = element.animate(
-    [
-      { width: `${echoWidth}px`, filter: "drop-shadow(0px 0px 0px rgba(0, 0, 0, 0))" },
-      { width: `${full}px`, filter: getComputedStyle(element).filter },
-    ],
-    timing,
-  );
-
   const clip = (px: number) =>
     onRight ? `inset(-1rem ${px}px -1rem -1rem)` : `inset(-1rem -1rem -1rem ${px}px)`;
 
+  const parts: SlidePart[] = [
+    {
+      element,
+      closed: { width: `${echoWidth}px`, filter: "drop-shadow(0px 0px 0px rgba(0, 0, 0, 0))" },
+      open: { width: `${full}px`, filter: getComputedStyle(element).filter },
+    },
+  ];
+
   for (const { option, under } of options) {
-    option.animate(
-      [
-        { translate: `${onRight ? hidden : -hidden}px 0`, clipPath: clip(under + hidden) },
-        { translate: "0 0", clipPath: clip(under) },
-      ],
-      timing,
-    );
+    parts.push({
+      element: option,
+      closed: { translate: `${onRight ? hidden : -hidden}px 0`, clipPath: clip(under + hidden) },
+      open: { translate: "0px 0px", clipPath: clip(under) },
+    });
   }
 
-  const done = () => delete element.dataset["sliding"];
+  for (const part of parts) {
+    part.animation = part.element.animate([part.closed, part.open], timing);
+  }
 
-  void grow.finished.then(done, done);
+  return parts;
+}
+
+interface SlidePart {
+  element: HTMLElement;
+  /**
+   * Under the copy.
+   */
+  closed: Keyframe;
+  open: Keyframe;
+  animation?: Animation;
+}
+
+/**
+ * Starts slowly, so a part that turns around does not change its speed at once,
+ * and ends slowly, so the step does not snap shut.
+ */
+const TURN_EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
+
+function cssName(property: string) {
+  return property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+}
+
+/**
+ * Slides every part from where it is now, to open or to closed.
+ * New animations, all started together, so the parts turn in the same frame.
+ * `reverse()` turns each animation on its own, and they can turn in different frames.
+ */
+function turn(parts: SlidePart[], open: boolean) {
+  const [grow] = parts;
+
+  if (!grow) return;
+
+  const closedWidth = parseFloat(String(grow.closed["width"]));
+  const openWidth = parseFloat(String(grow.open["width"]));
+  const width = parseFloat(getComputedStyle(grow.element).width);
+  const shown = openWidth > closedWidth ? (width - closedWidth) / (openWidth - closedWidth) : 1;
+  const left = open ? 1 - shown : shown;
+  const now = parts.map((part) => {
+    /**
+     * After the slide out, the computed clip-path is `none`, which does not blend
+     * with an inset, so the buttons would vanish halfway. The open keyframe is the same place.
+     */
+    const state = part.animation?.playState;
+
+    if (state !== "running" && state !== "paused") return part.open;
+
+    const style = getComputedStyle(part.element);
+    const frame: Keyframe = {};
+
+    for (const property of Object.keys(part.open)) {
+      frame[property] = style.getPropertyValue(cssName(property));
+    }
+
+    return frame;
+  });
+
+  for (const [index, part] of parts.entries()) {
+    part.animation?.cancel();
+    part.animation = part.element.animate([now[index] ?? {}, open ? part.open : part.closed], {
+      duration: Math.max(1, SLIDE_DURATION * Math.min(1, Math.max(0, left))),
+      easing: TURN_EASE,
+      /**
+       * Closed, the step keeps its last keyframe until it goes away.
+       */
+      fill: open ? "none" : "forwards",
+    });
+  }
 }
 
 /**
@@ -259,6 +334,10 @@ function isPromise(value: unknown): value is Promise<unknown> {
 
 export class InlineConfirmButton extends Component<Signature> {
   @tracked confirming = false;
+  /**
+   * The confirm step slides back under the copy, and then goes away.
+   */
+  @tracked closing = false;
   @tracked request: Promise<unknown> | undefined;
   @tracked nudged = false;
 
@@ -287,10 +366,19 @@ export class InlineConfirmButton extends Component<Signature> {
   nudgeTimer: ReturnType<typeof setTimeout> | undefined;
   pointerInside = false;
   returnFocus = false;
+  slide: SlidePart[] = [];
+  closeToken: unknown;
 
   constructor(owner: Owner, args: Signature["Args"]) {
     super(owner, args);
-    registerDestructor(this, () => this.stopTimers());
+    registerDestructor(this, () => {
+      this.stopTimers();
+      this.endClose();
+    });
+  }
+
+  get isOpen() {
+    return this.confirming && !this.closing;
   }
 
   get isPending() {
@@ -362,12 +450,69 @@ export class InlineConfirmButton extends Component<Signature> {
    */
   leave = () => {
     this.stopTimers();
+
+    if (this.closing) return;
+
     this.returnFocus = Boolean(this.group?.contains(document.activeElement));
     this.pointerInside = false;
     this.request = undefined;
     this.nudged = false;
-    this.confirming = false;
+
+    if (this.slide.length === 0) {
+      this.confirming = false;
+
+      return;
+    }
+
+    this.closing = true;
+    this.closeToken = closing.beginAsync();
+    this.turnSlide(false);
   };
+
+  /**
+   * Slides the confirm step the other way, from where it is now.
+   */
+  turnSlide(open: boolean) {
+    if (this.group) this.group.dataset["sliding"] = "";
+
+    turn(this.slide, open);
+    this.watchSlide();
+  }
+
+  watchSlide() {
+    const animation = this.slide[0]?.animation;
+
+    if (!animation) return;
+
+    void animation.finished.then(
+      () => this.slideEnded(animation),
+      () => {},
+    );
+  }
+
+  /**
+   * A turn cancels the animations, so only the current one ends the slide.
+   */
+  slideEnded = (animation: Animation) => {
+    if (isDestroying(this) || animation !== this.slide[0]?.animation) return;
+
+    if (!this.closing) {
+      if (this.group) delete this.group.dataset["sliding"];
+
+      return;
+    }
+
+    this.closing = false;
+    this.confirming = false;
+    this.endClose();
+  };
+
+  endClose() {
+    if (this.closeToken === undefined) return;
+
+    closing.endAsync(this.closeToken);
+    this.closeToken = undefined;
+  }
 
   ask = () => {
     if (this.args.disabled) return;
@@ -384,6 +529,16 @@ export class InlineConfirmButton extends Component<Signature> {
     );
 
     getModalizer(tabster);
+
+    /**
+     * A click on the first-state button while the confirm step slides back
+     * slides it out again, from where it is.
+     */
+    if (this.closing) {
+      this.closing = false;
+      this.endClose();
+      this.turnSlide(true);
+    }
 
     this.confirming = true;
     this.startTimer();
@@ -497,8 +652,24 @@ export class InlineConfirmButton extends Component<Signature> {
     this.startTimer();
   };
 
-  registerTrigger = modifier((element: HTMLButtonElement) => {
+  /**
+   * The confirm step is inert while it slides back, so the focus moves at once:
+   * to the first-state button, or to the cancel button when the step opens again.
+   */
+  registerTrigger = modifier((element: HTMLButtonElement, [closing]: [boolean]) => {
     this.trigger = element;
+
+    if (closing && this.returnFocus) {
+      this.returnFocus = false;
+      element.focus();
+    } else if (
+      !closing &&
+      this.confirming &&
+      this.group &&
+      !this.group.contains(document.activeElement)
+    ) {
+      this.group.querySelector<HTMLElement>("[data-cancel]")?.focus();
+    }
   });
 
   /**
@@ -537,7 +708,8 @@ export class InlineConfirmButton extends Component<Signature> {
         element.getBoundingClientRect().width,
         this.align,
       );
-      slideOut(element, echo);
+      this.slide = slideOut(element, echo);
+      this.watchSlide();
     }
 
     element.addEventListener("keydown", this.handleKeydown);
@@ -558,6 +730,7 @@ export class InlineConfirmButton extends Component<Signature> {
       element.removeEventListener("pointerleave", this.handlePointerLeave);
       document.removeEventListener("pointerdown", this.handlePointerDownOutside, true);
       this.group = undefined;
+      this.slide = [];
 
       if (this.returnFocus && this.trigger?.isConnected) {
         this.trigger.focus();
@@ -571,8 +744,8 @@ export class InlineConfirmButton extends Component<Signature> {
     <span
       class="nvp__inline-confirm-button"
       data-align={{this.align}}
-      data-confirming={{this.confirming}}
-      data-tabster={{if this.confirming this.trap}}
+      data-confirming={{this.isOpen}}
+      data-tabster={{if this.isOpen this.trap}}
     >
       <Button
         class="nvp__inline-confirm-button__trigger"
@@ -582,7 +755,7 @@ export class InlineConfirmButton extends Component<Signature> {
         @disabled={{@disabled}}
         @tooltip={{@tooltip}}
         @onClick={{this.ask}}
-        {{this.registerTrigger}}
+        {{this.registerTrigger this.closing}}
       >
         {{yield}}
       </Button>
@@ -600,6 +773,8 @@ export class InlineConfirmButton extends Component<Signature> {
             data-succeeded={{this.succeeded}}
             data-nudged={{this.nudged}}
             data-side={{this.align}}
+            data-closing={{this.closing}}
+            inert={{this.closing}}
             popover="manual"
             {{this.registerGroup}}
           >

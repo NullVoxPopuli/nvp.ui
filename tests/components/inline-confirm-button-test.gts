@@ -23,6 +23,22 @@ const ECHO = "[data-echo]";
 const TAB = ".nvp__inline-confirm-button__tab";
 const HINT = ".nvp__inline-confirm-button__kbd-hints";
 
+/**
+ * The slide of the confirm step and its buttons, and not the CSS transitions.
+ */
+function slideOf(group: Element | null) {
+  return (group?.getAnimations({ subtree: true }) ?? []).filter(
+    (animation) => !(animation instanceof CSSTransition || animation instanceof CSSAnimation),
+  );
+}
+
+/**
+ * In CSS pixels, as the keyframes are. The test container is scaled.
+ */
+function widthOf(element: Element | null) {
+  return element ? parseFloat(getComputedStyle(element).width) : 0;
+}
+
 function deferred() {
   let resolve!: () => void;
   let reject!: (reason: unknown) => void;
@@ -182,6 +198,119 @@ module("InlineConfirmButton", function (hooks) {
     assert.verifySteps([]);
     assert.dom(GROUP).doesNotExist();
     assert.dom(TRIGGER).isFocused();
+  });
+
+  test("cancel slides the confirm step back under the copy, and then removes it", async function (assert) {
+    const remove = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <InlineConfirmButton @onConfirm={{remove}}>Clear all</InlineConfirmButton>
+      </template>,
+    );
+
+    await click(TRIGGER);
+
+    for (const animation of document.getAnimations()) animation.finish();
+
+    const full = widthOf(find(GROUP));
+    const cancelled = click(CANCEL);
+
+    await waitUntil(() => find(GROUP)?.hasAttribute("inert"));
+
+    /**
+     * The first-state button shows under the sliding step, and has the focus already.
+     */
+    assert.dom(TRIGGER).isFocused();
+    assert.dom(TRIGGER).hasStyle({ visibility: "visible" });
+
+    const parts = slideOf(find(GROUP));
+    const [back] = parts;
+
+    assert.strictEqual(parts.length, 3, "the step, cancel, and confirm slide back");
+    assert.deepEqual(
+      parts.map((part) => part.startTime),
+      parts.map(() => back?.startTime),
+      "all parts turn in the same frame",
+    );
+
+    /**
+     * `none` does not blend with an inset, and the buttons would vanish halfway.
+     */
+    assert.deepEqual(
+      parts.map(
+        (part) => (part.effect as KeyframeEffect).getKeyframes()[0]?.["clipPath"] === "none",
+      ),
+      parts.map(() => false),
+      "each part starts from a clip that blends",
+    );
+
+    if (back) back.currentTime = Number(back.effect?.getComputedTiming().duration) / 2;
+
+    const halfway = widthOf(find(GROUP));
+    const copy = widthOf(find(ECHO));
+
+    assert.true(halfway < full, `${halfway} < ${full}`);
+    assert.true(halfway > copy, `${halfway} > ${copy}`);
+
+    await cancelled;
+
+    assert.verifySteps([]);
+    assert.dom(GROUP).doesNotExist();
+    assert.dom(TRIGGER).isFocused();
+  });
+
+  test("a click on the first-state button while the step slides back opens it again from there", async function (assert) {
+    const remove = () => assert.step("confirmed");
+
+    await render(
+      <template>
+        <InlineConfirmButton @onConfirm={{remove}}>Clear all</InlineConfirmButton>
+      </template>,
+    );
+
+    await click(TRIGGER);
+
+    for (const animation of document.getAnimations()) animation.finish();
+
+    void click(CANCEL);
+
+    await waitUntil(() => find(GROUP)?.hasAttribute("inert"));
+
+    const [back] = slideOf(find(GROUP));
+
+    /**
+     * Paused, so the slide does not go on closing while the click runs.
+     */
+    back?.pause();
+
+    if (back) back.currentTime = Number(back.effect?.getComputedTiming().duration) / 2;
+
+    const halfway = widthOf(find(GROUP));
+
+    await click(TRIGGER);
+
+    const [again] = slideOf(find(GROUP));
+    const [from, to] = (again?.effect as KeyframeEffect | undefined)?.getKeyframes() ?? [];
+
+    assert.notStrictEqual(again, back, "a new slide opens the step");
+    assert.true(
+      Math.abs(parseFloat(String(from?.["width"])) - halfway) < 1,
+      `it starts from where the step was: ${String(from?.["width"])}, ${halfway}px`,
+    );
+    assert.true(parseFloat(String(to?.["width"])) > halfway, "and it opens");
+    assert.dom(GROUP).doesNotHaveAttribute("inert");
+    assert.dom(CANCEL).isFocused();
+
+    again?.finish();
+    await settled();
+
+    assert.dom(GROUP).exists();
+    assert.dom(".nvp__inline-confirm-button").hasAttribute("data-confirming");
+
+    await click(CONFIRM);
+
+    assert.verifySteps(["confirmed"]);
   });
 
   test("the timeout waits while the focus is inside, and does not take the focus", async function (assert) {
