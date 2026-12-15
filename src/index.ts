@@ -73,7 +73,12 @@ export { Window } from "./components/window.ts";
 export type {
   WindowContainerSignature,
   WindowDirection,
+  WindowShortcutHintsSignature,
   WindowTile,
 } from "./components/window-container.ts";
-export { WindowContainer } from "./components/window-container.ts";
+export {
+  WindowContainer,
+  WindowShortcutHints,
+  windowShortcuts,
+} from "./components/window-container.ts";
 export type { Column, Row } from "@universal-ember/table";
