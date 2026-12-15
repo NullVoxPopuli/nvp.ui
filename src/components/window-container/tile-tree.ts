@@ -13,6 +13,30 @@ export type Zone = "left" | "right" | "top" | "bottom";
  */
 export type Direction = "left" | "right" | "up" | "down";
 
+/**
+ * What the block of a `WindowContainer` can do with the tile of its window,
+ * for example from keyboard shortcuts.
+ */
+export interface WindowTile {
+  /**
+   * Moves the window past the next tile in `direction`, as a drag does.
+   * With no tile there, the window takes that whole side of the container.
+   */
+  move(direction: Direction): void;
+
+  /**
+   * Moves the focus to the window of the next tile in `direction`,
+   * where its focus was the last time.
+   */
+  focus(direction: Direction): void;
+
+  /**
+   * Turns the split of the window a quarter turn clockwise.
+   * Side by side becomes one above the other, and back, with the halves swapped.
+   */
+  rotate(): void;
+}
+
 export interface Leaf<T> {
   item: T;
 }
@@ -154,6 +178,41 @@ export function toEdge<T>(tile: Tile<T> | null, item: T, zone: Zone): Tile<T> | 
   return zone === "left" || zone === "top"
     ? { id, orientation, first: moved, second: rest }
     : { id, orientation, first: rest, second: moved };
+}
+
+/**
+ * Turns the split that holds the tile of `item` a quarter turn clockwise.
+ * The turned split is a new split, so `turned` can carry its sizes over.
+ */
+export function rotate<T>(
+  tile: Tile<T> | null,
+  item: T,
+  turned: (from: Split<T>, to: Split<T>) => void,
+): Tile<T> | null {
+  const split = parentOf(tile, item);
+
+  if (!tile || !split) return tile;
+
+  const to: Split<T> =
+    split.orientation === "horizontal"
+      ? { id: nextId(), orientation: "vertical", first: split.first, second: split.second }
+      : { id: nextId(), orientation: "horizontal", first: split.second, second: split.first };
+
+  turned(split, to);
+
+  return replace(tile, split, to);
+}
+
+function replace<T>(tile: Tile<T>, from: Split<T>, to: Split<T>): Tile<T> {
+  if (tile === from) return to;
+  if (!isSplit(tile)) return tile;
+
+  const first = replace(tile.first, from, to);
+  const second = replace(tile.second, from, to);
+
+  if (first === tile.first && second === tile.second) return tile;
+
+  return { ...tile, first, second };
 }
 
 /**

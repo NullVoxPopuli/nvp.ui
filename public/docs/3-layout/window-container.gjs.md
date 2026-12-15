@@ -6,7 +6,7 @@ Each [Window](/Docs/9-overlays/window) fills a tile, and the tiles fill the cont
 - A new window splits the window with the focus, along its longer side.
 - Drag the gap between two tiles to resize them.
 - Drag a title bar onto another tile to move the window there. It takes the side of that tile that is nearest to the pointer.
-- Give the windows keyboard shortcuts with the `move` that the block yields. See [Move windows with the keyboard](#move-windows-with-the-keyboard).
+- Give the windows keyboard shortcuts with the `tile` that the block yields. See [Keyboard shortcuts](#keyboard-shortcuts).
 - When a window closes, the other half of its split takes the space.
 - After each change, the windows slide and grow to their new tiles.
 
@@ -548,18 +548,38 @@ function toggleFiles() {
 }
 ```
 
-## Move windows with the keyboard
+## Keyboard shortcuts
 
-The block yields a `move` function for each window, after the item.
-Call it with `"left"`, `"right"`, `"up"`, or `"down"`.
-The window goes past the next tile in that direction, as a drag does.
-With no tile there, the window takes that whole side of the container.
+The block yields a `tile` for each window, after the item.
+A direction is `"left"`, `"right"`, `"up"`, or `"down"`.
+
+- `tile.focus(direction)` puts the focus in the window of the next tile in that direction.
+- `tile.move(direction)` moves the window past the next tile in that direction, as a drag does. With no tile there, the window takes that whole side of the container.
+- `tile.rotate()` turns the split of the window a quarter turn clockwise.
 
 In this demo, put the focus in a window and hold <kbd>Super</kbd> (<kbd>⌘</kbd> on a Mac).
-Then press the key that is in the place of <kbd>I</kbd>, <kbd>J</kbd>, <kbd>K</kbd>, or <kbd>L</kbd> on a QWERTY keyboard.
-The demo reads `event.code`, which names the place of a key and not its letter.
-So the keys stay in the same place on each layout: on Dvorak they are <kbd>C</kbd>, <kbd>H</kbd>, <kbd>T</kbd>, and <kbd>N</kbd>.
+
+- The keys in the places of <kbd>I</kbd>, <kbd>J</kbd>, <kbd>K</kbd>, and <kbd>L</kbd> on a QWERTY keyboard move the focus. On Dvorak, they are <kbd>C</kbd>, <kbd>H</kbd>, <kbd>T</kbd>, and <kbd>N</kbd>.
+- Add <kbd>Shift</kbd> to move the window instead.
+- <kbd>R</kbd> rotates the split.
+
 The hints show the letters of your layout, where the browser tells them.
+
+<details>
+<summary>Why the direction keys go by place, and R goes by letter</summary>
+
+The four direction keys make a shape under the hand, as the arrow keys do.
+You remember the shape, so the demo reads `event.code`, which names the place of a key.
+On each layout, the shape stays and only the letters on it change.
+
+<kbd>R</kbd> is for "rotate". You remember the letter, so the demo reads `event.key`, which is the letter that the key types.
+On Dvorak, <kbd>R</kbd> is where <kbd>O</kbd> is on QWERTY.
+
+The demo checks the places first.
+If a layout puts <kbd>R</kbd> in one of the four places, that key moves the focus.
+So give a letter shortcut a letter that is not in those places on common layouts.
+
+</details>
 
 ```gjs live preview no-shadow
 import { KeyCombo } from "nvp.ui/keys";
@@ -569,42 +589,73 @@ import { trackedObject } from "@ember/reactive/collections";
 import { modifier } from "ember-modifier";
 
 <template>
-  <div class="move-demo" {{on "keydown" learnKey}}>
-    <ul class="move-demo__keys">
-      {{#each MOVES as |shortcut|}}
-        <li>
-          <KeyCombo
-            @keys={{array "Super" (labelOf shortcut.code)}}
-            @mac={{array "⌘" (labelOf shortcut.code)}}
-          />
-          {{shortcut.direction}}
-        </li>
-      {{/each}}
-    </ul>
+  <div class="keys-demo" {{on "keydown" learnKey}}>
+    <dl class="keys-demo__keys">
+      <dt>Focus</dt>
+      <dd>
+        {{#each DIRECTIONS as |shortcut|}}
+          <span>
+            <KeyCombo
+              @keys={{array "Super" (labelOf shortcut.code)}}
+              @mac={{array "⌘" (labelOf shortcut.code)}}
+            />
+            {{shortcut.direction}}
+          </span>
+        {{/each}}
+      </dd>
 
-    <WindowContainer @windows={{WINDOWS}} class="move-demo__tiles" as |item move|>
-      <Window @title={{item}} {{moveKeys move}}>
-        <textarea aria-label="Notes in {{item}}" placeholder="Focus here, then move me"></textarea>
+      <dt>Move</dt>
+      <dd>
+        {{#each DIRECTIONS as |shortcut|}}
+          <span>
+            <KeyCombo
+              @keys={{array "Super" "Shift" (labelOf shortcut.code)}}
+              @mac={{array "⌘" "Shift" (labelOf shortcut.code)}}
+            />
+            {{shortcut.direction}}
+          </span>
+        {{/each}}
+      </dd>
+
+      <dt>Rotate</dt>
+      <dd><KeyCombo @keys="Super+R" @mac="⌘+R" /></dd>
+    </dl>
+
+    <WindowContainer @windows={{WINDOWS}} class="keys-demo__tiles" as |item tile|>
+      <Window @title={{item}} {{shortcuts tile}}>
+        <textarea
+          aria-label="Notes in {{item}}"
+          placeholder="Focus here, then use the keys"
+        ></textarea>
       </Window>
     </WindowContainer>
   </div>
 
   <style>
-    .move-demo__keys {
+    .keys-demo__keys {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: var(--gap-1) var(--gap-3);
+      margin: 0;
+    }
+
+    .keys-demo__keys dt {
+      font-weight: 600;
+    }
+
+    .keys-demo__keys dd {
       display: flex;
       flex-wrap: wrap;
       gap: var(--gap-1) var(--gap-3);
       margin: 0;
-      padding: 0;
-      list-style: none;
     }
 
-    .move-demo__tiles {
+    .keys-demo__tiles {
       height: 18rem;
       margin-block-start: var(--gap-2);
     }
 
-    .move-demo textarea {
+    .keys-demo textarea {
       box-sizing: border-box;
       width: 100%;
       height: 100%;
@@ -618,7 +669,7 @@ const WINDOWS = ["One", "Two", "Three"];
 /**
  * By the place of the key, as on a QWERTY keyboard.
  */
-const MOVES = [
+const DIRECTIONS = [
   { code: "KeyI", direction: "up" },
   { code: "KeyJ", direction: "left" },
   { code: "KeyK", direction: "down" },
@@ -634,7 +685,7 @@ const labelOf = (code) => labels[code];
  */
 navigator.keyboard?.getLayoutMap?.().then(
   (layout) => {
-    for (const { code } of MOVES) {
+    for (const { code } of DIRECTIONS) {
       const key = layout.get(code);
 
       if (key) labels[code] = key.toUpperCase();
@@ -653,18 +704,22 @@ function learnKey(event) {
   labels[event.code] = event.key.toUpperCase();
 }
 
-const moveKeys = modifier((element, [move]) => {
+const shortcuts = modifier((element, [tile]) => {
   const press = (event) => {
-    const found = MOVES.find((each) => each.code === event.code);
+    if (!event.metaKey || event.ctrlKey || event.altKey) return;
 
-    if (!found || !event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const found = DIRECTIONS.find((each) => each.code === event.code);
+
+    if (found && event.shiftKey) tile.move(found.direction);
+    else if (found) tile.focus(found.direction);
+    else if (!event.shiftKey && event.key.toLowerCase() === "r") tile.rotate();
+    else return;
 
     /**
-     * The docs search also listens for ⌘K, on the document.
+     * ⌘R reloads the page, and the docs search listens for ⌘K on the document.
      */
     event.preventDefault();
     event.stopPropagation();
-    move(found.direction);
   };
 
   element.addEventListener("keydown", press);
@@ -701,7 +756,7 @@ pnpm add nvp.ui
 - The gaps between the tiles are window splitters (`role="separator"`). With the focus on one, the arrow keys resize the tiles, and Home and End move the gap to its limits.
 - `@resizeLabel` is the accessible name of the gaps. Default: "Resize windows".
 - The window with the focus has `[data-active]` and a colored border.
-- A pointer drag moves a window to another tile. For the keyboard, give the windows shortcuts that call `move`, as in [Move windows with the keyboard](#move-windows-with-the-keyboard).
+- A pointer drag moves a window to another tile. For the keyboard, give the windows shortcuts that call `tile.move`, as in [Keyboard shortcuts](#keyboard-shortcuts).
 - With `prefers-reduced-motion: reduce`, the windows go to their new tiles at once, with no animation.
 
 ## API Reference

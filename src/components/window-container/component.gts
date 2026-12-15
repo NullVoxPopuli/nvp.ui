@@ -17,6 +17,7 @@ import {
   move,
   parentOf,
   restore,
+  rotate,
   save,
   shapeOf,
   splitAt,
@@ -25,7 +26,7 @@ import {
 } from "./tile-tree.ts";
 
 import type { TileHost } from "../-private/window-tiles.ts";
-import type { Direction, Split, Tile, Zone } from "./tile-tree.ts";
+import type { Direction, Split, Tile, WindowTile, Zone } from "./tile-tree.ts";
 import type { TOC } from "@ember/component/template-only";
 
 export interface WindowContainerSignature<T> {
@@ -61,11 +62,10 @@ export interface WindowContainerSignature<T> {
      * Renders once for each item.
      * Put a `<Window>` in it: the window fills its tile, and does not float.
      *
-     * `move` moves the window of the item to the next tile in a direction,
-     * as a drag does, for example from a keyboard shortcut.
-     * With no tile there, the window takes that whole side of the container.
+     * `tile` moves the window, moves the focus from it, or turns its split,
+     * for example from keyboard shortcuts.
      */
-    default: [item: T, move: (direction: Direction) => void];
+    default: [item: T, tile: WindowTile];
   };
 }
 
@@ -94,6 +94,15 @@ const MOVE = { duration: 200, easing: "cubic-bezier(0.2, 0, 0, 1)" };
 /**
  * The body of the window in a slot, and not of a window inside it.
  */
+const FOCUSABLE = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])",
+].join(", ");
+
 const bodyOf = (slot: HTMLElement) =>
   slot.querySelector<HTMLElement>(":scope > .nvp__window > .nvp__window__body");
 
@@ -723,7 +732,57 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
     if (this.#drop) this.#drop.hidden = true;
   }
 
-  moverFor = (item: unknown) => (direction: Direction) => this.#moveToward(item, direction);
+  tileFor = (item: unknown): WindowTile => ({
+    move: (direction) => this.#moveToward(item, direction),
+    focus: (direction) => this.#focusToward(item, direction),
+    rotate: () => this.#rotate(item),
+  });
+
+  /**
+   * A new window puts the focus on its close button or its body, which are no place to type.
+   * So the focus goes back only to a field in the body, and else to the first one.
+   * A window with no field gets the focus on its body, to scroll it.
+   */
+  #focusToward(item: unknown, direction: Direction) {
+    const slot = this.#slots.get(item);
+
+    if (!slot?.isConnected) return;
+
+    const target = this.#nextTo(item, slot.getBoundingClientRect(), direction);
+    const next = target === undefined ? undefined : this.#slots.get(target);
+
+    if (!next) return;
+
+    const kept = this.#focused.get(next);
+    const body = bodyOf(next);
+    const element =
+      kept && kept !== body && body?.contains(kept)
+        ? kept
+        : (body?.querySelector<HTMLElement>(FOCUSABLE) ?? body);
+
+    element?.focus();
+
+    /**
+     * Some browsers focus a body that scrolls, and others do not.
+     */
+    if (!element || document.activeElement !== element) {
+      next.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    }
+  }
+
+  #rotate(item: unknown) {
+    const tree = this.#shown.tree;
+    const turned = rotate(tree, item, (from, to) => {
+      const sizes = this.#sizes.get(from.id);
+
+      if (sizes) this.#sizes.set(to.id, to.first === from.first ? sizes : [sizes[1], sizes[0]]);
+    });
+
+    if (turned === tree) return;
+
+    this.#shown.active = item;
+    this.arranged = turned;
+  }
 
   #moveToward(item: unknown, direction: Direction) {
     const slot = this.#slots.get(item);
@@ -786,7 +845,7 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
     {{! The windows render first, so the tree knows the @size that each one asks for. }}
     {{#each @windows as |item|}}
       {{#in-element (this.slotFor item) insertBefore=null}}
-        {{yield item (this.moverFor item)}}
+        {{yield item (this.tileFor item)}}
       {{/in-element}}
     {{/each}}
 
