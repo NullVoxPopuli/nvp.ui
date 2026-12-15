@@ -167,7 +167,7 @@ import { ComponentSignature } from "kolay";
 import { APIDocs } from "kolay";
 
 <template>
-  <APIDocs @package="." @module="declarations/components/-private/file-tree" @name="FileTreeInfo" />
+  <APIDocs @package="." @module="declarations/components/file-tree/entries" @name="FileTreeInfo" />
 </template>
 ```
 

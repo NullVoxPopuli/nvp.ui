@@ -21,6 +21,16 @@
       "types": "./declarations/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./file-tree.css": "./dist/components/file-tree/styles.css",
+    "./github-button.css": "./dist/components/github-button/styles.css",
+    "./loading.css": "./dist/components/loading/styles.css",
+    "./menu-button.css": "./dist/components/menu-button/styles.css",
+    "./pagination.css": "./dist/components/pagination/styles.css",
+    "./search.css": "./dist/components/search/styles.css",
+    "./space.css": "./dist/components/space/styles.css",
+    "./toolbar.css": "./dist/components/toolbar/styles.css",
+    "./window.css": "./dist/components/window/styles.css",
+    "./window-container.css": "./dist/components/window-container/styles.css",
     "./*.css": "./dist/components/*.css",
     "./*": {
       "types": "./declarations/components/*.d.ts",

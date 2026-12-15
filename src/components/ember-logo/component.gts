@@ -1,10 +1,10 @@
-import "./logo.css";
-import "./-private/sr-only.css";
+import "../logo.css";
+import "../-private/sr-only.css";
 
-import { emberLogoFill } from "./-private/ember-logo-color.ts";
-import EmberSvg from "./-private/icons/ember.svg";
+import EmberSvg from "../-private/icons/ember.svg";
+import { emberLogoFill } from "./color.ts";
 
-import type { EmberLogoColor } from "./-private/ember-logo-color.ts";
+import type { EmberLogoColor } from "./color.ts";
 import type { TOC } from "@ember/component/template-only";
 
 export interface Signature {

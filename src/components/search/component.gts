@@ -1,6 +1,6 @@
-import "./variables.css";
-import "./focus.css";
-import "./search.css";
+import "../variables.css";
+import "../focus.css";
+import "./styles.css";
 
 import Component from "@glimmer/component";
 
@@ -8,9 +8,9 @@ import CloseSvg from "@material-symbols/svg-600/outlined/close.svg";
 import SearchIconSvg from "@material-symbols/svg-600/outlined/search.svg";
 import { CommandPalette } from "ember-primitives/components/command-palette";
 
-import { Icon } from "./-private/icon.gts";
+import { Icon } from "../-private/icon.gts";
 
-import type { SearchItem } from "./-private/search-item.ts";
+import type { SearchItem } from "./item.ts";
 
 export interface SearchSignature<T extends SearchItem = SearchItem> {
   /**

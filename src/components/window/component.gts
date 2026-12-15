@@ -1,17 +1,17 @@
-import "./variables.css";
-import "./focus.css";
-import "./window.css";
+import "../variables.css";
+import "../focus.css";
+import "./styles.css";
 
 import { uniqueId } from "@ember/helper";
 
-import { DismissButton } from "./-private/dismiss-button.gts";
-import { dragDialog } from "./-private/drag-dialog.ts";
-import { dragTile } from "./-private/drag-tile.ts";
-import { resizeDialog } from "./-private/resize-dialog.ts";
-import { windowStack } from "./-private/window-stack.ts";
-import { askSize, slotOf } from "./-private/window-tiles.ts";
+import { DismissButton } from "../-private/dismiss-button.gts";
+import { dragDialog } from "../-private/drag-dialog.ts";
+import { askSize, slotOf } from "../-private/window-tiles.ts";
+import { dragTile } from "./drag-tile.ts";
+import { resizeDialog } from "./resize.ts";
+import { windowStack } from "./stack.ts";
 
-import type { ResizeEdge } from "./-private/resize-dialog.ts";
+import type { ResizeEdge } from "./resize.ts";
 import type { TOC } from "@ember/component/template-only";
 
 export interface WindowSignature {

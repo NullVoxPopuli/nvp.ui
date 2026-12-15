@@ -1,13 +1,13 @@
-import "./variables.css";
-import "./space.css";
+import "../variables.css";
+import "./styles.css";
 
 import { registerDestructor } from "@ember/destroyable";
 
 import Modifier from "ember-modifier";
 
-import { startSpaceShader } from "./-private/space-shaders.ts";
+import { startSpaceShader } from "./shaders.ts";
 
-import type { SpaceScene } from "./-private/space-shaders.ts";
+import type { SpaceScene } from "./shaders.ts";
 import type { TOC } from "@ember/component/template-only";
 import type Owner from "@ember/owner";
 import type { ArgsFor } from "ember-modifier";

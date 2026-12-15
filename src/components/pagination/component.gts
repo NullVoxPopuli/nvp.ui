@@ -1,10 +1,10 @@
-import "./variables.css";
-import "./focus.css";
-import "./pagination.css";
+import "../variables.css";
+import "../focus.css";
+import "./styles.css";
 
 import { qp, withQP } from "ember-primitives/qp";
 
-import { pageSlots } from "./-private/page-slots.ts";
+import { pageSlots } from "./page-slots.ts";
 
 import type { TOC } from "@ember/component/template-only";
 

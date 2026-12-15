@@ -1,11 +1,11 @@
-import "./variables.css";
-import "./loading.css";
+import "../variables.css";
+import "./styles.css";
 
 import { registerDestructor } from "@ember/destroyable";
 
 import Modifier, { modifier } from "ember-modifier";
 
-import { loadingFloats, startLoadingShader } from "./-private/loading-shader.ts";
+import { loadingFloats, startLoadingShader } from "./shader.ts";
 
 import type { TOC } from "@ember/component/template-only";
 import type Owner from "@ember/owner";
