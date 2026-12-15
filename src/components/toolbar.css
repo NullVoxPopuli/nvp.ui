@@ -61,7 +61,6 @@
 
 /**
  * The index of a control, counted from the corner where the menu opens.
- * A registered property computes on the control, so its label inherits the number.
  */
 @property --toolbar-step {
   syntax: "<integer>";
@@ -70,51 +69,75 @@
 }
 
 /**
- * How far the change to the labels is: 0 with icons only, 1 with all labels.
- * This number is the only value with a transition.
- * Each moving part computes its place from it, so all parts turn around together
- * on a second tap, and the labels hide in the reverse of the way they show.
+ * A length that computes on the toolbar, so all controls get the same width,
+ * also when a control has its own font size.
  */
-@property --toolbar-progress {
-  syntax: "<number>";
+@property --toolbar-control-size {
+  syntax: "<length>";
   inherits: true;
-  initial-value: 0;
+  initial-value: 40px;
 }
 
 .nvp__toolbar {
   --toolbar-menu-background: var(--color-page-background);
-  --toolbar-label-progress: var(--toolbar-progress);
-  --toolbar-background-progress: var(--toolbar-progress);
+
+  /**
+   * The width of a control that shows only its icon. The default is a 1em icon in a Button.
+   * CSS cannot measure a control. The toolbar needs this width
+   * to hide the labels, and to place the icons in a row.
+   */
+  --toolbar-control-size: calc(
+    1em + 2 * (var(--button-padding-x, var(--padding-3)) + var(--border-width))
+  );
 
   /**
    * 0s is no animation. The rules below give a time to each toolbar that can animate.
-   * The curve starts slowly, so a change that turns around does not jump.
+   * All parts use this time with no delay, so a second tap turns all parts around together.
    */
-  transition: --toolbar-progress var(--toolbar-duration, 0s) cubic-bezier(0.45, 0, 0.55, 1);
+  --toolbar-duration: 0s;
+
+  /**
+   * The icons and the background move early when the labels show, and late when they hide.
+   * So a label is over the background while it shows.
+   * Both curves start slowly, so a part that turns around does not jump.
+   */
+  --toolbar-ease: cubic-bezier(0.8, 0, 0.6, 1);
 
   &[data-labels] {
-    --toolbar-progress: 1;
+    --toolbar-ease: cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   > :has(.nvp__toolbar__label) {
+    position: relative;
     justify-content: end;
   }
 }
 
 /**
- * The menu background is an image layer, so it can show step by step.
+ * The menu background is an image layer, so it can slide in:
+ * from the right in a vertical toolbar, and from the top in a horizontal one.
  * A color from the app stays under it.
  */
 .nvp__toolbar:has(.nvp__toolbar__label) {
-  --toolbar-menu-shade: color-mix(
-    in oklab,
-    var(--toolbar-menu-background) calc(var(--toolbar-background-progress) * 100%),
-    transparent
-  );
-
-  background-image: linear-gradient(var(--toolbar-menu-shade), var(--toolbar-menu-shade));
+  background-image: linear-gradient(var(--toolbar-menu-background), var(--toolbar-menu-background));
   background-repeat: no-repeat;
   background-position: top right;
+  background-size: 0% 100%;
+  /**
+   * A shadow that an app gives to the toolbar with labels changes with the background.
+   */
+  transition:
+    background-size var(--toolbar-duration) var(--toolbar-ease),
+    filter var(--toolbar-duration) var(--toolbar-ease),
+    box-shadow var(--toolbar-duration) var(--toolbar-ease);
+}
+
+.nvp__toolbar:is([aria-orientation="horizontal"], [data-reversed]):has(.nvp__toolbar__label) {
+  background-size: 100% 0%;
+}
+
+.nvp__toolbar[data-labels]:has(.nvp__toolbar__label) {
+  background-size: 100% 100%;
 }
 
 /**
@@ -139,7 +162,7 @@
 /**
  * The label is before its icon, and has no height,
  * so the control is as tall with the label as without it.
- * The label is always the name of the control for screen readers.
+ * It shows late, when the background is behind it.
  */
 .nvp__toolbar__label {
   order: -1;
@@ -147,43 +170,23 @@
   display: flex;
   align-items: center;
   white-space: nowrap;
+  transition: opacity var(--toolbar-duration) cubic-bezier(0.6, 0, 0.9, 0.6);
 }
 
 /**
- * The label is always in the layout. Its width grows from zero to its text,
- * so the control, its focus ring and the menu grow with it.
+ * Hidden on the screen, but still the name of the control for screen readers.
+ * The label fades early, with the reverse of the curve above,
+ * and leaves the layout when the change ends.
  */
-@supports (inline-size: calc-size(max-content, size)) {
-  .nvp__toolbar__label {
-    inline-size: calc-size(max-content, size * var(--toolbar-label-progress));
-    /**
-     * Cancels the gap of the control while the label has no width,
-     * so the icon keeps its place.
-     */
-    margin-inline-end: calc((var(--toolbar-label-progress) - 1) * var(--gap-2));
-    overflow-x: clip;
-    /**
-     * The text shows one label after the other, from the corner where the menu opens.
-     */
-    opacity: clamp(0, var(--toolbar-label-progress) * 1.6 - min(var(--toolbar-step), 4) * 0.15, 1);
-  }
-}
-
-/**
- * Without calc-size(), a hidden label is out of the layout, and the change is immediate.
- */
-@supports not (inline-size: calc-size(max-content, size)) {
-  .nvp__toolbar > :has(.nvp__toolbar__label) {
-    position: relative;
-  }
-
-  .nvp__toolbar:not([data-labels]) .nvp__toolbar__label {
-    position: absolute;
-    inset-block: 50%;
-    inset-inline-end: 100%;
-    opacity: 0;
-    pointer-events: none;
-  }
+.nvp__toolbar:not([data-labels]) .nvp__toolbar__label {
+  position: absolute;
+  inset-block: 50%;
+  inset-inline-end: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--toolbar-duration) cubic-bezier(0.1, 0.4, 0.4, 1),
+    position 0s var(--toolbar-duration) allow-discrete;
 }
 
 /**
@@ -255,85 +258,110 @@
   }
 }
 
-@supports (order: sibling-index()) {
-  .nvp__toolbar:not(:has(> .nvp__button-group)) > * {
-    --toolbar-step: calc(sibling-index() - 1);
+/**
+ * The animation, for controls directly in the toolbar.
+ * The labels go into the layout at once, so each control gets its full width at once.
+ * A clip shows only the icon end of the control, and then opens to the full width.
+ * The clip also cuts the focus ring and the hover area, so they grow with it.
+ * Only `translate`, `clip-path`, `opacity`, and `background-size` change, so no layout runs.
+ */
+.nvp__toolbar:has(.nvp__toolbar__label):not(:has(> .nvp__button-group)) {
+  --toolbar-clip-room: var(--ring-size, 4px);
+
+  /**
+   * The labels show on the start side of the icons, so the icon end of the box stays:
+   * the box is as wide as its controls, at the end of its line.
+   */
+  inline-size: fit-content;
+  margin-inline-start: auto;
+
+  > * {
+    /**
+     * A control with `transition: all`, as a Button, keeps only its color transitions.
+     */
+    --toolbar-transitions:
+      clip-path var(--toolbar-duration) cubic-bezier(0.6, 0, 0.4, 1),
+      translate var(--toolbar-duration) var(--toolbar-ease), color 0.2s, background-color 0.2s,
+      border-color 0.2s, box-shadow 0.2s;
+
+    /**
+     * The width of the label side. It is 0 while the label is not in the layout,
+     * and then the clip gives room to the focus ring on that side too.
+     */
+    --toolbar-cut: calc(100% - var(--toolbar-control-size));
+
+    box-sizing: border-box;
+    min-inline-size: var(--toolbar-control-size);
+    /**
+     * Only the label side is cut. The other sides keep the focus ring and tooltips.
+     */
+    clip-path: inset(
+      -100vmax -100vmax -100vmax
+        calc(var(--toolbar-cut) - max(0px, var(--toolbar-clip-room) - var(--toolbar-cut)))
+    );
+    transition: var(--toolbar-transitions);
+  }
+
+  /**
+   * The clip and the row use `--toolbar-control-size`, so a control has that width
+   * while its label is hidden. The width applies when the change ends.
+   */
+  &:not([data-labels]) > * {
+    max-inline-size: var(--toolbar-control-size);
+    transition:
+      var(--toolbar-transitions),
+      max-inline-size 0s var(--toolbar-duration);
+  }
+
+  &[data-labels] > * {
+    max-inline-size: 100vmax;
+    clip-path: inset(-100vmax -100vmax -100vmax calc(-1 * var(--toolbar-clip-room)));
   }
 }
 
-@supports (inline-size: calc-size(max-content, size)) {
-  /**
-   * A vertical toolbar: the icons stay, and the labels grow out of them.
-   */
+@media (prefers-reduced-motion: no-preference) {
   .nvp__toolbar[aria-orientation="vertical"]:not([data-reversed]):has(.nvp__toolbar__label):not(
       :has(> .nvp__button-group)
     ) {
-    --toolbar-duration: 180ms;
-    /**
-     * The background is there before the labels are easy to read.
-     */
-    --toolbar-background-progress: clamp(0, var(--toolbar-progress) * 3, 1);
+    --toolbar-duration: 220ms;
   }
 }
 
 /**
- * A horizontal toolbar: the icons move from the row to the menu, then the labels grow.
- * The toolbar is always laid out as its menu: a column below the last control.
- * In the row, each control is moved up and to the left by its index, in % of its own size.
- * A label makes its control wider, so the labels grow only after the controls are in the column.
+ * A horizontal toolbar is always laid out as its menu: a column below the last control.
+ * In the row, each control is moved up and to the left by its index.
  */
-@supports (order: sibling-index()) and (inline-size: calc-size(max-content, size)) {
+@supports (order: sibling-index()) {
   .nvp__toolbar:is([aria-orientation="horizontal"], [data-reversed]):has(.nvp__toolbar__label):not(
       :has(> .nvp__button-group)
     ) {
-    /**
-     * The progress of each part. A part that ends before the others slows down at its end,
-     * and a part that starts after the others starts slowly.
-     */
-    --toolbar-across: calc(1 - pow(1 - clamp(0, var(--toolbar-progress) / 0.6, 1), 2));
-    --toolbar-down: calc(1 - pow(1 - clamp(0, var(--toolbar-progress) / 0.85, 1), 2));
-    --toolbar-label-progress: pow(clamp(0, (var(--toolbar-progress) - 0.6) / 0.4, 1), 2);
-    --toolbar-background-progress: 1;
-    --toolbar-duration: 300ms;
-
     flex-direction: column-reverse;
     flex-wrap: nowrap;
     align-items: stretch;
-    /**
-     * The row ends at the end of the box, so the box goes to the end of its line.
-     */
-    inline-size: fit-content;
-    margin-inline-start: auto;
     /**
      * The box of the toolbar is the menu, also when the controls show a row,
      * so only the controls take taps.
      */
     pointer-events: none;
-    /**
-     * The background goes down with the icons.
-     */
-    background-size: 100% calc(var(--toolbar-down) * 100%);
 
     > * {
       --toolbar-step: calc(sibling-count() - sibling-index());
 
       pointer-events: auto;
-      /**
-       * The move must follow the progress in each frame.
-       * A control with `transition: all`, as a Button, would move late.
-       */
-      transition-property: color, background-color, border-color, box-shadow, opacity, scale;
-      translate: calc(
-          (var(--toolbar-across) - 1) * var(--toolbar-step) * (100% + var(--toolbar-gap))
-        )
-        calc((var(--toolbar-down) - 1) * var(--toolbar-step) * (100% + var(--toolbar-gap)));
+    }
+
+    &:not([data-labels]) > * {
+      translate: calc(-1 * var(--toolbar-step) * (var(--toolbar-control-size) + var(--toolbar-gap)))
+        calc(-1 * var(--toolbar-step) * (100% + var(--toolbar-gap)));
     }
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .nvp__toolbar {
-    transition: none;
+  @media (prefers-reduced-motion: no-preference) {
+    .nvp__toolbar:is([aria-orientation="horizontal"], [data-reversed]):has(
+        .nvp__toolbar__label
+      ):not(:has(> .nvp__button-group)) {
+      --toolbar-duration: 260ms;
+    }
   }
 }
 

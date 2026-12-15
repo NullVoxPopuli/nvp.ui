@@ -215,28 +215,17 @@ module("Toolbar", function (hooks) {
     });
 
     /**
-     * toolbar.css moves every part by one number, with one transition.
+     * Stops all transitions of the change at a part of its time: 0 is the start, 1 is the end.
      */
-    const change = () => {
-      const transition = document
-        .getAnimations()
-        .find(
-          (animation) =>
-            animation instanceof CSSTransition &&
-            animation.transitionProperty === "--toolbar-progress",
-        );
+    const stopAt = (part: number, animations = document.getAnimations()) => {
+      const end = Math.max(
+        ...animations.map((animation) => Number(animation.effect?.getComputedTiming().endTime)),
+      );
 
-      if (!transition) throw new Error("The labels do not change now");
-
-      return transition;
-    };
-
-    /**
-     * Stops the change at a part of its time: 0 is the start, and 1 is the end.
-     */
-    const stopAt = (part: number, transition = change()) => {
-      transition.pause();
-      transition.currentTime = Number(transition.effect?.getComputedTiming().duration) * part;
+      for (const animation of animations) {
+        animation.pause();
+        animation.currentTime = end * part;
+      }
     };
 
     /**
@@ -244,14 +233,14 @@ module("Toolbar", function (hooks) {
      */
     const during = (read: () => number[]) => {
       const frames: number[][] = [];
-      const transition = change();
+      const animations = document.getAnimations();
 
       for (let i = 0; i <= 40; i++) {
-        stopAt(i / 40, transition);
+        stopAt(i / 40, animations);
         frames.push(read());
       }
 
-      transition.finish();
+      for (const animation of animations) animation.finish();
 
       return frames;
     };
@@ -268,6 +257,39 @@ module("Toolbar", function (hooks) {
 
         return Math.max(...steps) / Math.max(range, 1);
       });
+
+    /**
+     * The width of the part of a control that takes taps.
+     * The clip of a control hides its label side, and a hidden part takes no taps.
+     */
+    const shownWidth = (selector: string) => {
+      const control = document.querySelector(selector);
+      const rect = control?.getBoundingClientRect();
+
+      if (!control || !rect) throw new Error(`No ${selector}`);
+
+      const y = rect.top + rect.height / 2;
+      const takesTaps = (x: number) => control.contains(document.elementFromPoint(x, y));
+      let hidden = rect.left;
+      let shown = rect.right - 1;
+
+      if (takesTaps(hidden)) return Math.round(rect.width);
+
+      while (shown - hidden > 0.25) {
+        const middle = (hidden + shown) / 2;
+
+        if (takesTaps(middle)) shown = middle;
+        else hidden = middle;
+      }
+
+      return Math.round(rect.right - shown);
+    };
+
+    /**
+     * `shownWidth` finds an edge with taps, so two reads can differ by a part of a pixel.
+     */
+    const same = (a: number[] = [], b: number[] = []) =>
+      a.length === b.length && a.every((value, index) => Math.abs(value - (b[index] ?? 0)) <= 1);
 
     const toolbar = () => {
       const element = document.querySelector<HTMLElement>('[role="toolbar"]');
@@ -309,7 +331,7 @@ module("Toolbar", function (hooks) {
       const start = top();
 
       await click('[data-test="labels"]');
-      stopAt(0.3);
+      stopAt(0.4);
 
       const middle = top();
 
@@ -320,12 +342,14 @@ module("Toolbar", function (hooks) {
 
       assert.strictEqual(top(), middle, "the way back starts where the control was");
 
-      stopAt(0.5);
+      const back = document.getAnimations();
+
+      stopAt(0.6, back);
 
       assert.true(top() < middle, "it goes back up");
       assert.true(top() > start, "and does not jump to the row");
 
-      change().finish();
+      for (const animation of back) animation.finish();
 
       assert.strictEqual(top(), start, "it ends in the row");
       assert.dom('[role="toolbar"]').doesNotHaveAttribute("data-labels");
@@ -416,15 +440,17 @@ module("Toolbar", function (hooks) {
       const read = () => {
         const max = box('[data-test="max"]');
 
-        return [max?.left ?? 0, max?.top ?? 0, max?.width ?? 0, toolbar().offsetWidth];
+        return [max?.right ?? 0, max?.top ?? 0, shownWidth('[data-test="max"]')];
       };
-      const names = ["left", "top", "width", "toolbar width"];
+      const names = ["the icon end", "the top", "the shown width"];
+      const row = read();
 
       await click('[data-test="labels"]');
 
       const showing = during(read);
 
-      assert.true((showing.at(-1)?.[2] ?? 0) > (showing[0]?.[2] ?? 0), "the control grows");
+      assert.true(same(showing[0], row), `the change starts from the row (${String(showing[0])})`);
+      assert.true((showing.at(-1)?.[2] ?? 0) > (row[2] ?? 0), "the control grows");
       largestSteps(showing).forEach((part, index) => {
         assert.true(part < 0.25, `the labels show: ${names[index]} has no jump (${part})`);
       });
@@ -433,7 +459,10 @@ module("Toolbar", function (hooks) {
 
       const hiding = during(read);
 
-      assert.deepEqual(hiding.at(-1), showing[0], "the row is the same as before");
+      assert.true(
+        same(hiding.at(-1), row),
+        `the row is the same as before (${String(hiding.at(-1))})`,
+      );
       largestSteps(hiding).forEach((part, index) => {
         assert.true(part < 0.25, `the labels hide: ${names[index]} has no jump (${part})`);
       });
@@ -447,17 +476,6 @@ module("Toolbar", function (hooks) {
         <template><Labeled @step={{step}} @showOn="always" @orientation="vertical" /></template>,
       );
 
-      /**
-       * As at the right edge of an editor: the toolbar is as wide as its controls.
-       */
-      toolbar().style.inlineSize = "fit-content";
-      toolbar().style.marginInlineStart = "auto";
-
-      const read = () => [
-        box('[data-test="labels"]')?.width ?? 0,
-        box('[data-test="max"]')?.width ?? 0,
-        toolbar().offsetWidth,
-      ];
       const icons = () =>
         Array.from(
           document.querySelectorAll('[role="toolbar"] [aria-hidden="true"], [role="toolbar"] svg'),
@@ -470,26 +488,34 @@ module("Toolbar", function (hooks) {
           .join(" ");
       const places = icons();
       const moved = new Set<string>();
-      const readAll = () => {
+      const read = () => {
         if (icons() !== places) moved.add(icons());
 
-        return read();
+        return [shownWidth('[data-test="labels"]'), shownWidth('[data-test="max"]')];
       };
+      const column = read();
 
       await click('[data-test="labels"]');
 
-      const showing = during(readAll);
+      const showing = during(read);
 
-      assert.true((showing.at(-1)?.[0] ?? 0) > (showing[0]?.[0] ?? 0), "the toggle grows");
+      assert.true(
+        same(showing[0], column),
+        `the change starts from the column (${String(showing[0])})`,
+      );
+      assert.true((showing.at(-1)?.[0] ?? 0) > (column[0] ?? 0), "the toggle grows");
       largestSteps(showing).forEach((part) => {
         assert.true(part < 0.25, `the labels show with no jump (${part})`);
       });
 
       await click('[data-test="labels"]');
 
-      const hiding = during(readAll);
+      const hiding = during(read);
 
-      assert.deepEqual(hiding.at(-1), showing[0], "the column is the same as before");
+      assert.true(
+        same(hiding.at(-1), column),
+        `the column is the same as before (${String(hiding.at(-1))})`,
+      );
       largestSteps(hiding).forEach((part) => {
         assert.true(part < 0.25, `the labels hide with no jump (${part})`);
       });
