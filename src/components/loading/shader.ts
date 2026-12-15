@@ -1,6 +1,6 @@
-import { startShader } from "./shader-canvas.ts";
+import { startShader } from "../-private/shader-canvas.ts";
 
-import type { ShaderOptions } from "./shader-canvas.ts";
+import type { ShaderOptions } from "../-private/shader-canvas.ts";
 
 /**
  * A ring of glowing plasma. A bright head goes around the ring,

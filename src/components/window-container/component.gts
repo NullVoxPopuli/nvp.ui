@@ -1,5 +1,5 @@
-import "./variables.css";
-import "./window-container.css";
+import "../variables.css";
+import "./styles.css";
 
 import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
@@ -9,6 +9,7 @@ import { buildWaiter } from "@ember/test-waiters";
 import { modifier } from "ember-modifier";
 import { Handle, Panel, Resizable } from "ember-primitives/components/resizable";
 
+import { createSlot, sizeAskedBy, tileOf } from "../-private/window-tiles.ts";
 import {
   isSplit,
   itemsOf,
@@ -19,11 +20,10 @@ import {
   shapeOf,
   splitAt,
   without,
-} from "./-private/tile-tree.ts";
-import { createSlot, sizeAskedBy, tileOf } from "./-private/window-tiles.ts";
+} from "./tile-tree.ts";
 
-import type { Split, Tile, Zone } from "./-private/tile-tree.ts";
-import type { TileHost } from "./-private/window-tiles.ts";
+import type { TileHost } from "../-private/window-tiles.ts";
+import type { Split, Tile, Zone } from "./tile-tree.ts";
 import type { TOC } from "@ember/component/template-only";
 
 export interface WindowContainerSignature<T> {

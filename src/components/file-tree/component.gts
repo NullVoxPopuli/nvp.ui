@@ -1,6 +1,6 @@
-import "./variables.css";
-import "./focus.css";
-import "./file-tree.css";
+import "../variables.css";
+import "../focus.css";
+import "./styles.css";
 
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
@@ -16,11 +16,11 @@ import UploadSvg from "@material-symbols/svg-600/outlined/upload.svg";
 import { modifier } from "ember-modifier";
 import { getTabsterAttribute, MoverDirections } from "tabster";
 
-import { buildTree, toInfo } from "./-private/file-tree.ts";
-import { Icon } from "./-private/icon.gts";
-import { InlineConfirmButton } from "./inline-confirm-button.gts";
+import { Icon } from "../-private/icon.gts";
+import { InlineConfirmButton } from "../inline-confirm-button.gts";
+import { buildTree, toInfo } from "./entries.ts";
 
-import type { FileTreeEntry, TreeNode } from "./-private/file-tree.ts";
+import type { FileTreeEntry, TreeNode } from "./entries.ts";
 import type { TOC } from "@ember/component/template-only";
 
 export interface Signature {

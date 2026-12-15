@@ -1,8 +1,8 @@
-import "./variables.css";
-import "./focus.css";
-import "./-private/sr-only.css";
-import "./button-group.css";
-import "./toolbar.css";
+import "../variables.css";
+import "../focus.css";
+import "../-private/sr-only.css";
+import "../button-group.css";
+import "./styles.css";
 
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
@@ -13,10 +13,10 @@ import HelpSvg from "@material-symbols/svg-600/outlined/help.svg";
 import { modifier } from "ember-modifier";
 import { getTabsterAttribute, MoverDirections } from "tabster";
 
-import { Icon } from "./-private/icon.gts";
-import { measure, play } from "./-private/toolbar-flip.ts";
+import { Icon } from "../-private/icon.gts";
+import { measure, play } from "./flip.ts";
 
-import type { Snapshot } from "./-private/toolbar-flip.ts";
+import type { Snapshot } from "./flip.ts";
 import type { TOC } from "@ember/component/template-only";
 import type { WithBoundArgs } from "@glint/template";
 

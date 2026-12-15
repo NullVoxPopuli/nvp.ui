@@ -304,7 +304,7 @@ import { ComponentSignature } from "kolay";
 import { APIDocs } from "kolay";
 
 <template>
-  <APIDocs @package="." @module="declarations/components/-private/search-item" @name="SearchItem" />
+  <APIDocs @package="." @module="declarations/components/search/item" @name="SearchItem" />
 </template>
 ```
 

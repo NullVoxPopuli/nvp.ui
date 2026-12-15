@@ -77,7 +77,7 @@
 
 /**
  * The background of the menu.
- * The animation in toolbar-flip.ts moves and scales it
+ * The animation in flip.ts moves and scales it
  * from the box of the icons to the box of the menu.
  */
 .nvp__toolbar__background {

@@ -1,6 +1,6 @@
-import { startShader } from "./shader-canvas.ts";
+import { startShader } from "../-private/shader-canvas.ts";
 
-import type { ShaderOptions } from "./shader-canvas.ts";
+import type { ShaderOptions } from "../-private/shader-canvas.ts";
 
 export type SpaceScene = "starfield" | "nebula";
 

@@ -1,6 +1,6 @@
 import { modifier } from "ember-modifier";
 
-import { tileOf } from "./window-tiles.ts";
+import { tileOf } from "../-private/window-tiles.ts";
 
 interface Signature {
   Element: HTMLElement;

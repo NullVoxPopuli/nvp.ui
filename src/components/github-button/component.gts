@@ -1,13 +1,13 @@
-import "./variables.css";
-import "./focus.css";
-import "./button.css";
-import "./github-button.css";
-import "./-private/sr-only.css";
+import "../variables.css";
+import "../focus.css";
+import "../button.css";
+import "./styles.css";
+import "../-private/sr-only.css";
 
 import { ExternalLink } from "ember-primitives/components/external-link";
 
-import { githubUrl } from "./-private/github-url.ts";
-import { GitHubLogo } from "./github-logo.gts";
+import { GitHubLogo } from "../github-logo.gts";
+import { githubUrl } from "./url.ts";
 
 import type { TOC } from "@ember/component/template-only";
 

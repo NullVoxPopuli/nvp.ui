@@ -1,19 +1,19 @@
-import "./variables.css";
-import "./menu-button.css";
+import "../variables.css";
+import "./styles.css";
 
 import { uniqueId } from "@ember/helper";
 
 import ArrowDropDownSvg from "@material-symbols/svg-600/outlined/arrow_drop_down.svg";
 import CheckSvg from "@material-symbols/svg-600/outlined/check.svg";
 
-import { Icon } from "./-private/icon.gts";
-import { currentAction } from "./-private/menu-button.ts";
-import { Button } from "./button.gts";
-import { ButtonGroup } from "./button-group.gts";
-import { Menu } from "./menu.gts";
+import { Icon } from "../-private/icon.gts";
+import { Button } from "../button.gts";
+import { ButtonGroup } from "../button-group.gts";
+import { Menu } from "../menu.gts";
+import { currentAction } from "./current-action.ts";
 
-import type { Signature as ButtonSignature } from "./button.gts";
-import type { MenuItems } from "./menu.gts";
+import type { Signature as ButtonSignature } from "../button.gts";
+import type { MenuItems } from "../menu.gts";
 import type { TOC } from "@ember/component/template-only";
 import type { ComponentLike } from "@glint/template";
 

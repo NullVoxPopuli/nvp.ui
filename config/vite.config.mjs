@@ -21,11 +21,13 @@ export default defineConfig({
     extensions,
     alias: [
       /**
-       * Each `nvp.ui/<name>` subpath maps to its component module.
+       * Each `nvp.ui/<name>` subpath maps to its component module:
+       * `<name>.gts`, or `<name>.ts` for a component in a folder.
+       * The extensions above find the file.
        */
       {
         find: /^nvp\.ui\/([\w-]+)$/,
-        replacement: `${process.cwd()}/src/components/$1.gts`,
+        replacement: `${process.cwd()}/src/components/$1`,
       },
       { find: "nvp.ui", replacement: `${process.cwd()}/src/index.ts` },
 

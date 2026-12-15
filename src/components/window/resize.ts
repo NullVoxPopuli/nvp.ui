@@ -1,6 +1,6 @@
 import { modifier } from "ember-modifier";
 
-import { moveDialog, offsetOf } from "./dialog-offset.ts";
+import { moveDialog, offsetOf } from "../-private/dialog-offset.ts";
 
 /**
  * An edge, or a corner as two edges, such as `"top left"`.
