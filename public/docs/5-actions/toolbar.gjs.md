@@ -95,12 +95,10 @@ import Rotate from "@material-symbols/svg-600/outlined/rotate_90_degrees_cw.svg"
         position: absolute;
         top: 0;
         right: 0;
+        filter: drop-shadow(0 2px 4px rgb(0 0 0 / calc(0.3 * var(--toolbar-progress))));
       }
       .controls > * {
         background: var(--color-page-background);
-      }
-      .controls[data-labels] {
-        filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.3));
       }
     }
   </style>
@@ -124,19 +122,23 @@ const toggleFiles = () => (files.value = !files.value);
 A component that renders a control in a toolbar can import `ToolbarLabel` from `nvp.ui/toolbar`.
 It is the same component as the yielded `Label`.
 
-Each label shows on the left side of its icon.
+Each label grows out of its icon, on the left side, and its control grows with it.
 The menu is as wide as the longest label and its icon, and the background of the toolbar is behind the whole menu.
 A horizontal toolbar with labels is always laid out as its menu, also while it shows a row of icons.
 So style the controls for the row, not the box of the toolbar.
-In a horizontal toolbar, each icon moves along a diagonal to the column below the last control, and the labels show after the icons arrive.
-The change uses CSS transitions, so a second tap during the change turns it around from where it is.
+The row ends at the right edge of that box, so the toolbar goes to the end of its line, and the menu opens below that corner.
+In a horizontal toolbar, the icons move from the row to the column below the last control, and then the labels grow.
+One CSS transition drives the whole change, so a second tap during the change turns it around from where it is.
 
 The animation needs:
 
-- Controls of the same size, directly in the toolbar, with no `ButtonGroup`.
-- A browser with [`sibling-index()`](https://developer.mozilla.org/en-US/docs/Web/CSS/sibling-index).
+- Controls directly in the toolbar, with no `ButtonGroup`. In a horizontal toolbar, the controls must have the same size.
+- A browser with [`calc-size()`](https://developer.mozilla.org/en-US/docs/Web/CSS/calc-size). A horizontal toolbar also needs [`sibling-index()`](https://developer.mozilla.org/en-US/docs/Web/CSS/sibling-index).
 
 Without these, or with `prefers-reduced-motion: reduce`, the change is immediate.
+
+The toolbar sets `--toolbar-progress` during the change: 0 with icons only, 1 with all labels.
+Use it for styles that must follow the change. The demos use it for the shadow of the menu.
 
 ## Orientation
 
@@ -215,12 +217,10 @@ import Fit from "@material-symbols/svg-600/outlined/fit_screen.svg";
         position: absolute;
         top: 0;
         right: 0;
+        filter: drop-shadow(0 2px 4px rgb(0 0 0 / calc(0.3 * var(--toolbar-progress))));
       }
       .controls > * {
         background: var(--color-page-background);
-      }
-      .controls[data-labels] {
-        filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.3));
       }
     }
   </style>
@@ -262,5 +262,6 @@ import { ComponentSignature } from "kolay";
 | `--toolbar-gap`             | the space between two groups in a toolbar         |
 | `--toolbar-divider-color`   | the line between two groups in a toolbar          |
 | `--toolbar-menu-background` | the background of the menu, while the labels show |
+| `--toolbar-progress`        | read only: from 0 (icons only) to 1 (all labels)  |
 
 The toggle has the class `nvp__toolbar__labels-toggle`. Its styles have zero specificity, so a class from your app wins.
