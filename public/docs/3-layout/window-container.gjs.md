@@ -6,6 +6,7 @@ Each [Window](/Docs/9-overlays/window) fills a tile, and the tiles fill the cont
 - A new window splits the window with the focus, along its longer side.
 - Drag the gap between two tiles to resize them.
 - Drag a title bar onto another tile to move the window there. It takes the side of that tile that is nearest to the pointer.
+- Give the windows keyboard shortcuts with the `move` that the block yields. See [Move windows with the keyboard](#move-windows-with-the-keyboard).
 - When a window closes, the other half of its split takes the space.
 - After each change, the windows slide and grow to their new tiles.
 
@@ -547,6 +548,131 @@ function toggleFiles() {
 }
 ```
 
+## Move windows with the keyboard
+
+The block yields a `move` function for each window, after the item.
+Call it with `"left"`, `"right"`, `"up"`, or `"down"`.
+The window goes past the next tile in that direction, as a drag does.
+With no tile there, the window takes that whole side of the container.
+
+In this demo, put the focus in a window and hold <kbd>Super</kbd> (<kbd>⌘</kbd> on a Mac).
+Then press the key that is in the place of <kbd>I</kbd>, <kbd>J</kbd>, <kbd>K</kbd>, or <kbd>L</kbd> on a QWERTY keyboard.
+The demo reads `event.code`, which names the place of a key and not its letter.
+So the keys stay in the same place on each layout: on Dvorak they are <kbd>C</kbd>, <kbd>H</kbd>, <kbd>T</kbd>, and <kbd>N</kbd>.
+The hints show the letters of your layout, where the browser tells them.
+
+```gjs live preview no-shadow
+import { KeyCombo } from "nvp.ui/keys";
+import { Window } from "nvp.ui/window";
+import { WindowContainer } from "nvp.ui/window-container";
+import { trackedObject } from "@ember/reactive/collections";
+import { modifier } from "ember-modifier";
+
+<template>
+  <div class="move-demo" {{on "keydown" learnKey}}>
+    <ul class="move-demo__keys">
+      {{#each MOVES as |shortcut|}}
+        <li>
+          <KeyCombo
+            @keys={{array "Super" (labelOf shortcut.code)}}
+            @mac={{array "⌘" (labelOf shortcut.code)}}
+          />
+          {{shortcut.direction}}
+        </li>
+      {{/each}}
+    </ul>
+
+    <WindowContainer @windows={{WINDOWS}} class="move-demo__tiles" as |item move|>
+      <Window @title={{item}} {{moveKeys move}}>
+        <textarea aria-label="Notes in {{item}}" placeholder="Focus here, then move me"></textarea>
+      </Window>
+    </WindowContainer>
+  </div>
+
+  <style>
+    .move-demo__keys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--gap-1) var(--gap-3);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .move-demo__tiles {
+      height: 18rem;
+      margin-block-start: var(--gap-2);
+    }
+
+    .move-demo textarea {
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      resize: none;
+    }
+  </style>
+</template>
+
+const WINDOWS = ["One", "Two", "Three"];
+
+/**
+ * By the place of the key, as on a QWERTY keyboard.
+ */
+const MOVES = [
+  { code: "KeyI", direction: "up" },
+  { code: "KeyJ", direction: "left" },
+  { code: "KeyK", direction: "down" },
+  { code: "KeyL", direction: "right" },
+];
+
+const labels = trackedObject({ KeyI: "I", KeyJ: "J", KeyK: "K", KeyL: "L" });
+
+const labelOf = (code) => labels[code];
+
+/**
+ * Only Chromium has the layout map. Other browsers learn the letters from what you type.
+ */
+navigator.keyboard?.getLayoutMap?.().then(
+  (layout) => {
+    for (const { code } of MOVES) {
+      const key = layout.get(code);
+
+      if (key) labels[code] = key.toUpperCase();
+    }
+  },
+  () => {},
+);
+
+/**
+ * With a modifier, some platforms report the QWERTY letter, so only plain keys count.
+ */
+function learnKey(event) {
+  if (!(event.code in labels) || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.key.length !== 1) return;
+
+  labels[event.code] = event.key.toUpperCase();
+}
+
+const moveKeys = modifier((element, [move]) => {
+  const press = (event) => {
+    const found = MOVES.find((each) => each.code === event.code);
+
+    if (!found || !event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+
+    /**
+     * The docs search also listens for ⌘K, on the document.
+     */
+    event.preventDefault();
+    event.stopPropagation();
+    move(found.direction);
+  };
+
+  element.addEventListener("keydown", press);
+
+  return () => element.removeEventListener("keydown", press);
+});
+```
+
 ## Keep the layout after a reload
 
 Give `@storageKey` a name. The container saves the tiles and their sizes in `localStorage` under that name, after each change.
@@ -575,7 +701,7 @@ pnpm add nvp.ui
 - The gaps between the tiles are window splitters (`role="separator"`). With the focus on one, the arrow keys resize the tiles, and Home and End move the gap to its limits.
 - `@resizeLabel` is the accessible name of the gaps. Default: "Resize windows".
 - The window with the focus has `[data-active]` and a colored border.
-- Only a pointer drag moves a window to another tile.
+- A pointer drag moves a window to another tile. For the keyboard, give the windows shortcuts that call `move`, as in [Move windows with the keyboard](#move-windows-with-the-keyboard).
 - With `prefers-reduced-motion: reduce`, the windows go to their new tiles at once, with no animation.
 
 ## API Reference

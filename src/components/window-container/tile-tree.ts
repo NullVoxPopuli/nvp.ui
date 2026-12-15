@@ -8,6 +8,11 @@ export type Orientation = "horizontal" | "vertical";
  */
 export type Zone = "left" | "right" | "top" | "bottom";
 
+/**
+ * Where a window moves from its tile, as on the screen.
+ */
+export type Direction = "left" | "right" | "up" | "down";
+
 export interface Leaf<T> {
   item: T;
 }
@@ -114,6 +119,41 @@ export function move<T>(tile: Tile<T> | null, item: T, target: T, zone: Zone): T
   const rest = without(tile, item);
 
   return rest ? splitAt(rest, target, item, zone) : { item };
+}
+
+/**
+ * The tile of `item` touches the `zone` side of the tree,
+ * along all of it.
+ */
+function spans<T>(tile: Tile<T>, item: T, zone: Zone): boolean {
+  if (!isSplit(tile)) return tile.item === item;
+
+  const orientation = zone === "left" || zone === "right" ? "horizontal" : "vertical";
+
+  if (tile.orientation !== orientation) return false;
+
+  return spans(zone === "left" || zone === "top" ? tile.first : tile.second, item, zone);
+}
+
+/**
+ * Moves the tile of `item` to the `zone` side of the whole tree,
+ * where it takes the full width or height.
+ * A tile that is already there stays, with the sizes of its splits.
+ */
+export function toEdge<T>(tile: Tile<T> | null, item: T, zone: Zone): Tile<T> | null {
+  if (!tile || spans(tile, item, zone)) return tile;
+
+  const orientation = zone === "left" || zone === "right" ? "horizontal" : "vertical";
+  const rest = without(tile, item);
+
+  if (!rest) return tile;
+
+  const moved = { item };
+  const id = nextId();
+
+  return zone === "left" || zone === "top"
+    ? { id, orientation, first: moved, second: rest }
+    : { id, orientation, first: rest, second: moved };
 }
 
 /**

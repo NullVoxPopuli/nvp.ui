@@ -16,6 +16,8 @@ import { setupRenderingTest } from "ember-qunit";
 
 import { Window, WindowContainer } from "#src/index.ts";
 
+import type { WindowDirection } from "#src/index.ts";
+
 const pointer = { pointerId: 1, button: 0, isPrimary: true };
 
 const STORAGE_KEY = "nvp.ui/window-container-test";
@@ -352,6 +354,69 @@ module("WindowContainer", function (hooks) {
     await triggerEvent(strip, "pointerup", { ...pointer, ...end });
 
     assert.deepEqual(panels(), ["Two", "One"], "Two is on the left of One");
+  });
+
+  test("move() takes a window past the next tile in a direction", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+    const directions: WindowDirection[] = ["left", "right", "up", "down"];
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 900px; height: 300px" as |note move|>
+          <Window @title={{note}}>
+            <input aria-label={{note}} />
+            {{#each directions as |direction|}}
+              <button
+                type="button"
+                aria-label="{{note}} {{direction}}"
+                {{on "click" (fn move direction)}}
+              >
+                {{direction}}
+              </button>
+            {{/each}}
+          </Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    notes.push("Three");
+    await rerender();
+
+    assert.deepEqual(shape(), ["horizontal", null, ["horizontal", null, null]]);
+
+    await fillIn("[aria-label=One]", "kept");
+    await click("[aria-label='One right']");
+
+    assert.deepEqual(titles(), ["Two", "One", "Three"], "One trades places with Two");
+    assert.dom("[aria-label=One]").hasValue("kept", "the window moved, it did not render again");
+    assert.dom("[aria-label='One right']").isFocused("the focus stays in the moved window");
+
+    await click("[aria-label='One right']");
+
+    assert.deepEqual(titles(), ["Two", "Three", "One"]);
+
+    await click("[aria-label='One right']");
+
+    assert.deepEqual(titles(), ["Two", "Three", "One"], "at the edge, nothing moves");
+    assert.deepEqual(shape(), ["horizontal", null, ["horizontal", null, null]]);
+
+    await click("[aria-label='Three down']");
+
+    assert.deepEqual(
+      shape(),
+      ["vertical", ["horizontal", null, null], null],
+      "with no tile below, Three takes the full width at the bottom",
+    );
+    assert.deepEqual(titles(), ["Two", "One", "Three"]);
+
+    await click("[aria-label='Two down']");
+
+    assert.deepEqual(
+      shape(),
+      ["vertical", null, ["vertical", null, null]],
+      "Two goes past Three, and One takes the top",
+    );
+    assert.deepEqual(titles(), ["One", "Three", "Two"]);
   });
 
   test("a moved window flies from its old tile to its new one", async function (assert) {

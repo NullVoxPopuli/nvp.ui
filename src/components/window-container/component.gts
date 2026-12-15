@@ -20,11 +20,12 @@ import {
   save,
   shapeOf,
   splitAt,
+  toEdge,
   without,
 } from "./tile-tree.ts";
 
 import type { TileHost } from "../-private/window-tiles.ts";
-import type { Split, Tile, Zone } from "./tile-tree.ts";
+import type { Direction, Split, Tile, Zone } from "./tile-tree.ts";
 import type { TOC } from "@ember/component/template-only";
 
 export interface WindowContainerSignature<T> {
@@ -59,8 +60,12 @@ export interface WindowContainerSignature<T> {
     /**
      * Renders once for each item.
      * Put a `<Window>` in it: the window fills its tile, and does not float.
+     *
+     * `move` moves the window of the item to the next tile in a direction,
+     * as a drag does, for example from a keyboard shortcut.
+     * With no tile there, the window takes that whole side of the container.
      */
-    default: [item: T];
+    default: [item: T, move: (direction: Direction) => void];
   };
 }
 
@@ -78,6 +83,11 @@ const MIN_SIZE = 10;
  * Tests wait for the windows to reach their new tiles.
  */
 const moving = buildWaiter("nvp.ui:window-container-move");
+
+/**
+ * The side of the next tile that a window takes, so that it passes that tile.
+ */
+const ZONES: Record<Direction, Zone> = { left: "left", right: "right", up: "top", down: "bottom" };
 
 const MOVE = { duration: 200, easing: "cubic-bezier(0.2, 0, 0, 1)" };
 
@@ -579,11 +589,13 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
   /**
    * A tile that moves takes its slot out of the page for a moment,
    * and the focus in it goes to `<body>`. This puts the focus back.
+   * Other slots move too, and only the active window had the focus.
    */
   restoreFocus(slot: HTMLElement) {
     const focused = this.#focused.get(slot);
     const active = document.activeElement;
 
+    if (this.#slots.get(this.#shown.active) !== slot) return;
     if (!focused || !slot.contains(focused)) return;
     if (active && active !== document.body) return;
 
@@ -711,11 +723,70 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
     if (this.#drop) this.#drop.hidden = true;
   }
 
+  moverFor = (item: unknown) => (direction: Direction) => this.#moveToward(item, direction);
+
+  #moveToward(item: unknown, direction: Direction) {
+    const slot = this.#slots.get(item);
+
+    if (!slot?.isConnected) return;
+
+    const target = this.#nextTo(item, slot.getBoundingClientRect(), direction);
+    const zone = ZONES[direction];
+    const tree = this.#shown.tree;
+    const moved = target === undefined ? toEdge(tree, item, zone) : move(tree, item, target, zone);
+
+    if (moved === tree) return;
+
+    this.#shown.active = item;
+    this.arranged = moved;
+    this.#askSize(moved, item);
+  }
+
+  /**
+   * The nearest tile in the direction, of those that share some of
+   * the height (left, right) or the width (up, down) of `from`.
+   * Of two at the same distance, the one that shares more wins.
+   */
+  #nextTo(item: unknown, from: DOMRect, direction: Direction) {
+    let found: { item: unknown; distance: number; shared: number } | undefined;
+
+    for (const [other, slot] of this.#slots) {
+      if (other === item || !slot.isConnected) continue;
+
+      const rect = slot.getBoundingClientRect();
+      const across = direction === "left" || direction === "right";
+      const shared = across
+        ? Math.min(rect.bottom, from.bottom) - Math.max(rect.top, from.top)
+        : Math.min(rect.right, from.right) - Math.max(rect.left, from.left);
+      const distance = {
+        left: from.left - rect.right,
+        right: rect.left - from.right,
+        up: from.top - rect.bottom,
+        down: rect.top - from.bottom,
+      }[direction];
+
+      /**
+       * The gap between two tiles is the only space between them,
+       * and a tile on the other side of `from` is a negative distance.
+       */
+      if (shared <= 1 || distance < -1) continue;
+
+      const nearer =
+        !found ||
+        distance < found.distance - 1 ||
+        (Math.abs(distance - found.distance) <= 1 && shared > found.shared);
+
+      if (nearer) found = { item: other, distance, shared };
+    }
+
+    return found?.item;
+  }
+
   <template>
     {{! The windows render first, so the tree knows the @size that each one asks for. }}
     {{#each @windows as |item|}}
       {{#in-element (this.slotFor item) insertBefore=null}}
-        {{yield item}}
+        {{yield item (this.moverFor item)}}
       {{/in-element}}
     {{/each}}
 
