@@ -16,6 +16,8 @@ import { setupRenderingTest } from "ember-qunit";
 
 import { Window, WindowContainer } from "#src/index.ts";
 
+import type { WindowDirection } from "#src/index.ts";
+
 const pointer = { pointerId: 1, button: 0, isPrimary: true };
 
 const STORAGE_KEY = "nvp.ui/window-container-test";
@@ -352,6 +354,148 @@ module("WindowContainer", function (hooks) {
     await triggerEvent(strip, "pointerup", { ...pointer, ...end });
 
     assert.deepEqual(panels(), ["Two", "One"], "Two is on the left of One");
+  });
+
+  test("tile.move() takes a window past the next tile in a direction", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+    const directions: WindowDirection[] = ["left", "right", "up", "down"];
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 900px; height: 300px" as |note tile|>
+          <Window @title={{note}}>
+            <input aria-label={{note}} />
+            {{#each directions as |direction|}}
+              <button
+                type="button"
+                aria-label="{{note}} {{direction}}"
+                {{on "click" (fn tile.move direction)}}
+              >
+                {{direction}}
+              </button>
+            {{/each}}
+          </Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    notes.push("Three");
+    await rerender();
+
+    assert.deepEqual(shape(), ["horizontal", null, ["horizontal", null, null]]);
+
+    await fillIn("[aria-label=One]", "kept");
+    await click("[aria-label='One right']");
+
+    assert.deepEqual(titles(), ["Two", "One", "Three"], "One trades places with Two");
+    assert.dom("[aria-label=One]").hasValue("kept", "the window moved, it did not render again");
+    assert.dom("[aria-label='One right']").isFocused("the focus stays in the moved window");
+
+    await click("[aria-label='One right']");
+
+    assert.deepEqual(titles(), ["Two", "Three", "One"]);
+
+    await click("[aria-label='One right']");
+
+    assert.deepEqual(titles(), ["Two", "Three", "One"], "at the edge, nothing moves");
+    assert.deepEqual(shape(), ["horizontal", null, ["horizontal", null, null]]);
+
+    await click("[aria-label='Three down']");
+
+    assert.deepEqual(
+      shape(),
+      ["vertical", ["horizontal", null, null], null],
+      "with no tile below, Three takes the full width at the bottom",
+    );
+    assert.deepEqual(titles(), ["Two", "One", "Three"]);
+
+    await click("[aria-label='Two down']");
+
+    assert.deepEqual(
+      shape(),
+      ["vertical", null, ["vertical", null, null]],
+      "Two goes past Three, and One takes the top",
+    );
+    assert.deepEqual(titles(), ["One", "Three", "Two"]);
+  });
+
+  test("tile.focus() moves the focus to the window of the next tile", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+    const close = () => {};
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note tile|>
+          <Window @title={{note}} @onClose={{close}}>
+            <button type="button" aria-label="{{note}} left" {{on "click" (fn tile.focus "left")}}>
+              left
+            </button>
+            <button
+              type="button"
+              aria-label="{{note}} right"
+              {{on "click" (fn tile.focus "right")}}
+            >
+              right
+            </button>
+            <input aria-label={{note}} />
+          </Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    await click("[aria-label='One right']");
+
+    assert
+      .dom("[aria-label='Two left']")
+      .isFocused("the first field in the body, not the close button");
+
+    await click("[aria-label=Two]");
+    await click("[aria-label=One]");
+    await click("[aria-label='One right']");
+
+    assert.dom("[aria-label=Two]").isFocused("where the focus in Two was the last time");
+
+    await click("[aria-label='One left']");
+
+    assert.dom("[aria-label='One left']").isFocused("with no tile there, the focus stays");
+  });
+
+  test("tile.rotate() turns the split of the window a quarter turn clockwise", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+
+    await render(
+      <template>
+        <WindowContainer
+          @windows={{notes}}
+          @storageKey={{STORAGE_KEY}}
+          style="width: 600px; height: 300px"
+          as |note tile|
+        >
+          <Window @title={{note}}>
+            <button type="button" aria-label="Rotate {{note}}" {{on "click" tile.rotate}}>
+              rotate
+            </button>
+          </Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    await click("[aria-label='Rotate One']");
+
+    assert.deepEqual(shape(), ["vertical", null, null]);
+    assert.deepEqual(titles(), ["One", "Two"], "One is above Two");
+    assert.dom("[aria-label='Rotate One']").isFocused("the focus stays in the window");
+
+    await click("[aria-label='Rotate One']");
+
+    assert.deepEqual(shape(), ["horizontal", null, null]);
+    assert.deepEqual(titles(), ["Two", "One"], "Two is on the left of One");
+
+    await click("[aria-label='Rotate One']");
+    await click("[aria-label='Rotate One']");
+
+    assert.deepEqual(titles(), ["One", "Two"], "four turns are the first layout");
+    assert.deepEqual(stored(), { orientation: "horizontal", sizes: [50, 50], first: 0, second: 1 });
   });
 
   test("a moved window flies from its old tile to its new one", async function (assert) {

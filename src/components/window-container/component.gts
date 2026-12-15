@@ -17,14 +17,16 @@ import {
   move,
   parentOf,
   restore,
+  rotate,
   save,
   shapeOf,
   splitAt,
+  toEdge,
   without,
 } from "./tile-tree.ts";
 
 import type { TileHost } from "../-private/window-tiles.ts";
-import type { Split, Tile, Zone } from "./tile-tree.ts";
+import type { Direction, Split, Tile, WindowTile, Zone } from "./tile-tree.ts";
 import type { TOC } from "@ember/component/template-only";
 
 export interface WindowContainerSignature<T> {
@@ -59,8 +61,11 @@ export interface WindowContainerSignature<T> {
     /**
      * Renders once for each item.
      * Put a `<Window>` in it: the window fills its tile, and does not float.
+     *
+     * `tile` moves the window, moves the focus from it, or turns its split,
+     * for example from keyboard shortcuts.
      */
-    default: [item: T];
+    default: [item: T, tile: WindowTile];
   };
 }
 
@@ -79,11 +84,25 @@ const MIN_SIZE = 10;
  */
 const moving = buildWaiter("nvp.ui:window-container-move");
 
+/**
+ * The side of the next tile that a window takes, so that it passes that tile.
+ */
+const ZONES: Record<Direction, Zone> = { left: "left", right: "right", up: "top", down: "bottom" };
+
 const MOVE = { duration: 200, easing: "cubic-bezier(0.2, 0, 0, 1)" };
 
 /**
  * The body of the window in a slot, and not of a window inside it.
  */
+const FOCUSABLE = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])",
+].join(", ");
+
 const bodyOf = (slot: HTMLElement) =>
   slot.querySelector<HTMLElement>(":scope > .nvp__window > .nvp__window__body");
 
@@ -579,11 +598,13 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
   /**
    * A tile that moves takes its slot out of the page for a moment,
    * and the focus in it goes to `<body>`. This puts the focus back.
+   * Other slots move too, and only the active window had the focus.
    */
   restoreFocus(slot: HTMLElement) {
     const focused = this.#focused.get(slot);
     const active = document.activeElement;
 
+    if (this.#slots.get(this.#shown.active) !== slot) return;
     if (!focused || !slot.contains(focused)) return;
     if (active && active !== document.body) return;
 
@@ -711,11 +732,120 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
     if (this.#drop) this.#drop.hidden = true;
   }
 
+  tileFor = (item: unknown): WindowTile => ({
+    move: (direction) => this.#moveToward(item, direction),
+    focus: (direction) => this.#focusToward(item, direction),
+    rotate: () => this.#rotate(item),
+  });
+
+  /**
+   * A new window puts the focus on its close button or its body, which are no place to type.
+   * So the focus goes back only to a field in the body, and else to the first one.
+   * A window with no field gets the focus on its body, to scroll it.
+   */
+  #focusToward(item: unknown, direction: Direction) {
+    const slot = this.#slots.get(item);
+
+    if (!slot?.isConnected) return;
+
+    const target = this.#nextTo(item, slot.getBoundingClientRect(), direction);
+    const next = target === undefined ? undefined : this.#slots.get(target);
+
+    if (!next) return;
+
+    const kept = this.#focused.get(next);
+    const body = bodyOf(next);
+    const element =
+      kept && kept !== body && body?.contains(kept)
+        ? kept
+        : (body?.querySelector<HTMLElement>(FOCUSABLE) ?? body);
+
+    element?.focus();
+
+    /**
+     * Some browsers focus a body that scrolls, and others do not.
+     */
+    if (!element || document.activeElement !== element) {
+      next.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    }
+  }
+
+  #rotate(item: unknown) {
+    const tree = this.#shown.tree;
+    const turned = rotate(tree, item, (from, to) => {
+      const sizes = this.#sizes.get(from.id);
+
+      if (sizes) this.#sizes.set(to.id, to.first === from.first ? sizes : [sizes[1], sizes[0]]);
+    });
+
+    if (turned === tree) return;
+
+    this.#shown.active = item;
+    this.arranged = turned;
+  }
+
+  #moveToward(item: unknown, direction: Direction) {
+    const slot = this.#slots.get(item);
+
+    if (!slot?.isConnected) return;
+
+    const target = this.#nextTo(item, slot.getBoundingClientRect(), direction);
+    const zone = ZONES[direction];
+    const tree = this.#shown.tree;
+    const moved = target === undefined ? toEdge(tree, item, zone) : move(tree, item, target, zone);
+
+    if (moved === tree) return;
+
+    this.#shown.active = item;
+    this.arranged = moved;
+    this.#askSize(moved, item);
+  }
+
+  /**
+   * The nearest tile in the direction, of those that share some of
+   * the height (left, right) or the width (up, down) of `from`.
+   * Of two at the same distance, the one that shares more wins.
+   */
+  #nextTo(item: unknown, from: DOMRect, direction: Direction) {
+    let found: { item: unknown; distance: number; shared: number } | undefined;
+
+    for (const [other, slot] of this.#slots) {
+      if (other === item || !slot.isConnected) continue;
+
+      const rect = slot.getBoundingClientRect();
+      const across = direction === "left" || direction === "right";
+      const shared = across
+        ? Math.min(rect.bottom, from.bottom) - Math.max(rect.top, from.top)
+        : Math.min(rect.right, from.right) - Math.max(rect.left, from.left);
+      const distance = {
+        left: from.left - rect.right,
+        right: rect.left - from.right,
+        up: from.top - rect.bottom,
+        down: rect.top - from.bottom,
+      }[direction];
+
+      /**
+       * The gap between two tiles is the only space between them,
+       * and a tile on the other side of `from` is a negative distance.
+       */
+      if (shared <= 1 || distance < -1) continue;
+
+      const nearer =
+        !found ||
+        distance < found.distance - 1 ||
+        (Math.abs(distance - found.distance) <= 1 && shared > found.shared);
+
+      if (nearer) found = { item: other, distance, shared };
+    }
+
+    return found?.item;
+  }
+
   <template>
     {{! The windows render first, so the tree knows the @size that each one asks for. }}
     {{#each @windows as |item|}}
       {{#in-element (this.slotFor item) insertBefore=null}}
-        {{yield item}}
+        {{yield item (this.tileFor item)}}
       {{/in-element}}
     {{/each}}
 

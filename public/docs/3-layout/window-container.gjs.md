@@ -6,6 +6,7 @@ Each [Window](/Docs/9-overlays/window) fills a tile, and the tiles fill the cont
 - A new window splits the window with the focus, along its longer side.
 - Drag the gap between two tiles to resize them.
 - Drag a title bar onto another tile to move the window there. It takes the side of that tile that is nearest to the pointer.
+- Move windows and the focus with the keyboard. See [Keyboard shortcuts](#keyboard-shortcuts).
 - When a window closes, the other half of its split takes the space.
 - After each change, the windows slide and grow to their new tiles.
 
@@ -547,6 +548,78 @@ function toggleFiles() {
 }
 ```
 
+## Keyboard shortcuts
+
+Put `{{windowShortcuts tile}}` on each `Window`, with the `tile` that the block yields after the item.
+Then, with the focus in a window, hold <kbd>Alt</kbd> (<kbd>⌥</kbd> Option on a Mac):
+
+- The keys in the places of <kbd>I</kbd>, <kbd>J</kbd>, <kbd>K</kbd>, and <kbd>L</kbd> on a QWERTY keyboard move the focus to the next window. On Dvorak, they are <kbd>C</kbd>, <kbd>H</kbd>, <kbd>T</kbd>, and <kbd>N</kbd>.
+- Add <kbd>Shift</kbd> to move the window instead.
+- <kbd>R</kbd> rotates the split of the window.
+
+The shortcuts use Alt and not Super, because many operating systems use Super to move their own windows.
+
+`WindowShortcutHints` lists these keys, with the letters of the layout of the user.
+Some browsers tell the page the layout when it loads, and others only tell it the letter of each key that you press.
+So the hints can change after your first key press. The letters stay in `localStorage` for the next visit.
+
+<details>
+<summary>Why the direction keys go by place, and R goes by letter</summary>
+
+The four direction keys make a shape under the hand, as the arrow keys do.
+You remember the shape, so `windowShortcuts` reads `event.code`, which names the place of a key.
+On each layout, the shape stays and only the letters on it change.
+
+<kbd>R</kbd> is for "rotate". You remember the letter, so `windowShortcuts` reads `event.key`, which is the letter that the key types.
+On Dvorak, <kbd>R</kbd> is where <kbd>O</kbd> is on QWERTY.
+On a Mac, Option changes the character that a key types, so there the letter comes from what `WindowShortcutHints` learned about the layout.
+
+The places come first.
+If a layout puts <kbd>R</kbd> in one of the four places, that key moves the focus.
+So give a letter shortcut a letter that is not in those places on common layouts.
+
+</details>
+
+```gjs live preview no-shadow
+import { Window } from "nvp.ui/window";
+import { WindowContainer, WindowShortcutHints, windowShortcuts } from "nvp.ui/window-container";
+
+<template>
+  <WindowShortcutHints aria-label="Window shortcuts" />
+
+  <WindowContainer @windows={{WINDOWS}} class="keys-demo" as |item tile|>
+    <Window @title={{item}} {{windowShortcuts tile}}>
+      <textarea
+        aria-label="Notes in {{item}}"
+        placeholder="Focus here, then use the keys"
+      ></textarea>
+    </Window>
+  </WindowContainer>
+
+  <style>
+    .keys-demo {
+      height: 18rem;
+      margin-block-start: var(--gap-2);
+    }
+
+    .keys-demo textarea {
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      resize: none;
+    }
+  </style>
+</template>
+
+const WINDOWS = ["One", "Two", "Three"];
+```
+
+For other keys, call the `tile` yourself. A direction is `"left"`, `"right"`, `"up"`, or `"down"`.
+
+- `tile.focus(direction)` puts the focus in the window of the next tile in that direction.
+- `tile.move(direction)` moves the window past the next tile in that direction, as a drag does. With no tile there, the window takes that whole side of the container.
+- `tile.rotate()` turns the split of the window a quarter turn clockwise.
+
 ## Keep the layout after a reload
 
 Give `@storageKey` a name. The container saves the tiles and their sizes in `localStorage` under that name, after each change.
@@ -575,7 +648,8 @@ pnpm add nvp.ui
 - The gaps between the tiles are window splitters (`role="separator"`). With the focus on one, the arrow keys resize the tiles, and Home and End move the gap to its limits.
 - `@resizeLabel` is the accessible name of the gaps. Default: "Resize windows".
 - The window with the focus has `[data-active]` and a colored border.
-- Only a pointer drag moves a window to another tile.
+- A pointer drag moves a window to another tile. With `windowShortcuts`, the keyboard moves it too. See [Keyboard shortcuts](#keyboard-shortcuts).
+- `WindowShortcutHints` is a `<dl>`. Give it a name with `aria-label` or `aria-labelledby`.
 - With `prefers-reduced-motion: reduce`, the windows go to their new tiles at once, with no animation.
 
 ## API Reference
@@ -611,3 +685,17 @@ import { ComponentSignature } from "kolay";
 | `--window-container-handle-color` | the line in a gap under the pointer, or with the focus |
 |  `--window-container-drop-color`  | the preview of where a moved window goes               |
 |  `--window-active-border-color`   | the border of the tiled window with the focus          |
+
+### WindowShortcutHints
+
+```gjs live preview no-shadow
+import { ComponentSignature } from "kolay";
+
+<template>
+  <ComponentSignature
+    @package="."
+    @module="declarations/components/window-container/shortcut-hints"
+    @name="WindowShortcutHintsSignature"
+  />
+</template>
+```
