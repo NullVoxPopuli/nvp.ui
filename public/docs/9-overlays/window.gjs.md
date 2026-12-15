@@ -73,7 +73,8 @@ const hide = () => (isOpen.value = false);
 ## No decorations
 
 `@decorations={{false}}` removes the title bar, for a window that holds one control, such as a [command palette](/Docs/6-input/search#in-a-window).
-The window then has no close button, and a drag cannot move it.
+The window then has no close button.
+A thin strip at the top shows when the pointer is over the window. Drag it to move the window.
 The `@title` is still the accessible name, and Escape still calls `@onClose`.
 
 ```gjs live preview no-shadow

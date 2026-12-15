@@ -13,7 +13,7 @@ You own the list of windows. The container renders its block once for each item,
 
 Any component can go in a window.
 This demo has a file tree, an editor, a WebGL shader, an image, and an activity log.
-The file tree window has `@decorations={{false}}`: it has no title bar, so a drag cannot move it, and Escape closes it.
+The file tree window has `@decorations={{false}}`: it has no title bar, so drag the strip at its top to move it, and press Escape to close it.
 Edit `src/shaders/plasma.frag` in the editor to change the shader.
 The demo keeps its windows, its files, and the layout after a reload.
 "Full screen" gives the tiles the whole screen.

@@ -131,6 +131,70 @@
 }
 
 /**
+ * A window without a title bar still needs a place to grab.
+ * The strip sits on the top padding of the body, so it hides no content there.
+ * It is above the top resize handle, but not above the corners:
+ * the top edge still resizes from just outside the window.
+ */
+.nvp__window__drag-strip {
+  --window-drag-strip-height: var(--padding-3);
+  --window-drag-grip-width: 2.5rem;
+  --window-drag-grip-height: 0.25rem;
+
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  inset-inline: var(--window-resize-corner);
+  height: var(--window-drag-strip-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  transition: background-color var(--fade-duration);
+
+  &::after {
+    content: "";
+    width: var(--window-drag-grip-width);
+    height: var(--window-drag-grip-height);
+    border-radius: var(--window-drag-grip-height);
+    background: var(--window-border-color);
+    opacity: 0;
+    transition: opacity var(--fade-duration);
+  }
+
+  .nvp__window:hover > &::after,
+  [data-dragging] > &::after {
+    opacity: 1;
+  }
+
+  &:hover,
+  [data-dragging] > & {
+    background: var(--window-title-bar-background);
+  }
+
+  [data-dragging] > & {
+    cursor: grabbing;
+  }
+
+  /**
+   * A tiled window has no resize handles, so the strip can reach its corners.
+   */
+  [data-tiled] > & {
+    inset-inline: 0;
+  }
+}
+
+/**
+ * Without hover, nothing shows the strip, so the grip is always there.
+ */
+@media (hover: none) {
+  .nvp__window__drag-strip::after {
+    opacity: 1;
+  }
+}
+
+/**
  * Two classes, so that the heading styles of a page,
  * such as `main h2`, do not change the title.
  */

@@ -325,6 +325,35 @@ module("WindowContainer", function (hooks) {
     assert.deepEqual(titles(), ["Three", "One", "Two"], "Two is below One");
   });
 
+  test("a drag on the strip of a window without decorations moves it to another tile", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Window @title={{note}} @decorations={{false}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    const panels = () => findAll(".nvp__window").map((window) => window.getAttribute("aria-label"));
+
+    assert.deepEqual(panels(), ["One", "Two"]);
+
+    const two = the(find("[aria-label=Two]"));
+    const strip = the(two.querySelector(".nvp__window__drag-strip"));
+    const from = strip.getBoundingClientRect();
+    const to = the(find("[aria-label=One]")).getBoundingClientRect();
+    const start = { clientX: from.left + 20, clientY: from.top + 5 };
+    const end = { clientX: to.left + to.width * 0.1, clientY: to.top + to.height * 0.5 };
+
+    await triggerEvent(strip, "pointerdown", { ...pointer, ...start });
+    await triggerEvent(strip, "pointermove", { ...pointer, ...end });
+    await triggerEvent(strip, "pointerup", { ...pointer, ...end });
+
+    assert.deepEqual(panels(), ["Two", "One"], "Two is on the left of One");
+  });
+
   test("a moved window flies from its old tile to its new one", async function (assert) {
     const notes = trackedArray(["One", "Two"]);
 

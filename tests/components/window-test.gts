@@ -344,6 +344,34 @@ module("Window", function (hooks) {
     assert.verifySteps(["close"]);
   });
 
+  test("without decorations, a drag on the strip at the top moves the window", async function (assert) {
+    await render(
+      <template>
+        <Window @title="Commands" @decorations={{false}}>Body</Window>
+      </template>,
+    );
+
+    const element = body(".nvp__window") as HTMLElement;
+    const strip = body(".nvp__window__drag-strip");
+    const box = strip.getBoundingClientRect();
+    const pointer = { pointerId: 1, button: 0, isPrimary: true };
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+
+    assert.dom(strip).hasAttribute("aria-hidden", "true");
+    assert.strictEqual(
+      document.elementFromPoint(x, y),
+      strip,
+      "the strip is above the body and the resize handles",
+    );
+
+    await triggerEvent(strip, "pointerdown", { ...pointer, clientX: x, clientY: y });
+    await triggerEvent(strip, "pointermove", { ...pointer, clientX: x - 20, clientY: y - 10 });
+    await triggerEvent(strip, "pointerup", { ...pointer, clientX: x - 20, clientY: y - 10 });
+
+    assert.strictEqual(element.style.translate, "-20px -10px");
+  });
+
   test("the footer block", async function (assert) {
     await render(
       <template>
