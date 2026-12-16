@@ -17,6 +17,7 @@
   label {
     background-color: #111;
     min-width: 40px;
+    height: 1.5rem;
     flex-grow: 1;
     aspect-ratio: 2.1;
     border-radius: 50px;
