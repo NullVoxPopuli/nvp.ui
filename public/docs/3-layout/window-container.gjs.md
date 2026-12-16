@@ -618,6 +618,7 @@ import { WindowContainer, WindowShortcutHints, windowShortcuts } from "nvp.ui/wi
     }
 
     .keys-demo textarea {
+      display: block;
       box-sizing: border-box;
       width: 100%;
       height: 100%;
