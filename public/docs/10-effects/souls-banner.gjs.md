@@ -6,29 +6,6 @@ The message grows slowly while it shows. A faint copy of it grows and fades once
 
 You own the time. Set `@isShowing` to `true`, and back to `false` when the message must go away.
 
-```gjs live preview no-shadow
-import { SoulsBanner } from "nvp.ui/souls-banner";
-import { Button } from "nvp.ui/button";
-import { tracked } from "@glimmer/tracking";
-
-const died = tracked(false);
-let timer;
-
-const die = () => {
-  died.value = true;
-  clearTimeout(timer);
-  timer = setTimeout(() => (died.value = false), 4000);
-};
-
-<template>
-  <Button @onClick={{die}}>Jump off the ledge</Button>
-
-  <SoulsBanner @isShowing={{died.value}}>You died</SoulsBanner>
-</template>
-```
-
-## Messages and colors
-
 Put the message in the block, and set its color with `@color`.
 Write the message in normal case. The banner shows it in capital letters, and screen readers read the words, not the letters.
 
