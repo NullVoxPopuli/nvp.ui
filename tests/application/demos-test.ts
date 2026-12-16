@@ -146,17 +146,59 @@ module("Application | Demos", function (hooks) {
       ["Draft 1", "Draft 2"],
       "each draft is a new window",
     );
+  });
 
-    await click('[data-pane="reader"] .nvp__window__close');
+  test("each message opens in its own window, and an open message gets the focus", async function (assert) {
+    await visit(APP_LAYOUT);
 
-    const second = findAll(".app-demo__list li button")[1];
+    const titles = () =>
+      findAll('[data-pane="reader"] .nvp__window__title')
+        .map((title) => title.textContent?.trim())
+        .sort();
+    const message = (subject: string) => {
+      const found = findAll(".app-demo__list li button").find((element) =>
+        element.textContent?.includes(subject),
+      );
 
-    if (!second) throw new Error("Expected a second message");
+      if (!found) throw new Error(`No message ${subject}`);
 
-    await click(second);
+      return found;
+    };
 
-    assert.true(panes().includes("reader"), "a message opens a reader");
-    assert.dom('[data-pane="reader"] h3').hasText("Numbers for the weekly review");
+    assert.deepEqual(titles(), ["The new layout ships on Friday"]);
+
+    await click(message("Numbers for the weekly review"));
+    await click(message("Lunch on Thursday?"));
+
+    assert.deepEqual(
+      titles(),
+      ["Lunch on Thursday?", "Numbers for the weekly review", "The new layout ships on Friday"],
+      "a new message does not take the place of an open one",
+    );
+    assert.dom(message("Lunch on Thursday?")).hasAttribute("data-open");
+
+    await click(message("Numbers for the weekly review"));
+
+    assert.strictEqual(titles().length, 3, "an open message does not open again");
+    assert
+      .dom(document.activeElement?.closest("[data-pane]") ?? null)
+      .hasAttribute("data-pane", "reader", "its window has the focus");
+    assert.dom('[data-pane="contact"] .app-demo__from').hasText("Bo Lindqvist");
+
+    await click(launcher("Messages"));
+
+    const lists = findAll('[data-pane="list"]');
+    const dana = Array.from(lists[1]?.querySelectorAll(".app-demo__list li button") ?? []).find(
+      (element) => element.textContent?.includes("Dana Ruiz"),
+    );
+
+    assert.strictEqual(lists.length, 2);
+
+    if (!dana) throw new Error("Expected Dana Ruiz in the second list");
+
+    await click(dana);
+
+    assert.strictEqual(titles().length, 4, "the second list opens its own message window");
   });
 
   test("each list has its own filters, and the filters add up", async function (assert) {
@@ -169,6 +211,7 @@ module("Application | Demos", function (hooks) {
     await click('[data-pane="reader"] .app-demo__actions button:nth-child(2)');
 
     assert.dom(".app-demo__list li", first()).exists({ count: 5 }, "archive moves a message");
+    assert.false(panes().includes("reader"), "the archived message closes its window");
 
     await click(filter(0, "Archive"));
 

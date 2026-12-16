@@ -78,7 +78,9 @@
       background: color-mix(in oklab, var(--color-text) 7%, transparent);
     }
 
-    &[aria-pressed="true"] {
+    /* A message with its own window is open. */
+    &[aria-pressed="true"],
+    &[data-open] {
       background: color-mix(in oklab, var(--color-primary) 22%, transparent);
     }
   }
