@@ -12,6 +12,11 @@ const STORAGE_KEYS = ["nvp.ui/demos/app-layout", "nvp.ui/demos/app-layout/layout
 
 const APP_LAYOUT = "/demos/window-container/app-layout";
 
+/**
+ * The QUnit report is a second main landmark on the test page, and axe checks the whole document for this rule.
+ */
+const AXE_OPTIONS = { rules: { "landmark-no-duplicate-main": { enabled: false } } };
+
 const panes = () => findAll(".app-demo [data-pane]").map((pane) => pane.getAttribute("data-pane"));
 
 const paneBox = (pane: string) => {
@@ -49,7 +54,7 @@ module("Application | Demos", function (hooks) {
 
       for (const theme of ["dark", "light"] as const) {
         colorScheme.update(theme);
-        await a11yAudit();
+        await a11yAudit("#ember-testing", AXE_OPTIONS);
         assert.ok(true, `no a11y errors in the ${theme} theme`);
       }
     });

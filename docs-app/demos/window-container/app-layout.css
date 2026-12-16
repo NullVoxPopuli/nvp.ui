@@ -62,7 +62,8 @@
     list-style: none;
   }
 
-  button {
+  /* The list and the navigation use plain buttons. A Button keeps its own colors. */
+  button:not(.nvp__button) {
     box-sizing: border-box;
     width: 100%;
     border: 0;
@@ -95,7 +96,7 @@
   width: 2.25rem;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: oklch(0.55 0.15 var(--avatar-hue));
+  background: oklch(0.5 0.15 var(--avatar-hue));
   color: white;
   font-size: 0.8125rem;
   font-weight: 600;
