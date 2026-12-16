@@ -26,10 +26,21 @@ module("SoulsBanner", function (hooks) {
     assert.dom(".nvp__souls-banner").hasStyle({ pointerEvents: "none" });
   });
 
-  test("screen readers read the message once", async function (assert) {
+  test("there is no echo by default", async function (assert) {
     await render(
       <template>
-        <SoulsBanner @isShowing={{true}}>Humanity restored</SoulsBanner>
+        <SoulsBanner @isShowing={{true}}>You died</SoulsBanner>
+      </template>,
+    );
+
+    assert.dom(".nvp__souls-banner__echo").doesNotExist();
+    assert.dom(".nvp__souls-banner").hasStyle({ textShadow: "none" });
+  });
+
+  test("with @echo, screen readers still read the message once", async function (assert) {
+    await render(
+      <template>
+        <SoulsBanner @isShowing={{true}} @echo={{true}}>Humanity restored</SoulsBanner>
       </template>,
     );
 

@@ -15,7 +15,7 @@ export interface SoulsBannerSignature {
   Element: HTMLDivElement;
   Args: {
     /**
-     * Shows the message. The band fades in, and the message slowly grows.
+     * Shows the message. The band fades in, then the message comes into focus and grows.
      *
      * You own the time: set it back to `false` when the message must go away.
      */
@@ -23,9 +23,15 @@ export interface SoulsBannerSignature {
 
     /**
      * The color of the message, as any CSS color.
-     * Default: a dark red, for "You died".
+     * Default: a red for "You died", brighter than the games for contrast.
      */
     color?: string;
+
+    /**
+     * Adds an echo: a faint copy of the message that grows and fades once,
+     * each time the message shows. Default: `false`.
+     */
+    echo?: boolean;
   };
   Blocks: {
     /**
@@ -47,15 +53,15 @@ const messageColor = modifier((element: HTMLElement, [color]: [string | undefine
 /**
  * A large message in a dark band, like the death screen of a soulslike game.
  *
- * The echo is a copy of the message that grows and fades once each time
- * the message shows. It is `aria-hidden` and `inert`, so screen readers
- * read the message once.
+ * The echo is `aria-hidden` and `inert`, so screen readers read the message once.
  */
 export const SoulsBanner: TOC<SoulsBannerSignature> = <template>
   <Banner @isShowing={{@isShowing}} class="nvp__souls-banner" {{messageColor @color}} ...attributes>
     <span class="nvp__souls-banner__text">
       <span class="nvp__souls-banner__message">{{yield}}</span>
-      <span class="nvp__souls-banner__echo" aria-hidden="true" inert>{{yield}}</span>
+      {{#if @echo}}
+        <span class="nvp__souls-banner__echo" aria-hidden="true" inert>{{yield}}</span>
+      {{/if}}
     </span>
   </Banner>
 </template>;

@@ -3,7 +3,8 @@
  * in any load order.
  *
  * The band is near black in every theme. The default red has
- * at least 3:1 contrast on the middle of the band, also over a white page.
+ * about 3.7:1 contrast on the middle of the band, also over a white page.
+ * The red of the games is darker, at about 2:1.
  */
 .nvp__banner.nvp__souls-banner {
   --souls-banner-color: #d2232c;
@@ -11,8 +12,9 @@
   --souls-banner-font-family:
     "Optimus Princeps", "Trajan Pro", Cinzel, "Cormorant Garamond", Georgia, "Times New Roman",
     serif;
-  --souls-banner-font-size: clamp(2rem, 6vw, 4.5rem);
-  --souls-banner-zoom-duration: 4s;
+  --souls-banner-font-size: clamp(2rem, 7vw, 6rem);
+  --souls-banner-text-delay: 0.25s;
+  --souls-banner-zoom-duration: 3s;
   --souls-banner-echo-duration: 2.5s;
 
   border: 0;
@@ -32,7 +34,7 @@
   line-height: 1.1;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  text-shadow: 0 0 0.25em color-mix(in oklab, var(--souls-banner-color) 45%, transparent);
+  text-wrap: balance;
 }
 
 /**
@@ -58,25 +60,36 @@
  * All motion is in here.
  * With `prefers-reduced-motion: reduce`, the message shows and hides at once.
  *
- * The zoom is a transition, so a new message during the fade out
- * grows again from where it is.
- * The scale resets only after the fade out, so a hiding message does not shrink.
+ * The band fades in first, then the message comes into focus and grows.
+ * The message resets only after the band fades out,
+ * so a hiding message does not shrink, and a new message
+ * during the fade out continues from where it is.
  */
 @media (prefers-reduced-motion: no-preference) {
   .nvp__banner.nvp__souls-banner {
-    --banner-fade-duration: 1.2s;
+    --banner-fade-duration: 0.5s;
 
     .nvp__souls-banner__message {
-      transition: scale var(--souls-banner-zoom-duration) cubic-bezier(0.25, 0, 0.3, 1);
+      transition:
+        opacity var(--banner-fade-duration) ease-out var(--souls-banner-text-delay),
+        filter var(--banner-fade-duration) ease-out var(--souls-banner-text-delay),
+        scale var(--souls-banner-zoom-duration) cubic-bezier(0.25, 0, 0.3, 1)
+          var(--souls-banner-text-delay);
     }
 
     &:not([data-showing]) .nvp__souls-banner__message {
-      scale: 0.92;
-      transition: scale 0s linear var(--banner-fade-duration);
+      opacity: 0;
+      filter: blur(0.06em);
+      scale: 0.95;
+      transition:
+        opacity 0s linear var(--banner-fade-duration),
+        filter 0s linear var(--banner-fade-duration),
+        scale 0s linear var(--banner-fade-duration);
     }
 
     &[data-showing] .nvp__souls-banner__echo {
-      animation: nvp-souls-banner-echo var(--souls-banner-echo-duration) ease-out;
+      animation: nvp-souls-banner-echo var(--souls-banner-echo-duration) ease-out
+        var(--souls-banner-text-delay) backwards;
     }
   }
 }
