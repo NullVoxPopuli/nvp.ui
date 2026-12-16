@@ -10,6 +10,10 @@ The window is open while it renders: you own the list of windows, and you remove
 For a question that the user must answer before they continue, use a [Dialog](/Docs/9-overlays/dialog).
 To tile windows instead of floating them, put them in a [Window Container](/Docs/3-layout/window-container).
 
+Make the content of a window fully responsive, because the user can resize the window.
+Use sizes that follow the window, such as percent, flex, and grid, and not fixed widths.
+For a layout that changes at a width, use a container query on your own wrapper with `container-type: inline-size`, and not a viewport media query.
+
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
 import { Window } from "nvp.ui/window";
