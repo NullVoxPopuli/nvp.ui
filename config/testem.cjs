@@ -8,6 +8,13 @@ if (typeof module !== "undefined") {
     launch_in_ci: ["Chrome"],
     launch_in_dev: ["Chrome"],
     browser_start_timeout: 120,
+    launchers: {
+      WebKit: {
+        exe: "node",
+        args: [require("node:path").join(__dirname, "webkit.mjs")],
+        protocol: "browser",
+      },
+    },
     browser_args: {
       Chrome: {
         ci: [

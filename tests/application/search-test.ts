@@ -14,8 +14,12 @@ const DIALOG = "dialog.kolay__search";
 const INPUT = ".kolay__search__input";
 const RESULT = ".kolay__search__result";
 
+/**
+ * The command palette in ember-primitives picks the modifier from the user agent.
+ * Playwright's Linux WebKit sends a Mac user agent but a Linux `navigator.platform`.
+ */
 function isMac() {
-  return /Mac|iPhone|iPad/.test(navigator.platform);
+  return navigator.userAgent.includes("Mac OS");
 }
 
 module("Application | Search", function (hooks) {

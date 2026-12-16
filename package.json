@@ -64,7 +64,8 @@
     "start:docs": "pnpm :vite preview --outDir dist-app",
     "test": "pnpm build:tests && pnpm test:ci",
     "test:ci": "pnpm :testem ci",
-    "test:launch": "pnpm :testem server"
+    "test:launch": "pnpm :testem server",
+    "test:webkit": "pnpm :testem ci --launch WebKit"
   },
   "dependencies": {
     "@ember/test-helpers": "^5.4.1",
@@ -140,6 +141,7 @@
     "kolay": "^6.0.1",
     "lodash.sortby": "^4.7.0",
     "lorem-ipsum": "^2.0.8",
+    "playwright": "^1.66.0",
     "prettier": "^3.7.4",
     "prettier-plugin-ember-template-tag": "^2.1.2",
     "publint": "^0.3.16",
