@@ -11,6 +11,7 @@ import CenterFocusSvg from "@material-symbols/svg-600/outlined/center_focus_stro
 import DraftSvg from "@material-symbols/svg-600/outlined/draft.svg";
 import InboxSvg from "@material-symbols/svg-600/outlined/inbox.svg";
 import MailSvg from "@material-symbols/svg-600/outlined/mail.svg";
+import NoteAddSvg from "@material-symbols/svg-600/outlined/note_add.svg";
 import PersonSvg from "@material-symbols/svg-600/outlined/person.svg";
 import SendSvg from "@material-symbols/svg-600/outlined/send.svg";
 import SpaceDashboardSvg from "@material-symbols/svg-600/outlined/space_dashboard.svg";
@@ -25,8 +26,9 @@ import { Button, Window, WindowContainer, windowShortcuts } from "#src/index.ts"
 import type { TOC } from "@ember/component/template-only";
 import type { SvgComponent } from "@svg-jar/plugin/types/ember";
 
-type PaneId = "nav" | "list" | "reader" | "contact" | "stats";
+type Kind = "nav" | "list" | "reader" | "contact" | "stats" | "draft";
 type FolderId = "inbox" | "starred" | "sent" | "drafts" | "archive";
+type DraftField = "to" | "subject" | "body";
 
 /**
  * The format of the `@storageKey` of `WindowContainer`:
@@ -45,7 +47,7 @@ interface Preset {
   id: string;
   label: string;
   icon: SvgComponent;
-  windows: PaneId[];
+  windows: Kind[];
   layout: Layout;
 }
 
@@ -68,17 +70,21 @@ interface Message {
 const STORAGE_KEY = "nvp.ui/demos/app-layout";
 const LAYOUT_KEY = "nvp.ui/demos/app-layout/layout";
 
-const PANES: Record<PaneId, { title: string; icon: SvgComponent }> = {
+const KINDS: Record<Kind, { title: string; icon: SvgComponent }> = {
   nav: { title: "Navigation", icon: WebAssetSvg },
   list: { title: "Messages", icon: InboxSvg },
   reader: { title: "Message", icon: MailSvg },
   contact: { title: "Contact", icon: PersonSvg },
   stats: { title: "This week", icon: BarChartSvg },
+  draft: { title: "New draft", icon: NoteAddSvg },
 };
 
-const PANE_IDS = Object.keys(PANES) as PaneId[];
+const KIND_IDS = Object.keys(KINDS) as Kind[];
 
-const STARTING_PANES: PaneId[] = ["nav", "list", "reader", "contact"];
+/**
+ * The icons in the navigation. Each click opens one more window.
+ */
+const LAUNCHERS: Kind[] = ["list", "reader", "contact", "stats", "draft"];
 
 const FOLDERS: { id: FolderId; label: string; icon: SvgComponent }[] = [
   { id: "inbox", label: "Inbox", icon: InboxSvg },
@@ -88,11 +94,36 @@ const FOLDERS: { id: FolderId; label: string; icon: SvgComponent }[] = [
   { id: "archive", label: "Archive", icon: ArchiveSvg },
 ];
 
+const FOLDER_IDS = FOLDERS.map((folder) => folder.id);
+
+/**
+ * One window. Two windows of the same kind are two panes, each with its own filters or draft.
+ */
+class Pane {
+  kind: Kind;
+  folders = trackedSet<FolderId>();
+
+  /**
+   * Draft windows are numbered, so that each one has its own title.
+   */
+  number = 0;
+
+  @tracked to = "";
+  @tracked subject = "";
+  @tracked body = "";
+
+  constructor(kind: Kind, folders: FolderId[] = ["inbox"]) {
+    this.kind = kind;
+
+    if (kind === "list") for (const folder of folders) this.folders.add(folder);
+  }
+}
+
 const SIDEBAR: Preset = {
   id: "sidebar",
   label: "Sidebar",
   icon: ViewSidebarSvg,
-  windows: STARTING_PANES,
+  windows: ["nav", "list", "reader", "contact"],
   layout: {
     orientation: "horizontal",
     sizes: [17, 83],
@@ -151,7 +182,7 @@ const DASHBOARD: Preset = {
 };
 
 /**
- * The same panes, in four arrangements. The navigation pane is a sidebar,
+ * The same windows, in four arrangements. The navigation is a sidebar,
  * a top bar, or a rail, only from the shape of its tile.
  */
 const PRESETS = [SIDEBAR, TOP_BAR, FOCUS, DASHBOARD];
@@ -166,7 +197,7 @@ const MESSAGES: Message[] = [
     body: [
       "The panes are in, and every one of them fits its tile, from a phone-sized strip to a whole screen.",
       "Drag a title bar to move a pane. Drag the gap between two panes to resize them. Close what you do not need.",
-      "If you lose a pane, open it again from the bar at the top.",
+      "The icons in the navigation open more windows, as many as you like.",
     ],
     time: "09:41",
     day: 4,
@@ -283,24 +314,41 @@ const snippetOf = (message: Message) => message.body[0];
 
 const isPressed = (a: unknown, b: unknown) => (a === b ? "true" : "false");
 
-interface Saved {
-  windows?: unknown;
+interface SavedPane {
+  kind: Kind;
+  folders: FolderId[];
 }
 
-function load(): Saved {
+function isKind(value: unknown): value is Kind {
+  return KIND_IDS.includes(value as Kind);
+}
+
+function isFolder(value: unknown): value is FolderId {
+  return FOLDER_IDS.includes(value as FolderId);
+}
+
+function savedPanes(): SavedPane[] | undefined {
+  let saved: { windows?: unknown } | null;
+
   try {
-    return (JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as Saved | null) ?? {};
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as { windows?: unknown } | null;
   } catch {
-    return {};
+    return;
   }
-}
 
-function savedWindows(): PaneId[] | undefined {
-  const { windows } = load();
+  if (!Array.isArray(saved?.windows)) return;
 
-  if (!Array.isArray(windows)) return;
+  const panes: SavedPane[] = [];
 
-  return windows.filter((id): id is PaneId => PANE_IDS.includes(id as PaneId));
+  for (const entry of saved.windows as unknown[]) {
+    const { kind, folders } = (entry ?? {}) as { kind?: unknown; folders?: unknown };
+
+    if (!isKind(kind)) continue;
+
+    panes.push({ kind, folders: Array.isArray(folders) ? folders.filter(isFolder) : ["inbox"] });
+  }
+
+  return panes;
 }
 
 const Avatar = <template>
@@ -317,11 +365,19 @@ function firstPreset(): Preset {
 }
 
 export default class AppLayoutDemo extends Component {
-  windows = trackedArray<PaneId>(savedWindows() ?? this.start(firstPreset()));
+  #drafts = 0;
+
+  /**
+   * A press in the navigation makes it the window with the focus, and a new window splits that one.
+   * So a new window goes next to the last other window that had the focus.
+   */
+  #lastFocus: HTMLElement | undefined;
+
+  windows = trackedArray<Pane>(this.restore() ?? this.start(firstPreset()));
+  messages = trackedArray<Message>(MESSAGES.slice());
   starred = trackedSet<string>(["m1"]);
   archived = trackedSet<string>();
 
-  @tracked folder: FolderId = "inbox";
   @tracked selectedId: string | undefined = "m1";
 
   /**
@@ -333,45 +389,50 @@ export default class AppLayoutDemo extends Component {
     return [this.generation];
   }
 
-  get closedPanes() {
-    return PANE_IDS.filter((id) => !this.windows.includes(id));
+  get hasNav() {
+    return this.windows.some((pane) => pane.kind === "nav");
   }
 
-  get folderLabel() {
-    return FOLDERS.find((folder) => folder.id === this.folder)?.label ?? "Messages";
-  }
+  matches = (message: Message, folder: FolderId) => {
+    const archived = this.archived.has(message.id);
 
-  messagesIn = (folder: FolderId) => {
-    return MESSAGES.filter((message) => {
-      const archived = this.archived.has(message.id);
+    switch (folder) {
+      case "starred":
+        return this.starred.has(message.id);
+      case "archive":
+        return archived;
+      default:
+        return message.folder === folder && !archived;
+    }
+  };
 
-      switch (folder) {
-        case "starred":
-          return this.starred.has(message.id);
-        case "archive":
-          return archived;
-        case "inbox":
-          return message.folder === "inbox" && !archived;
-        default:
-          return message.folder === folder && !archived;
-      }
+  countIn = (folder: FolderId) =>
+    this.messages.filter((message) => this.matches(message, folder)).length;
+
+  /**
+   * The filters of a list add up: Inbox and Starred shows the messages in either one.
+   * A list with no filters shows all the mail.
+   */
+  messagesFor = (pane: Pane) => {
+    if (pane.folders.size === 0) return Array.from(this.messages);
+
+    return this.messages.filter((message) => {
+      for (const folder of pane.folders) if (this.matches(message, folder)) return true;
+
+      return false;
     });
   };
 
-  countIn = (folder: FolderId) => this.messagesIn(folder).length;
-
-  get messages() {
-    return this.messagesIn(this.folder);
-  }
+  isFiltered = (pane: Pane, folder: FolderId) => (pane.folders.has(folder) ? "true" : "false");
 
   get selected() {
-    return MESSAGES.find((message) => message.id === this.selectedId);
+    return this.messages.find((message) => message.id === this.selectedId);
   }
 
   get week() {
     const counts = DAYS.map(() => 0);
 
-    for (const message of MESSAGES) counts[message.day] = (counts[message.day] ?? 0) + 1;
+    for (const message of this.messages) counts[message.day] = (counts[message.day] ?? 0) + 1;
 
     const most = counts.reduce((a, b) => Math.max(a, b), 0);
 
@@ -390,24 +451,41 @@ export default class AppLayoutDemo extends Component {
   get contactMessages() {
     const email = this.selected?.email;
 
-    return MESSAGES.filter((message) => message.email === email);
+    return this.messages.filter((message) => message.email === email);
   }
 
-  titleOf = (pane: PaneId) => (pane === "list" ? this.folderLabel : PANES[pane].title);
+  titleOf = (pane: Pane) => {
+    switch (pane.kind) {
+      case "list": {
+        const labels = FOLDERS.filter((folder) => pane.folders.has(folder.id)).map(
+          (folder) => folder.label,
+        );
+
+        return labels.length ? labels.join(", ") : "All mail";
+      }
+      case "draft":
+        return `Draft ${pane.number}`;
+      default:
+        return KINDS[pane.kind].title;
+    }
+  };
 
   isStarred = (id: string) => this.starred.has(id);
 
-  openFolder = (folder: FolderId) => {
-    this.folder = folder;
+  toggleFilter = (pane: Pane, folder: FolderId) => {
+    if (pane.folders.has(folder)) pane.folders.delete(folder);
+    else pane.folders.add(folder);
+
+    this.store();
   };
 
   select = (id: string) => {
     this.selectedId = id;
 
     /**
-     * The message goes somewhere, even when its pane is closed.
+     * The message goes somewhere, even when no window shows messages.
      */
-    if (!this.windows.includes("reader")) this.openPane("reader");
+    if (!this.windows.some((pane) => pane.kind === "reader")) this.open("reader");
   };
 
   toggleStar = (id: string) => {
@@ -418,17 +496,54 @@ export default class AppLayoutDemo extends Component {
   archive = (id: string) => {
     this.archived.add(id);
 
-    const next = this.messages[0];
+    const next = this.messages.find((message) => this.matches(message, "inbox"));
 
     this.selectedId = next?.id;
   };
 
-  openPane = (pane: PaneId) => {
-    this.windows.push(pane);
+  edit = (pane: Pane, field: DraftField, event: Event) => {
+    pane[field] = (event.target as HTMLInputElement | HTMLTextAreaElement).value;
+  };
+
+  saveDraft = (pane: Pane) => {
+    const id = `d${pane.number}-${Date.now()}`;
+
+    this.messages.push({
+      id,
+      from: "You",
+      email: pane.to || "you@example.com",
+      hue: 250,
+      subject: pane.subject || "(No subject)",
+      body: pane.body ? pane.body.split(/\n+/) : [],
+      time: "Now",
+      day: (new Date().getDay() + 6) % 7,
+      folder: "drafts",
+    });
+
+    this.close(pane);
+  };
+
+  /**
+   * Each call is a new window, even when one of the same kind is open.
+   */
+  open = (kind: Kind) => {
+    const target = this.#lastFocus?.isConnected
+      ? this.#lastFocus
+      : document.querySelector<HTMLElement>(
+          '.app-demo [data-pane]:not([data-pane="nav"]) .nvp__window__close',
+        );
+
+    target?.focus({ preventScroll: true });
+
+    this.windows.push(this.paneFor(kind));
     this.store();
   };
 
-  closePane = (pane: PaneId) => {
+  noteFocus = (pane: Pane, event: FocusEvent) => {
+    if (pane.kind !== "nav" && event.target instanceof HTMLElement) this.#lastFocus = event.target;
+  };
+
+  close = (pane: Pane) => {
     this.windows.splice(this.windows.indexOf(pane), 1);
     this.store();
   };
@@ -442,23 +557,40 @@ export default class AppLayoutDemo extends Component {
     this.store();
   };
 
+  paneFor(kind: Kind, folders?: FolderId[]) {
+    const pane = new Pane(kind, folders);
+
+    if (kind === "draft") pane.number = ++this.#drafts;
+
+    return pane;
+  }
+
+  restore() {
+    return savedPanes()?.map(({ kind, folders }) => this.paneFor(kind, folders));
+  }
+
   /**
    * The container reads its layout from storage when it renders.
-   * If storage is blocked, the panes still open, in the default splits.
+   * If storage is blocked, the windows still open, in the default splits.
    */
-  start(preset: Preset): PaneId[] {
+  start(preset: Preset): Pane[] {
     try {
       localStorage.setItem(LAYOUT_KEY, JSON.stringify(preset.layout));
     } catch {
       /* The layout is only a start. */
     }
 
-    return preset.windows.slice();
+    return preset.windows.map((kind) => this.paneFor(kind));
   }
 
   store() {
+    const windows = this.windows.map((pane) => ({
+      kind: pane.kind,
+      folders: Array.from(pane.folders),
+    }));
+
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ windows: Array.from(this.windows) }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ windows }));
     } catch {
       /* Private windows can block storage. The demo still works. */
     }
@@ -476,83 +608,90 @@ export default class AppLayoutDemo extends Component {
           {{/each}}
         </div>
 
-        {{#if this.closedPanes.length}}
-          <div class="app-demo__group" role="group" aria-label="Closed panes">
-            {{#each this.closedPanes as |pane|}}
-              <Button @onClick={{fn this.openPane pane}}>
-                <:start><Icon @svg={{lookupIcon pane}} /></:start>
-                <:text>Open {{this.titleOf pane}}</:text>
-              </Button>
-            {{/each}}
-          </div>
-        {{/if}}
+        {{#unless this.hasNav}}
+          <Button @onClick={{fn this.open "nav"}}>
+            <:start><Icon @svg={{WebAssetSvg}} /></:start>
+            <:text>Open Navigation</:text>
+          </Button>
+        {{/unless}}
       </div>
 
       {{#each this.generations key="@identity"}}
         <WindowContainer
           @windows={{this.windows}}
           @storageKey={{LAYOUT_KEY}}
-          @resizeLabel="Resize panes"
+          @resizeLabel="Resize windows"
           class="app-demo__tiles"
           as |pane tile|
         >
           <Window
             @title={{this.titleOf pane}}
-            @decorations={{if (eq pane "nav") false true}}
-            @onClose={{fn this.closePane pane}}
-            data-pane={{pane}}
+            @decorations={{if (eq pane.kind "nav") false true}}
+            @onClose={{fn this.close pane}}
+            data-pane={{pane.kind}}
             {{windowShortcuts tile}}
+            {{on "focusin" (fn this.noteFocus pane)}}
           >
-            {{#if (eq pane "nav")}}
-              <div class="app-demo__pane"><nav class="app-demo__nav" aria-label="Folders">
+            {{#if (eq pane.kind "nav")}}
+              <div class="app-demo__pane"><nav class="app-demo__nav" aria-label="Open a window">
                   <span class="app-demo__brand">
                     <Icon @svg={{MailSvg}} />
                     <span class="app-demo__label">Postbox</span>
                   </span>
                   <ul>
-                    {{#each FOLDERS as |folder|}}
+                    {{#each LAUNCHERS as |kind|}}
                       <li>
-                        <button
-                          type="button"
-                          aria-pressed={{isPressed folder.id this.folder}}
-                          {{on "click" (fn this.openFolder folder.id)}}
-                        >
-                          <Icon @svg={{folder.icon}} />
-                          <span class="app-demo__label">{{folder.label}}</span>
-                          <span class="app-demo__count">{{this.countIn folder.id}}</span>
+                        <button type="button" {{on "click" (fn this.open kind)}}>
+                          <Icon @svg={{iconOf kind}} />
+                          <span class="app-demo__label">{{titleOfKind kind}}</span>
                         </button>
                       </li>
                     {{/each}}
                   </ul>
                 </nav></div>
-            {{else if (eq pane "list")}}
+            {{else if (eq pane.kind "list")}}
               <div class="app-demo__pane"><div class="app-demo__list">
-                  {{#if this.messages.length}}
-                    <ul aria-label={{this.folderLabel}}>
-                      {{#each this.messages as |message|}}
-                        <li>
-                          <button
-                            type="button"
-                            aria-pressed={{isPressed message.id this.selectedId}}
-                            {{on "click" (fn this.select message.id)}}
-                          >
-                            <Avatar @name={{message.from}} @hue={{message.hue}} />
-                            <span class="app-demo__from">{{message.from}}</span>
-                            <span class="app-demo__subject">{{message.subject}}</span>
-                            <span class="app-demo__snippet">{{snippetOf message}}</span>
-                            {{#if message.tag}}
-                              <span class="app-demo__tag">{{message.tag}}</span>
-                            {{/if}}
-                            <span class="app-demo__time">{{message.time}}</span>
-                          </button>
-                        </li>
-                      {{/each}}
-                    </ul>
-                  {{else}}
-                    <p class="app-demo__empty">Nothing in {{this.folderLabel}}.</p>
-                  {{/if}}
+                  <div class="app-demo__filters" role="group" aria-label="Filters">
+                    {{#each FOLDERS as |folder|}}
+                      <button
+                        type="button"
+                        aria-pressed={{this.isFiltered pane folder.id}}
+                        {{on "click" (fn this.toggleFilter pane folder.id)}}
+                      >
+                        <Icon @svg={{folder.icon}} />
+                        <span class="app-demo__label">{{folder.label}}</span>
+                        <span class="app-demo__count">{{this.countIn folder.id}}</span>
+                      </button>
+                    {{/each}}
+                  </div>
+                  {{#let (this.messagesFor pane) as |messages|}}
+                    {{#if messages.length}}
+                      <ul aria-label={{this.titleOf pane}}>
+                        {{#each messages as |message|}}
+                          <li>
+                            <button
+                              type="button"
+                              aria-pressed={{isPressed message.id this.selectedId}}
+                              {{on "click" (fn this.select message.id)}}
+                            >
+                              <Avatar @name={{message.from}} @hue={{message.hue}} />
+                              <span class="app-demo__from">{{message.from}}</span>
+                              <span class="app-demo__subject">{{message.subject}}</span>
+                              <span class="app-demo__snippet">{{snippetOf message}}</span>
+                              {{#if message.tag}}
+                                <span class="app-demo__tag">{{message.tag}}</span>
+                              {{/if}}
+                              <span class="app-demo__time">{{message.time}}</span>
+                            </button>
+                          </li>
+                        {{/each}}
+                      </ul>
+                    {{else}}
+                      <p class="app-demo__empty">Nothing in {{this.titleOf pane}}.</p>
+                    {{/if}}
+                  {{/let}}
                 </div></div>
-            {{else if (eq pane "reader")}}
+            {{else if (eq pane.kind "reader")}}
               <div class="app-demo__pane"><article class="app-demo__reader">
                   {{#if this.selected}}
                     <header>
@@ -591,8 +730,8 @@ export default class AppLayoutDemo extends Component {
                     <p class="app-demo__empty">Pick a message.</p>
                   {{/if}}
                 </article></div>
-            {{else if (eq pane "contact")}}
-              <div class="app-demo__pane"><section class="app-demo__contact" aria-label="Contact">
+            {{else if (eq pane.kind "contact")}}
+              <div class="app-demo__pane"><section class="app-demo__contact">
                   {{#if this.selected}}
                     <Avatar @name={{this.selected.from}} @hue={{this.selected.hue}} />
                     <div class="app-demo__card">
@@ -612,8 +751,32 @@ export default class AppLayoutDemo extends Component {
                     <p class="app-demo__empty">Pick a message to see who sent it.</p>
                   {{/if}}
                 </section></div>
+            {{else if (eq pane.kind "draft")}}
+              <div class="app-demo__pane"><div class="app-demo__draft">
+                  <label>
+                    <span>To</span>
+                    <input type="email" value={{pane.to}} {{on "input" (fn this.edit pane "to")}} />
+                  </label>
+                  <label>
+                    <span>Subject</span>
+                    <input value={{pane.subject}} {{on "input" (fn this.edit pane "subject")}} />
+                  </label>
+                  <label class="app-demo__draft-body">
+                    <span>Message</span>
+                    <textarea
+                      value={{pane.body}}
+                      {{on "input" (fn this.edit pane "body")}}
+                    ></textarea>
+                  </label>
+                  <div class="app-demo__draft-actions">
+                    <Button @onClick={{fn this.saveDraft pane}}>
+                      <:start><Icon @svg={{DraftSvg}} /></:start>
+                      <:text>Save to Drafts</:text>
+                    </Button>
+                  </div>
+                </div></div>
             {{else}}
-              <div class="app-demo__pane"><section class="app-demo__stats" aria-label="This week">
+              <div class="app-demo__pane"><section class="app-demo__stats">
                   <dl class="app-demo__tiles-grid">
                     {{#each this.stats as |stat|}}
                       <div>
@@ -639,6 +802,10 @@ export default class AppLayoutDemo extends Component {
   </template>
 }
 
-function lookupIcon(pane: PaneId) {
-  return PANES[pane].icon;
+function iconOf(kind: Kind) {
+  return KINDS[kind].icon;
+}
+
+function titleOfKind(kind: Kind) {
+  return KINDS[kind].title;
 }

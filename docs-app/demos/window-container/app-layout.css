@@ -63,7 +63,7 @@
   }
 
   /* The list and the navigation use plain buttons. A Button keeps its own colors. */
-  button:not(.nvp__button) {
+  :where(button:not(.nvp__button)) {
     box-sizing: border-box;
     width: 100%;
     border: 0;
@@ -113,7 +113,7 @@
   font-weight: 600;
 }
 
-/* ───── Navigation: a rail, a sidebar, or a top bar ───── */
+/* ───── Navigation: icons that open windows, as a rail, a sidebar, or a top bar ───── */
 
 .app-demo__nav {
   display: flex;
@@ -156,15 +156,8 @@
   }
 }
 
-.app-demo__count {
-  margin-inline-start: auto;
-  font-size: 0.75rem;
-  opacity: 0.7;
-}
-
 /* A rail: only the icons show. The names stay for screen readers. */
-.app-demo__nav .app-demo__label,
-.app-demo__nav .app-demo__count {
+.app-demo__nav .app-demo__label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -179,8 +172,7 @@
     justify-content: start;
   }
 
-  .app-demo__nav .app-demo__label,
-  .app-demo__nav .app-demo__count {
+  .app-demo__nav .app-demo__label {
     position: static;
     width: auto;
     height: auto;
@@ -202,16 +194,11 @@
       width: auto;
     }
   }
-
-  .app-demo__nav .app-demo__count {
-    margin-inline-start: 0;
-  }
 }
 
 /* A top bar that is too narrow for the names shows only the icons. */
 @container (min-aspect-ratio: 3 / 1) and (max-width: 44rem) {
-  .app-demo__nav .app-demo__label,
-  .app-demo__nav .app-demo__count {
+  .app-demo__nav .app-demo__label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -219,7 +206,52 @@
   }
 }
 
-/* ───── Message list: two lines, cards, or a table ───── */
+/* ───── Message list: the filters on top, then two lines, cards, or a table ───── */
+
+/* The filters stay in view while the list scrolls under them. */
+.app-demo__filters {
+  position: sticky;
+  z-index: 1;
+  top: calc(-1 * var(--padding-1));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-1);
+  margin-block-end: var(--gap-2);
+  padding-block: var(--padding-1);
+  border-block-end: var(--border-width) var(--border-style) var(--border-color);
+  background: var(--window-background);
+
+  .app-demo__pane & button {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-1);
+    width: auto;
+    padding: var(--padding-1) var(--padding-2);
+    font-size: 0.875rem;
+  }
+
+  svg {
+    flex: none;
+    font-size: 1.125rem;
+  }
+}
+
+.app-demo__count {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+/* A narrow list shows only the icons and the counts of its filters. */
+@container (max-width: 22rem) {
+  .app-demo__filters .app-demo__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 
 .app-demo__list {
   ul {
@@ -519,4 +551,51 @@
   .app-demo__chart {
     display: none;
   }
+}
+
+/* ───── Draft: a form that fills its window ───── */
+
+.app-demo__draft {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+  height: 100%;
+  padding: var(--padding-2);
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-1);
+    font-size: 0.875rem;
+  }
+
+  input,
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--padding-1) var(--padding-2);
+    border: var(--border-width) var(--border-style) var(--border-color);
+    border-radius: var(--radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  textarea {
+    flex: 1 1 0;
+    min-height: 4rem;
+    resize: none;
+  }
+}
+
+.app-demo__draft-body {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.app-demo__draft-actions {
+  display: flex;
+  justify-content: end;
 }

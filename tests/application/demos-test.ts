@@ -1,4 +1,12 @@
-import { click, currentURL, find, findAll, visit } from "@ember/test-helpers";
+import {
+  click,
+  currentURL,
+  fillIn,
+  find,
+  findAll,
+  triggerKeyEvent,
+  visit,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupApplicationTest } from "ember-qunit";
 
@@ -27,10 +35,29 @@ const paneBox = (pane: string) => {
   return element.getBoundingClientRect();
 };
 
-const button = (name: string) => {
-  const found = findAll(".app-demo__bar button").find(
+const launcher = (name: string) => {
+  const found = findAll(".app-demo__nav button").find(
     (element) => element.textContent?.trim() === name,
   );
+
+  if (!found) throw new Error(`No ${name} in the navigation`);
+
+  return found;
+};
+
+const filter = (list: number, name: string) => {
+  const buttons = findAll('[data-pane="list"]')[list]?.querySelectorAll(
+    ".app-demo__filters button",
+  );
+  const found = Array.from(buttons ?? []).find((element) => element.textContent?.includes(name));
+
+  if (!found) throw new Error(`No ${name} filter in list ${list}`);
+
+  return found;
+};
+
+const button = (name: string, within = ".app-demo__bar") => {
+  const found = findAll(`${within} button`).find((element) => element.textContent?.trim() === name);
 
   if (!found) throw new Error(`No button named ${name}`);
 
@@ -95,16 +122,30 @@ module("Application | Demos", function (hooks) {
       .hasStyle({ position: "absolute" }, "a rail shows only the icons");
   });
 
-  test("a closed pane opens again from the bar, and a message opens the reader", async function (assert) {
+  test("each icon in the navigation opens a new window", async function (assert) {
     await visit(APP_LAYOUT);
 
     await click('[data-pane="contact"] .nvp__window__close');
 
     assert.deepEqual(panes(), ["nav", "list", "reader"]);
 
-    await click(button("Open Contact"));
+    await click(launcher("Contact"));
+    await click(launcher("New draft"));
+    await click(launcher("New draft"));
+    await click(launcher("Messages"));
 
-    assert.deepEqual(panes(), ["nav", "list", "reader", "contact"]);
+    assert.deepEqual(
+      panes().sort(),
+      ["contact", "draft", "draft", "list", "list", "nav", "reader"],
+      "each click is a new window",
+    );
+    assert.deepEqual(
+      findAll('[data-pane="draft"] .nvp__window__title')
+        .map((title) => title.textContent?.trim())
+        .sort(),
+      ["Draft 1", "Draft 2"],
+      "each draft is a new window",
+    );
 
     await click('[data-pane="reader"] .nvp__window__close');
 
@@ -114,28 +155,68 @@ module("Application | Demos", function (hooks) {
 
     await click(second);
 
-    assert.true(panes().includes("reader"), "the reader opened");
+    assert.true(panes().includes("reader"), "a message opens a reader");
     assert.dom('[data-pane="reader"] h3').hasText("Numbers for the weekly review");
   });
 
-  test("the folders filter the list, and archive moves a message", async function (assert) {
+  test("each list has its own filters, and the filters add up", async function (assert) {
     await visit(APP_LAYOUT);
 
-    assert.dom(".app-demo__list li").exists({ count: 6 });
+    const first = () => findAll('[data-pane="list"]')[0];
+
+    assert.dom(".app-demo__list li", first()).exists({ count: 6 });
 
     await click('[data-pane="reader"] .app-demo__actions button:nth-child(2)');
 
-    assert.dom(".app-demo__list li").exists({ count: 5 });
+    assert.dom(".app-demo__list li", first()).exists({ count: 5 }, "archive moves a message");
 
-    const archive = findAll(".app-demo__nav button").find((element) =>
-      element.textContent?.includes("Archive"),
-    );
+    await click(filter(0, "Archive"));
 
-    if (!archive) throw new Error("Expected the Archive folder");
+    assert.dom(".app-demo__list li", first()).exists({ count: 6 }, "Inbox and Archive");
+    assert.dom(".nvp__window__title", first()).hasText("Inbox, Archive");
 
-    await click(archive);
+    await click(filter(0, "Inbox"));
 
-    assert.dom(".app-demo__list li").exists({ count: 1 });
-    assert.dom(".app-demo__list li").includesText("The new layout ships on Friday");
+    assert.dom(".app-demo__list li", first()).exists({ count: 1 });
+    assert.dom(".app-demo__list li", first()).includesText("The new layout ships on Friday");
+
+    await click(launcher("Messages"));
+
+    const listTitled = (title: string) =>
+      findAll('[data-pane="list"]').find(
+        (list) => list.querySelector(".nvp__window__title")?.textContent?.trim() === title,
+      );
+
+    assert.strictEqual(findAll('[data-pane="list"]').length, 2);
+    assert
+      .dom(".app-demo__list li", listTitled("Archive"))
+      .exists({ count: 1 }, "the first list keeps its filter");
+    assert
+      .dom(".app-demo__list li", listTitled("Inbox"))
+      .exists({ count: 5 }, "the new list starts at Inbox");
+  });
+
+  test("a draft saves to Drafts, and the navigation opens again from the bar", async function (assert) {
+    await visit(APP_LAYOUT);
+
+    await click(launcher("New draft"));
+    await fillIn('[data-pane="draft"] input:not([type="email"])', "Plans for Monday");
+    await click(button("Save to Drafts", '[data-pane="draft"]'));
+
+    assert.false(panes().includes("draft"), "the draft window closes");
+
+    await click(filter(0, "Inbox"));
+    await click(filter(0, "Drafts"));
+
+    assert.dom(".app-demo__list li").exists({ count: 2 });
+    assert.dom(".app-demo__list").includesText("Plans for Monday");
+
+    await triggerKeyEvent('[data-pane="nav"]', "keydown", "Escape");
+
+    assert.false(panes().includes("nav"));
+
+    await click(button("Open Navigation"));
+
+    assert.true(panes().includes("nav"));
   });
 });
