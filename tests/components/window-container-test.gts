@@ -545,7 +545,7 @@ module("WindowContainer", function (hooks) {
     );
 
     const body = the(windowNamed("Editor").querySelector<HTMLElement>(".nvp__window__body"));
-    const wide = body.offsetWidth;
+    const frame = the(body.closest<HTMLElement>(".nvp__window"));
 
     notes.push("Files");
 
@@ -557,11 +557,14 @@ module("WindowContainer", function (hooks) {
     const { a, d } = new DOMMatrix(getComputedStyle(slot).transform);
 
     assert.deepEqual([a, d], [1, 1], "the window is not scaled");
-    assert.strictEqual(body.offsetWidth, wide, "the body keeps its width while the window shrinks");
+    assert.true(
+      Math.abs(body.getBoundingClientRect().right - frame.getBoundingClientRect().right) <= 1,
+      "the body, and its scrollbar, stay inside the window",
+    );
 
     await moved;
 
-    assert.strictEqual(body.getAttribute("style"), "", "the body has no held size");
+    assert.strictEqual(body.getAttribute("style"), null, "the body has no held size");
   });
 
   test("the drop preview shows the half that the window takes", async function (assert) {

@@ -91,9 +91,6 @@ const ZONES: Record<Direction, Zone> = { left: "left", right: "right", up: "top"
 
 const MOVE = { duration: 200, easing: "cubic-bezier(0.2, 0, 0, 1)" };
 
-/**
- * The body of the window in a slot, and not of a window inside it.
- */
 const FOCUSABLE = [
   "a[href]",
   "button:not([disabled])",
@@ -103,25 +100,11 @@ const FOCUSABLE = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(", ");
 
+/**
+ * The body of the window in a slot, and not of a window inside it.
+ */
 const bodyOf = (slot: HTMLElement) =>
   slot.querySelector<HTMLElement>(":scope > .nvp__window > .nvp__window__body");
-
-/**
- * While a window changes size, its body keeps the larger of the two sizes,
- * and the window clips it. The text in it does not wrap again on each frame.
- */
-function holdSize(body: HTMLElement, width: number, height: number) {
-  body.style.boxSizing = "border-box";
-  body.style.flex = "none";
-  body.style.width = `${width}px`;
-  body.style.height = `${height}px`;
-}
-
-function releaseSize(body: HTMLElement) {
-  for (const property of ["box-sizing", "flex", "width", "height"]) {
-    body.style.removeProperty(property);
-  }
-}
 
 /**
  * The aspect of a container that is not on the page yet.
@@ -322,7 +305,7 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
   /**
    * Where each window was before the tree changed, as on the screen.
    */
-  #before: Map<HTMLElement, { slot: DOMRect; body: DOMRect | undefined }> | undefined;
+  #before: Map<HTMLElement, DOMRect> | undefined;
 
   /**
    * Only the last move ends the overflow of the splits.
@@ -336,15 +319,12 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
   #queueMove() {
     if (this.#before) return;
 
-    const before = new Map<HTMLElement, { slot: DOMRect; body: DOMRect | undefined }>();
+    const before = new Map<HTMLElement, DOMRect>();
 
     for (const slot of this.#slots.values()) {
       if (!slot.isConnected) continue;
 
-      before.set(slot, {
-        slot: slot.getBoundingClientRect(),
-        body: bodyOf(slot)?.getBoundingClientRect(),
-      });
+      before.set(slot, slot.getBoundingClientRect());
     }
 
     this.#before = before;
@@ -358,7 +338,7 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
     });
   }
 
-  async #move(before: Map<HTMLElement, { slot: DOMRect; body: DOMRect | undefined }>) {
+  async #move(before: Map<HTMLElement, DOMRect>) {
     const element = this.#element;
 
     if (!element || isDestroying(this)) return;
@@ -378,16 +358,12 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
        */
       for (const running of slot.getAnimations()) running.cancel();
 
-      const body = bodyOf(slot);
-
-      if (body) releaseSize(body);
-
       /**
        * The window with the focus, such as the one that a drag moved, flies on top.
        */
       slot.toggleAttribute("data-moving", slot === active);
 
-      const first = before.get(slot)?.slot;
+      const first = before.get(slot);
       const last = slot.getBoundingClientRect();
 
       if (!first) {
@@ -415,20 +391,10 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
         continue;
       }
 
-      const was = before.get(slot)?.body;
-
-      if (body && was) {
-        const now = body.getBoundingClientRect();
-
-        holdSize(
-          body,
-          Math.max(was.width, now.width) / scale,
-          Math.max(was.height, now.height) / scale,
-        );
-      }
-
       /**
        * The size changes, not the scale, so that the text is not stretched.
+       * The content lays out on each frame, as in a resize, so that each scrollbar
+       * in the window stays at its edge.
        */
       const animation = slot.animate(
         [
@@ -445,13 +411,6 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
         ],
         MOVE,
       );
-
-      if (body) {
-        void animation.finished.then(
-          () => releaseSize(body),
-          () => {},
-        );
-      }
 
       animations.push(animation);
     }
