@@ -348,7 +348,10 @@ function savedPanes(): SavedPane[] | undefined {
     panes.push({ kind, folders: Array.isArray(folders) ? folders.filter(isFolder) : ["inbox"] });
   }
 
-  return panes;
+  /**
+   * Nothing to show is no layout, so the demo starts from a preset.
+   */
+  return panes.length ? panes : undefined;
 }
 
 const Avatar = <template>
