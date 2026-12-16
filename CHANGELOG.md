@@ -1,5 +1,36 @@
 # Changelog
 
+## Release (2026-12-16)
+
+* nvp.ui 0.24.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#243](https://github.com/NullVoxPopuli/nvp.ui/pull/243) Add SoulsBanner: a "You died" style Banner effect ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#242](https://github.com/NullVoxPopuli/nvp.ui/pull/242) WindowContainer: keyboard shortcuts to focus, move, and rotate windows ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#241](https://github.com/NullVoxPopuli/nvp.ui/pull/241) Window: a drag strip at the top of a window without decorations ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#247](https://github.com/NullVoxPopuli/nvp.ui/pull/247) Fix theme toggle growing on route changes in Safari ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#244](https://github.com/NullVoxPopuli/nvp.ui/pull/244) WindowContainer: keep the scrollbars of windows in view during a move ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#240](https://github.com/NullVoxPopuli/nvp.ui/pull/240) InlineConfirmButton: slide the confirm step back on cancel ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#236](https://github.com/NullVoxPopuli/nvp.ui/pull/236) Toolbar: animate the labels change with FLIP and the Web Animations API ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :memo: Documentation
+* `nvp.ui`
+  * [#245](https://github.com/NullVoxPopuli/nvp.ui/pull/245) Docs: demo pages, with a Window Container app layout demo ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#246](https://github.com/NullVoxPopuli/nvp.ui/pull/246) Menu docs: floating action button with a quarter-circle menu ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :house: Internal
+* `nvp.ui`
+  * [#239](https://github.com/NullVoxPopuli/nvp.ui/pull/239) Share the FLIP steps, and start each animation on its first frame ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#238](https://github.com/NullVoxPopuli/nvp.ui/pull/238) Put components that own private helpers in a folder ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 2
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+- [@NullVoxPopuli](https://github.com/NullVoxPopuli)
+
 ## Release (2026-12-15)
 
 * nvp.ui 0.23.5 (patch)
