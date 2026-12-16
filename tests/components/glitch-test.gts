@@ -4,77 +4,7 @@ import { setupRenderingTest } from "ember-qunit";
 
 import { Glitch } from "#src/index.ts";
 
-/**
- * A test cannot turn on `prefers-reduced-motion: reduce`,
- * so this reads the loaded rules instead:
- * every rule that moves a copy must be inside
- * `@media (prefers-reduced-motion: no-preference)`.
- */
-const MOTION = [
-  "animation",
-  "transition",
-  "transform",
-  "translate",
-  "scale",
-  "rotate",
-  "clip-path",
-];
-
-function isGlitchRule(rule: CSSStyleRule) {
-  let current: CSSRule | null = rule;
-
-  while (current) {
-    if (current instanceof CSSStyleRule && current.selectorText.includes("nvp__glitch")) {
-      return true;
-    }
-
-    current = current.parentRule;
-  }
-
-  return false;
-}
-
-function insideNoPreference(rule: CSSRule) {
-  let current = rule.parentRule;
-
-  while (current) {
-    if (
-      current instanceof CSSMediaRule &&
-      current.conditionText.includes("prefers-reduced-motion: no-preference")
-    ) {
-      return true;
-    }
-
-    current = current.parentRule;
-  }
-
-  return false;
-}
-
-function collectStyleRules(rules: CSSRuleList, into: CSSStyleRule[]) {
-  for (const rule of rules) {
-    if (rule instanceof CSSStyleRule) into.push(rule);
-    if ("cssRules" in rule) collectStyleRules(rule.cssRules as CSSRuleList, into);
-  }
-
-  return into;
-}
-
-function glitchMotionRules() {
-  const found: CSSStyleRule[] = [];
-
-  for (const sheet of document.styleSheets) {
-    for (const rule of collectStyleRules(sheet.cssRules, [])) {
-      if (!isGlitchRule(rule)) continue;
-
-      const moves = MOTION.some((property) => rule.style.getPropertyValue(property) !== "");
-
-      if (moves) found.push(rule);
-    }
-  }
-
-  return found;
-}
+import { insideNoPreference, motionRules } from "../helpers/motion-rules.ts";
 
 module("Glitch", function (hooks) {
   setupRenderingTest(hooks);
@@ -152,7 +82,7 @@ module("Glitch", function (hooks) {
       </template>,
     );
 
-    const rules = glitchMotionRules();
+    const rules = motionRules("nvp__glitch");
 
     assert.ok(rules.length > 0, "the glitch styles are loaded");
 
