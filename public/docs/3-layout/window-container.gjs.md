@@ -506,6 +506,21 @@ function store() {
 }
 ```
 
+## App layout
+
+[Open the app layout demo](/demos/window-container/app-layout). It needs the whole screen.
+
+The demo is a mail app, and each part of it is a window: the navigation, the message list, the message, the contact, and a weekly report.
+Each window lays out its content from the size of its own tile, with container queries, and not from the size of the screen.
+So the navigation is a rail in a narrow tile, a sidebar in a wider one, and a top bar in a short, wide one.
+The message list shows more columns as its tile gets wider.
+
+Each icon in the navigation opens one more window on each click: a message list, a contact, the weekly report, or a new draft.
+Each message list has its filters at its top, and the filters of a list add up. Open two lists to see two filters side by side.
+A message opens in its own window, next to the other messages from the same list, so many messages can be open at once.
+
+The buttons at the top put the windows in four layouts. From there, drag, resize, and close the windows to make your own layout.
+
 ## Ask for a size
 
 A new split gives each half the same size.

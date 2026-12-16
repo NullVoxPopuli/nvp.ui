@@ -120,42 +120,61 @@ class CodeToggle extends Component {
   </template>
 }
 
+/**
+ * A demo page at `/demos/...` gets the whole screen, with no docs header or sidebar.
+ */
+class Frame extends Component<{ Blocks: { default: [isDemo: boolean] } }> {
+  @service declare router: RouterService;
+
+  get isDemo() {
+    return this.router.currentRouteName === "demo";
+  }
+
+  <template>{{yield this.isDemo}}</template>
+}
+
 export default Route(
   <template>
     {{pageTitle "nvp.ui"}}
 
-    <div class="app-root" data-show-code={{castToBoolean (qp "code")}}>
-      <ApplicationShell>
-        <:headerLeft>
-          <a class="docs-brand" href="/">nvp.ui</a>
-        </:headerLeft>
-        <:headerRight>
-          <Search>
-            <:trigger as |open focusOnClose|>
-              <Button class="docs-search" @onClick={{open}} {{focusOnClose}}>
-                <:start><Icon @svg={{SearchIconSvg}} class="docs-search__icon" /></:start>
-                <:text>Search</:text>
-                <:end><KeyCombo @keys="Ctrl+K" @mac="⌘+K" /></:end>
-              </Button>
-            </:trigger>
-          </Search>
-          {{#if (castToBoolean (qp "code"))}}
-            <a class="nvp__button docs-show-code" href={{withQP "code" "0"}}>Hide code</a>
-          {{else}}
-            <a class="nvp__button docs-show-code" href={{withQP "code" "1"}}>Show code</a>
-          {{/if}}
-          <CodeToggle />
-          <ExternalLink href="https://github.com/NullVoxPopuli/nvp.ui">GitHub</ExternalLink>
-          <ThemeToggle />
-        </:headerRight>
-        <:nav>
-          <SideNav />
-        </:nav>
-        <:default>
-          {{outlet}}
-        </:default>
-      </ApplicationShell>
-    </div>
+    <Frame as |isDemo|>
+      {{#if isDemo}}
+        {{outlet}}
+      {{else}}
+        <div class="app-root" data-show-code={{castToBoolean (qp "code")}}>
+          <ApplicationShell>
+            <:headerLeft>
+              <a class="docs-brand" href="/">nvp.ui</a>
+            </:headerLeft>
+            <:headerRight>
+              <Search>
+                <:trigger as |open focusOnClose|>
+                  <Button class="docs-search" @onClick={{open}} {{focusOnClose}}>
+                    <:start><Icon @svg={{SearchIconSvg}} class="docs-search__icon" /></:start>
+                    <:text>Search</:text>
+                    <:end><KeyCombo @keys="Ctrl+K" @mac="⌘+K" /></:end>
+                  </Button>
+                </:trigger>
+              </Search>
+              {{#if (castToBoolean (qp "code"))}}
+                <a class="nvp__button docs-show-code" href={{withQP "code" "0"}}>Hide code</a>
+              {{else}}
+                <a class="nvp__button docs-show-code" href={{withQP "code" "1"}}>Show code</a>
+              {{/if}}
+              <CodeToggle />
+              <ExternalLink href="https://github.com/NullVoxPopuli/nvp.ui">GitHub</ExternalLink>
+              <ThemeToggle />
+            </:headerRight>
+            <:nav>
+              <SideNav />
+            </:nav>
+            <:default>
+              {{outlet}}
+            </:default>
+          </ApplicationShell>
+        </div>
+      {{/if}}
+    </Frame>
 
     <style>
       /*
