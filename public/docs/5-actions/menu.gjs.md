@@ -83,6 +83,148 @@ const noop = () => {};
 </template>
 ```
 
+## Floating action button
+
+A round `<Button>` in the corner opens its actions on a quarter circle.
+`menu.trigger` makes the `<Button>` the trigger, and CSS puts the items on the arc.
+The arrow keys move through the items in DOM order, from the top item to the left item.
+
+```gjs live preview no-shadow
+import Add from "@material-symbols/svg-600/outlined/add.svg";
+import Calendar from "@material-symbols/svg-600/outlined/event.svg";
+import Link from "@material-symbols/svg-600/outlined/link.svg";
+import Note from "@material-symbols/svg-600/outlined/note_add.svg";
+import Photo from "@material-symbols/svg-600/outlined/photo_camera.svg";
+import { Button } from "nvp.ui/button";
+import { Menu } from "nvp.ui/menu";
+
+const noop = () => {};
+
+<template>
+  <div class="fab-radial-demo">
+    <Menu @placement="top-end" as |menu|>
+      <Button @variant="primary" class="fab-radial-trigger" aria-label="Create" {{menu.trigger}}>
+        <Add width="1.5em" height="1.5em" fill="currentColor" aria-hidden="true" />
+      </Button>
+
+      <menu.Content class="fab-radial-menu" aria-label="Create" as |Items|>
+        <Items.Item @onSelect={{noop}} class="fab-radial-item" style="--i: 0" aria-label="Note">
+          <Note width="1.25em" height="1.25em" fill="currentColor" aria-hidden="true" />
+        </Items.Item>
+        <Items.Item @onSelect={{noop}} class="fab-radial-item" style="--i: 1" aria-label="Photo">
+          <Photo width="1.25em" height="1.25em" fill="currentColor" aria-hidden="true" />
+        </Items.Item>
+        <Items.Item @onSelect={{noop}} class="fab-radial-item" style="--i: 2" aria-label="Link">
+          <Link width="1.25em" height="1.25em" fill="currentColor" aria-hidden="true" />
+        </Items.Item>
+        <Items.Item @onSelect={{noop}} class="fab-radial-item" style="--i: 3" aria-label="Event">
+          <Calendar width="1.25em" height="1.25em" fill="currentColor" aria-hidden="true" />
+        </Items.Item>
+      </menu.Content>
+    </Menu>
+  </div>
+
+  <style>
+    .fab-radial-demo {
+      position: relative;
+      height: 14rem;
+      border: 1px dashed color-mix(in oklab, currentColor 30%, transparent);
+      border-radius: 0.5rem;
+    }
+
+    .fab-radial-trigger {
+      position: absolute;
+      right: 1rem;
+      bottom: 1rem;
+      width: 3.5rem;
+      height: 3.5rem;
+      place-items: center;
+      place-content: center;
+      --radius: 50%;
+      --button-padding-x: 0;
+      --button-padding-y: 0;
+
+      svg {
+        transition: rotate var(--fade-duration);
+      }
+
+      &[aria-expanded="true"] svg {
+        rotate: 45deg;
+      }
+    }
+
+    /**
+     * The menu places the content above the trigger, with the right edges lined up
+     * and a 6px gap. The items are on an arc around the center of the trigger:
+     * --i 0 is straight up, and the last item is straight left.
+     */
+    .fab-radial-menu.nvp__menu__content.surface {
+      --fab: 3.5rem;
+      --item: 2.75rem;
+      --arc: 6rem;
+      --fab-offset: 6px;
+      --count: 4;
+
+      min-width: 0;
+      width: calc(var(--fab) / 2 + var(--arc) + var(--item) / 2);
+      height: calc(var(--arc) + var(--item) / 2 - var(--fab) / 2 - var(--fab-offset));
+      padding: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      overflow: visible;
+      transform-origin: bottom right;
+    }
+
+    .fab-radial-menu .fab-radial-item.nvp__menu__item {
+      --angle: calc(var(--i) * 90deg / (var(--count) - 1));
+      --dx: calc(var(--arc) * sin(var(--angle)));
+      --dy: calc(var(--arc) * cos(var(--angle)));
+
+      position: absolute;
+      right: calc(var(--fab) / 2 + var(--dx) - var(--item) / 2);
+      bottom: calc(var(--dy) - var(--fab-offset) - var(--fab) / 2 - var(--item) / 2);
+      width: var(--item);
+      height: var(--item);
+      justify-content: center;
+      padding: 0;
+      --radius: 50%;
+      background: color-mix(
+        in oklab,
+        var(--color-page-background),
+        var(--surface-nesting-color-mix) var(--surface-nesting)
+      );
+      transition:
+        background 0.1s,
+        translate var(--fade-duration) calc(var(--i) * 30ms);
+
+      &:hover,
+      &:focus,
+      &:focus-visible {
+        background: color-mix(in oklab, var(--color-primary) 30%, var(--color-page-background));
+      }
+
+      /* The focus ring is a box-shadow too */
+      &:not(:focus-visible) {
+        box-shadow: 0 2px 6px color-mix(in oklab, black 30%, transparent);
+      }
+
+      /* Each item starts at the center of the trigger */
+      @starting-style {
+        translate: var(--dx) var(--dy);
+      }
+    }
+
+    /* The hint goes above the arc, because below it covers the trigger */
+    .fab-radial-menu ~ .nvp__menu__kbd-hints {
+      top: auto;
+      bottom: anchor(top);
+      translate: -100% -0.5rem;
+    }
+  </style>
+</template>
+```
+
 ## Account switcher
 
 A real-world composition: a sidebar's account switcher. The `bare`
