@@ -558,3 +558,52 @@
 .docs-icons span {
   font-size: 0.875em;
 }
+
+/* ────────────────────────────────────────────
+   Demo pages (/demos/<component>/<name>)
+   ──────────────────────────────────────────── */
+
+.docs-demo-page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--color-page-background);
+}
+
+.docs-demo-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-3);
+  padding: var(--padding-2) var(--padding-3);
+  border-bottom: var(--docs-border);
+
+  h1 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+}
+
+.docs-demo-page__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-1);
+  color: var(--docs-link);
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+}
+
+.docs-demo-page__source {
+  margin-inline-start: auto;
+}
+
+.docs-demo-page__source svg {
+  vertical-align: calc((1cap - 1em) / 2);
+}
+
+.docs-demo-page__main {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: var(--padding-2);
+}

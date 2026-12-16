@@ -22,5 +22,6 @@ export default class Router extends EmberRouter {
 }
 
 Router.map(function () {
+  this.route("demo", { path: "/demos/:component/:demo" });
   addRoutes(this);
 });
