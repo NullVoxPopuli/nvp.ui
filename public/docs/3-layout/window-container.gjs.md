@@ -12,6 +12,11 @@ Each [Window](/Docs/9-overlays/window) fills a tile, and the tiles fill the cont
 
 You own the list of windows. The container renders its block once for each item, and you remove an item in `@onClose`.
 
+Make the content of each window fully responsive.
+A window changes size when windows open, close, or move, and its content lays out again on each frame of the move.
+Use sizes that follow the window, such as percent, flex, and grid, and not fixed widths.
+For a layout that changes at a width, use a container query on your own wrapper with `container-type: inline-size`, and not a viewport media query.
+
 Any component can go in a window.
 This demo has a file tree, an editor, a WebGL shader, an image, and an activity log.
 The file tree window has `@decorations={{false}}`: it has no title bar, so drag the strip at its top to move it, and press Escape to close it.
