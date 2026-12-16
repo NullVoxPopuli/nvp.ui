@@ -50,6 +50,8 @@ export type { SearchSignature } from "./components/search.ts";
 export { Search } from "./components/search.ts";
 export type { SearchItem } from "./components/search/item.ts";
 export { Shell } from "./components/shell.gts";
+export type { SoulsBannerSignature } from "./components/souls-banner.gts";
+export { SoulsBanner } from "./components/souls-banner.gts";
 export type { SpaceSignature } from "./components/space.ts";
 export { Space } from "./components/space.ts";
 export type { SpaceScene } from "./components/space/shaders.ts";
