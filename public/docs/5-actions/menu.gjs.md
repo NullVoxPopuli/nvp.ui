@@ -144,7 +144,9 @@ const noop = () => {};
       --button-padding-x: 0;
       --button-padding-y: 0;
 
+      /* A block svg, so the line box does not push the icon up */
       svg {
+        display: block;
         transition: rotate var(--fade-duration);
       }
 
@@ -161,7 +163,7 @@ const noop = () => {};
     .fab-radial-menu.nvp__menu__content.surface {
       --fab: 3.5rem;
       --item: 2.75rem;
-      --arc: 6rem;
+      --arc: 6.75rem;
       --fab-offset: 6px;
       --count: 4;
 
@@ -215,11 +217,17 @@ const noop = () => {};
       }
     }
 
-    /* The hint goes above the arc, because below it covers the trigger */
+    /**
+     * The hint goes above the arc, because below it covers the trigger.
+     * With no menu panel to hang from, it gets all four borders.
+     */
     .fab-radial-menu ~ .nvp__menu__kbd-hints {
       top: auto;
       bottom: anchor(top);
-      translate: -100% -0.5rem;
+      translate: -100% -0.75rem;
+      border-top: var(--border-width) var(--border-style)
+        color-mix(in oklab, var(--surface-background-color) 100%, black 30%);
+      border-radius: var(--radius);
     }
   </style>
 </template>
