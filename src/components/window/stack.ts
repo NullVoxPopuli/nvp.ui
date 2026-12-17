@@ -35,6 +35,39 @@ function raise(element: HTMLDialogElement) {
 const FOCUSABLE =
   "a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])";
 
+/**
+ * The windows that open in this render, from the first to the last.
+ */
+let opening: HTMLDialogElement[] | undefined;
+
+/**
+ * `show()`, not `showModal()`: the page behind stays usable.
+ * It also moves the focus into the window, so the last window to open has the focus.
+ * An `autofocus` control in one of the windows that open together gets it instead.
+ *
+ * This runs after the render, because a `WindowContainer` puts the slot of a new window
+ * in its tile after the modifier of the window runs.
+ */
+function showOpening() {
+  const windows = opening ?? [];
+
+  opening = undefined;
+
+  for (const element of windows) {
+    if (element.isConnected && !element.open) element.show();
+  }
+
+  for (const element of windows) {
+    const control = element.open ? element.querySelector<HTMLElement>("[autofocus]") : null;
+
+    if (control) {
+      control.focus();
+
+      return;
+    }
+  }
+}
+
 function isFocusable(element: Element | null): element is HTMLElement {
   return element instanceof HTMLElement && element.isConnected && element !== document.body;
 }
@@ -53,19 +86,12 @@ export const windowStack = modifier(
     element.style.setProperty("--window-cascade", String(windows.length % CASCADE_STEPS));
     raise(element);
 
-    /**
-     * `show()`, not `showModal()`: the page behind stays usable.
-     * It also moves the focus into the window, but only on the page.
-     * A `WindowContainer` puts the slot of a new window in its tile
-     * after this runs, in the same render.
-     */
-    if (element.isConnected) {
-      element.show();
-    } else {
-      queueMicrotask(() => {
-        if (element.isConnected) element.show();
-      });
+    if (!opening) {
+      opening = [];
+      queueMicrotask(showOpening);
     }
+
+    opening.push(element);
 
     let lastFocused: HTMLElement | undefined;
 

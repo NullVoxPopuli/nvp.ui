@@ -99,6 +99,18 @@ module("Window", function (hooks) {
     assert.dom("[aria-label=two]", document.body).isFocused("the focus follows the press");
   });
 
+  test("an autofocus control wins over the newest window", async function (assert) {
+    await render(
+      <template>
+        {{! template-lint-disable no-autofocus-attribute }}
+        <Window @title="One"><input aria-label="one" autofocus /></Window>
+        <Window @title="Two"><input aria-label="two" /></Window>
+      </template>,
+    );
+
+    assert.dom("[aria-label=one]", document.body).isFocused();
+  });
+
   test("the focus moves in on open, and back on close", async function (assert) {
     const windows = trackedArray<string>([]);
     const open = () => windows.push("Notes");
