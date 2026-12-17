@@ -11,7 +11,7 @@ import {
 import { module, test } from "qunit";
 import { setupApplicationTest } from "ember-qunit";
 
-const PAGE = "/Docs/5-actions/button";
+const PAGE = "/Docs/6-actions/button";
 const TOGGLE = "a.docs-show-code";
 const SWITCH = ".docs-code-toggle [role=switch]";
 

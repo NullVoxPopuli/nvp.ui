@@ -3,7 +3,7 @@ import { click, findAll, render, rerender, triggerEvent } from "@ember/test-help
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
-import { Window, WindowContainer, WindowShortcutHints, windowShortcuts } from "#src/index.ts";
+import { Tile, TileTree, WindowShortcutHints, windowShortcuts } from "#src/index.ts";
 
 const STORAGE_KEY = "nvp.ui/keyboard-layout";
 
@@ -22,7 +22,7 @@ const directions = () =>
 const titles = () => findAll(".nvp__window__title").map((title) => title.textContent?.trim());
 
 const orientations = () =>
-  findAll(".nvp__window-container__split").map((split) => split.getAttribute("data-orientation"));
+  findAll(".nvp__tile-tree__split").map((split) => split.getAttribute("data-orientation"));
 
 const notesIn = (title: string) => `textarea[aria-label="Notes in ${title}"]`;
 
@@ -40,7 +40,7 @@ function layoutMap(map: Map<string, string> | undefined) {
  * The layout map answers in a promise.
  */
 async function hints() {
-  await render(<template><WindowShortcutHints aria-label="Window shortcuts" /></template>);
+  await render(<template><WindowShortcutHints aria-label="Tile shortcuts" /></template>);
   await Promise.resolve();
   await rerender();
 }
@@ -53,11 +53,11 @@ async function threeWindows() {
 
   await render(
     <template>
-      <WindowContainer @windows={{notes}} style="width: 900px; height: 300px" as |note tile|>
-        <Window @title={{note}} {{windowShortcuts tile}}>
+      <TileTree @tiles={{notes}} style="width: 900px; height: 300px" as |note tile|>
+        <Tile @title={{note}} {{windowShortcuts tile}}>
           <textarea aria-label="Notes in {{note}}"></textarea>
-        </Window>
-      </WindowContainer>
+        </Tile>
+      </TileTree>
     </template>,
   );
 
@@ -191,12 +191,12 @@ module("windowShortcuts and WindowShortcutHints", function (hooks) {
 
     await render(
       <template>
-        <WindowShortcutHints aria-label="Window shortcuts" />
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note tile|>
-          <Window @title={{note}} {{windowShortcuts tile}}>
+        <WindowShortcutHints aria-label="Tile shortcuts" />
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note tile|>
+          <Tile @title={{note}} {{windowShortcuts tile}}>
             <textarea aria-label="Notes in {{note}}"></textarea>
-          </Window>
-        </WindowContainer>
+          </Tile>
+        </TileTree>
       </template>,
     );
     await Promise.resolve();

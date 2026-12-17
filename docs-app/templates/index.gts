@@ -27,7 +27,7 @@ export default Route(
           <a class="nvp__button" data-variant="primary" href="/Docs/1-get-started/intro">
             Get started
           </a>
-          <a class="nvp__button" href="/Docs/5-actions/button">
+          <a class="nvp__button" href="/Docs/6-actions/button">
             Browse components
           </a>
         </p>

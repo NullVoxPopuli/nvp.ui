@@ -47,7 +47,7 @@ Use the inner ring (`--ring-shadow-inset`) when the outer ring does not show com
 - A container clips the element with `overflow`.
 - The element fills its container to the edge, for example a row in a list.
 
-The [InlineConfirmButton](/Docs/5-actions/inline-confirm-button) uses the inner ring on its cancel and confirm buttons.
+The [InlineConfirmButton](/Docs/6-actions/inline-confirm-button) uses the inner ring on its cancel and confirm buttons.
 
 ### Tokens
 
@@ -68,15 +68,16 @@ When a component opens or closes, it moves the focus for you.
 
 | Component                                                    | When it opens                      | When it closes                               |
 | :----------------------------------------------------------- | :--------------------------------- | :------------------------------------------- |
-| [Dialog](/Docs/9-overlays/dialog)                            | into the dialog, or to `autofocus` | to the button that has `focusOnClose`        |
-| [Window](/Docs/9-overlays/window)                            | into the window                    | back to where it was, if the focus was in it |
-| [InlineConfirmButton](/Docs/5-actions/inline-confirm-button) | to the cancel button               | back to the first-state button               |
+| [Dialog](/Docs/10-overlays/dialog)                           | into the dialog, or to `autofocus` | to the button that has `focusOnClose`        |
+| [FloatingWindow](/Docs/10-overlays/floating-window)          | into the window                    | back to where it was, if the focus was in it |
+| [Tile](/Docs/4-tiling/tile)                                  | does not move it                   | back to where it was, if the focus was in it |
+| [InlineConfirmButton](/Docs/6-actions/inline-confirm-button) | to the cancel button               | back to the first-state button               |
 
 ## Focus traps
 
 A modal step keeps the focus until the user answers it.
-In a [Dialog](/Docs/9-overlays/dialog), the page behind it is inert.
-In the confirm step of an [InlineConfirmButton](/Docs/5-actions/inline-confirm-button), <kbd>Tab</kbd> stays between the cancel and confirm buttons.
+In a [Dialog](/Docs/10-overlays/dialog), the page behind it is inert.
+In the confirm step of an [InlineConfirmButton](/Docs/6-actions/inline-confirm-button), <kbd>Tab</kbd> stays between the cancel and confirm buttons.
 <kbd>Escape</kbd> always leaves the trap.
 
 ## One tab stop per widget
@@ -85,9 +86,9 @@ A composite widget, for example a tab list or a toolbar, is one tab stop.
 The arrow keys move the focus in the widget.
 So <kbd>Tab</kbd> goes past the widget in one press, and a long toolbar does not slow down the user.
 
-- [Tabs](/Docs/4-navigation/tabs): the arrow keys move between the tabs.
-- [Toolbar](/Docs/5-actions/toolbar): the arrow keys move between all controls, and <kbd>Home</kbd> and <kbd>End</kbd> go to the ends.
-- [Menu](/Docs/5-actions/menu): the arrow keys move between the items.
+- [Tabs](/Docs/5-navigation/tabs): the arrow keys move between the tabs.
+- [Toolbar](/Docs/6-actions/toolbar): the arrow keys move between all controls, and <kbd>Home</kbd> and <kbd>End</kbd> go to the ends.
+- [Menu](/Docs/6-actions/menu): the arrow keys move between the items.
 
 These widgets and the focus trap of `InlineConfirmButton` need [tabster](https://tabster.io).
 See [Set up](/Docs/1-get-started/intro#set-up).

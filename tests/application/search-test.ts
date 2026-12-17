@@ -26,7 +26,7 @@ module("Application | Search", function (hooks) {
   setupApplicationTest(hooks);
 
   test("Ctrl+K opens the search and Close closes it", async function (assert) {
-    await visit("/Docs/5-actions/button");
+    await visit("/Docs/6-actions/button");
 
     assert.dom(DIALOG).isNotVisible();
 

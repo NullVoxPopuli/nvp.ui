@@ -17,6 +17,8 @@ export { ExternalLink } from "./components/external-link.gts";
 export { FileDrop } from "./components/file-drop.gts";
 export { FileTree } from "./components/file-tree.ts";
 export type { FileTreeEntry, FileTreeInfo } from "./components/file-tree/entries.ts";
+export type { FloatingWindowSignature } from "./components/floating-window.ts";
+export { FloatingWindow } from "./components/floating-window.ts";
 export { GitHubButton } from "./components/github-button.ts";
 export { GitHubLogo } from "./components/github-logo.gts";
 export type { GlitchSignature } from "./components/glitch.gts";
@@ -65,23 +67,18 @@ export { TabbedShellScript } from "./components/tabbed-shell-script.gts";
 export type { CellSignature, TableColumn } from "./components/table.gts";
 export { Table } from "./components/table.gts";
 export { ThemeToggle } from "./components/theme-toggle.gts";
+export type {
+  TileSignature,
+  TileTreeSignature,
+  WindowDirection,
+  WindowLayout,
+  WindowShortcutHintsSignature,
+  WindowTile,
+} from "./components/tile-tree.ts";
+export { Tile, TileTree, WindowShortcutHints, windowShortcuts } from "./components/tile-tree.ts";
 export { Timeline } from "./components/timeline.gts";
 export type { DismissReason } from "./components/toast.gts";
 export { Toast, Toaster } from "./components/toast.gts";
 export { ToggleButton } from "./components/toggle-button.gts";
 export { Toolbar } from "./components/toolbar.ts";
-export type { WindowSignature } from "./components/window.ts";
-export { Window } from "./components/window.ts";
-export type {
-  WindowContainerSignature,
-  WindowDirection,
-  WindowLayout,
-  WindowShortcutHintsSignature,
-  WindowTile,
-} from "./components/window-container.ts";
-export {
-  WindowContainer,
-  WindowShortcutHints,
-  windowShortcuts,
-} from "./components/window-container.ts";
 export type { Column, Row } from "@universal-ember/table";

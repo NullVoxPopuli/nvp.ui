@@ -18,7 +18,7 @@ import { a11yAudit } from "ember-a11y-testing/test-support";
 
 const STORAGE_KEYS = ["nvp.ui/demos/app-layout", "nvp.ui/demos/app-layout/layout"];
 
-const APP_LAYOUT = "/demos/window-container/app-layout";
+const APP_LAYOUT = "/demos/tile-tree/app-layout";
 
 /**
  * The QUnit report is a second main landmark on the test page, and axe checks the whole document for this rule.
@@ -87,8 +87,8 @@ module("Application | Demos", function (hooks) {
     });
   }
 
-  test("the Window Container docs link to the app layout demo", async function (assert) {
-    await visit("/Docs/3-layout/window-container");
+  test("the Tile Tree docs link to the app layout demo", async function (assert) {
+    await visit("/Docs/4-tiling/tile-tree");
     await click(`a[href="${APP_LAYOUT}"]`);
 
     assert.strictEqual(currentURL(), APP_LAYOUT);

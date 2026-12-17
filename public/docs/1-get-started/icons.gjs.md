@@ -3,7 +3,7 @@
 nvp.ui uses [Material Symbols](https://fonts.google.com/icons), from the [`@material-symbols/svg-600`](https://www.npmjs.com/package/@material-symbols/svg-600) package.
 Use the same icons in your app, so that your icons look like the icons in the components.
 To set up the import of `.svg` files, see [Set up](/Docs/1-get-started/intro#icons).
-For the GitHub and Ember logos, see [Logos](/Docs/7-data-display/logos).
+For the GitHub and Ember logos, see [Logos](/Docs/8-data-display/logos).
 
 ```bash
 pnpm add @material-symbols/svg-600
@@ -412,7 +412,7 @@ If the user asks for reduced motion (`prefers-reduced-motion`), the icons change
 ## Brand icons
 
 Material Symbols has no brand logos, such as GitHub.
-nvp.ui has the GitHub and Ember logos as components. See [Logos](/Docs/7-data-display/logos).
+nvp.ui has the GitHub and Ember logos as components. See [Logos](/Docs/8-data-display/logos).
 For other brands, use the SVG file from the brand, and import it the same way.
 
 ## Credit
