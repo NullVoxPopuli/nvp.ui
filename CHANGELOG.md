@@ -2,6 +2,17 @@
 
 ## Release (2026-12-17)
 
+* nvp.ui 0.26.1 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#256](https://github.com/NullVoxPopuli/nvp.ui/pull/256) Keep the focus in its tile when a new tile splits the layout ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-12-17)
+
 * nvp.ui 0.26.0 (minor)
 
 #### :rocket: Enhancement
