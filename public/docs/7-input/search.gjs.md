@@ -122,7 +122,7 @@ function close(item) {
       <Button @onClick={{openSearch}} @variant="primary">Search notes</Button>
     </div>
 
-    <TileTree @windows={{windows}} class="search-tiles__container" as |item|>
+    <TileTree @tiles={{windows}} class="search-tiles__container" as |item|>
       {{#if (eq item.kind "search")}}
         <Tile @title="Search" @decorations={{false}} @onClose={{fn close item}}>
           <Search

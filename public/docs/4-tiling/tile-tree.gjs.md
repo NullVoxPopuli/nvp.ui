@@ -53,7 +53,7 @@ import { modifier } from "ember-modifier";
     </div>
 
     <TileTree
-      @windows={{windows}}
+      @tiles={{windows}}
       @storageKey="nvp.ui/tile-tree-demo/layout"
       class="tiles-demo__tiles"
       as |item|
@@ -542,7 +542,7 @@ import { trackedArray } from "@ember/reactive/collections";
 <template>
   <Button @onClick={{toggleFiles}}>Toggle files</Button>
 
-  <TileTree @windows={{windows}} class="size-demo" as |item|>
+  <TileTree @tiles={{windows}} class="size-demo" as |item|>
     <Tile @title={{item}} @size={{sizeOf item}}>{{item}}</Tile>
   </TileTree>
 
@@ -604,7 +604,7 @@ import { Tile, TileTree, WindowShortcutHints, windowShortcuts } from "nvp.ui/til
 <template>
   <WindowShortcutHints aria-label="Window shortcuts" />
 
-  <TileTree @windows={{WINDOWS}} class="keys-demo" as |item tile|>
+  <TileTree @tiles={{WINDOWS}} class="keys-demo" as |item tile|>
     <Tile @title={{item}} {{windowShortcuts tile}}>
       <textarea
         aria-label="Notes in {{item}}"
@@ -643,10 +643,10 @@ For other keys, call the `tile` yourself. A direction is `"left"`, `"right"`, `"
 Give `@storageKey` a name. The container saves the tiles and their sizes in `localStorage` under that name, after each change.
 
 ```hbs
-<TileTree @windows={{windows}} @storageKey="my-app/tiles" as |item|>
+<TileTree @tiles={{windows}} @storageKey="my-app/tiles" as |item|>
 ```
 
-The layout knows a window by its index in `@windows`.
+The layout knows a window by its index in `@tiles`.
 You keep the list of windows yourself, in the same order, as the demo does.
 
 - The container reads the layout once, when it renders the first time.
@@ -676,7 +676,7 @@ const defaultLayout = {
 
 <template>
   <TileTree
-    @windows={{windows}}
+    @tiles={{windows}}
     @storageKey="my-app/tiles"
     @defaultLayout={{defaultLayout}}
     as |item|
@@ -686,7 +686,7 @@ const defaultLayout = {
 </template>
 ```
 
-- A window is its index in `@windows`.
+- A window is its index in `@tiles`.
 - A split has its orientation and the sizes of its two halves in percent. `horizontal` puts the halves side by side, and `vertical` stacks them.
 - A saved layout wins over `@defaultLayout`.
 - A window that the layout does not place splits a tile, as a new window does.

@@ -241,7 +241,7 @@ export function shapeOf<T>(
 
 /**
  * The tiles and their sizes, as JSON.
- * A window is the index of its item in `@windows`.
+ * A window is the index of its item in `@tiles`.
  * A split has its orientation, and the sizes of its two halves in percent.
  */
 export type WindowLayout =

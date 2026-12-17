@@ -32,7 +32,7 @@ type DraftField = "to" | "subject" | "body";
 
 /**
  * The format of the `@storageKey` of `TileTree`:
- * a number is the index of a window in `@windows`.
+ * a number is the index of a window in `@tiles`.
  */
 type Layout =
   | number
@@ -687,7 +687,7 @@ export default class AppLayoutDemo extends Component {
 
       {{#each this.generations key="@identity"}}
         <TileTree
-          @windows={{this.windows}}
+          @tiles={{this.windows}}
           @storageKey={{LAYOUT_KEY}}
           @resizeLabel="Resize windows"
           class="app-demo__tiles"

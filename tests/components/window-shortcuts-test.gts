@@ -53,7 +53,7 @@ async function threeWindows() {
 
   await render(
     <template>
-      <TileTree @windows={{notes}} style="width: 900px; height: 300px" as |note tile|>
+      <TileTree @tiles={{notes}} style="width: 900px; height: 300px" as |note tile|>
         <Tile @title={{note}} {{windowShortcuts tile}}>
           <textarea aria-label="Notes in {{note}}"></textarea>
         </Tile>
@@ -192,7 +192,7 @@ module("windowShortcuts and WindowShortcutHints", function (hooks) {
     await render(
       <template>
         <WindowShortcutHints aria-label="Tile shortcuts" />
-        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note tile|>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note tile|>
           <Tile @title={{note}} {{windowShortcuts tile}}>
             <textarea aria-label="Notes in {{note}}"></textarea>
           </Tile>

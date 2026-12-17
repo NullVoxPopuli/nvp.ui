@@ -162,7 +162,7 @@ module("Search", function (hooks) {
     await render(
       <template>
         <div style="height: 30rem">
-          <TileTree @windows={{windows}} as |item|>
+          <TileTree @tiles={{windows}} as |item|>
             <Tile @title={{titleOf item}}>
               {{#if (eq item.kind "search")}}
                 <Search @items={{FRUITS}} @onSelect={{open}} />

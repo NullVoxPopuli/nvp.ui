@@ -17,7 +17,7 @@ const notes = trackedArray(["Groceries", "Ideas"]);
 const close = (note) => notes.splice(notes.indexOf(note), 1);
 
 <template>
-  <TileTree @windows={{notes}} style="height: 16rem" as |note|>
+  <TileTree @tiles={{notes}} style="height: 16rem" as |note|>
     <Tile @title={{note}} @onClose={{fn close note}}>
       <p>The notes for {{note}}.</p>
     </Tile>

@@ -121,7 +121,7 @@ module("TileTree", function (hooks) {
 
     await render(
       <template>
-        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
           <Tile @title={{note}}>{{note}}</Tile>
         </TileTree>
       </template>,
@@ -150,7 +150,7 @@ module("TileTree", function (hooks) {
 
     await render(
       <template>
-        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
           <Tile @title={{note}}><input aria-label={{note}} /></Tile>
         </TileTree>
       </template>,
@@ -173,7 +173,7 @@ module("TileTree", function (hooks) {
 
     await render(
       <template>
-        <TileTree @windows={{notes}} style="width: 600px; height: 400px" as |note|>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 400px" as |note|>
           <Tile @title={{note}}><input aria-label={{note}} /></Tile>
         </TileTree>
       </template>,
@@ -213,7 +213,7 @@ module("TileTree", function (hooks) {
     await render(
       <template>
         <TileTree
-          @windows={{notes}}
+          @tiles={{notes}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 300px"
           as |note|
@@ -262,7 +262,7 @@ module("TileTree", function (hooks) {
     await render(
       <template>
         <TileTree
-          @windows={{notes}}
+          @tiles={{notes}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 300px"
           as |note|
@@ -282,7 +282,7 @@ module("TileTree", function (hooks) {
     await render(
       <template>
         <TileTree
-          @windows={{notes}}
+          @tiles={{notes}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 300px"
           as |note|
@@ -308,7 +308,7 @@ module("TileTree", function (hooks) {
 
     await render(
       <template>
-        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
           <Tile @title={{note}} @onClose={{fn close note}}>{{note}}</Tile>
         </TileTree>
       </template>,
@@ -332,7 +332,7 @@ module("TileTree", function (hooks) {
 
     await render(
       <template>
-        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
           <Tile @title={{note}}><input aria-label={{note}} /></Tile>
         </TileTree>
       </template>,
@@ -358,7 +358,7 @@ module("TileTree", function (hooks) {
 
     await render(
       <template>
-        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
           <Tile @title={{note}} @decorations={{false}}>{{note}}</Tile>
         </TileTree>
       </template>,
@@ -388,7 +388,7 @@ module("TileTree", function (hooks) {
 
     await render(
       <template>
-        <TileTree @windows={{notes}} style="width: 900px; height: 300px" as |note tile|>
+        <TileTree @tiles={{notes}} style="width: 900px; height: 300px" as |note tile|>
           <Tile @title={{note}}>
             <input aria-label={{note}} />
             {{#each directions as |direction|}}
@@ -451,7 +451,7 @@ module("TileTree", function (hooks) {
 
     await render(
       <template>
-        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note tile|>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note tile|>
           <Tile @title={{note}} @onClose={{close}}>
             <button type="button" aria-label="{{note}} left" {{on "click" (fn tile.focus "left")}}>
               left
@@ -492,7 +492,7 @@ module("TileTree", function (hooks) {
     await render(
       <template>
         <TileTree
-          @windows={{notes}}
+          @tiles={{notes}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 300px"
           as |note tile|
@@ -529,7 +529,7 @@ module("TileTree", function (hooks) {
 
     await render(
       <template>
-        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
           <Tile @title={{note}}>{{note}}</Tile>
         </TileTree>
       </template>,
@@ -564,7 +564,7 @@ module("TileTree", function (hooks) {
 
     await render(
       <template>
-        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
           <Tile @title={{note}}>{{note}}</Tile>
         </TileTree>
       </template>,
@@ -599,7 +599,7 @@ module("TileTree", function (hooks) {
 
     await render(
       <template>
-        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
           <Tile @title={{note}} @onClose={{fn close note}}>{{note}}</Tile>
         </TileTree>
       </template>,
@@ -644,7 +644,7 @@ module("TileTree", function (hooks) {
 
     await render(
       <template>
-        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
           <Tile @title={{note}}><input aria-label={{note}} /></Tile>
         </TileTree>
       </template>,
@@ -662,7 +662,7 @@ module("TileTree", function (hooks) {
 
     await render(
       <template>
-        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
           <Tile @title={{note}}>
             <FloatingWindow @title="Inner">Inner</FloatingWindow>
           </Tile>
@@ -681,7 +681,7 @@ module("TileTree", function (hooks) {
     await render(
       <template>
         <TileTree
-          @windows={{notes}}
+          @tiles={{notes}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 400px"
           as |note|
@@ -714,7 +714,7 @@ module("TileTree", function (hooks) {
     await render(
       <template>
         <TileTree
-          @windows={{reloaded}}
+          @tiles={{reloaded}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 400px"
           as |note|
@@ -761,7 +761,7 @@ module("TileTree", function (hooks) {
     await render(
       <template>
         <TileTree
-          @windows={{notes}}
+          @tiles={{notes}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 400px"
           as |note|
@@ -787,7 +787,7 @@ module("TileTree", function (hooks) {
     await render(
       <template>
         <TileTree
-          @windows={{notes}}
+          @tiles={{notes}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 400px"
           as |note|
@@ -812,7 +812,7 @@ module("TileTree", function (hooks) {
     await render(
       <template>
         <TileTree
-          @windows={{notes}}
+          @tiles={{notes}}
           @storageKey={{STORAGE_KEY}}
           @defaultLayout={{defaultLayout}}
           style="width: 600px; height: 400px"
@@ -843,7 +843,7 @@ module("TileTree", function (hooks) {
     await render(
       <template>
         <TileTree
-          @windows={{notes}}
+          @tiles={{notes}}
           @storageKey={{STORAGE_KEY}}
           @defaultLayout={{hash orientation="vertical" sizes=(array 50 50) first=0 second=1}}
           style="width: 600px; height: 400px"
@@ -868,7 +868,7 @@ module("TileTree", function (hooks) {
     await render(
       <template>
         <TileTree
-          @windows={{notes}}
+          @tiles={{notes}}
           @defaultLayout={{hash orientation="vertical" sizes=(array 50 50) first=0 second=1}}
           style="width: 600px; height: 400px"
           as |note|
@@ -888,7 +888,7 @@ module("TileTree", function (hooks) {
 
     await render(
       <template>
-        <TileTree @windows={{notes}} style="width: 600px; height: 400px" as |note|>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 400px" as |note|>
           <Tile @title={{note}}>{{note}}</Tile>
         </TileTree>
       </template>,

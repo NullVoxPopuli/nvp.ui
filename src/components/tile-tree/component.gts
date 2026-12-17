@@ -40,7 +40,7 @@ export interface TileTreeSignature<T> {
      * A new item splits the tile that last had the focus.
      * When an item goes away, the other half of its split takes the space.
      */
-    windows: readonly T[];
+    tiles: readonly T[];
 
     /**
      * Accessible name of the handles between the tiles.
@@ -52,7 +52,7 @@ export interface TileTreeSignature<T> {
      * The `localStorage` key that keeps the tiles and their sizes
      * after a reload. Without it, the layout is not saved.
      *
-     * The layout knows a window by its index in `@windows`,
+     * The layout knows a window by its index in `@tiles`,
      * so keep the list, in its order, after a reload too.
      */
     storageKey?: string;
@@ -61,7 +61,7 @@ export interface TileTreeSignature<T> {
      * The tiles and their sizes when there is no saved layout,
      * for example on the first visit.
      * It has the shape that `@storageKey` saves:
-     * a window is its index in `@windows`,
+     * a window is its index in `@tiles`,
      * and a split has its orientation and the sizes of its two halves in percent.
      *
      * A window that the layout does not place splits a tile, as a new window does.
@@ -248,7 +248,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
     const shown = this.#shown;
     const arranged = this.arranged;
     let tree = arranged === shown.arranged ? shown.tree : (arranged ?? null);
-    const windows = new Set<unknown>(this.args.windows);
+    const tiles = new Set<unknown>(this.args.tiles);
 
     if (!shown.restored) {
       shown.restored = true;
@@ -256,7 +256,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
     }
 
     for (const item of itemsOf(tree)) {
-      if (windows.has(item)) continue;
+      if (tiles.has(item)) continue;
 
       tree = without(tree, item);
       this.#slots.delete(item);
@@ -264,7 +264,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
 
     const placed = new Set(itemsOf(tree));
 
-    for (const item of windows) {
+    for (const item of tiles) {
       if (placed.has(item)) continue;
 
       tree = tree ? this.#split(tree, item) : { item };
@@ -291,8 +291,8 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
   }
 
   #restore() {
-    const { windows, defaultLayout } = this.args;
-    const itemFor = (index: number) => windows[index];
+    const { tiles, defaultLayout } = this.args;
+    const itemFor = (index: number) => tiles[index];
     const setSizes = (split: Split<unknown>, sizes: [number, number]) =>
       this.#sizes.set(split.id, sizes);
 
@@ -464,13 +464,13 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
   }
 
   #save() {
-    const { storageKey, windows } = this.args;
+    const { storageKey, tiles } = this.args;
 
     if (!storageKey || isDestroying(this)) return;
 
     const indexes = new Map<unknown, number>();
 
-    windows.forEach((item, index) => indexes.set(item, index));
+    tiles.forEach((item, index) => indexes.set(item, index));
 
     const tree = this.#shown.tree;
     const live = new Set<number>();
@@ -814,7 +814,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
 
   <template>
     {{! The windows render first, so the tree knows the @size that each one asks for. }}
-    {{#each @windows as |item|}}
+    {{#each @tiles as |item|}}
       {{#in-element (this.slotFor item) insertBefore=null}}
         {{yield item (this.tileFor item)}}
       {{/in-element}}
