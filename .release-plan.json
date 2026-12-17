@@ -2,17 +2,13 @@
   "solution": {
     "nvp.ui": {
       "impact": "minor",
-      "oldVersion": "0.23.5",
-      "newVersion": "0.24.0",
+      "oldVersion": "0.24.0",
+      "newVersion": "0.25.0",
       "tagName": "latest",
       "constraints": [
         {
           "impact": "minor",
           "reason": "Appears in changelog section :rocket: Enhancement"
-        },
-        {
-          "impact": "patch",
-          "reason": "Appears in changelog section :bug: Bug Fix"
         },
         {
           "impact": "patch",
@@ -26,5 +22,5 @@
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-16)\n\n* nvp.ui 0.24.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#243](https://github.com/NullVoxPopuli/nvp.ui/pull/243) Add SoulsBanner: a \"You died\" style Banner effect ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n  * [#242](https://github.com/NullVoxPopuli/nvp.ui/pull/242) WindowContainer: keyboard shortcuts to focus, move, and rotate windows ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n  * [#241](https://github.com/NullVoxPopuli/nvp.ui/pull/241) Window: a drag strip at the top of a window without decorations ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#247](https://github.com/NullVoxPopuli/nvp.ui/pull/247) Fix theme toggle growing on route changes in Safari ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n  * [#244](https://github.com/NullVoxPopuli/nvp.ui/pull/244) WindowContainer: keep the scrollbars of windows in view during a move ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n  * [#240](https://github.com/NullVoxPopuli/nvp.ui/pull/240) InlineConfirmButton: slide the confirm step back on cancel ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n  * [#236](https://github.com/NullVoxPopuli/nvp.ui/pull/236) Toolbar: animate the labels change with FLIP and the Web Animations API ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### :memo: Documentation\n* `nvp.ui`\n  * [#245](https://github.com/NullVoxPopuli/nvp.ui/pull/245) Docs: demo pages, with a Window Container app layout demo ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n  * [#246](https://github.com/NullVoxPopuli/nvp.ui/pull/246) Menu docs: floating action button with a quarter-circle menu ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### :house: Internal\n* `nvp.ui`\n  * [#239](https://github.com/NullVoxPopuli/nvp.ui/pull/239) Share the FLIP steps, and start each animation on its first frame ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n  * [#238](https://github.com/NullVoxPopuli/nvp.ui/pull/238) Put components that own private helpers in a folder ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 2\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n- [@NullVoxPopuli](https://github.com/NullVoxPopuli)\n"
+  "description": "## Release (2026-12-17)\n\n* nvp.ui 0.25.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#251](https://github.com/NullVoxPopuli/nvp.ui/pull/251) WindowContainer: @defaultLayout for the first visit ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### :memo: Documentation\n* `nvp.ui`\n  * [#250](https://github.com/NullVoxPopuli/nvp.ui/pull/250) Upgrade kolay to 6.0.2 ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### :house: Internal\n* `nvp.ui`\n  * [#248](https://github.com/NullVoxPopuli/nvp.ui/pull/248) CI: run the tests in WebKit (Safari) ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
 }
