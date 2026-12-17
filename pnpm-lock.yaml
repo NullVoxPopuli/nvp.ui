@@ -215,8 +215,8 @@ importers:
         specifier: ^2.2.2
         version: 2.2.2(highlight.js@11.11.1)
       kolay:
-        specifier: ^6.0.1
-        version: 6.0.1(45fd7968ab420b3c843e6524bf858a94)
+        specifier: ^6.0.2
+        version: 6.0.2(45fd7968ab420b3c843e6524bf858a94)
       lodash.sortby:
         specifier: ^4.7.0
         version: 4.7.0
@@ -5697,8 +5697,8 @@ packages:
     resolution: {integrity: sha512-dcS1ul+9tmeD95T+x28/ehLgd9mENa3LsvDTtzm3vyBEO7RPptvAD+t44WVXaUjTBRcrpFeFlC8WCruUR456hw==}
     engines: {node: '>=0.10.0'}
 
-  kolay@6.0.1:
-    resolution: {integrity: sha512-SO3F1DA3alC/GhrJc/LNw8IN3kp644uAgKtRenSZN9Pbh9G1+788EhPjIKloopqQ61Q+q46ofAyZCQOsYMZ7Vw==}
+  kolay@6.0.2:
+    resolution: {integrity: sha512-iomAqU75+Xhy9gYHW8I1vw4bVSP9rrQeSevuveWRXYX6mQGCPlBftgFzsF5nvCI2YSBZoum/81pGYzY3Adq4dQ==}
     engines: {node: '>= 18'}
 
   ky@1.14.2:
@@ -15531,7 +15531,7 @@ snapshots:
 
   kind-of@6.0.3: {}
 
-  kolay@6.0.1(45fd7968ab420b3c843e6524bf858a94):
+  kolay@6.0.2(45fd7968ab420b3c843e6524bf858a94):
     dependencies:
       '@11ty/gray-matter': 3.0.0
       '@ember/test-waiters': 4.1.2

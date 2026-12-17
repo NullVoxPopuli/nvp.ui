@@ -138,7 +138,7 @@
     "expect-type": "^1.4.0",
     "highlight.js": "^11.11.1",
     "highlightjs-glimmer": "^2.2.2",
-    "kolay": "^6.0.1",
+    "kolay": "^6.0.2",
     "lodash.sortby": "^4.7.0",
     "lorem-ipsum": "^2.0.8",
     "playwright": "^1.66.0",
