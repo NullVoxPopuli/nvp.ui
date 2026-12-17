@@ -657,6 +657,44 @@ You keep the list of windows yourself, in the same order, as the demo does.
 - An index in the layout with no item leaves no tile. The other half of its split takes the space.
 - A layout that the container cannot read, such as one from an older version, is ignored.
 
+## Start from a layout
+
+`@defaultLayout` is the layout when there is no saved one, for example on the first visit.
+It has the shape that `@storageKey` saves, so you can arrange the windows by hand, copy the layout from `localStorage`, and use it as the default.
+
+```gjs
+import { Window } from "nvp.ui/window";
+import { WindowContainer } from "nvp.ui/window-container";
+
+const windows = ["Now Playing", "Preview", "Live"];
+
+/**
+ * Now Playing across the top, Preview and Live side by side below it.
+ */
+const defaultLayout = {
+  orientation: "vertical",
+  sizes: [25, 75],
+  first: 0,
+  second: { orientation: "horizontal", sizes: [50, 50], first: 1, second: 2 },
+};
+
+<template>
+  <WindowContainer
+    @windows={{windows}}
+    @storageKey="my-app/tiles"
+    @defaultLayout={{defaultLayout}}
+    as |item|
+  >
+    <Window @title={{item}}>{{item}}</Window>
+  </WindowContainer>
+</template>
+```
+
+- A window is its index in `@windows`.
+- A split has its orientation and the sizes of its two halves in percent. `horizontal` puts the halves side by side, and `vertical` stacks them.
+- A saved layout wins over `@defaultLayout`.
+- A window that the layout does not place splits a tile, as a new window does.
+
 ## Installation
 
 ```bash
@@ -683,6 +721,20 @@ import { ComponentSignature } from "kolay";
     @package="."
     @module="declarations/components/window-container"
     @name="WindowContainerSignature"
+  />
+</template>
+```
+
+### WindowLayout
+
+```gjs live preview no-shadow
+import { APIDocs } from "kolay";
+
+<template>
+  <APIDocs
+    @package="."
+    @module="declarations/components/window-container/tile-tree"
+    @name="WindowLayout"
   />
 </template>
 ```

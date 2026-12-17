@@ -26,7 +26,7 @@ import {
 } from "./tile-tree.ts";
 
 import type { TileHost } from "../-private/window-tiles.ts";
-import type { Direction, Split, Tile, WindowTile, Zone } from "./tile-tree.ts";
+import type { Direction, Split, Tile, WindowLayout, WindowTile, Zone } from "./tile-tree.ts";
 import type { TOC } from "@ember/component/template-only";
 
 export interface WindowContainerSignature<T> {
@@ -56,6 +56,17 @@ export interface WindowContainerSignature<T> {
      * so keep the list, in its order, after a reload too.
      */
     storageKey?: string;
+
+    /**
+     * The tiles and their sizes when there is no saved layout,
+     * for example on the first visit.
+     * It has the shape that `@storageKey` saves:
+     * a window is its index in `@windows`,
+     * and a split has its orientation and the sizes of its two halves in percent.
+     *
+     * A window that the layout does not place splits a tile, as a new window does.
+     */
+    defaultLayout?: WindowLayout;
   };
   Blocks: {
     /**
@@ -280,26 +291,27 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
   }
 
   #restore() {
-    const { storageKey, windows } = this.args;
+    const { windows, defaultLayout } = this.args;
+    const itemFor = (index: number) => windows[index];
+    const setSizes = (split: Split<unknown>, sizes: [number, number]) =>
+      this.#sizes.set(split.id, sizes);
+
+    return restore(this.#stored(), itemFor, setSizes) ?? restore(defaultLayout, itemFor, setSizes);
+  }
+
+  #stored(): unknown {
+    const { storageKey } = this.args;
 
     if (!storageKey) return null;
 
-    let saved: unknown;
-
     try {
-      saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+      return JSON.parse(localStorage.getItem(storageKey) ?? "null");
     } catch {
       /**
        * Storage can be blocked, as in a private window, or hold other text.
        */
       return null;
     }
-
-    return restore(
-      saved,
-      (index) => windows[index],
-      (split, sizes) => this.#sizes.set(split.id, sizes),
-    );
   }
 
   /**

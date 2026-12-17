@@ -75,6 +75,7 @@ export { Window } from "./components/window.ts";
 export type {
   WindowContainerSignature,
   WindowDirection,
+  WindowLayout,
   WindowShortcutHintsSignature,
   WindowTile,
 } from "./components/window-container.ts";

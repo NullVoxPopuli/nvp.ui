@@ -244,20 +244,20 @@ export function shapeOf<T>(
  * A window is the index of its item in `@windows`.
  * A split has its orientation, and the sizes of its two halves in percent.
  */
-export type SavedLayout =
+export type WindowLayout =
   | number
   | {
       orientation: Orientation;
-      sizes: [number, number];
-      first: SavedLayout;
-      second: SavedLayout;
+      sizes: readonly [number, number];
+      first: WindowLayout;
+      second: WindowLayout;
     };
 
 export function save<T>(
   tile: Tile<T>,
   keyOf: (item: T) => number,
   sizesOf: (split: Split<T>) => [number, number],
-): SavedLayout {
+): WindowLayout {
   if (!isSplit(tile)) return keyOf(tile.item);
 
   return {
