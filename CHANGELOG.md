@@ -2,6 +2,17 @@
 
 ## Release (2026-12-17)
 
+* nvp.ui 0.26.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#253](https://github.com/NullVoxPopuli/nvp.ui/pull/253) Split Window into FloatingWindow and Tile, and rename WindowContainer to TileTree ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-12-17)
+
 * nvp.ui 0.25.0 (minor)
 
 #### :rocket: Enhancement
