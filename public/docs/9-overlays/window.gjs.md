@@ -115,7 +115,7 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- The window is a non-modal `<dialog>`. Its title is the accessible name.
+- The window is a non-modal `<dialog>`. Its title is the accessible name. Inside a [WindowContainer](/Docs/3-layout/window-container), it is a `<section>`.
 - When a window opens, the focus moves into it. When it closes with the focus in it, the focus goes back to where it was before.
 - Escape, with the focus in a window, calls `@onClose`.
 - The front window has `[data-active]`, a darker title bar and a larger shadow.

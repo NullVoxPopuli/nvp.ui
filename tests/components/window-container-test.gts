@@ -48,11 +48,11 @@ const stored = () => rounded(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "nu
 const store = (layout: unknown) => localStorage.setItem(STORAGE_KEY, JSON.stringify(layout));
 
 function windowNamed(title: string) {
-  const found = Array.from(document.querySelectorAll("dialog.nvp__window")).find(
+  const found = Array.from(document.querySelectorAll(".nvp__window")).find(
     (element) => element.querySelector("h2")?.textContent === title,
   );
 
-  if (!(found instanceof HTMLDialogElement)) throw new Error(`No window named ${title}`);
+  if (!(found instanceof HTMLElement)) throw new Error(`No window named ${title}`);
 
   return found;
 }
@@ -126,7 +126,8 @@ module("WindowContainer", function (hooks) {
       </template>,
     );
 
-    assert.dom(".nvp__window-container dialog[data-tiled]").exists({ count: 2 });
+    assert.dom(".nvp__window-container section[data-tiled]").exists({ count: 2 });
+    assert.dom(".nvp__window-container dialog").doesNotExist("a tile is a region of the page");
     assert.dom(".nvp__window__resize").doesNotExist("the handles between the tiles resize");
     assert.deepEqual(shape(), ["horizontal", null, null]);
     assert.deepEqual(titles(), ["One", "Two"]);
@@ -141,6 +142,29 @@ module("WindowContainer", function (hooks) {
     assert.strictEqual(one.top, two.top, "side by side");
     assert.true(one.right < two.left);
     assert.strictEqual(Math.round(one.width), Math.round(two.width), "half each");
+  });
+
+  test("the windows of the first render do not take the focus, and a window that opens later does", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+
+    await render(
+      <template>
+        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Window @title={{note}}><input aria-label={{note}} /></Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    assert.dom("[aria-label=One]").isNotFocused();
+    assert.dom("[aria-label=Two]").isNotFocused();
+    assert
+      .dom(".nvp__window-container section[aria-labelledby]")
+      .exists({ count: 2 }, "each tile is a named region");
+
+    notes.push("Three");
+    await rerender();
+
+    assert.dom("[aria-label=Three]").isFocused();
   });
 
   test("a new window splits the window with the focus, along its longer side", async function (assert) {

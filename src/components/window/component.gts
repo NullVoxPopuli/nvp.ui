@@ -16,9 +16,10 @@ import type { TOC } from "@ember/component/template-only";
 
 export interface WindowSignature {
   /**
-   * The native `<dialog>` element, shown without a backdrop.
+   * A `<dialog>`, shown without a backdrop.
+   * Inside a `WindowContainer`, a `<section>`.
    */
-  Element: HTMLDialogElement;
+  Element: HTMLElement;
   Args: {
     /**
      * The text of the heading in the title bar.
@@ -105,6 +106,54 @@ const EDGES: ResizeEdge[] = [
 ];
 
 /**
+ * What a floating window and a tiled window have inside.
+ */
+const Frame: TOC<{
+  Args: {
+    title: string;
+    titleId: string;
+    decorations: boolean | undefined;
+    onClose: (() => void) | undefined;
+    closeLabel: string | undefined;
+    tiled: boolean;
+    hasFooter: boolean;
+  };
+  Blocks: { default: []; footer: [] };
+}> = <template>
+  {{#if (eq @decorations false)}}
+    <div class="nvp__window__drag-strip" aria-hidden="true" {{dragDialog}} {{dragTile}}></div>
+  {{else}}
+    <div class="nvp__window__title-bar" {{dragDialog}} {{dragTile}}>
+      <h2 id={{@titleId}} class="nvp__window__title">{{@title}}</h2>
+
+      {{#if @onClose}}
+        <DismissButton
+          class="nvp__window__close"
+          @label={{if @closeLabel @closeLabel "Close"}}
+          @onClick={{@onClose}}
+        />
+      {{/if}}
+    </div>
+  {{/if}}
+
+  <div class="nvp__window__body">
+    {{yield}}
+  </div>
+
+  {{#if @hasFooter}}
+    <div class="nvp__window__footer">
+      {{yield to="footer"}}
+    </div>
+  {{/if}}
+
+  {{#unless @tiled}}
+    {{#each EDGES as |edge|}}
+      <div class="nvp__window__resize" data-edge={{edge}} {{resizeDialog edge}}></div>
+    {{/each}}
+  {{/unless}}
+</template>;
+
+/**
  * A window that does not block the page.
  * Many windows can be open at the same time.
  *
@@ -115,6 +164,7 @@ const EDGES: ResizeEdge[] = [
  * The window that last got the focus, or a click, is in front.
  *
  * Inside a `WindowContainer`, the window fills its tile and does not float.
+ * It is a `<section>`, a region of the page, not a `<dialog>`.
  * A drag on the title bar moves it to another tile.
  * Without decorations, a drag on the strip at the top does the same.
  */
@@ -125,51 +175,50 @@ export const Window: TOC<WindowSignature> = <template>
       {{askSize slot @size}}
       {{#in-element (if slot slot (pageBody)) insertBefore=null}}
         {{#let (uniqueId) as |titleId|}}
-          <dialog
-            class="nvp__window"
-            aria-labelledby={{unless (eq @decorations false) titleId}}
-            aria-label={{if (eq @decorations false) @title}}
-            data-tiled={{if slot true}}
-            {{windowStack @onClose}}
-            ...attributes
-          >
-            {{#if (eq @decorations false)}}
-              <div
-                class="nvp__window__drag-strip"
-                aria-hidden="true"
-                {{dragDialog}}
-                {{dragTile}}
-              ></div>
-            {{else}}
-              <div class="nvp__window__title-bar" {{dragDialog}} {{dragTile}}>
-                <h2 id={{titleId}} class="nvp__window__title">{{@title}}</h2>
-
-                {{#if @onClose}}
-                  <DismissButton
-                    class="nvp__window__close"
-                    @label={{if @closeLabel @closeLabel "Close"}}
-                    @onClick={{@onClose}}
-                  />
-                {{/if}}
-              </div>
-            {{/if}}
-
-            <div class="nvp__window__body">
-              {{yield}}
-            </div>
-
-            {{#if (has-block "footer")}}
-              <div class="nvp__window__footer">
-                {{yield to="footer"}}
-              </div>
-            {{/if}}
-
-            {{#unless slot}}
-              {{#each EDGES as |edge|}}
-                <div class="nvp__window__resize" data-edge={{edge}} {{resizeDialog edge}}></div>
-              {{/each}}
-            {{/unless}}
-          </dialog>
+          {{#if slot}}
+            <section
+              class="nvp__window"
+              aria-labelledby={{unless (eq @decorations false) titleId}}
+              aria-label={{if (eq @decorations false) @title}}
+              data-tiled
+              {{windowStack @onClose}}
+              ...attributes
+            >
+              <Frame
+                @title={{@title}}
+                @titleId={{titleId}}
+                @decorations={{@decorations}}
+                @onClose={{@onClose}}
+                @closeLabel={{@closeLabel}}
+                @tiled={{true}}
+                @hasFooter={{has-block "footer"}}
+              >
+                <:default>{{yield}}</:default>
+                <:footer>{{yield to="footer"}}</:footer>
+              </Frame>
+            </section>
+          {{else}}
+            <dialog
+              class="nvp__window"
+              aria-labelledby={{unless (eq @decorations false) titleId}}
+              aria-label={{if (eq @decorations false) @title}}
+              {{windowStack @onClose}}
+              ...attributes
+            >
+              <Frame
+                @title={{@title}}
+                @titleId={{titleId}}
+                @decorations={{@decorations}}
+                @onClose={{@onClose}}
+                @closeLabel={{@closeLabel}}
+                @tiled={{false}}
+                @hasFooter={{has-block "footer"}}
+              >
+                <:default>{{yield}}</:default>
+                <:footer>{{yield to="footer"}}</:footer>
+              </Frame>
+            </dialog>
+          {{/if}}
         {{/let}}
       {{/in-element}}
     {{/let}}

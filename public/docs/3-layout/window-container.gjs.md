@@ -703,7 +703,8 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- Each window is a non-modal `<dialog>`, as outside of a container. Its title is the accessible name.
+- Each window is a `<section>`, a region of the page, not a `<dialog>`. Its title is the accessible name.
+- The windows of the first render do not take the focus, so an `autofocus` field in one of them keeps it. A window that opens later gets the focus.
 - The gaps between the tiles are window splitters (`role="separator"`). With the focus on one, the arrow keys resize the tiles, and Home and End move the gap to its limits.
 - `@resizeLabel` is the accessible name of the gaps. Default: "Resize windows".
 - The window with the focus has `[data-active]` and a colored border.

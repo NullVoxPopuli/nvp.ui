@@ -22,10 +22,10 @@ const THRESHOLD = 4;
  * Escape stops the drag, and the tile stays where it was.
  */
 export const dragTile = modifier<Signature>((handle) => {
-  const dialog = handle.closest("dialog");
-  const tile = dialog ? tileOf(dialog) : undefined;
+  const tiled = handle.closest<HTMLElement>(".nvp__window");
+  const tile = tiled ? tileOf(tiled) : undefined;
 
-  if (!dialog || !tile) return;
+  if (!tiled || !tile) return;
 
   let drag: { pointerId: number; startX: number; startY: number; moving: boolean } | undefined;
 
@@ -35,7 +35,7 @@ export const dragTile = modifier<Signature>((handle) => {
     }
 
     drag = undefined;
-    dialog.removeAttribute("data-dragging");
+    tiled.removeAttribute("data-dragging");
     document.removeEventListener("keydown", escape, { capture: true });
   };
 
@@ -75,7 +75,7 @@ export const dragTile = modifier<Signature>((handle) => {
       if (distance < THRESHOLD) return;
 
       drag.moving = true;
-      dialog.setAttribute("data-dragging", "");
+      tiled.setAttribute("data-dragging", "");
     }
 
     tile.host.preview(tile.item, event.clientX, event.clientY);

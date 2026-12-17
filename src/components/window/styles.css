@@ -55,7 +55,8 @@
   color: var(--color-text);
   box-shadow: var(--window-shadow);
 
-  &[open] {
+  &[open],
+  &[data-tiled] {
     display: flex;
     flex-direction: column;
   }

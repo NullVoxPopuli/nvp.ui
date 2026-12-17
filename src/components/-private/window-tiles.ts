@@ -8,6 +8,10 @@ export interface TileHost {
   preview(item: unknown, x: number, y: number): void;
   drop(item: unknown, x: number, y: number): void;
   cancel(): void;
+  /**
+   * Whether the first render of the container is over.
+   */
+  readonly rendered: boolean;
 }
 
 export const SLOT_CLASS = "nvp__window-container__slot";

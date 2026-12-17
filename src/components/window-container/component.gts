@@ -28,6 +28,7 @@ import {
 import type { TileHost } from "../-private/window-tiles.ts";
 import type { Direction, Split, Tile, WindowLayout, WindowTile, Zone } from "./tile-tree.ts";
 import type { TOC } from "@ember/component/template-only";
+import type Owner from "@ember/owner";
 
 export interface WindowContainerSignature<T> {
   /**
@@ -228,6 +229,17 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
    * and for a split that renders again, such as after a move.
    */
   #sizes = new Map<number, [number, number]>();
+
+  /**
+   * The windows of the first render are the layout of the page, so they do not take the focus.
+   * A window that opens later does.
+   */
+  rendered = false;
+
+  constructor(owner: Owner, args: WindowContainerSignature<T>["Args"]) {
+    super(owner, args);
+    queueMicrotask(() => (this.rendered = true));
+  }
 
   #slots = new Map<unknown, HTMLElement>();
   #focused = new WeakMap<HTMLElement, HTMLElement>();

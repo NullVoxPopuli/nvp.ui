@@ -1,9 +1,11 @@
 import { modifier } from "ember-modifier";
 
+import { tileOf } from "../-private/window-tiles.ts";
+
 /**
  * The open windows of the page, from the back to the front.
  */
-const windows: HTMLDialogElement[] = [];
+const windows: HTMLElement[] = [];
 
 /**
  * New windows start a bit lower and to the right of the one before,
@@ -21,7 +23,7 @@ function restack() {
   });
 }
 
-function raise(element: HTMLDialogElement) {
+function raise(element: HTMLElement) {
   if (windows.at(-1) === element) return;
 
   const index = windows.indexOf(element);
@@ -35,19 +37,33 @@ function raise(element: HTMLDialogElement) {
 const FOCUSABLE =
   "a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])";
 
+/**
+ * A field with `autofocus` first, then the first control in the body, then any control.
+ */
+function focusInto(element: HTMLElement) {
+  const body = element.querySelector(":scope > .nvp__window__body");
+  const control =
+    element.querySelector<HTMLElement>("[autofocus]") ??
+    body?.querySelector<HTMLElement>(FOCUSABLE) ??
+    element.querySelector<HTMLElement>(FOCUSABLE);
+
+  control?.focus();
+}
+
 function isFocusable(element: Element | null): element is HTMLElement {
   return element instanceof HTMLElement && element.isConnected && element !== document.body;
 }
 
 /**
- * Shows the `<dialog>` as a window without a backdrop.
+ * Shows a floating window, a `<dialog>`, without a backdrop.
+ * A tiled window is a `<section>` in the page, and it does not take the focus when it renders.
  * The window that last got the focus or a pointer press is in front.
  *
  * When the window goes away with the focus in it,
  * the focus goes back to where it was before the window opened.
  */
 export const windowStack = modifier(
-  (element: HTMLDialogElement, [onEscape]: [(() => void) | undefined]) => {
+  (element: HTMLElement, [onEscape]: [(() => void) | undefined]) => {
     const previous = document.activeElement;
 
     element.style.setProperty("--window-cascade", String(windows.length % CASCADE_STEPS));
@@ -55,15 +71,16 @@ export const windowStack = modifier(
 
     /**
      * `show()`, not `showModal()`: the page behind stays usable.
-     * It also moves the focus into the window, but only on the page.
-     * A `WindowContainer` puts the slot of a new window in its tile
-     * after this runs, in the same render.
+     * It also moves the focus into the window.
      */
-    if (element.isConnected) {
+    if (element instanceof HTMLDialogElement) {
       element.show();
-    } else {
+    } else if (tileOf(element)?.host.rendered) {
+      /**
+       * The container puts the slot of a new window in its tile after this runs.
+       */
       queueMicrotask(() => {
-        if (element.isConnected) element.show();
+        if (element.isConnected) focusInto(element);
       });
     }
 
