@@ -263,6 +263,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
     }
 
     const placed = new Set(itemsOf(tree));
+    const focused = shown.active;
 
     for (const item of tiles) {
       if (placed.has(item)) continue;
@@ -270,10 +271,16 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
       tree = tree ? this.#split(tree, item) : { item };
 
       /**
-       * The new window gets the focus, so the next one splits it.
+       * The next new tile in this change splits this one.
        */
       shown.active = item;
     }
+
+    /**
+     * A new tile does not take the focus, so the tile that had it stays active,
+     * and gets the focus back after its slot moves.
+     */
+    if (focused !== undefined && tiles.has(focused)) shown.active = focused;
 
     if (tree !== shown.tree) {
       this.#queueSave();

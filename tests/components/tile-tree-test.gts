@@ -168,6 +168,30 @@ module("TileTree", function (hooks) {
     assert.dom("[aria-label=Three]").isNotFocused("also a tile that opens later");
   });
 
+  test("the focus stays in its tile when a new tile splits the layout", async function (assert) {
+    const notes = trackedArray(["One"]);
+
+    await render(
+      <template>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Tile @title={{note}}><input aria-label={{note}} /></Tile>
+        </TileTree>
+      </template>,
+    );
+
+    await focus("[aria-label=One]");
+
+    notes.push("Two");
+    await rerender();
+
+    assert.dom("[aria-label=One]").isFocused();
+
+    notes.push("Three");
+    await rerender();
+
+    assert.dom("[aria-label=One]").isFocused("also after a second new tile");
+  });
+
   test("a new window splits the window with the focus, along its longer side", async function (assert) {
     const notes = trackedArray(["One"]);
 
