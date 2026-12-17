@@ -774,6 +774,88 @@ module("WindowContainer", function (hooks) {
     assert.deepEqual(shape(), ["horizontal", null, null]);
   });
 
+  test("@defaultLayout is the first layout when nothing is saved", async function (assert) {
+    const notes = trackedArray(["One", "Two", "Three"]);
+    const defaultLayout = {
+      orientation: "vertical",
+      sizes: [25, 75],
+      first: 0,
+      second: { orientation: "horizontal", sizes: [50, 50], first: 1, second: 2 },
+    } as const;
+
+    await render(
+      <template>
+        <WindowContainer
+          @windows={{notes}}
+          @storageKey={{STORAGE_KEY}}
+          @defaultLayout={{defaultLayout}}
+          style="width: 600px; height: 400px"
+          as |note|
+        >
+          <Window @title={{note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    assert.deepEqual(shape(), ["vertical", null, ["horizontal", null, null]]);
+    assert.deepEqual(titles(), ["One", "Two", "Three"]);
+
+    /**
+     * `#ember-testing` is scaled, so compare parts of the container, not pixels.
+     */
+    const container = the(find(".nvp__window-container")).getBoundingClientRect().height;
+    const one = windowNamed("One").getBoundingClientRect().height;
+
+    assert.strictEqual(Math.round((one / container) * 10), 2, "One has about 25% of the height");
+  });
+
+  test("a saved layout wins over @defaultLayout", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+
+    store({ orientation: "horizontal", sizes: [50, 50], first: 1, second: 0 });
+
+    await render(
+      <template>
+        <WindowContainer
+          @windows={{notes}}
+          @storageKey={{STORAGE_KEY}}
+          @defaultLayout={{hash orientation="vertical" sizes=(array 50 50) first=0 second=1}}
+          style="width: 600px; height: 400px"
+          as |note|
+        >
+          <Window @title={{note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    assert.deepEqual(shape(), ["horizontal", null, null]);
+    assert.true(
+      windowNamed("Two").getBoundingClientRect().left <
+        windowNamed("One").getBoundingClientRect().left,
+      "Two is on the left, as saved",
+    );
+  });
+
+  test("a window that @defaultLayout does not place splits a tile", async function (assert) {
+    const notes = trackedArray(["One", "Two", "Three"]);
+
+    await render(
+      <template>
+        <WindowContainer
+          @windows={{notes}}
+          @defaultLayout={{hash orientation="vertical" sizes=(array 50 50) first=0 second=1}}
+          style="width: 600px; height: 400px"
+          as |note|
+        >
+          <Window @title={{note}}>{{note}}</Window>
+        </WindowContainer>
+      </template>,
+    );
+
+    assert.deepEqual(titles(), ["One", "Two", "Three"]);
+    assert.strictEqual(shape()?.[0], "vertical", "the default layout is there");
+  });
+
   test("without @storageKey, nothing is saved", async function (assert) {
     const notes = trackedArray(["One", "Two"]);
     const before = localStorage.length;
