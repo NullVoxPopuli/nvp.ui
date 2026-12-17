@@ -4,7 +4,7 @@ import { click, fillIn, find, render, triggerKeyEvent } from "@ember/test-helper
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
-import { Button, Dialog, Search, Window, WindowContainer } from "#src/index.ts";
+import { Button, Dialog, Search, TileTree, Window } from "#src/index.ts";
 
 import { setupTabster } from "ember-primitives/test-support";
 
@@ -154,7 +154,7 @@ module("Search", function (hooks) {
     assert.dom(INPUT).isFocused();
   });
 
-  test("works in a tile of a WindowContainer", async function (assert) {
+  test("works in a tile of a TileTree", async function (assert) {
     const windows = trackedArray([{ kind: "search" }, { kind: "Apple" }]);
     const open = (item: SearchItem) => windows.push({ kind: item.label });
     const titleOf = (item: { kind: string }) => (item.kind === "search" ? "Search" : item.kind);
@@ -162,18 +162,18 @@ module("Search", function (hooks) {
     await render(
       <template>
         <div style="height: 30rem">
-          <WindowContainer @windows={{windows}} as |item|>
+          <TileTree @windows={{windows}} as |item|>
             <Window @title={{titleOf item}}>
               {{#if (eq item.kind "search")}}
                 <Search @items={{FRUITS}} @onSelect={{open}} />
               {{/if}}
             </Window>
-          </WindowContainer>
+          </TileTree>
         </div>
       </template>,
     );
 
-    assert.dom(".nvp__window-container .nvp__window .nvp__search").exists();
+    assert.dom(".nvp__tile-tree .nvp__window .nvp__search").exists();
 
     await triggerKeyEvent(INPUT, "keydown", "ArrowUp");
     await triggerKeyEvent(INPUT, "keydown", "Enter");

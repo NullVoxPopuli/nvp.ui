@@ -2,11 +2,11 @@ import { click, findAll, triggerEvent, visit, waitFor } from "@ember/test-helper
 import { module, test } from "qunit";
 import { setupApplicationTest } from "ember-qunit";
 
-const PAGE = "/Docs/3-layout/window-container";
+const PAGE = "/Docs/3-layout/tile-tree";
 
 const notesIn = (title: string) => `.keys-demo textarea[aria-label="Notes in ${title}"]`;
 
-module("Application | Window container shortcuts", function (hooks) {
+module("Application | Tile tree shortcuts", function (hooks) {
   setupApplicationTest(hooks);
 
   hooks.afterEach(() => localStorage.removeItem("nvp.ui/keyboard-layout"));

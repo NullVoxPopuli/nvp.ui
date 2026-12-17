@@ -3,7 +3,7 @@ import { click, findAll, render, rerender, triggerEvent } from "@ember/test-help
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
-import { Window, WindowContainer, WindowShortcutHints, windowShortcuts } from "#src/index.ts";
+import { TileTree, Window, WindowShortcutHints, windowShortcuts } from "#src/index.ts";
 
 const STORAGE_KEY = "nvp.ui/keyboard-layout";
 
@@ -22,7 +22,7 @@ const directions = () =>
 const titles = () => findAll(".nvp__window__title").map((title) => title.textContent?.trim());
 
 const orientations = () =>
-  findAll(".nvp__window-container__split").map((split) => split.getAttribute("data-orientation"));
+  findAll(".nvp__tile-tree__split").map((split) => split.getAttribute("data-orientation"));
 
 const notesIn = (title: string) => `textarea[aria-label="Notes in ${title}"]`;
 
@@ -53,11 +53,11 @@ async function threeWindows() {
 
   await render(
     <template>
-      <WindowContainer @windows={{notes}} style="width: 900px; height: 300px" as |note tile|>
+      <TileTree @windows={{notes}} style="width: 900px; height: 300px" as |note tile|>
         <Window @title={{note}} {{windowShortcuts tile}}>
           <textarea aria-label="Notes in {{note}}"></textarea>
         </Window>
-      </WindowContainer>
+      </TileTree>
     </template>,
   );
 
@@ -192,11 +192,11 @@ module("windowShortcuts and WindowShortcutHints", function (hooks) {
     await render(
       <template>
         <WindowShortcutHints aria-label="Window shortcuts" />
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note tile|>
+        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note tile|>
           <Window @title={{note}} {{windowShortcuts tile}}>
             <textarea aria-label="Notes in {{note}}"></textarea>
           </Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
     await Promise.resolve();

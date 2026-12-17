@@ -27,12 +27,12 @@ export interface Demo {
 
 export const DEMOS: Demo[] = [
   {
-    component: "window-container",
+    component: "tile-tree",
     name: "app-layout",
     title: "App layout",
-    docs: "/Docs/3-layout/window-container",
-    source: "docs-app/demos/window-container/app-layout.gts",
-    load: () => import("./demos/window-container/app-layout.gts"),
+    docs: "/Docs/3-layout/tile-tree",
+    source: "docs-app/demos/tile-tree/app-layout.gts",
+    load: () => import("./demos/tile-tree/app-layout.gts"),
   },
 ];
 

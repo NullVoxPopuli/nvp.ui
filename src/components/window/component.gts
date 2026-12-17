@@ -17,7 +17,7 @@ import type { TOC } from "@ember/component/template-only";
 export interface WindowSignature {
   /**
    * A `<dialog>`, shown without a backdrop.
-   * Inside a `WindowContainer`, a `<section>`.
+   * Inside a `TileTree`, a `<section>`.
    */
   Element: HTMLElement;
   Args: {
@@ -53,7 +53,7 @@ export interface WindowSignature {
     decorations?: boolean;
 
     /**
-     * Inside a `WindowContainer`: the part of a new split that this window asks for,
+     * Inside a `TileTree`: the part of a new split that this window asks for,
      * in percent. The window asks when it opens and when a drag moves it to a new tile.
      * The other half of the split gets the rest.
      *
@@ -87,7 +87,7 @@ const pageBody = () => document.body;
 
 /**
  * The marker stays where the window renders.
- * Inside a `WindowContainer`, it finds the slot of the tile.
+ * Inside a `TileTree`, it finds the slot of the tile.
  */
 const marker = () => document.createTextNode("");
 
@@ -163,7 +163,7 @@ const Frame: TOC<{
  * A pointer drag on an edge or a corner resizes it.
  * The window that last got the focus, or a click, is in front.
  *
- * Inside a `WindowContainer`, the window fills its tile and does not float.
+ * Inside a `TileTree`, the window fills its tile and does not float.
  * It is a `<section>`, a region of the page, not a `<dialog>`.
  * A drag on the title bar moves it to another tile.
  * Without decorations, a drag on the strip at the top does the same.

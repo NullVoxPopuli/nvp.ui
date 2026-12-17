@@ -21,7 +21,7 @@ import ViewSidebarSvg from "@material-symbols/svg-600/outlined/view_sidebar.svg"
 import WebAssetSvg from "@material-symbols/svg-600/outlined/web_asset.svg";
 
 import { Icon } from "#src/components/-private/icon.gts";
-import { Button, Window, WindowContainer, windowShortcuts } from "#src/index.ts";
+import { Button, TileTree, Window, windowShortcuts } from "#src/index.ts";
 
 import type { TOC } from "@ember/component/template-only";
 import type { SvgComponent } from "@svg-jar/plugin/types/ember";
@@ -31,7 +31,7 @@ type FolderId = "inbox" | "starred" | "sent" | "drafts" | "archive";
 type DraftField = "to" | "subject" | "body";
 
 /**
- * The format of the `@storageKey` of `WindowContainer`:
+ * The format of the `@storageKey` of `TileTree`:
  * a number is the index of a window in `@windows`.
  */
 type Layout =
@@ -686,7 +686,7 @@ export default class AppLayoutDemo extends Component {
       </div>
 
       {{#each this.generations key="@identity"}}
-        <WindowContainer
+        <TileTree
           @windows={{this.windows}}
           @storageKey={{LAYOUT_KEY}}
           @resizeLabel="Resize windows"
@@ -866,7 +866,7 @@ export default class AppLayoutDemo extends Component {
                 </section></div>
             {{/if}}
           </Window>
-        </WindowContainer>
+        </TileTree>
       {{/each}}
     </div>
   </template>

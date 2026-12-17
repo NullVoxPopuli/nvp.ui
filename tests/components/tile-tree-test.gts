@@ -14,13 +14,13 @@ import {
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
-import { Window, WindowContainer } from "#src/index.ts";
+import { TileTree, Window } from "#src/index.ts";
 
 import type { WindowDirection } from "#src/index.ts";
 
 const pointer = { pointerId: 1, button: 0, isPrimary: true };
 
-const STORAGE_KEY = "nvp.ui/window-container-test";
+const STORAGE_KEY = "nvp.ui/tile-tree-test";
 
 interface Saved {
   orientation: string;
@@ -74,13 +74,13 @@ const titles = () => findAll(".nvp__window__title").map((title) => title.textCon
 type Shape = null | ["horizontal" | "vertical", Shape, Shape];
 
 function shapeOf(element: Element): Shape {
-  const split = element.querySelector(":scope > .nvp__window-container__split");
+  const split = element.querySelector(":scope > .nvp__tile-tree__split");
 
   if (!split) return null;
 
-  const [first, second] = Array.from(
-    split.querySelectorAll(".nvp__window-container__panel"),
-  ).filter((panel) => panel.parentElement?.closest(".nvp__window-container__split") === split);
+  const [first, second] = Array.from(split.querySelectorAll(".nvp__tile-tree__panel")).filter(
+    (panel) => panel.parentElement?.closest(".nvp__tile-tree__split") === split,
+  );
 
   if (!first || !second) throw new Error("A split has two panels");
 
@@ -91,7 +91,7 @@ function shapeOf(element: Element): Shape {
   ];
 }
 
-const shape = () => shapeOf(the(find(".nvp__window-container")));
+const shape = () => shapeOf(the(find(".nvp__tile-tree")));
 
 /**
  * Drags the title bar of a window to a point in another window.
@@ -109,7 +109,7 @@ async function dragTo(title: string, onto: string, x: number, y: number) {
   await triggerEvent(bar, "pointerup", { ...pointer, ...end });
 }
 
-module("WindowContainer", function (hooks) {
+module("TileTree", function (hooks) {
   setupRenderingTest(hooks);
 
   hooks.beforeEach(() => localStorage.removeItem(STORAGE_KEY));
@@ -120,19 +120,19 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
           <Window @title={{note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
-    assert.dom(".nvp__window-container section[data-tiled]").exists({ count: 2 });
-    assert.dom(".nvp__window-container dialog").doesNotExist("a tile is a region of the page");
+    assert.dom(".nvp__tile-tree section[data-tiled]").exists({ count: 2 });
+    assert.dom(".nvp__tile-tree dialog").doesNotExist("a tile is a region of the page");
     assert.dom(".nvp__window__resize").doesNotExist("the handles between the tiles resize");
     assert.deepEqual(shape(), ["horizontal", null, null]);
     assert.deepEqual(titles(), ["One", "Two"]);
     assert
-      .dom(".nvp__window-container__handle")
+      .dom(".nvp__tile-tree__handle")
       .hasAttribute("role", "separator")
       .hasAttribute("aria-label", "Resize windows");
 
@@ -149,16 +149,16 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
           <Window @title={{note}}><input aria-label={{note}} /></Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
     assert.dom("[aria-label=One]").isNotFocused();
     assert.dom("[aria-label=Two]").isNotFocused();
     assert
-      .dom(".nvp__window-container section[aria-labelledby]")
+      .dom(".nvp__tile-tree section[aria-labelledby]")
       .exists({ count: 2 }, "each tile is a named region");
 
     notes.push("Three");
@@ -172,9 +172,9 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 400px" as |note|>
+        <TileTree @windows={{notes}} style="width: 600px; height: 400px" as |note|>
           <Window @title={{note}}><input aria-label={{note}} /></Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -210,14 +210,14 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer
+        <TileTree
           @windows={{notes}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 300px"
           as |note|
         >
           <Window @title={{note}} @size={{sizeOf note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -259,14 +259,14 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer
+        <TileTree
           @windows={{notes}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 300px"
           as |note|
         >
           <Window @title={{note}} @size={{sizeOf note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -279,14 +279,14 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer
+        <TileTree
           @windows={{notes}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 300px"
           as |note|
         >
           <Window @title={{note}} @size={{sizeOf note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -306,9 +306,9 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
           <Window @title={{note}} @onClose={{fn close note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -322,7 +322,7 @@ module("WindowContainer", function (hooks) {
     await click(the(windowNamed("One").querySelector(".nvp__window__close")));
 
     assert.deepEqual(shape(), null);
-    assert.dom(".nvp__window-container__handle").doesNotExist();
+    assert.dom(".nvp__tile-tree__handle").doesNotExist();
   });
 
   test("a drag on the title bar moves the window to the nearest side of another tile", async function (assert) {
@@ -330,9 +330,9 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
           <Window @title={{note}}><input aria-label={{note}} /></Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -343,7 +343,7 @@ module("WindowContainer", function (hooks) {
     assert.deepEqual(shape(), ["horizontal", ["horizontal", null, null], null]);
     assert.deepEqual(titles(), ["Three", "One", "Two"], "Three is on the left of One");
     assert.dom("[aria-label=Three]").hasValue("kept", "the window moved, it did not render again");
-    assert.dom(".nvp__window-container__drop").isNotVisible();
+    assert.dom(".nvp__tile-tree__drop").isNotVisible();
 
     await dragTo("Two", "One", 0.5, 0.9);
 
@@ -356,9 +356,9 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
           <Window @title={{note}} @decorations={{false}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -386,7 +386,7 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer @windows={{notes}} style="width: 900px; height: 300px" as |note tile|>
+        <TileTree @windows={{notes}} style="width: 900px; height: 300px" as |note tile|>
           <Window @title={{note}}>
             <input aria-label={{note}} />
             {{#each directions as |direction|}}
@@ -399,7 +399,7 @@ module("WindowContainer", function (hooks) {
               </button>
             {{/each}}
           </Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -449,7 +449,7 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note tile|>
+        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note tile|>
           <Window @title={{note}} @onClose={{close}}>
             <button type="button" aria-label="{{note}} left" {{on "click" (fn tile.focus "left")}}>
               left
@@ -463,7 +463,7 @@ module("WindowContainer", function (hooks) {
             </button>
             <input aria-label={{note}} />
           </Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -489,7 +489,7 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer
+        <TileTree
           @windows={{notes}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 300px"
@@ -500,7 +500,7 @@ module("WindowContainer", function (hooks) {
               rotate
             </button>
           </Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -527,9 +527,9 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
           <Window @title={{note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -544,7 +544,7 @@ module("WindowContainer", function (hooks) {
 
     const released = triggerEvent(bar, "pointerup", { ...pointer, ...end });
 
-    await waitFor(".nvp__window-container[data-moving] .nvp__window-container__slot[data-moving]");
+    await waitFor(".nvp__tile-tree[data-moving] .nvp__tile-tree__slot[data-moving]");
 
     const flying = windowNamed("Two").getBoundingClientRect();
 
@@ -554,7 +554,7 @@ module("WindowContainer", function (hooks) {
 
     assert.deepEqual(titles(), ["Two", "One"]);
     assert.true(flying.left > landed.left + 1, "Two starts from its old tile, on the right");
-    assert.dom(".nvp__window-container").doesNotHaveAttribute("data-moving", "the move ended");
+    assert.dom(".nvp__tile-tree").doesNotHaveAttribute("data-moving", "the move ended");
   });
 
   test("a window that changes size does not stretch its content", async function (assert) {
@@ -562,9 +562,9 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
           <Window @title={{note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -575,9 +575,9 @@ module("WindowContainer", function (hooks) {
 
     const moved = settled();
 
-    await waitFor(".nvp__window-container[data-moving]");
+    await waitFor(".nvp__tile-tree[data-moving]");
 
-    const slot = the(body.closest<HTMLElement>(".nvp__window-container__slot"));
+    const slot = the(body.closest<HTMLElement>(".nvp__tile-tree__slot"));
     const { a, d } = new DOMMatrix(getComputedStyle(slot).transform);
 
     assert.deepEqual([a, d], [1, 1], "the window is not scaled");
@@ -597,15 +597,15 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
           <Window @title={{note}} @onClose={{fn close note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
     const bar = the(windowNamed("Two").querySelector(".nvp__window__title-bar"));
     const from = bar.getBoundingClientRect();
-    const tile = the(find(".nvp__window-container__slot")).getBoundingClientRect();
+    const tile = the(find(".nvp__tile-tree__slot")).getBoundingClientRect();
 
     await triggerEvent(bar, "pointerdown", {
       ...pointer,
@@ -618,7 +618,7 @@ module("WindowContainer", function (hooks) {
       clientY: tile.top + tile.height * 0.1,
     });
 
-    const drop = the(find(".nvp__window-container__drop"));
+    const drop = the(find(".nvp__tile-tree__drop"));
     const box = drop.getBoundingClientRect();
 
     assert.dom(drop).isVisible().hasAttribute("data-zone", "top");
@@ -642,9 +642,9 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
           <Window @title={{note}}><input aria-label={{note}} /></Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -660,11 +660,11 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 300px" as |note|>
+        <TileTree @windows={{notes}} style="width: 600px; height: 300px" as |note|>
           <Window @title={{note}}>
             <Window @title="Inner">Inner</Window>
           </Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -678,14 +678,14 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer
+        <TileTree
           @windows={{notes}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 400px"
           as |note|
         >
           <Window @title={{note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -694,7 +694,7 @@ module("WindowContainer", function (hooks) {
     notes.push("Three");
     await rerender();
 
-    await triggerKeyEvent(".nvp__window-container__handle", "keydown", "ArrowRight", {
+    await triggerKeyEvent(".nvp__tile-tree__handle", "keydown", "ArrowRight", {
       shiftKey: true,
     });
 
@@ -711,14 +711,14 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer
+        <TileTree
           @windows={{reloaded}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 400px"
           as |note|
         >
           <Window @title={{note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -758,14 +758,14 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer
+        <TileTree
           @windows={{notes}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 400px"
           as |note|
         >
           <Window @title={{note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -784,14 +784,14 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer
+        <TileTree
           @windows={{notes}}
           @storageKey={{STORAGE_KEY}}
           style="width: 600px; height: 400px"
           as |note|
         >
           <Window @title={{note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -809,7 +809,7 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer
+        <TileTree
           @windows={{notes}}
           @storageKey={{STORAGE_KEY}}
           @defaultLayout={{defaultLayout}}
@@ -817,7 +817,7 @@ module("WindowContainer", function (hooks) {
           as |note|
         >
           <Window @title={{note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -827,7 +827,7 @@ module("WindowContainer", function (hooks) {
     /**
      * `#ember-testing` is scaled, so compare parts of the container, not pixels.
      */
-    const container = the(find(".nvp__window-container")).getBoundingClientRect().height;
+    const container = the(find(".nvp__tile-tree")).getBoundingClientRect().height;
     const one = windowNamed("One").getBoundingClientRect().height;
 
     assert.strictEqual(Math.round((one / container) * 10), 2, "One has about 25% of the height");
@@ -840,7 +840,7 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer
+        <TileTree
           @windows={{notes}}
           @storageKey={{STORAGE_KEY}}
           @defaultLayout={{hash orientation="vertical" sizes=(array 50 50) first=0 second=1}}
@@ -848,7 +848,7 @@ module("WindowContainer", function (hooks) {
           as |note|
         >
           <Window @title={{note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -865,14 +865,14 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer
+        <TileTree
           @windows={{notes}}
           @defaultLayout={{hash orientation="vertical" sizes=(array 50 50) first=0 second=1}}
           style="width: 600px; height: 400px"
           as |note|
         >
           <Window @title={{note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 
@@ -886,9 +886,9 @@ module("WindowContainer", function (hooks) {
 
     await render(
       <template>
-        <WindowContainer @windows={{notes}} style="width: 600px; height: 400px" as |note|>
+        <TileTree @windows={{notes}} style="width: 600px; height: 400px" as |note|>
           <Window @title={{note}}>{{note}}</Window>
-        </WindowContainer>
+        </TileTree>
       </template>,
     );
 

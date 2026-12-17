@@ -14,7 +14,7 @@ export type Zone = "left" | "right" | "top" | "bottom";
 export type Direction = "left" | "right" | "up" | "down";
 
 /**
- * What the block of a `WindowContainer` can do with the tile of its window,
+ * What the block of a `TileTree` can do with the tile of its window,
  * for example from keyboard shortcuts.
  */
 export interface WindowTile {

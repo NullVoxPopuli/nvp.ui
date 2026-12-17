@@ -48,9 +48,9 @@ const pick = (fruit) => (picked.value = fruit.label);
 </template>
 ```
 
-## In a window container
+## In a tile tree
 
-The search renders where you put it, so it can fill a tile of a [Window Container](/Docs/3-layout/window-container).
+The search renders where you put it, so it can fill a tile of a [Tile Tree](/Docs/3-layout/tile-tree).
 The search window has `@decorations={{false}}`, so the field is at the top of its tile.
 Pick a note to open it in a new tile.
 Press Escape in the field to close the search, and "Search notes" opens it again.
@@ -59,7 +59,7 @@ Press Escape in the field to close the search, and "Search notes" opens it again
 import { Button } from "nvp.ui/button";
 import { Search } from "nvp.ui/search";
 import { Window } from "nvp.ui/window";
-import { WindowContainer } from "nvp.ui/window-container";
+import { TileTree } from "nvp.ui/tile-tree";
 import { trackedArray } from "@ember/reactive/collections";
 import { tracked } from "@glimmer/tracking";
 
@@ -123,7 +123,7 @@ function close(item) {
       <Button @onClick={{openSearch}} @variant="primary">Search notes</Button>
     </div>
 
-    <WindowContainer @windows={{windows}} class="search-tiles__container" as |item|>
+    <TileTree @windows={{windows}} class="search-tiles__container" as |item|>
       {{#if (eq item.kind "search")}}
         <Window @title="Search" @decorations={{false}} @onClose={{fn close item}}>
           <Search
@@ -140,7 +140,7 @@ function close(item) {
           <p>{{item.note.text}}</p>
         </Window>
       {{/if}}
-    </WindowContainer>
+    </TileTree>
   </div>
 
   <style>
@@ -246,9 +246,9 @@ import { Search } from "nvp.ui/search";
 
 const PAGES = [
   {
-    label: "Window Container",
+    label: "Tile Tree",
     description: "Tiles of windows",
-    href: "/Docs/3-layout/window-container",
+    href: "/Docs/3-layout/tile-tree",
   },
   { label: "Dialog", description: "A modal dialog", href: "/Docs/9-overlays/dialog" },
   { label: "Keys", description: "Keyboard keys and shortcuts", href: "/Docs/7-data-display/keys" },

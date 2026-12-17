@@ -1,4 +1,4 @@
-# Window Container
+# Tile Tree
 
 Tiles the windows in it, as a tiling window manager does.
 Each [Window](/Docs/9-overlays/window) fills a tile, and the tiles fill the container.
@@ -31,7 +31,7 @@ import { FileTree } from "nvp.ui/file-tree";
 import { MenuButton } from "nvp.ui/menu-button";
 import { Timeline } from "nvp.ui/timeline";
 import { Window } from "nvp.ui/window";
-import { WindowContainer } from "nvp.ui/window-container";
+import { TileTree } from "nvp.ui/tile-tree";
 import { trackedArray, trackedObject } from "@ember/reactive/collections";
 import { tracked } from "@glimmer/tracking";
 import { modifier } from "ember-modifier";
@@ -53,9 +53,9 @@ import { modifier } from "ember-modifier";
       </Button>
     </div>
 
-    <WindowContainer
+    <TileTree
       @windows={{windows}}
-      @storageKey="nvp.ui/window-container-demo/layout"
+      @storageKey="nvp.ui/tile-tree-demo/layout"
       class="tiles-demo__tiles"
       as |item|
     >
@@ -68,7 +68,7 @@ import { modifier } from "ember-modifier";
           <kind.Body />
         </Window>
       {{/let}}
-    </WindowContainer>
+    </TileTree>
   </div>
 
   <style>
@@ -488,7 +488,7 @@ function link(gl, source) {
  */
 function load() {
   try {
-    return JSON.parse(localStorage.getItem("nvp.ui/window-container-demo") ?? "null") ?? {};
+    return JSON.parse(localStorage.getItem("nvp.ui/tile-tree-demo") ?? "null") ?? {};
   } catch {
     return {};
   }
@@ -497,7 +497,7 @@ function load() {
 function store() {
   try {
     localStorage.setItem(
-      "nvp.ui/window-container-demo",
+      "nvp.ui/tile-tree-demo",
       JSON.stringify({
         windows: Array.from(windows),
         files: Array.from(files),
@@ -513,7 +513,7 @@ function store() {
 
 ## App layout
 
-[Open the app layout demo](/demos/window-container/app-layout). It needs the whole screen.
+[Open the app layout demo](/demos/tile-tree/app-layout). It needs the whole screen.
 
 The demo is a mail app, and each part of it is a window: the navigation, the message list, the message, the contact, and a weekly report.
 Each window lays out its content from the size of its own tile, with container queries, and not from the size of the screen.
@@ -538,15 +538,15 @@ In this demo, the file list asks for 25% each time it opens.
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
 import { Window } from "nvp.ui/window";
-import { WindowContainer } from "nvp.ui/window-container";
+import { TileTree } from "nvp.ui/tile-tree";
 import { trackedArray } from "@ember/reactive/collections";
 
 <template>
   <Button @onClick={{toggleFiles}}>Toggle files</Button>
 
-  <WindowContainer @windows={{windows}} class="size-demo" as |item|>
+  <TileTree @windows={{windows}} class="size-demo" as |item|>
     <Window @title={{item}} @size={{sizeOf item}}>{{item}}</Window>
-  </WindowContainer>
+  </TileTree>
 
   <style>
     .size-demo {
@@ -602,19 +602,19 @@ So give a letter shortcut a letter that is not in those places on common layouts
 
 ```gjs live preview no-shadow
 import { Window } from "nvp.ui/window";
-import { WindowContainer, WindowShortcutHints, windowShortcuts } from "nvp.ui/window-container";
+import { TileTree, WindowShortcutHints, windowShortcuts } from "nvp.ui/tile-tree";
 
 <template>
   <WindowShortcutHints aria-label="Window shortcuts" />
 
-  <WindowContainer @windows={{WINDOWS}} class="keys-demo" as |item tile|>
+  <TileTree @windows={{WINDOWS}} class="keys-demo" as |item tile|>
     <Window @title={{item}} {{windowShortcuts tile}}>
       <textarea
         aria-label="Notes in {{item}}"
         placeholder="Focus here, then use the keys"
       ></textarea>
     </Window>
-  </WindowContainer>
+  </TileTree>
 
   <style>
     .keys-demo {
@@ -646,7 +646,7 @@ For other keys, call the `tile` yourself. A direction is `"left"`, `"right"`, `"
 Give `@storageKey` a name. The container saves the tiles and their sizes in `localStorage` under that name, after each change.
 
 ```hbs
-<WindowContainer @windows={{windows}} @storageKey="my-app/tiles" as |item|>
+<TileTree @windows={{windows}} @storageKey="my-app/tiles" as |item|>
 ```
 
 The layout knows a window by its index in `@windows`.
@@ -664,7 +664,7 @@ It has the shape that `@storageKey` saves, so you can arrange the windows by han
 
 ```gjs
 import { Window } from "nvp.ui/window";
-import { WindowContainer } from "nvp.ui/window-container";
+import { TileTree } from "nvp.ui/tile-tree";
 
 const windows = ["Now Playing", "Preview", "Live"];
 
@@ -679,14 +679,14 @@ const defaultLayout = {
 };
 
 <template>
-  <WindowContainer
+  <TileTree
     @windows={{windows}}
     @storageKey="my-app/tiles"
     @defaultLayout={{defaultLayout}}
     as |item|
   >
     <Window @title={{item}}>{{item}}</Window>
-  </WindowContainer>
+  </TileTree>
 </template>
 ```
 
@@ -720,8 +720,8 @@ import { ComponentSignature } from "kolay";
 <template>
   <ComponentSignature
     @package="."
-    @module="declarations/components/window-container"
-    @name="WindowContainerSignature"
+    @module="declarations/components/tile-tree"
+    @name="TileTreeSignature"
   />
 </template>
 ```
@@ -734,7 +734,7 @@ import { APIDocs } from "kolay";
 <template>
   <APIDocs
     @package="."
-    @module="declarations/components/window-container/tile-tree"
+    @module="declarations/components/tile-tree/tile-tree"
     @name="WindowLayout"
   />
 </template>
@@ -742,23 +742,23 @@ import { APIDocs } from "kolay";
 
 ### State Attributes
 
-|        key        | element                        | description                                     |
-| :---------------: | :----------------------------- | :---------------------------------------------- |
-|  `[data-tiled]`   | `.nvp__window`                 | the window fills a tile of a container          |
-|  `[data-active]`  | `.nvp__window`                 | the window has the focus, or got the last press |
-| `[data-dragging]` | `.nvp__window`                 | a pointer drags the window to another tile now  |
-|  `[data-moving]`  | `.nvp__window-container`       | the windows slide to their new tiles now        |
-|  `[data-moving]`  | `.nvp__window-container__slot` | the window that flies on top during a move      |
-|   `[data-zone]`   | `.nvp__window-container__drop` | the side of the tile that the window takes      |
+|        key        | element                 | description                                     |
+| :---------------: | :---------------------- | :---------------------------------------------- |
+|  `[data-tiled]`   | `.nvp__window`          | the window fills a tile of a container          |
+|  `[data-active]`  | `.nvp__window`          | the window has the focus, or got the last press |
+| `[data-dragging]` | `.nvp__window`          | a pointer drags the window to another tile now  |
+|  `[data-moving]`  | `.nvp__tile-tree`       | the windows slide to their new tiles now        |
+|  `[data-moving]`  | `.nvp__tile-tree__slot` | the window that flies on top during a move      |
+|   `[data-zone]`   | `.nvp__tile-tree__drop` | the side of the tile that the window takes      |
 
 ### CSS Variables
 
-|             variable              | description                                            |
-| :-------------------------------: | :----------------------------------------------------- |
-|     `--window-container-gap`      | the gap around and between the tiles. Default `0.5rem` |
-| `--window-container-handle-color` | the line in a gap under the pointer, or with the focus |
-|  `--window-container-drop-color`  | the preview of where a moved window goes               |
-|  `--window-active-border-color`   | the border of the tiled window with the focus          |
+|            variable            | description                                            |
+| :----------------------------: | :----------------------------------------------------- |
+|       `--tile-tree-gap`        | the gap around and between the tiles. Default `0.5rem` |
+|   `--tile-tree-handle-color`   | the line in a gap under the pointer, or with the focus |
+|    `--tile-tree-drop-color`    | the preview of where a moved window goes               |
+| `--window-active-border-color` | the border of the tiled window with the focus          |
 
 ### WindowShortcutHints
 
@@ -768,7 +768,7 @@ import { ComponentSignature } from "kolay";
 <template>
   <ComponentSignature
     @package="."
-    @module="declarations/components/window-container/shortcut-hints"
+    @module="declarations/components/tile-tree/shortcut-hints"
     @name="WindowShortcutHintsSignature"
   />
 </template>

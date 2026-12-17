@@ -72,7 +72,7 @@ When a component opens or closes, it moves the focus for you.
 | [Window](/Docs/9-overlays/window)                            | into the window (\*)               | back to where it was, if the focus was in it |
 | [InlineConfirmButton](/Docs/5-actions/inline-confirm-button) | to the cancel button               | back to the first-state button               |
 
-(\*) The windows that a [WindowContainer](/Docs/3-layout/window-container) shows on its first render are part of the page, so they do not take the focus.
+(\*) The windows that a [TileTree](/Docs/3-layout/tile-tree) shows on its first render are part of the page, so they do not take the focus.
 
 ## Focus traps
 

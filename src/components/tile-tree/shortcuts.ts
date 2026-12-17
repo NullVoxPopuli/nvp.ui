@@ -2,7 +2,7 @@ import { trackedObject } from "@ember/reactive/collections";
 
 import { modifier } from "ember-modifier";
 
-import type { Direction, WindowTile } from "./tile-tree.ts";
+import type { Direction, WindowTile } from "./tree.ts";
 
 /**
  * By the place of the key, as on a QWERTY keyboard,
@@ -115,7 +115,7 @@ const letterTyped = (event: KeyboardEvent) =>
   isMac() ? letterOf(event.code) : event.key.toUpperCase();
 
 /**
- * Keyboard shortcuts for a window in a `WindowContainer`,
+ * Keyboard shortcuts for a window in a `TileTree`,
  * with the focus in the window:
  *
  * - Alt (Option on a Mac) and a direction key moves the focus to the next window.

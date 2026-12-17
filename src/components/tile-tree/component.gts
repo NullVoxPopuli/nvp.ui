@@ -23,14 +23,14 @@ import {
   splitAt,
   toEdge,
   without,
-} from "./tile-tree.ts";
+} from "./tree.ts";
 
 import type { TileHost } from "../-private/window-tiles.ts";
-import type { Direction, Split, Tile, WindowLayout, WindowTile, Zone } from "./tile-tree.ts";
+import type { Direction, Split, Tile, WindowLayout, WindowTile, Zone } from "./tree.ts";
 import type { TOC } from "@ember/component/template-only";
 import type Owner from "@ember/owner";
 
-export interface WindowContainerSignature<T> {
+export interface TileTreeSignature<T> {
   /**
    * The box that the tiles fill. Give it a height.
    */
@@ -84,7 +84,7 @@ export interface WindowContainerSignature<T> {
 /**
  * Tests wait for the layout to go out.
  */
-const saving = buildWaiter("nvp.ui:window-container-layout");
+const saving = buildWaiter("nvp.ui:tile-tree-layout");
 
 /**
  * In percent of the split, so that a drag on a handle cannot hide a tile.
@@ -94,7 +94,7 @@ const MIN_SIZE = 10;
 /**
  * Tests wait for the windows to reach their new tiles.
  */
-const moving = buildWaiter("nvp.ui:window-container-move");
+const moving = buildWaiter("nvp.ui:tile-tree-move");
 
 /**
  * The side of the next tile that a window takes, so that it passes that tile.
@@ -167,20 +167,20 @@ const TileView: TOC<{
       {{! A new id is a new split. It gets new panels, with its own sizes. }}
       {{#each (array split) key="id" as |current|}}
         <Resizable
-          class="nvp__window-container__split"
+          class="nvp__tile-tree__split"
           @orientation={{current.orientation}}
           @onLayoutChange={{fn @container.sizesChanged current}}
         >
           <Panel
-            class="nvp__window-container__panel"
+            class="nvp__tile-tree__panel"
             @minSize={{MIN_SIZE}}
             @size={{@container.sizeOf current 0}}
           >
             <TileView @tile={{current.first}} @container={{@container}} />
           </Panel>
-          <Handle class="nvp__window-container__handle" aria-label={{@container.resizeLabel}} />
+          <Handle class="nvp__tile-tree__handle" aria-label={{@container.resizeLabel}} />
           <Panel
-            class="nvp__window-container__panel"
+            class="nvp__tile-tree__panel"
             @minSize={{MIN_SIZE}}
             @size={{@container.sizeOf current 1}}
           >
@@ -190,7 +190,7 @@ const TileView: TOC<{
       {{/each}}
     {{else}}
       <div
-        class="nvp__window-container__tile"
+        class="nvp__tile-tree__tile"
         {{hostSlot (@container.slotFor (itemOf @tile)) @container}}
       ></div>
     {{/if}}
@@ -205,7 +205,7 @@ const TileView: TOC<{
  * A drag on the title bar of a window, onto another tile,
  * moves the window to the side of that tile that is nearest to the pointer.
  */
-export class WindowContainer<T> extends Component<WindowContainerSignature<T>> implements TileHost {
+export class TileTree<T> extends Component<TileTreeSignature<T>> implements TileHost {
   /**
    * The tree after the last move of a tile.
    * New and removed windows change the tree from there.
@@ -236,7 +236,7 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
    */
   rendered = false;
 
-  constructor(owner: Owner, args: WindowContainerSignature<T>["Args"]) {
+  constructor(owner: Owner, args: TileTreeSignature<T>["Args"]) {
     super(owner, args);
     queueMicrotask(() => (this.rendered = true));
   }
@@ -832,12 +832,12 @@ export class WindowContainer<T> extends Component<WindowContainerSignature<T>> i
       {{/in-element}}
     {{/each}}
 
-    <div class="nvp__window-container" {{this.attach}} ...attributes>
+    <div class="nvp__tile-tree" {{this.attach}} ...attributes>
       {{#if this.tree}}
         <TileView @tile={{this.tree}} @container={{this}} />
       {{/if}}
 
-      <div class="nvp__window-container__drop" hidden {{this.attachDrop}}></div>
+      <div class="nvp__tile-tree__drop" hidden {{this.attachDrop}}></div>
     </div>
   </template>
 }

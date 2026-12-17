@@ -8,7 +8,7 @@ A click or the focus in a window brings it to the front.
 
 The window is open while it renders: you own the list of windows, and you remove a window in `@onClose`.
 For a question that the user must answer before they continue, use a [Dialog](/Docs/9-overlays/dialog).
-To tile windows instead of floating them, put them in a [Window Container](/Docs/3-layout/window-container).
+To tile windows instead of floating them, put them in a [Tile Tree](/Docs/3-layout/tile-tree).
 
 Make the content of a window fully responsive, because the user can resize the window.
 Use sizes that follow the window, such as percent, flex, and grid, and not fixed widths.
@@ -115,7 +115,7 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- The window is a non-modal `<dialog>`. Its title is the accessible name. Inside a [WindowContainer](/Docs/3-layout/window-container), it is a `<section>`.
+- The window is a non-modal `<dialog>`. Its title is the accessible name. Inside a [TileTree](/Docs/3-layout/tile-tree), it is a `<section>`.
 - When a window opens, the focus moves into it. When it closes with the focus in it, the focus goes back to where it was before.
 - Escape, with the focus in a window, calls `@onClose`.
 - The front window has `[data-active]`, a darker title bar and a larger shadow.
