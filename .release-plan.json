@@ -2,25 +2,17 @@
   "solution": {
     "nvp.ui": {
       "impact": "minor",
-      "oldVersion": "0.24.0",
-      "newVersion": "0.25.0",
+      "oldVersion": "0.25.0",
+      "newVersion": "0.26.0",
       "tagName": "latest",
       "constraints": [
         {
           "impact": "minor",
           "reason": "Appears in changelog section :rocket: Enhancement"
-        },
-        {
-          "impact": "patch",
-          "reason": "Appears in changelog section :memo: Documentation"
-        },
-        {
-          "impact": "patch",
-          "reason": "Appears in changelog section :house: Internal"
         }
       ],
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-17)\n\n* nvp.ui 0.25.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#251](https://github.com/NullVoxPopuli/nvp.ui/pull/251) WindowContainer: @defaultLayout for the first visit ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### :memo: Documentation\n* `nvp.ui`\n  * [#250](https://github.com/NullVoxPopuli/nvp.ui/pull/250) Upgrade kolay to 6.0.2 ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### :house: Internal\n* `nvp.ui`\n  * [#248](https://github.com/NullVoxPopuli/nvp.ui/pull/248) CI: run the tests in WebKit (Safari) ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
+  "description": "## Release (2026-12-17)\n\n* nvp.ui 0.26.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#253](https://github.com/NullVoxPopuli/nvp.ui/pull/253) Split Window into FloatingWindow and Tile, and rename WindowContainer to TileTree ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
 }
