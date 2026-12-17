@@ -2,7 +2,7 @@
 
 Every list of records that a user reads supports sort, filter, and page. This is a base requirement of the data endpoint, as accessibility is a base requirement of the UI. A collection that cannot sort, filter, or page is not finished.
 
-[Table](/Docs/7-data-display/table) and [Pagination](/Docs/4-navigation/pagination) depend on these conventions. They have no options to do it another way.
+[Table](/Docs/8-data-display/table) and [Pagination](/Docs/5-navigation/pagination) depend on these conventions. They have no options to do it another way.
 
 ## Query params
 
@@ -48,7 +48,7 @@ export function queryLinks(query: LinksQuery): RequestInfo {
 }
 ```
 
-The component reads the params from the URL with `qp`, and gives the response to the [Table](/Docs/7-data-display/table) and [Pagination](/Docs/4-navigation/pagination):
+The component reads the params from the URL with `qp`, and gives the response to the [Table](/Docs/8-data-display/table) and [Pagination](/Docs/5-navigation/pagination):
 
 ```gjs
 import { Request } from "@warp-drive/ember";

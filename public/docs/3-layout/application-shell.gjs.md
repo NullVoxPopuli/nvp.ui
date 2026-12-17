@@ -2,7 +2,7 @@
 
 A full application layout that combines theme management, a sticky header, a responsive sidebar, mobile menu support, and a main content area into a single component.
 
-Internally includes [`Shell`](/Docs/5-actions/theme-toggle) (theme sync), [`Header`](/Docs/3-layout/header), and a push-style mobile menu (via [ember-mobile-menu](https://github.com/nickschot/ember-mobile-menu)).
+Internally includes [`Shell`](/Docs/6-actions/theme-toggle) (theme sync), [`Header`](/Docs/3-layout/header), and a push-style mobile menu (via [ember-mobile-menu](https://github.com/nickschot/ember-mobile-menu)).
 
 ```gjs live preview no-shadow
 import { ApplicationShell } from "nvp.ui/application-shell";
@@ -86,7 +86,7 @@ In iOS Safari, a swipe that starts in the outer 15px of the screen goes to the b
 ## Scroll position
 
 The content pane scrolls, not the document.
-To start each page at the top and to restore the position on back, see [Scroll position](/Docs/4-navigation/scroll-position).
+To start each page at the top and to restore the position on back, see [Scroll position](/Docs/5-navigation/scroll-position).
 
 ## Minimal example
 

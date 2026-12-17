@@ -28,12 +28,12 @@ function clamp(value: number, low: number, high: number) {
  * Closing the dialog removes the offset: the next open starts centered.
  */
 export const dragDialog = modifier<Signature>((handle) => {
-  const dialog = handle.closest("dialog");
+  const dialog = handle.closest(".nvp__window, dialog");
 
   /**
-   * A tiled window does not float. `dragTile` moves it.
+   * A tiled window is not a dialog, and it does not float. `dragTile` moves it.
    */
-  if (!dialog || dialog.hasAttribute("data-tiled")) return;
+  if (!(dialog instanceof HTMLDialogElement)) return;
 
   let drag:
     | {

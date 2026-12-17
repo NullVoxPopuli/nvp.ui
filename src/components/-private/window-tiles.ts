@@ -1,5 +1,5 @@
 /**
- * What a tile drag needs from the `WindowContainer` that holds the tile.
+ * What a tile drag needs from the `TileTree` that holds the tile.
  */
 export interface TileHost {
   /**
@@ -10,7 +10,7 @@ export interface TileHost {
   cancel(): void;
 }
 
-export const SLOT_CLASS = "nvp__window-container__slot";
+export const SLOT_CLASS = "nvp__tile-tree__slot";
 
 const slots = new WeakMap<Element, { host: TileHost; item: unknown }>();
 

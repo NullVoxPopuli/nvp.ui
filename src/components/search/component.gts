@@ -111,7 +111,7 @@ function statusOf(items: SearchItem[], query: string) {
  * and Enter picks it.
  *
  * The component renders in place, so it can go in a `Dialog`, a `Window`, a tile
- * of a `WindowContainer`, or the page.
+ * of a `TileTree`, or the page.
  *
  * The keyboard handling uses tabster, which the application sets up.
  */
