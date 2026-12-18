@@ -77,7 +77,9 @@ Drag the edge between two headers to change the width of the columns. Touch work
 
 Columns opt in with `resizable: true`. An edge is resizable if the columns on both sides opt in. Here, the Actions column does not opt in, so the Added column has no edge.
 
-A table with a resizable column starts with equal column widths, because its widths no longer come from the cell content. Widths are not in the URL. They reset when the table renders again.
+A table with a resizable column starts with equal column widths, because its widths no longer come from the cell content. So the widths stay the same when the rows change, for example after a sort. Widths are not in the URL. They reset when the table renders again.
+
+A `width` in pixels gives a column a fixed width, and the other columns share the rest. On a resizable column, the `width` is the width it starts at. Here, the Actions column keeps 96px.
 
 ```gjs live preview no-shadow
 import { Table } from "nvp.ui/table";
@@ -97,7 +99,7 @@ const columns = [
   { key: "name", name: "Name", resizable: true },
   { key: "notes", name: "Notes", resizable: true },
   { key: "added", name: "Added", nowrap: true, resizable: true },
-  { key: "actions", name: "Actions", align: "end", Cell: Actions },
+  { key: "actions", name: "Actions", align: "end", width: 96, Cell: Actions },
 ];
 
 <template><Table @caption="Fruit notes" @columns={{columns}} @data={{fruit}} /></template>

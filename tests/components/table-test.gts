@@ -269,6 +269,27 @@ module("Table", function (hooks) {
       assert.true(Math.abs(total - available) < 1, "the columns fill the container");
     });
 
+    test("a column with a width keeps it, and the others share the rest", async function (assert) {
+      const sized: TableColumn<Fruit>[] = [
+        { key: "name", name: "Name", resizable: true },
+        { key: "count", name: "Count", resizable: true, width: 100 },
+        { key: "notes", name: "Notes", width: 80 },
+      ];
+
+      await render(
+        <template><Table @caption="Fruit" @columns={{sized}} @data={{rows}} /></template>,
+      );
+      await waitForLayout();
+
+      assert.strictEqual(widthOf("th:nth-child(2)"), 100, "a resizable column starts at its width");
+      assert.strictEqual(widthOf("th:nth-child(3)"), 80);
+
+      await dragRight(find("th:nth-child(1)") as Element, 30);
+
+      assert.strictEqual(widthOf("th:nth-child(2)"), 70);
+      assert.strictEqual(widthOf("th:nth-child(3)"), 80, "a drag does not take its width");
+    });
+
     test("the arrow keys move a focused edge", async function (assert) {
       await render(
         <template><Table @caption="Fruit" @columns={{resizable}} @data={{rows}} /></template>,
