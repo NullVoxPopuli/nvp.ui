@@ -79,7 +79,11 @@
    */
   --button-border-color: var(--border-color);
 
-  --reason-shadow: var(--shadow-md);
+  /**
+   * A box-shadow, not a filter: a filter makes the tooltip the containing block of its arrow,
+   * and CSS anchor positioning then cannot place the arrow on the button.
+   */
+  --reason-shadow: 0px 2px 0.25rem rgba(0, 0, 0, 0.2);
 
   /* Gradients */
   --gradient-hero: linear-gradient(
