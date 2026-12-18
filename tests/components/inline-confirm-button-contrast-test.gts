@@ -152,6 +152,12 @@ module("InlineConfirmButton | contrast", function (hooks) {
             );
 
             await click(".nvp__inline-confirm-button > button");
+
+            /**
+             * A slow runner can take more than the `waitUntil` timeout to play the slide.
+             */
+            for (const animation of document.getAnimations()) animation.finish();
+
             await waitUntil(() => !find("[data-sliding]"));
 
             const running = state === "pending" ? click("[data-confirm]") : undefined;

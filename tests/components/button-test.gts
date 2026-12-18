@@ -242,6 +242,13 @@ module("Button", function (hooks) {
     await triggerKeyEvent(".nvp__button", "keydown", "Escape");
 
     assert.dom(".nvp__button").hasAttribute("data-hints-dismissed");
+
+    /**
+     * On a slow runner, the tooltip can start to fade in before the Escape,
+     * and then the fade out is still running here.
+     */
+    for (const animation of document.getAnimations()) animation.finish();
+
     assert.dom(".nvp__button__tooltip").hasStyle({ opacity: "0", pointerEvents: "none" });
 
     await triggerEvent(".nvp__button", "pointerleave");
