@@ -1,5 +1,21 @@
 # Changelog
 
+## Release (2026-12-18)
+
+* nvp.ui 0.26.2 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#261](https://github.com/NullVoxPopuli/nvp.ui/pull/261) Give tooltips a box-shadow instead of a filter ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#259](https://github.com/NullVoxPopuli/nvp.ui/pull/259) Center an icon that is alone in a Button ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :house: Internal
+* `nvp.ui`
+  * [#258](https://github.com/NullVoxPopuli/nvp.ui/pull/258) End animations in two tests that flake in WebKit ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-17)
 
 * nvp.ui 0.26.1 (patch)

@@ -2,17 +2,21 @@
   "solution": {
     "nvp.ui": {
       "impact": "patch",
-      "oldVersion": "0.26.0",
-      "newVersion": "0.26.1",
+      "oldVersion": "0.26.1",
+      "newVersion": "0.26.2",
       "tagName": "latest",
       "constraints": [
         {
           "impact": "patch",
           "reason": "Appears in changelog section :bug: Bug Fix"
+        },
+        {
+          "impact": "patch",
+          "reason": "Appears in changelog section :house: Internal"
         }
       ],
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-17)\n\n* nvp.ui 0.26.1 (patch)\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#256](https://github.com/NullVoxPopuli/nvp.ui/pull/256) Keep the focus in its tile when a new tile splits the layout ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
+  "description": "## Release (2026-12-18)\n\n* nvp.ui 0.26.2 (patch)\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#261](https://github.com/NullVoxPopuli/nvp.ui/pull/261) Give tooltips a box-shadow instead of a filter ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n  * [#259](https://github.com/NullVoxPopuli/nvp.ui/pull/259) Center an icon that is alone in a Button ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### :house: Internal\n* `nvp.ui`\n  * [#258](https://github.com/NullVoxPopuli/nvp.ui/pull/258) End animations in two tests that flake in WebKit ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
 }
