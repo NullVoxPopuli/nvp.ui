@@ -2,6 +2,17 @@
 
 ## Release (2026-12-18)
 
+* nvp.ui 0.27.1 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#265](https://github.com/NullVoxPopuli/nvp.ui/pull/265) Line up icon-only buttons with text buttons ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-12-18)
+
 * nvp.ui 0.27.0 (minor)
 
 #### :rocket: Enhancement
