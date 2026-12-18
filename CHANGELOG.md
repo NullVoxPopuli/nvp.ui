@@ -2,6 +2,21 @@
 
 ## Release (2026-12-18)
 
+* nvp.ui 0.27.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#263](https://github.com/NullVoxPopuli/nvp.ui/pull/263) Give tooltips and their arrow a 1px border ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#262](https://github.com/NullVoxPopuli/nvp.ui/pull/262) Allow ember-primitives 0.69 ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-12-18)
+
 * nvp.ui 0.26.2 (patch)
 
 #### :bug: Bug Fix
