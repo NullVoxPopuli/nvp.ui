@@ -1,4 +1,6 @@
-import { find, render, triggerEvent, waitUntil } from "@ember/test-helpers";
+import Component from "@glimmer/component";
+import { tracked } from "@glimmer/tracking";
+import { find, render, rerender, triggerEvent, waitUntil } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
@@ -9,6 +11,8 @@ import { createHelpers } from "@universal-ember/table/test-support";
 import { RouterStub, visitStub } from "../helpers/router-stub.ts";
 
 import type { TOC } from "@ember/component/template-only";
+import type Owner from "@ember/owner";
+import type { Column, Row } from "@universal-ember/table";
 import type { CellSignature, TableColumn } from "#src/index.ts";
 
 interface Fruit {
@@ -82,6 +86,48 @@ module("Table", function (hooks) {
     assert.dom("tbody tr:first-child td:nth-child(2)").hasAttribute("data-align", "end");
     assert.dom("tbody tr:first-child td:nth-child(2)").hasAttribute("data-nowrap");
     assert.dom("tbody tr:first-child td:first-child strong").doesNotExist();
+  });
+
+  test("a change to the columns renders only the columns that it adds", async function (assert) {
+    /**
+     * Typed from upstream, because typescript-eslint cannot read `CellSignature` from a `.gts` module.
+     */
+    class StepCell extends Component<{ Args: { column: Column<Fruit>; row: Row<Fruit> } }> {
+      constructor(owner: Owner, args: { column: Column<Fruit>; row: Row<Fruit> }) {
+        super(owner, args);
+        assert.step(`${String(this.args.column.config.key)} ${this.args.row.data.name}`);
+      }
+
+      <template>{{@column.config.key}} {{@row.data.name}}</template>
+    }
+
+    const name: TableColumn<Fruit> = { key: "name", name: "Name", Cell: StepCell };
+    const count: TableColumn<Fruit> = { key: "count", name: "Count", Cell: StepCell };
+
+    class State {
+      @tracked columns = [name, count];
+    }
+
+    const state = new State();
+
+    await render(
+      <template><Table @caption="Fruit" @columns={{state.columns}} @data={{rows}} /></template>,
+    );
+
+    assert.verifySteps(["name Apple", "count Apple", "name Banana", "count Banana"]);
+
+    state.columns = [count];
+    await rerender();
+
+    assert.dom("thead th").exists({ count: 1 });
+    assert.verifySteps([], "the count cells stay");
+
+    state.columns = [name, count];
+    await rerender();
+
+    assert.dom("tbody tr:first-child td:nth-child(1)").hasText("name Apple");
+    assert.dom("tbody tr:first-child td:nth-child(2)").hasText("count Apple");
+    assert.verifySteps(["name Apple", "name Banana"], "only the name cells are new");
   });
 
   test("sort links toggle the direction and keep the other query params", async function (assert) {

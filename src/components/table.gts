@@ -162,7 +162,7 @@ export class Table<T = unknown> extends Component<Signature<T>> {
   isResizable = this.args.columns.some((column) => column.resizable);
 
   table = headlessTable<T>(this, {
-    columns: () => this.args.columns.map(this.toConfig),
+    columns: () => this.args.columns.map(this.configOf),
     data: () => this.args.data,
     plugins: this.#plugins,
   });
@@ -178,6 +178,23 @@ export class Table<T = unknown> extends Component<Signature<T>> {
   get sorts() {
     return parseSorts<T>(this.router.currentRoute?.queryParams?.["sort"]);
   }
+
+  #configs = new WeakMap<TableColumn<T>, ColumnConfig<T>>();
+
+  /**
+   * The table keeps a `Column`, and the cells under it, for as long as its config is the same object.
+   * So a new `@columns` array renders only the columns that it adds.
+   */
+  configOf = (column: TableColumn<T>) => {
+    let config = this.#configs.get(column);
+
+    if (!config) {
+      config = this.toConfig(column);
+      this.#configs.set(column, config);
+    }
+
+    return config;
+  };
 
   /**
    * Turns `sortable` into a per-column plugin option.
