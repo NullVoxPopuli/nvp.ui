@@ -426,26 +426,25 @@
    Tables
    ──────────────────────────────────────────── */
 
-.nvp__application-shell__content table {
+/* The Table component has its own styles. */
+.nvp__application-shell__content table:not(.nvp__table *) {
   margin-block: 1.25rem;
   border-collapse: collapse;
   font-size: 0.9375rem;
 }
 
-.nvp__application-shell__content th,
-.nvp__application-shell__content td {
+.nvp__application-shell__content :is(th, td):not(.nvp__table *) {
   padding: 0.5625rem 1.5rem 0.5625rem 0;
   border-bottom: var(--docs-border);
   text-align: left;
   vertical-align: top;
 }
 
-.nvp__application-shell__content th:last-child,
-.nvp__application-shell__content td:last-child {
+.nvp__application-shell__content :is(th, td):last-child:not(.nvp__table *) {
   padding-right: 0;
 }
 
-.nvp__application-shell__content thead th {
+.nvp__application-shell__content thead th:not(.nvp__table *) {
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--docs-muted);
