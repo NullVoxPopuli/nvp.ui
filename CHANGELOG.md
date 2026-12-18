@@ -2,6 +2,21 @@
 
 ## Release (2026-12-18)
 
+* nvp.ui 0.27.2 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#267](https://github.com/NullVoxPopuli/nvp.ui/pull/267) Keep the cells of a column when the columns change ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :memo: Documentation
+* `nvp.ui`
+  * [#269](https://github.com/NullVoxPopuli/nvp.ui/pull/269) Add a configurable columns demo to the Table docs ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-12-18)
+
 * nvp.ui 0.27.1 (patch)
 
 #### :bug: Bug Fix

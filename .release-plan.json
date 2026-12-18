@@ -2,17 +2,21 @@
   "solution": {
     "nvp.ui": {
       "impact": "patch",
-      "oldVersion": "0.27.0",
-      "newVersion": "0.27.1",
+      "oldVersion": "0.27.1",
+      "newVersion": "0.27.2",
       "tagName": "latest",
       "constraints": [
         {
           "impact": "patch",
           "reason": "Appears in changelog section :bug: Bug Fix"
+        },
+        {
+          "impact": "patch",
+          "reason": "Appears in changelog section :memo: Documentation"
         }
       ],
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-18)\n\n* nvp.ui 0.27.1 (patch)\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#265](https://github.com/NullVoxPopuli/nvp.ui/pull/265) Line up icon-only buttons with text buttons ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
+  "description": "## Release (2026-12-18)\n\n* nvp.ui 0.27.2 (patch)\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#267](https://github.com/NullVoxPopuli/nvp.ui/pull/267) Keep the cells of a column when the columns change ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### :memo: Documentation\n* `nvp.ui`\n  * [#269](https://github.com/NullVoxPopuli/nvp.ui/pull/269) Add a configurable columns demo to the Table docs ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
 }
