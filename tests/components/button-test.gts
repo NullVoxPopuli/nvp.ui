@@ -1,6 +1,7 @@
 import { trackedObject } from "@ember/reactive/collections";
 import {
   click,
+  find,
   focus,
   render,
   triggerEvent,
@@ -266,6 +267,31 @@ module("Button", function (hooks) {
     assert.dom(".nvp__button__tooltip").doesNotExist();
     assert.dom(".nvp__button__disabled-reason").hasText("Not now");
     assert.dom(".nvp__button").doesNotHaveAttribute("aria-describedby");
+  });
+
+  test("an icon alone is centered, and the button is as tall as a text button", async function (assert) {
+    await render(
+      <template>
+        <Button aria-label="Open" data-icon>
+          <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+            <rect width="24" height="24" />
+          </svg>
+        </Button>
+        <Button data-text>Open</Button>
+      </template>,
+    );
+
+    const button = find("[data-icon]")?.getBoundingClientRect();
+    const icon = find("[data-icon] svg")?.getBoundingClientRect();
+    const text = find("[data-text]")?.getBoundingClientRect();
+
+    if (!button || !icon || !text) throw new Error("Nothing rendered");
+
+    const above = icon.top - button.top;
+    const below = button.bottom - icon.bottom;
+
+    assert.true(Math.abs(above - below) < 1, `${above}px above the icon, ${below}px below it`);
+    assert.strictEqual(button.height, text.height);
   });
 
   test("@tooltip can be a component", async function (assert) {

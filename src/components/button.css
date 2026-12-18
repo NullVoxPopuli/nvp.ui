@@ -188,6 +188,16 @@
 }
 
 /**
+ * An icon alone sits on the text baseline, which puts it low in the line.
+ * It is centered in a line of text instead, so the button keeps the height of a text button.
+ */
+.nvp__button__text:has(> svg:only-child) {
+  display: grid;
+  place-items: center;
+  min-block-size: 1lh;
+}
+
+/**
 * IMPORTANT: In order for the tooltip to participate in
 *  the tab order, it can't be hidden (display: none)
 *  or (visibility: hidden)
