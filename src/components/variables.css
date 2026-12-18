@@ -86,10 +86,9 @@
   --reason-shadow: 0px 2px 0.25rem rgba(0, 0, 0, 0.2);
 
   /**
-   * Dark in both themes. A light tooltip and its arrow were almost the color of a light page.
+   * A light tooltip is almost the color of a light page, so its edge needs a line.
    */
-  --tooltip-background-color: rgb(50, 50, 50);
-  --tooltip-text-color: #fff;
+  --reason-border: 1px solid color-mix(in oklab, var(--color-text) 25%, transparent);
 
   /* Gradients */
   --gradient-hero: linear-gradient(

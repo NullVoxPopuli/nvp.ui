@@ -219,21 +219,38 @@
   white-space: normal;
   position: absolute;
   text-align: left;
-  background: var(--tooltip-background-color);
-  border: none;
-  color: var(--tooltip-text-color);
+  border: var(--reason-border);
+  color: var(--color-text);
   border-radius: 4px;
   font-size: 90%;
   box-shadow: var(--reason-shadow);
   z-index: 10;
   transition: opacity var(--fade-duration);
 
+  /**
+   * The arrow has the border of the tooltip, so the two have one outline.
+   * The arrow is under the background below, which hides the half of the arrow inside the tooltip.
+   */
   .arrow {
     position: absolute;
-    background: var(--tooltip-background-color);
+    z-index: -1;
+    background: var(--reason-background-color);
+    border: var(--reason-border);
     width: 8px;
     height: 8px;
     transform: rotate(45deg);
+  }
+
+  /**
+   * The background of the tooltip, above the arrow and below the text.
+   */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--reason-background-color);
+    border-radius: inherit;
   }
 
   /* When hovering / focusing, don't close the tooltip */
