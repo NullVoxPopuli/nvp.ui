@@ -1,22 +1,22 @@
 {
   "solution": {
     "nvp.ui": {
-      "impact": "patch",
-      "oldVersion": "0.27.1",
-      "newVersion": "0.27.2",
+      "impact": "minor",
+      "oldVersion": "0.27.2",
+      "newVersion": "0.28.0",
       "tagName": "latest",
       "constraints": [
         {
-          "impact": "patch",
-          "reason": "Appears in changelog section :bug: Bug Fix"
+          "impact": "minor",
+          "reason": "Appears in changelog section :rocket: Enhancement"
         },
         {
           "impact": "patch",
-          "reason": "Appears in changelog section :memo: Documentation"
+          "reason": "Appears in changelog section :bug: Bug Fix"
         }
       ],
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-18)\n\n* nvp.ui 0.27.2 (patch)\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#267](https://github.com/NullVoxPopuli/nvp.ui/pull/267) Keep the cells of a column when the columns change ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### :memo: Documentation\n* `nvp.ui`\n  * [#269](https://github.com/NullVoxPopuli/nvp.ui/pull/269) Add a configurable columns demo to the Table docs ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
+  "description": "## Release (2026-12-18)\n\n* nvp.ui 0.28.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#270](https://github.com/NullVoxPopuli/nvp.ui/pull/270) Add a width option to Table columns ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#272](https://github.com/NullVoxPopuli/nvp.ui/pull/272) Upgrade @universal-ember/table to 4.1.2 ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
 }
