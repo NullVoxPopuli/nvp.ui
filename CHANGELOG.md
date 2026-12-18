@@ -2,6 +2,21 @@
 
 ## Release (2026-12-18)
 
+* nvp.ui 0.28.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#270](https://github.com/NullVoxPopuli/nvp.ui/pull/270) Add a width option to Table columns ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#272](https://github.com/NullVoxPopuli/nvp.ui/pull/272) Upgrade @universal-ember/table to 4.1.2 ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-12-18)
+
 * nvp.ui 0.27.2 (patch)
 
 #### :bug: Bug Fix
