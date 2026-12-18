@@ -103,6 +103,64 @@ const columns = [
 <template><Table @caption="Fruit notes" @columns={{columns}} @data={{fruit}} /></template>
 ```
 
+## Configurable columns
+
+The app chooses which columns to show, and passes a new `@columns` array. Keep one object for each column, and pass a subset of those objects. The table keeps the cells of a column for as long as its object is the same, so a change renders only the columns that it adds.
+
+```gjs live preview no-shadow
+import { trackedSet } from "@ember/reactive/collections";
+
+import { Table } from "nvp.ui/table";
+import { ToggleButton } from "nvp.ui/toggle-button";
+
+const fruit = [
+  { name: "Apple", count: 3, color: "Red", origin: "Washington", added: "Aug 1, 2026" },
+  { name: "Banana", count: 12, color: "Yellow", origin: "Ecuador", added: "Aug 9, 2026" },
+  { name: "Cherry", count: 140, color: "Red", origin: "Michigan", added: "Sep 2, 2026" },
+];
+
+const ALL = [
+  { key: "name", name: "Name" },
+  { key: "count", name: "Count", align: "end" },
+  { key: "color", name: "Color" },
+  { key: "origin", name: "Origin" },
+  { key: "added", name: "Added", nowrap: true },
+];
+
+const hidden = trackedSet(["origin"]);
+
+function toggle(column) {
+  if (hidden.has(column.key)) {
+    hidden.delete(column.key);
+  } else {
+    hidden.add(column.key);
+  }
+}
+
+const isShown = (column) => !hidden.has(column.key);
+const shown = () => ALL.filter(isShown);
+
+<template>
+  <div class="column-toggles">
+    {{#each ALL as |column|}}
+      <ToggleButton @pressed={{isShown column}} @onClick={{fn toggle column}}>
+        {{column.name}}
+      </ToggleButton>
+    {{/each}}
+  </div>
+
+  <Table @caption="Fruit" @columns={{(shown)}} @data={{fruit}} />
+
+  <style>
+    .column-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--gap-2);
+    }
+  </style>
+</template>
+```
+
 ## Empty
 
 With no data, the rows are not rendered and the `empty` block takes their place. The header stays, so the columns are still visible.
