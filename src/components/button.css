@@ -219,9 +219,9 @@
   white-space: normal;
   position: absolute;
   text-align: left;
-  background: var(--reason-background-color);
-  border: var(--reason-border);
-  color: var(--color-text);
+  background: var(--tooltip-background-color);
+  border: none;
+  color: var(--tooltip-text-color);
   border-radius: 4px;
   font-size: 90%;
   box-shadow: var(--reason-shadow);
@@ -230,7 +230,7 @@
 
   .arrow {
     position: absolute;
-    background: var(--reason-background-color);
+    background: var(--tooltip-background-color);
     width: 8px;
     height: 8px;
     transform: rotate(45deg);

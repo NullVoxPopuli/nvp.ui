@@ -85,6 +85,12 @@
    */
   --reason-shadow: 0px 2px 0.25rem rgba(0, 0, 0, 0.2);
 
+  /**
+   * Dark in both themes. A light tooltip and its arrow were almost the color of a light page.
+   */
+  --tooltip-background-color: rgb(50, 50, 50);
+  --tooltip-text-color: #fff;
+
   /* Gradients */
   --gradient-hero: linear-gradient(
     -45deg,
@@ -125,7 +131,6 @@
   --button-color: rgb(220, 220, 220);
   --button-edge-mix: 40%;
   --reason-background-color: rgb(240, 240, 240);
-  --reason-border: 2px solid #eee;
   --header-background: #fff;
 
   /**
@@ -195,7 +200,6 @@ body,
   /* White text is far from the button color, so a small mix is enough for the edge */
   --button-edge-mix: 15%;
   --reason-background-color: rgb(50, 50, 50);
-  --reason-border: 1px solid #222;
   --header-background: #111;
 
   /**
