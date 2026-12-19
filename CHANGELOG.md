@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-19)
+
+* nvp.ui 0.28.1 (patch)
+
+#### :memo: Documentation
+* `nvp.ui`
+  * [#273](https://github.com/NullVoxPopuli/nvp.ui/pull/273) Docs: add the ember-primitives light rays to the shader examples ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-18)
 
 * nvp.ui 0.28.0 (minor)
