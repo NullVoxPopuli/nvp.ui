@@ -107,6 +107,7 @@ Before you ship a shader, check these:
 The collections below have shaders like these: soft gradients for a page background, plasma, liquid blobs, and dot patterns.
 Each example here uses the Shadertoy form: a `mainImage` function that reads `iResolution` and `iTime`.
 The `shadertoy` modifier adds those inputs and a `main` that calls `mainImage`, so you can paste a Shadertoy shader as it is.
+Light rays comes from the home page of [ember-primitives](https://ember-primitives.pages.dev/) (MIT), without its pointer effects.
 
 ```gjs live preview no-shadow
 import { modifier } from "ember-modifier";
@@ -222,6 +223,126 @@ const EXAMPLES = [
         vec3 color = mix(vec3(0.03, 0.02, 0.08), vec3(0.2, 0.7, 0.8), disc);
 
         fragColor = vec4(color, 1.0);
+      }
+    `,
+  },
+  {
+    name: "Light rays",
+    source: `
+      // Sizes are in pixels of a 1460 by 600 design. Each beam fans out from ORIGIN, above the top edge.
+      const vec2 ORIGIN = vec2(667.0, -585.0);
+
+      float hash(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.x + p3.y) * p3.z);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+
+        return mix(
+          mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+
+      // Below 900 pixels wide, the beams stop shrinking and the sides are cut off.
+      vec2 toDesign(vec2 fragCoord) {
+        float scale = max(iResolution.x, 900.0) / 1460.0;
+
+        return vec2(
+          (fragCoord.x - 0.5 * iResolution.x) / scale + 730.0,
+          (1.0 - fragCoord.y / iResolution.y) * 600.0
+        );
+      }
+
+      float topEdgeX(vec2 p) {
+        return ORIGIN.x + (p.x - ORIGIN.x) / (p.y - ORIGIN.y) * -ORIGIN.y;
+      }
+
+      vec3 beam(vec2 p, float x0, float w0, float spread, vec3 color, float len, float power, float rise, float seed) {
+        float t = iTime;
+
+        x0 += 22.0 * sin(t * 0.31 + seed * 5.0);
+
+        float slope = (x0 - ORIGIN.x) / -ORIGIN.y + 0.06 * sin(t * 0.23 + seed * 3.1) + 0.03 * sin(t * 0.41 + seed * 1.7);
+        float width = max(4.0, w0 + spread * p.y);
+        float across = (p.x - (x0 + slope * p.y)) / width + 0.12 * sin(p.y * 0.012 - t * 1.3 + seed * 4.0);
+        float light = exp(-across * across) * exp(-pow(p.y / len, power));
+
+        float wide = noise(vec2(across * 1.7 + seed * 17.0 + t * 0.15, t * 0.5 + seed));
+        float fine = noise(vec2(across * 3.6 - seed * 9.0 - t * 0.25, t * 0.9 + seed * 3.0));
+        float pulse = 0.22 * sin(t * 0.6 + seed * 2.3) + 0.12 * sin(t * 0.37 + seed * 6.1);
+
+        light *= max(0.0, 1.0 + 0.9 * (wide - 0.5) + 0.4 * (fine - 0.5) + pulse);
+
+        if (rise > 0.0) {
+          float r = p.y / rise;
+          light *= 1.0 - exp(-r * r);
+        }
+
+        return color / 255.0 * light;
+      }
+
+      // A beam that fades in at a random place, fades out, and comes back somewhere else.
+      vec3 passingBeam(vec2 p, float index) {
+        float clock = iTime / (8.0 + 7.0 * hash(vec2(index, 1.0))) + hash(vec2(index, 2.0));
+        float fade = sin(fract(clock) * 3.14159265);
+        vec2 id = vec2(index, floor(clock));
+        float tint = hash(id + 0.5);
+        vec3 color = tint > 0.8 ? vec3(20.0, 7.0, 6.0) : tint > 0.55 ? vec3(16.0, 13.0, 38.0) : vec3(6.0, 20.0, 58.0);
+
+        return beam(
+          p, mix(120.0, 1340.0, hash(id + 0.1)), mix(30.0, 70.0, hash(id + 0.3)), 0.02,
+          color, mix(160.0, 400.0, hash(id + 0.4)), 2.0, 0.0, index + 20.0
+        ) * fade * fade;
+      }
+
+      // Faint thin rays that fill the gaps between the beams.
+      vec3 fillRays(vec2 p) {
+        float t = iTime;
+        float x0 = topEdgeX(p);
+        float wide = noise(vec2(x0 / 48.0 + t * 0.1, t * 0.22));
+        float fine = noise(vec2(x0 / 19.0 - t * 0.17, t * 0.35 + 7.0));
+        float rays = 0.35 + 0.65 * (0.6 * wide + 0.4 * fine);
+        float across = (x0 - 760.0) / 430.0;
+        float reach = exp(-across * across) * exp(-pow(p.y / 340.0, 2.5));
+        vec3 color = mix(vec3(4.0, 12.0, 34.0), vec3(13.0, 9.0, 28.0), noise(vec2(x0 / 210.0, 3.0)));
+
+        return color / 255.0 * rays * reach;
+      }
+
+      void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+        vec2 p = toDesign(fragCoord);
+        vec3 light = fillRays(p);
+
+        light += beam(p, 752.0, 353.0, -0.05, vec3(0.0, 17.1, 78.9), 150.0, 2.5, 0.0, 1.0);
+        light += beam(p, 222.5, 59.5, 0.016, vec3(6.2, 19.1, 55.1), 158.0, 1.46, 0.0, 2.0);
+        light += beam(p, 471.0, 66.1, 0.02, vec3(16.3, 11.0, 25.2), 145.0, 2.83, 0.0, 3.0);
+        light += beam(p, 434.6, 50.8, 0.043, vec3(15.8, 6.0, 5.8), 288.0, 5.15, 108.6, 4.0);
+        light += beam(p, 666.3, 53.5, 0.008, vec3(8.2, 16.9, 42.7), 414.0, 4.35, 0.0, 5.0);
+        light += beam(p, 666.3, 61.9, 0.026, vec3(24.9, 6.0, 0.0), 473.0, 6.0, 0.0, 6.0);
+        light += beam(p, 884.8, 63.3, 0.048, vec3(5.0, 18.3, 46.1), 382.0, 4.25, 0.0, 7.0);
+        light += beam(p, 885.8, 24.9, -0.026, vec3(21.6, 20.3, 17.9), 131.0, 1.15, 0.0, 8.0);
+        light += beam(p, 913.7, 67.6, -0.033, vec3(2.7, 5.2, 24.1), 248.0, 2.44, 140.7, 9.0);
+        light += beam(p, 1092.6, 81.2, -0.045, vec3(10.4, 5.3, 6.5), 306.0, 4.12, 0.0, 10.0);
+        light += beam(p, 1333.0, 78.9, 0.082, vec3(8.5, 2.8, 0.0), 115.0, 1.7, 0.0, 11.0);
+
+        for (int i = 0; i < 6; i++) {
+          light += passingBeam(p, float(i));
+        }
+
+        light *= mix(1.0, 0.25, smoothstep(0.25, 1.0, abs(fragCoord.x / iResolution.x - 0.5) * 2.0));
+
+        // The grain hides color bands in the dark gradients.
+        float brightness = max(light.r, max(light.g, light.b));
+        float grain = (hash(fragCoord) - 0.5) * (3.0 / 255.0) * smoothstep(0.0, 0.06, brightness);
+
+        fragColor = vec4(vec3(14.0, 15.0, 18.0) / 255.0 + light + grain, 1.0);
       }
     `,
   },
