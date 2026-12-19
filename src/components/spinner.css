@@ -1,0 +1,76 @@
+.nvp__spinner {
+  --spinner-size: 2rem;
+  --spinner-duration: 0.8s;
+  --spinner-thickness: 3;
+  --spinner-color: var(--color-primary);
+  --spinner-track-color: color-mix(in oklab, var(--color-text) 15%, transparent);
+
+  display: inline-block;
+  width: var(--spinner-size);
+  height: var(--spinner-size);
+  flex-shrink: 0;
+  vertical-align: middle;
+
+  &[data-size="small"] {
+    --spinner-size: 1rem;
+  }
+
+  &[data-size="large"] {
+    --spinner-size: 3rem;
+  }
+
+  &[data-speed="slow"] {
+    --spinner-duration: 1.6s;
+  }
+
+  &[data-speed="fast"] {
+    --spinner-duration: 0.4s;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    animation: nvp__spinner-turn var(--spinner-duration) linear infinite;
+  }
+
+  circle {
+    fill: none;
+    stroke-width: var(--spinner-thickness);
+  }
+
+  .nvp__spinner__track {
+    stroke: var(--spinner-track-color);
+  }
+
+  /**
+   * The arc starts at the top of the ring, not at 3 o'clock.
+   */
+  .nvp__spinner__arc {
+    stroke: var(--spinner-color);
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: center;
+    transition: stroke-dasharray 0.3s ease-out;
+  }
+}
+
+/**
+ * A stopped spinner looks frozen, so reduced motion only slows it down.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .nvp__spinner svg {
+    animation-duration: calc(var(--spinner-duration) * 4);
+  }
+
+  .nvp__spinner__arc {
+    transition: none;
+  }
+}
+
+@keyframes nvp__spinner-turn {
+  to {
+    rotate: 360deg;
+  }
+}

@@ -1,0 +1,161 @@
+:root,
+.theme-light {
+  --search-field-background: #fff;
+  --search-field-border-color: #d4d4d4;
+}
+
+.theme-dark {
+  --search-field-background: #1c1c1c;
+  --search-field-border-color: #3a3a3a;
+}
+
+/**
+ * A column: the field, the results, and the status line.
+ * Only the results scroll, so a parent with a fixed height
+ * (a tile, a window, a dialog) keeps the field in view.
+ */
+.nvp__search {
+  --search-max-height: none;
+  --search-active-color: color-mix(in oklab, var(--color-primary) 20%, transparent);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+  min-height: 0;
+  max-height: var(--search-max-height);
+  color: var(--color-text);
+}
+
+.nvp__search__field {
+  display: flex;
+  gap: var(--gap-2);
+  align-items: center;
+  flex: 0 0 auto;
+  padding: var(--padding-1) var(--padding-1) var(--padding-1) var(--padding-3);
+  border: var(--border-width) var(--border-style) var(--search-field-border-color);
+  border-radius: var(--radius);
+  background: var(--search-field-background);
+  color: color-mix(in oklab, var(--color-text) 65%, transparent);
+
+  /**
+   * The input has no border of its own, so the ring goes on the field.
+   * Inset, so that a clipped parent, such as a tiled window, does not cut it.
+   */
+  &:has(.nvp__search__input:focus-visible) {
+    box-shadow: var(--ring-shadow-inset);
+  }
+}
+
+.nvp__search__icon {
+  flex: 0 0 auto;
+  width: 1.25em;
+  height: 1.25em;
+}
+
+/**
+ * Four classes, to beat the `input:focus-visible` rule in focus.css,
+ * which nests under a list with a (0,3,0) selector.
+ */
+.nvp__search .nvp__search__field .nvp__search__input.nvp__search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: var(--padding-1) 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  line-height: var(--line-height);
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+.nvp__search__clear {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: var(--padding-1);
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--search-active-color);
+      color: var(--color-text);
+    }
+  }
+}
+
+/**
+ * The button is at the edge of the field, so an outer ring would cover the border.
+ * Four classes, for the same reason as the input.
+ */
+.nvp__search .nvp__search__field .nvp__search__clear.nvp__search__clear:focus-visible {
+  box-shadow: var(--ring-shadow-inset);
+}
+
+.nvp__search__results {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+
+  &[data-empty] {
+    display: none;
+  }
+}
+
+.nvp__search__result {
+  display: flex;
+  flex-direction: column;
+  padding: var(--padding-1) var(--padding-3);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+
+  /**
+   * The pointer and the arrow keys set the same active result,
+   * so this one rule shows both. A `:hover` rule would light a second row.
+   */
+  &[data-active="true"] {
+    background: var(--search-active-color);
+  }
+}
+
+.nvp__search__label {
+  font-size: 0.875rem;
+  line-height: var(--line-height);
+}
+
+.nvp__search__description {
+  overflow: hidden;
+  color: color-mix(in oklab, var(--color-text) 65%, transparent);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nvp__search__status {
+  flex: 0 0 auto;
+  margin: 0;
+  padding-inline: var(--padding-3);
+  color: color-mix(in oklab, var(--color-text) 65%, transparent);
+  font-size: 0.75rem;
+  line-height: var(--line-height);
+
+  /**
+   * Not `display: none`: a screen reader must see the status before its text changes.
+   */
+  &:empty {
+    line-height: 0;
+  }
+}

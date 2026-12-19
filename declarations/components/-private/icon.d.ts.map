@@ -1,0 +1,1 @@
+{"version":3,"file":"icon.d.ts","sourceRoot":"","sources":["../../../src/components/-private/icon.gts"],"names":[],"mappings":"AAcA,OAAO,KAAK,EAAE,GAAG,EAAE,MAAM,gCAAgC,CAAC;AAC1D,OAAO,KAAK,EAAE,YAAY,EAAE,MAAM,6BAA6B,CAAC;AAEhE;;;;GAIG;AACH,eAAO,MAAM,IAAI,EAAE,GAAG,CAAC;IACrB,OAAO,EAAE,aAAa,CAAC;IACvB,IAAI,EAAE;QAAE,GAAG,EAAE,YAAY,CAAA;KAAE,CAAC;CAC7B,CAkBC,CAAC"}

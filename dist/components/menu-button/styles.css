@@ -1,0 +1,82 @@
+/**
+ * ButtonGroup joins the two buttons.
+ * Two class names, so these win over the single class of .nvp__button.
+ */
+.nvp__menu-button {
+  --menu-button-divider-color: color-mix(in oklab, var(--color-text) 25%, transparent);
+  --menu-button-menu-width: 20rem;
+
+  .nvp__menu-button__toggle {
+    --button-padding-x: var(--padding-2);
+
+    border-inline-start-color: var(--menu-button-divider-color);
+  }
+
+  .nvp__menu-button__toggle:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/**
+ * The caret is inline, so it shares the line box and baseline of the main button text.
+ * The offset moves its center to the middle of the capital letters.
+ */
+.nvp__menu-button__caret {
+  vertical-align: calc((1cap - 1em) / 2);
+  transition: rotate var(--fade-duration);
+}
+
+/**
+ * The caret points up while the menu is open.
+ */
+.nvp__menu-button__toggle[aria-expanded="true"] .nvp__menu-button__caret {
+  rotate: 180deg;
+}
+
+.nvp__menu-button__menu {
+  max-width: var(--menu-button-menu-width);
+}
+
+.nvp__menu-button__item {
+  &.nvp__menu__item {
+    display: grid;
+    grid-template-columns: 1em 1fr;
+    column-gap: var(--gap-2);
+    align-items: baseline;
+    padding-block: var(--padding-2);
+  }
+
+  .nvp__menu-button__check {
+    grid-row: 1;
+    align-self: center;
+  }
+
+  &:not([aria-checked="true"]) .nvp__menu-button__check {
+    visibility: hidden;
+  }
+
+  .nvp__menu-button__title {
+    grid-column: 2;
+    font-weight: 600;
+  }
+
+  .nvp__menu-button__description {
+    grid-column: 2;
+    font-size: 0.8125rem;
+    color: color-mix(in oklab, var(--color-text) 70%, transparent);
+  }
+
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.55;
+
+    /**
+     * Keyboard focus still shows where the user is,
+     * but the pointer does not suggest a click works.
+     */
+    &:hover:not(:focus-visible),
+    &:active {
+      background: transparent;
+    }
+  }
+}

@@ -1,0 +1,27 @@
+.nvp__github-button {
+  text-decoration: none;
+
+  /**
+   * The button aligns its children on the text baseline,
+   * which puts the logo bottom on the baseline.
+   * The offset moves the logo center to the middle of the capital letters.
+   */
+  .nvp__github-logo {
+    position: relative;
+    top: calc((1em - 1cap) / 2);
+  }
+
+  /**
+   * With only hidden text, the text column has no width and no gap.
+   * A zero-width space keeps a line of text in it,
+   * so the button has the height and the baseline of a button with text.
+   */
+  &:has(> .nvp__github-button__text > .nvp__sr-only:only-child) {
+    gap: 0;
+    padding-inline: calc(var(--button-padding-y) + (var(--line-height) - 1em) / 2);
+
+    .nvp__github-button__text::before {
+      content: "\200b";
+    }
+  }
+}
