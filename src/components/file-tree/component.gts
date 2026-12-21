@@ -3,7 +3,7 @@ import "../focus.css";
 import "./styles.css";
 
 import Component from "@glimmer/component";
-import { tracked } from "@glimmer/tracking";
+import { cached, tracked } from "@glimmer/tracking";
 import { uniqueId } from "@ember/helper";
 import { trackedSet } from "@ember/reactive/collections";
 import { htmlSafe } from "@ember/template";
@@ -156,6 +156,12 @@ interface NameFormSignature {
 class NameForm extends Component<NameFormSignature> {
   @tracked problem: string | undefined;
 
+  /**
+   * Read once. A change to `@files` while the field is open
+   * would otherwise write over what the user typed.
+   */
+  initial = this.args.initial;
+
   handleSubmit = (event: SubmitEvent) => {
     event.preventDefault();
 
@@ -179,7 +185,7 @@ class NameForm extends Component<NameFormSignature> {
           aria-label={{@label}}
           aria-invalid={{if this.problem "true"}}
           aria-describedby={{if this.problem problemId}}
-          value={{@initial}}
+          value={{this.initial}}
           autocomplete="off"
           spellcheck="false"
           data-tabster={{TYPING}}
@@ -277,9 +283,13 @@ interface LevelSignature {
 
 /**
  * One folder level. A folder renders the next level inside it.
+ *
+ * `buildTree` makes new nodes on every change to `@files`,
+ * so the rows are keyed by path. Otherwise every row renders again,
+ * and an open name field or delete confirm step closes.
  */
 const Level: TOC<LevelSignature> = <template>
-  {{#each @nodes as |node|}}
+  {{#each @nodes key="path" as |node|}}
     {{#if (eq node.kind "folder")}}
       <li class="nvp__file-tree__item nvp__file-tree__folder-item" style={{depthStyle @depth}}>
         <button
@@ -335,6 +345,7 @@ export class FileTree extends Component<Signature> {
     return this.args.label ?? "Files";
   }
 
+  @cached
   get files() {
     return this.args.files.map(toInfo);
   }
