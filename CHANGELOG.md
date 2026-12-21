@@ -2,6 +2,17 @@
 
 ## Release (2026-12-21)
 
+* nvp.ui 0.30.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#276](https://github.com/NullVoxPopuli/nvp.ui/pull/276) Tile: @minWidth and @minHeight in pixels ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+## Release (2026-12-21)
+
 * nvp.ui 0.29.0 (minor)
 
 #### :rocket: Enhancement

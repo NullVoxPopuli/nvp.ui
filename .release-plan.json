@@ -2,21 +2,17 @@
   "solution": {
     "nvp.ui": {
       "impact": "minor",
-      "oldVersion": "0.28.0",
-      "newVersion": "0.29.0",
+      "oldVersion": "0.29.0",
+      "newVersion": "0.30.0",
       "tagName": "latest",
       "constraints": [
         {
           "impact": "minor",
           "reason": "Appears in changelog section :rocket: Enhancement"
-        },
-        {
-          "impact": "patch",
-          "reason": "Appears in changelog section :memo: Documentation"
         }
       ],
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-21)\n\n* nvp.ui 0.29.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#275](https://github.com/NullVoxPopuli/nvp.ui/pull/275) Add a maximize button to Tile ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### :memo: Documentation\n* `nvp.ui`\n  * [#273](https://github.com/NullVoxPopuli/nvp.ui/pull/273) Docs: add the ember-primitives light rays to the shader examples ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
+  "description": "## Release (2026-12-21)\n\n* nvp.ui 0.30.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#276](https://github.com/NullVoxPopuli/nvp.ui/pull/276) Tile: @minWidth and @minHeight in pixels ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n\n#### Committers: 1\n- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))\n"
 }
