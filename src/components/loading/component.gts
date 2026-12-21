@@ -55,7 +55,7 @@ class Shader extends Modifier<ShaderSignature> {
 
   constructor(owner: Owner, args: ArgsFor<ShaderSignature>) {
     super(owner, args);
-    registerDestructor(this, () => this.running?.stop());
+    registerDestructor(this, () => this.running?.destroy());
   }
 
   modify(

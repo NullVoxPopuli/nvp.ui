@@ -13,6 +13,26 @@ function canvasState() {
   return document.querySelector<HTMLCanvasElement>(".nvp__space__canvas")?.dataset["state"];
 }
 
+/**
+ * The same context the component draws with,
+ * because a canvas has only one `webgl` context.
+ */
+function contextOf(selector: string) {
+  const gl = document.querySelector<HTMLCanvasElement>(selector)?.getContext("webgl");
+
+  if (!gl) throw new Error(`No WebGL context on ${selector}`);
+
+  return gl;
+}
+
+function loseContextOf(gl: WebGLRenderingContext) {
+  const extension = gl.getExtension("WEBGL_lose_context");
+
+  if (!extension) throw new Error("No WEBGL_lose_context");
+
+  return extension;
+}
+
 module("Space", function (hooks) {
   setupRenderingTest(hooks);
 
@@ -125,5 +145,70 @@ module("Space", function (hooks) {
     }
 
     assert.verifySteps(["links: 1", "links: 1"]);
+  });
+
+  test("a removed scene gives its WebGL context back", async function (assert) {
+    const shown = tracked(true);
+
+    await render(
+      <template>
+        {{#if shown.value}}
+          <Space style="height: 100px">Hi</Space>
+        {{/if}}
+      </template>,
+    );
+
+    await waitUntil(() => canvasState() === "running");
+
+    const gl = contextOf(".nvp__space__canvas");
+
+    assert.false(gl.isContextLost());
+
+    shown.value = false;
+    await rerender();
+
+    assert.true(gl.isContextLost(), "the browser can reuse the context");
+  });
+
+  test("a new scene keeps the WebGL context", async function (assert) {
+    const scene = tracked<SpaceScene>("starfield");
+
+    await render(
+      <template>
+        <Space @scene={{scene.value}} style="height: 100px">Hi</Space>
+      </template>,
+    );
+
+    await waitUntil(() => canvasState() === "running");
+
+    const gl = contextOf(".nvp__space__canvas");
+
+    scene.value = "nebula";
+    await rerender();
+    await waitUntil(() => canvasState() === "running");
+
+    assert.false(gl.isContextLost());
+  });
+
+  test("the scene draws again when a lost context comes back", async function (assert) {
+    await render(
+      <template>
+        <Space style="height: 100px">Hi</Space>
+      </template>,
+    );
+
+    await waitUntil(() => canvasState() === "running");
+
+    const lose = loseContextOf(contextOf(".nvp__space__canvas"));
+
+    lose.loseContext();
+    await waitUntil(() => canvasState() === "unsupported");
+    assert.step(`${canvasState()}`);
+
+    lose.restoreContext();
+    await waitUntil(() => canvasState() === "running");
+    assert.step(`${canvasState()}`);
+
+    assert.verifySteps(["unsupported", "running"]);
   });
 });
