@@ -36,7 +36,6 @@
 
   /* Focus */
   --ring-opacity: 1;
-  --ring-size: 4px;
   --ring-inner-color: light-dark(white, black);
   /**
    * The OKLCH hue of a ring that is drawn on a button, where the lightness follows the button.
@@ -46,14 +45,6 @@
     rgb(100 100 224 / var(--ring-opacity, 1)),
     rgb(224 78 57 / var(--ring-opacity, 1))
   );
-  --ring-shadow: 0 0 0px 2px var(--ring-inner-color), 0 0 0 var(--ring-size) var(--ring-color);
-  /**
-   * The same two rings, drawn inside the edge, for an element
-   * whose neighbors or container would cover or clip the outer ring.
-   */
-  --ring-shadow-inset:
-    inset 0 0 0 calc(var(--ring-size) - 2px) var(--ring-color),
-    inset 0 0 0 calc(var(--ring-size) - 1px) var(--ring-inner-color);
 
   /* Borders */
   --border-width: 1px;
@@ -76,19 +67,15 @@
    *       root's --radius and ignore any subtree override. The components
    *       instead use `var(--button-border-radius, var(--radius))` so the
    *       global token resolves at the element.
+   *       `--reason-border` is not declared here for the same reason:
+   *       it is made from `--color-text`, which each theme sets.
    */
-  --button-border-color: var(--border-color);
 
   /**
    * A box-shadow, not a filter: a filter makes the tooltip the containing block of its arrow,
    * and CSS anchor positioning then cannot place the arrow on the button.
    */
   --reason-shadow: 0px 2px 0.25rem rgba(0, 0, 0, 0.2);
-
-  /**
-   * A light tooltip is almost the color of a light page, so its edge needs a line.
-   */
-  --reason-border: 1px solid color-mix(in oklab, var(--color-text) 25%, transparent);
 
   /* Gradients */
   --gradient-hero: linear-gradient(
@@ -172,7 +159,7 @@ body,
 
 /**
  * The scheme picks the side of each `light-dark()`, such as the ring colors.
- * The ring shadows read `--ring-color` on :root, so a theme sets the scheme, not that color.
+ * `--ring-color` is set on :root, so a theme sets the scheme, not that color.
  */
 .theme-light {
   color-scheme: light;
@@ -234,6 +221,20 @@ button {
 
 * {
   box-sizing: border-box;
+
+  /**
+   * On every element, not on :root, because a custom property resolves its var()s
+   * where it is declared. Here the rings use the `--ring-size` and `--ring-color`
+   * of the element that draws them, so a subtree can change its rings.
+   */
+  --ring-shadow: 0 0 0px 2px var(--ring-inner-color), 0 0 0 var(--ring-size) var(--ring-color);
+  /**
+   * The same two rings, drawn inside the edge, for an element
+   * whose neighbors or container would cover or clip the outer ring.
+   */
+  --ring-shadow-inset:
+    inset 0 0 0 calc(var(--ring-size) - 2px) var(--ring-color),
+    inset 0 0 0 calc(var(--ring-size) - 1px) var(--ring-inner-color);
 }
 
 main {
