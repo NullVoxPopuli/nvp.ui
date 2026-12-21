@@ -576,7 +576,8 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
   sizeOf = (split: Split<unknown>, half: 0 | 1) => this.#sizes.get(split.id)?.[half];
 
   /**
-   * A half without a `@minSize` in it keeps `MIN_SIZE`, so that a drag cannot hide it.
+   * A half without a `@minWidth` or `@minHeight` along the split keeps `MIN_SIZE`,
+   * so that a drag cannot hide it.
    */
   minSizeOf = (split: Split<unknown>, half: 0 | 1): number | `${number}px` => {
     const px = this.#minPxOf(half === 0 ? split.first : split.second, split.orientation);
@@ -585,14 +586,14 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
   };
 
   /**
-   * Tiles side by side along the axis add up their minimums.
+   * In pixels. Tiles side by side along the axis add up their minimums.
    * Across the axis, the largest minimum wins.
    */
   #minPxOf(tile: Tile<unknown>, axis: Split<unknown>["orientation"]): number {
     if (!isSplit(tile)) {
       const slot = this.#slots.get(tile.item);
 
-      return (slot && minSizeAskedBy(slot)) ?? 0;
+      return (slot && minSizeAskedBy(slot, axis)) ?? 0;
     }
 
     const first = this.#minPxOf(tile.first, axis);
@@ -715,6 +716,27 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
       element.removeEventListener("pointerdown", press, { capture: true });
       this.#element = undefined;
     };
+  });
+
+  /**
+   * The container can not get smaller than the `@minWidth` and `@minHeight` of its tiles,
+   * with its padding.
+   * The tree changes when a tile opens, closes, or moves.
+   */
+  get minimum() {
+    const tree = this.tree;
+
+    return {
+      width: tree ? this.#minPxOf(tree, "horizontal") : 0,
+      height: tree ? this.#minPxOf(tree, "vertical") : 0,
+    };
+  }
+
+  keepMinimum = modifier((element: HTMLElement, [minimum]: [{ width: number; height: number }]) => {
+    const length = (px: number) => (px > 0 ? `calc(${px}px + 2 * var(--tile-tree-gap))` : "");
+
+    element.style.minWidth = length(minimum.width);
+    element.style.minHeight = length(minimum.height);
   });
 
   attachDrop = modifier((element: HTMLElement) => {
@@ -925,6 +947,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
       class="nvp__tile-tree"
       data-maximized={{if this.maximized ""}}
       {{this.attach}}
+      {{this.keepMinimum this.minimum}}
       ...attributes
     >
       {{#if this.tree}}

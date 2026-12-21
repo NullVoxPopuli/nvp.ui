@@ -24,13 +24,22 @@ export interface TileSignature {
     size?: number;
 
     /**
-     * The smallest size of the tile, in pixels, such as `"240px"`.
-     * The tile keeps it when the window gets smaller, and when a handle moves,
+     * The smallest width of the tile, in pixels, such as `"240px"`.
+     * The tile keeps it when a handle moves and when the container gets narrower,
      * and the other tiles give up the space.
      *
-     * Without it, a tile keeps 10% of its split.
+     * Without it, a tile keeps 10% of a split side by side.
      */
-    minSize?: `${number}px`;
+    minWidth?: `${number}px`;
+
+    /**
+     * The smallest height of the tile, in pixels, such as `"240px"`.
+     * The tile keeps it when a handle moves and when the container gets shorter,
+     * and the other tiles give up the space.
+     *
+     * Without it, a tile keeps 10% of a split one above the other.
+     */
+    minHeight?: `${number}px`;
 
     /**
      * Set to `false` for a tile with no maximize button.
@@ -74,7 +83,7 @@ export const Tile: TOC<TileSignature> = <template>
   {{#let (marker) as |here|}}
     {{here}}
     {{#let (slotOf here) as |slot|}}
-      {{askSize slot @size @minSize}}
+      {{askSize slot @size @minWidth @minHeight}}
       {{#let (placeOf slot) (uniqueId) as |place titleId|}}
         <section
           class="nvp__window"
