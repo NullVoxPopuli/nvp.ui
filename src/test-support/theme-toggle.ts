@@ -2,7 +2,7 @@ import { assert } from "@ember/debug";
 import { click, find } from "@ember/test-helpers";
 
 const selectors = {
-  root: "nvp__site-theme-toggle",
+  root: ".nvp__site-theme-toggle",
   checkbox: '[name="color-scheme"]',
 };
 
@@ -15,7 +15,7 @@ const selectors = {
  * Actual elements are not exposed, as the elements are private API.
  */
 export function themeToggle(selector?: string) {
-  const root = `${selector ?? ""}${selectors.root}`;
+  const root = selector ? `${selector} ${selectors.root}` : selectors.root;
 
   return new ThemeToggle(root);
 }
@@ -27,24 +27,13 @@ export class ThemeToggle {
     this.#root = root;
   }
 
-  get #rootElement() {
-    const element = find(this.#root);
-
-    assert(
-      `Could not find the root element for the <ThemeToggle> component. Used the selector \`${this.#root}\`. Was it rendered?`,
-      element,
-    );
-
-    return element;
-  }
-
   get #checkbox() {
     const selector = this.#root + " " + selectors.checkbox;
     const element = find(selector);
 
     assert(
-      `Could not find the checkbox element for the <ThemeToggle> component. Used the selector \`${this.#root}\`. Was it rendered?`,
-      element,
+      `Could not find the checkbox element for the <ThemeToggle> component. Used the selector \`${selector}\`. Was it rendered?`,
+      element instanceof HTMLInputElement,
     );
 
     return element;
@@ -62,9 +51,7 @@ export class ThemeToggle {
   }
 
   get current() {
-    const isDark = !!this.#checkbox.getAttribute("checked");
-
-    return isDark ? "dark" : "light";
+    return this.#checkbox.checked ? "dark" : "light";
   }
 
   get isDark() {
@@ -75,7 +62,10 @@ export class ThemeToggle {
     return this.current === "light";
   }
 
+  /**
+   * The switch toggles when its checkbox or label is clicked, not its wrapper.
+   */
   async toggle() {
-    await click(this.#rootElement);
+    await click(this.#checkbox);
   }
 }
