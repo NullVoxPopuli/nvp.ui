@@ -209,9 +209,21 @@
   font-weight: 600;
 }
 
+.nvp__window__maximize,
 .nvp__window__close {
   --button-padding-x: var(--padding-1);
   --button-padding-y: var(--padding-1);
+}
+
+/**
+ * The title bar spreads its parts apart, and the buttons stay together at the end.
+ */
+.nvp__window__maximize {
+  margin-inline-start: auto;
+
+  + .nvp__window__close {
+    margin-inline-start: calc(var(--gap-1) - var(--gap-3));
+  }
 }
 
 .nvp__window__body {

@@ -2,7 +2,7 @@ import { uniqueId } from "@ember/helper";
 
 import { Frame } from "../-private/window-frame.gts";
 import { windowStack } from "../-private/window-stack.ts";
-import { askSize, slotOf } from "../-private/window-tiles.ts";
+import { askSize, placeOf, slotOf } from "../-private/window-tiles.ts";
 import { dragTile } from "./drag-tile.ts";
 
 import type { WindowFrameArgs, WindowFrameBlocks } from "../-private/window-frame.gts";
@@ -22,6 +22,14 @@ export interface TileSignature {
      * Without it, the two halves of a new split are the same size.
      */
     size?: number;
+
+    /**
+     * Set to `false` for a tile with no maximize button.
+     * A tile without decorations has no title bar, so it has no maximize button either.
+     *
+     * Default: `true`.
+     */
+    maximizable?: boolean;
   };
   Blocks: WindowFrameBlocks;
 }
@@ -33,40 +41,56 @@ export interface TileSignature {
  */
 const marker = () => document.createTextNode("");
 
+type Place = NonNullable<ReturnType<typeof placeOf>>;
+
+const isMaximized = (place: Place) => place.host.isMaximized(place.item);
+
+/**
+ * Glint does not narrow `place` with `and` in a template.
+ */
+const toggler = (place: Place | undefined, maximizable: boolean | undefined) =>
+  place && maximizable !== false ? () => place.host.toggleMaximized(place.item) : undefined;
+
 /**
  * A window that fills a tile of a `TileTree`.
  * It is a `<section>`, a region of the page, so it does not take the focus when it renders.
  *
  * A drag on the title bar moves it to another tile.
+ * The maximize button in the title bar makes it cover the whole `TileTree`,
+ * and the restore button puts it back in its tile.
  * Without decorations, a drag on the strip at the top does the same.
  * Outside a `TileTree`, it renders in place.
  */
 export const Tile: TOC<TileSignature> = <template>
   {{#let (marker) as |here|}}
     {{here}}
-    {{askSize (slotOf here) @size}}
-  {{/let}}
-  {{#let (uniqueId) as |titleId|}}
-    <section
-      class="nvp__window"
-      aria-labelledby={{unless (eq @decorations false) titleId}}
-      aria-label={{if (eq @decorations false) @title}}
-      data-tiled
-      {{windowStack @onClose}}
-      ...attributes
-    >
-      <Frame
-        @title={{@title}}
-        @titleId={{titleId}}
-        @decorations={{@decorations}}
-        @onClose={{@onClose}}
-        @closeLabel={{@closeLabel}}
-        @moveWith={{dragTile}}
-        @hasFooter={{has-block "footer"}}
-      >
-        <:default>{{yield}}</:default>
-        <:footer>{{yield to="footer"}}</:footer>
-      </Frame>
-    </section>
+    {{#let (slotOf here) as |slot|}}
+      {{askSize slot @size}}
+      {{#let (placeOf slot) (uniqueId) as |place titleId|}}
+        <section
+          class="nvp__window"
+          aria-labelledby={{unless (eq @decorations false) titleId}}
+          aria-label={{if (eq @decorations false) @title}}
+          data-tiled
+          {{windowStack @onClose}}
+          ...attributes
+        >
+          <Frame
+            @title={{@title}}
+            @titleId={{titleId}}
+            @decorations={{@decorations}}
+            @onClose={{@onClose}}
+            @closeLabel={{@closeLabel}}
+            @maximized={{if place (isMaximized place)}}
+            @onMaximize={{toggler place @maximizable}}
+            @moveWith={{dragTile}}
+            @hasFooter={{has-block "footer"}}
+          >
+            <:default>{{yield}}</:default>
+            <:footer>{{yield to="footer"}}</:footer>
+          </Frame>
+        </section>
+      {{/let}}
+    {{/let}}
   {{/let}}
 </template>;

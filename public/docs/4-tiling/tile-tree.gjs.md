@@ -8,7 +8,8 @@ Each [Tile](/Docs/4-tiling/tile) fills a tile of the tree, and the tiles fill th
 - Drag a title bar onto another tile to move the window there. It takes the side of that tile that is nearest to the pointer.
 - Move windows and the focus with the keyboard. See [Keyboard shortcuts](#keyboard-shortcuts).
 - When a window closes, the other half of its split takes the space.
-- After each change, the windows slide and grow to their new tiles.
+- The maximize button in a title bar makes the window cover the container. The tiles under it keep their places, and the restore button puts the window back. A new window ends the maximize.
+- After each change, the windows slide and grow to their new tiles. A maximized window grows from its tile, and shrinks back to it.
 
 You own the list of windows. The container renders its block once for each item, and you remove an item in `@onClose`.
 
@@ -703,6 +704,7 @@ pnpm add nvp.ui
 - The gaps between the tiles are window splitters (`role="separator"`). With the focus on one, the arrow keys resize the tiles, and Home and End move the gap to its limits.
 - `@resizeLabel` is the accessible name of the gaps. Default: "Resize windows".
 - A pointer drag moves a window to another tile. With `windowShortcuts`, the keyboard moves it too. See [Keyboard shortcuts](#keyboard-shortcuts).
+- The tiles under a maximized window have `visibility: hidden`, so the focus and screen readers skip them.
 - `WindowShortcutHints` is a `<dl>`. Give it a name with `aria-label` or `aria-labelledby`.
 - With `prefers-reduced-motion: reduce`, the windows go to their new tiles at once, with no animation.
 
@@ -732,11 +734,13 @@ import { APIDocs } from "kolay";
 
 ### State Attributes
 
-|       key       | element                 | description                                |
-| :-------------: | :---------------------- | :----------------------------------------- |
-| `[data-moving]` | `.nvp__tile-tree`       | the windows slide to their new tiles now   |
-| `[data-moving]` | `.nvp__tile-tree__slot` | the window that flies on top during a move |
-|  `[data-zone]`  | `.nvp__tile-tree__drop` | the side of the tile that the window takes |
+|        key         | element                 | description                                |
+| :----------------: | :---------------------- | :----------------------------------------- |
+|  `[data-moving]`   | `.nvp__tile-tree`       | the windows slide to their new tiles now   |
+|  `[data-moving]`   | `.nvp__tile-tree__slot` | the window that flies on top during a move |
+|   `[data-zone]`    | `.nvp__tile-tree__drop` | the side of the tile that the window takes |
+| `[data-maximized]` | `.nvp__tile-tree`       | a window covers the container now          |
+| `[data-maximized]` | `.nvp__tile-tree__tile` | the tile of the window that covers it      |
 
 ### CSS Variables
 

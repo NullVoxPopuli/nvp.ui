@@ -33,6 +33,29 @@
 }
 
 /**
+ * A maximized window covers the container, over the gaps and the other tiles.
+ * The tiles under it are hidden, so the focus and screen readers skip them.
+ * No split or panel is a containing block, so they do not clip it.
+ */
+.nvp__tile-tree[data-maximized] {
+  .nvp__tile-tree__split {
+    visibility: hidden;
+  }
+
+  .nvp__tile-tree__tile[data-maximized] {
+    visibility: visible;
+
+    > .nvp__tile-tree__slot {
+      position: absolute;
+      inset: var(--tile-tree-gap);
+      z-index: 2;
+      width: auto;
+      height: auto;
+    }
+  }
+}
+
+/**
  * While the windows move to their new tiles, they fly over the splits.
  */
 .nvp__tile-tree[data-moving] {
