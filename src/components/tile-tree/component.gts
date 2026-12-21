@@ -470,16 +470,25 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
        * The size changes, not the scale, so that the text is not stretched.
        * The content lays out on each frame, as in a resize, so that each scrollbar
        * in the window stays at its edge.
+       *
+       * Margins move the window, not a transform. A transform puts it between two pixels,
+       * and its edges blur, so an edge that stays in place seems to shake.
+       * A box with a width keeps its start edge, which is on the right in right-to-left text.
        */
+      const rtl = getComputedStyle(slot).direction === "rtl";
+      const side = rtl ? "marginRight" : "marginLeft";
+      const shift = rtl ? (last.right - first.right) / scale : x;
       const animation = slot.animate(
         [
           {
-            transform: `translate(${x}px, ${y}px)`,
+            [side]: `${shift}px`,
+            marginTop: `${y}px`,
             width: `${first.width / scale}px`,
             height: `${first.height / scale}px`,
           },
           {
-            transform: "none",
+            [side]: "0px",
+            marginTop: "0px",
             width: `${last.width / scale}px`,
             height: `${last.height / scale}px`,
           },

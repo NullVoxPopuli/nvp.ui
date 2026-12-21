@@ -782,6 +782,102 @@ module("TileTree", function (hooks) {
     );
   });
 
+  for (const dir of ["ltr", "rtl"] as const) {
+    test(`in ${dir} text, a window in each corner grows from its tile and shrinks back to it`, async function (assert) {
+      const notes = trackedArray(["One", "Two", "Three", "Four"]);
+      const layout = {
+        orientation: "horizontal",
+        sizes: [50, 50],
+        first: { orientation: "vertical", sizes: [50, 50], first: 0, second: 1 },
+        second: { orientation: "vertical", sizes: [50, 50], first: 2, second: 3 },
+      } as const;
+
+      await render(
+        <template>
+          <div dir={{dir}}>
+            <TileTree
+              @tiles={{notes}}
+              @defaultLayout={{layout}}
+              style="width: 600px; height: 300px"
+              as |note|
+            >
+              <Tile @title={{note}}>{{note}}</Tile>
+            </TileTree>
+          </div>
+        </template>,
+      );
+
+      const SIDES = ["left", "top", "right", "bottom"] as const;
+
+      type Sides = Record<(typeof SIDES)[number], number>;
+
+      const sides = ({ left, top, right, bottom }: DOMRect): Sides => ({
+        left,
+        top,
+        right,
+        bottom,
+      });
+
+      /**
+       * Pauses the animation of the window halfway, where each side is between its two places.
+       */
+      async function halfway(title: string) {
+        const clicked = click(the(windowNamed(title).querySelector(".nvp__window__maximize")));
+
+        await waitFor(".nvp__tile-tree[data-moving] .nvp__tile-tree__slot[data-moving]");
+
+        const slot = the(windowNamed(title).parentElement);
+        const [animation] = slot.getAnimations();
+
+        if (!animation) throw new Error("No animation");
+
+        animation.pause();
+        animation.currentTime = 100;
+
+        const middle = sides(windowNamed(title).getBoundingClientRect());
+
+        animation.play();
+        await clicked;
+
+        return middle;
+      }
+
+      for (const title of ["One", "Two", "Three", "Four"]) {
+        const inTile = sides(windowNamed(title).getBoundingClientRect());
+        const growing = await halfway(title);
+        const covering = sides(windowNamed(title).getBoundingClientRect());
+        const shrinking = await halfway(title);
+        const back = sides(windowNamed(title).getBoundingClientRect());
+
+        /**
+         * A side that moves is strictly between its two places, and the others stay.
+         */
+        const between = (middle: Sides, from: Sides, to: Sides) =>
+          SIDES.every((side) => {
+            const low = Math.min(from[side], to[side]) - 0.5;
+            const high = Math.max(from[side], to[side]) + 0.5;
+            const moves = high - low > 2;
+            const value = middle[side];
+
+            return (
+              value >= low && value <= high && (!moves || (value > low + 1 && value < high - 1))
+            );
+          });
+
+        assert.true(between(growing, inTile, covering), `${title} grows on each side that moves`);
+        assert.true(
+          between(shrinking, covering, inTile),
+          `${title} shrinks on each side that moves`,
+        );
+        assert.deepEqual(
+          SIDES.map((side) => Math.round(back[side])),
+          SIDES.map((side) => Math.round(inTile[side])),
+          `${title} is back in its tile`,
+        );
+      }
+    });
+  }
+
   test("a new window ends the maximize, so that it shows", async function (assert) {
     const notes = trackedArray(["One", "Two"]);
 
