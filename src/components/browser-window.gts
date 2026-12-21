@@ -74,6 +74,36 @@ export interface BrowserWindowSignature {
 }
 
 /**
+ * The tab strip is a picture of tabs: the tabs do nothing,
+ * so screen readers skip it instead of announcing tabs.
+ */
+const Tabs: TOC<{
+  Args: {
+    tabs: string[];
+    /**
+     * Close buttons on the tabs, and a new-tab button after them.
+     */
+    controls?: boolean;
+  };
+}> = <template>
+  <div class="nvp__browser-window__tabs" aria-hidden="true">
+    {{#each @tabs as |tab index|}}
+      <div class="nvp__browser-window__tab" data-active={{if (isFirst index) "true"}}>
+        {{~#if @controls~}}
+          <span class="nvp__browser-window__tab-label">{{tab}}</span>
+          <Icon @svg={{CloseSvg}} class="nvp__browser-window__tab-close" />
+        {{~else~}}
+          {{tab}}
+        {{~/if~}}
+      </div>
+    {{/each}}
+    {{#if @controls}}
+      <Icon @svg={{AddSvg}} class="nvp__browser-window__new-tab" />
+    {{/if}}
+  </div>
+</template>;
+
+/**
  * A browser window mockup for demos and documentation.
  *
  * Inspired by [zachleat/browser-window](https://github.com/zachleat/browser-window).
@@ -116,20 +146,7 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
     <div class="nvp__browser-window__header">
       {{#if (isWindows @os)}}
         {{#if @tabs}}
-          <div class="nvp__browser-window__tabs" role="tablist">
-            {{#each @tabs as |tab index|}}
-              {{! The close icon is aria-hidden, so the tab has no semantic children. }}
-              {{! template-lint-disable require-presentational-children }}
-              <div
-                class="nvp__browser-window__tab"
-                data-active={{if (isFirst index) "true"}}
-                role="tab"
-              ><span class="nvp__browser-window__tab-label">{{tab}}</span>
-                <Icon @svg={{CloseSvg}} class="nvp__browser-window__tab-close" />
-              </div>
-            {{/each}}
-            <Icon @svg={{AddSvg}} class="nvp__browser-window__new-tab" />
-          </div>
+          <Tabs @tabs={{@tabs}} @controls={{true}} />
         {{else}}
           {{#if @url}}
             <div class="nvp__browser-window__url">{{@url}}</div>
@@ -142,20 +159,7 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
         </div>
       {{else if (isUbuntu @os)}}
         {{#if @tabs}}
-          <div class="nvp__browser-window__tabs" role="tablist">
-            {{#each @tabs as |tab index|}}
-              {{! The close icon is aria-hidden, so the tab has no semantic children. }}
-              {{! template-lint-disable require-presentational-children }}
-              <div
-                class="nvp__browser-window__tab"
-                data-active={{if (isFirst index) "true"}}
-                role="tab"
-              ><span class="nvp__browser-window__tab-label">{{tab}}</span>
-                <Icon @svg={{CloseSvg}} class="nvp__browser-window__tab-close" />
-              </div>
-            {{/each}}
-            <Icon @svg={{AddSvg}} class="nvp__browser-window__new-tab" />
-          </div>
+          <Tabs @tabs={{@tabs}} @controls={{true}} />
         {{else}}
           {{#if @url}}
             <div class="nvp__browser-window__url">{{@url}}</div>
@@ -168,15 +172,7 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
         </div>
       {{else if (isGeneric @os)}}
         {{#if @tabs}}
-          <div class="nvp__browser-window__tabs" role="tablist">
-            {{#each @tabs as |tab index|}}
-              <div
-                class="nvp__browser-window__tab"
-                data-active={{if (isFirst index) "true"}}
-                role="tab"
-              >{{tab}}</div>
-            {{/each}}
-          </div>
+          <Tabs @tabs={{@tabs}} />
         {{else}}
           {{#if @url}}
             <div class="nvp__browser-window__url">{{@url}}</div>
@@ -190,15 +186,7 @@ export const BrowserWindow: TOC<BrowserWindowSignature> = <template>
         </div>
 
         {{#if @tabs}}
-          <div class="nvp__browser-window__tabs" role="tablist">
-            {{#each @tabs as |tab index|}}
-              <div
-                class="nvp__browser-window__tab"
-                data-active={{if (isFirst index) "true"}}
-                role="tab"
-              >{{tab}}</div>
-            {{/each}}
-          </div>
+          <Tabs @tabs={{@tabs}} />
         {{else}}
           {{#if @url}}
             <div class="nvp__browser-window__url">{{@url}}</div>
