@@ -7,6 +7,7 @@ import {
   findAll,
   focus,
   render,
+  settled,
   tab,
   triggerEvent,
   triggerKeyEvent,
@@ -217,6 +218,41 @@ module("FileTree", function (hooks) {
     await click("[data-confirm]");
 
     assert.verifySteps(["remove a.js"]);
+  });
+
+  test("rows keep their state when @files changes", async function (assert) {
+    const files = tracked<string[]>(["src/a.js", "b.js", "c.js"]);
+    const noop = () => undefined;
+
+    await render(
+      <template>
+        <FileTree @files={{files.value}} @onRename={{noop}} @onRemove={{noop}} />
+      </template>,
+    );
+
+    const row = find(file("c.js"));
+
+    await doubleClick(file("src/a.js"));
+    await fillIn(NAME_INPUT, "src/typed.js");
+
+    files.value = ["src/a.js", "b.js", "c.js", "d.js"];
+    await settled();
+
+    assert.strictEqual(find(file("c.js")), row, "the row is the same element");
+    assert.dom(file("d.js")).exists();
+    assert.dom(NAME_INPUT).hasValue("src/typed.js", "the name field keeps what was typed");
+    assert.dom(NAME_INPUT).isFocused();
+
+    await triggerKeyEvent(NAME_INPUT, "keydown", "Escape");
+    await click('[aria-label="Delete b.js"]');
+
+    assert.dom("[data-cancel]").isFocused();
+
+    files.value = ["src/a.js", "b.js", "c.js", "d.js", "e.js"];
+    await settled();
+
+    assert.dom("[data-confirm]").exists("the delete confirm step stays open");
+    assert.dom("[data-cancel]").isFocused("the focus stays in the confirm step");
   });
 
   test("import from the file picker or a drop, and show a problem", async function (assert) {
