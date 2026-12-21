@@ -738,6 +738,50 @@ module("TileTree", function (hooks) {
     assert.false(hidden(windowNamed("Three")));
   });
 
+  test("a maximized window grows from its tile, and shrinks back to it", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+
+    await render(
+      <template>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Tile @title={{note}}>{{note}}</Tile>
+        </TileTree>
+      </template>,
+    );
+
+    const button = the(windowNamed("Two").querySelector(".nvp__window__maximize"));
+    const inTile = windowNamed("Two").getBoundingClientRect();
+
+    let clicked = click(button);
+
+    await waitFor(".nvp__tile-tree[data-moving] .nvp__tile-tree__slot[data-moving]");
+
+    const growing = windowNamed("Two").getBoundingClientRect();
+
+    await clicked;
+
+    const covering = windowNamed("Two").getBoundingClientRect();
+
+    assert.true(growing.left > covering.left + 1, "Two starts from its tile, on the right");
+    assert.true(growing.width < covering.width - 1);
+    assert.dom(".nvp__tile-tree").doesNotHaveAttribute("data-moving", "the growth ended");
+
+    clicked = click(button);
+
+    await waitFor(".nvp__tile-tree[data-moving] .nvp__tile-tree__slot[data-moving]");
+
+    const shrinking = windowNamed("Two").getBoundingClientRect();
+
+    await clicked;
+
+    assert.true(shrinking.left < inTile.left - 1, "Two starts from the whole container");
+    assert.deepEqual(
+      windowNamed("Two").getBoundingClientRect().toJSON(),
+      inTile.toJSON(),
+      "and ends in its tile",
+    );
+  });
+
   test("a new window ends the maximize, so that it shows", async function (assert) {
     const notes = trackedArray(["One", "Two"]);
 
@@ -832,6 +876,22 @@ module("TileTree", function (hooks) {
     );
 
     assert.dom(".nvp__window__maximize").doesNotExist();
+  });
+
+  test("a tile with @maximizable={{false}} has no maximize button", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+    const maximizable = (note: string) => note === "Two";
+
+    await render(
+      <template>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Tile @title={{note}} @maximizable={{maximizable note}}>{{note}}</Tile>
+        </TileTree>
+      </template>,
+    );
+
+    assert.dom(windowNamed("One").querySelector(".nvp__window__maximize")).doesNotExist();
+    assert.dom(windowNamed("Two").querySelector(".nvp__window__maximize")).exists();
   });
 
   test("a window inside a tiled window floats", async function (assert) {

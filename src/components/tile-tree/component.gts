@@ -4,6 +4,7 @@ import "./styles.css";
 import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
 import { isDestroying } from "@ember/destroyable";
+import { renderSettled } from "@ember/renderer";
 import { buildWaiter } from "@ember/test-waiters";
 
 import { modifier } from "ember-modifier";
@@ -265,11 +266,22 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
 
   isMaximized = (item: unknown) => this.maximized?.item === item;
 
+  /**
+   * The window grows from its tile to the container, and shrinks back, as in a move.
+   * A click is not in a render, so the move waits for the render.
+   */
   toggleMaximized = (item: unknown) => {
+    const before = this.#measure();
+    const token = moving.beginAsync();
+
     this.#shown.active = item;
     this.covering = this.isMaximized(item)
       ? undefined
       : { item, covered: new Set(this.args.tiles) };
+
+    void renderSettled()
+      .then(() => this.#move(before))
+      .finally(() => moving.endAsync(token));
   };
 
   get resizeLabel() {
@@ -376,13 +388,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
   #queueMove() {
     if (this.#before) return;
 
-    const before = new Map<HTMLElement, DOMRect>();
-
-    for (const slot of this.#slots.values()) {
-      if (!slot.isConnected) continue;
-
-      before.set(slot, slot.getBoundingClientRect());
-    }
+    const before = this.#measure();
 
     this.#before = before;
 
@@ -393,6 +399,18 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
 
       void this.#move(before).finally(() => moving.endAsync(token));
     });
+  }
+
+  #measure() {
+    const before = new Map<HTMLElement, DOMRect>();
+
+    for (const slot of this.#slots.values()) {
+      if (!slot.isConnected) continue;
+
+      before.set(slot, slot.getBoundingClientRect());
+    }
+
+    return before;
   }
 
   async #move(before: Map<HTMLElement, DOMRect>) {

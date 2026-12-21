@@ -22,6 +22,14 @@ export interface TileSignature {
      * Without it, the two halves of a new split are the same size.
      */
     size?: number;
+
+    /**
+     * Set to `false` for a tile with no maximize button.
+     * A tile without decorations has no title bar, so it has no maximize button either.
+     *
+     * Default: `true`.
+     */
+    maximizable?: boolean;
   };
   Blocks: WindowFrameBlocks;
 }
@@ -37,7 +45,11 @@ type Place = NonNullable<ReturnType<typeof placeOf>>;
 
 const isMaximized = (place: Place) => place.host.isMaximized(place.item);
 
-const toggler = (place: Place) => () => place.host.toggleMaximized(place.item);
+/**
+ * Glint does not narrow `place` with `and` in a template.
+ */
+const toggler = (place: Place | undefined, maximizable: boolean | undefined) =>
+  place && maximizable !== false ? () => place.host.toggleMaximized(place.item) : undefined;
 
 /**
  * A window that fills a tile of a `TileTree`.
@@ -70,7 +82,7 @@ export const Tile: TOC<TileSignature> = <template>
             @onClose={{@onClose}}
             @closeLabel={{@closeLabel}}
             @maximized={{if place (isMaximized place)}}
-            @onMaximize={{if place (toggler place)}}
+            @onMaximize={{toggler place @maximizable}}
             @moveWith={{dragTile}}
             @hasFooter={{has-block "footer"}}
           >

@@ -7,7 +7,7 @@ It is part of the page layout: it does not float, and it does not take the focus
 - Drag the title bar onto another tile to move the tile there.
 - With `@decorations={{false}}`, there is no title bar. A thin strip at the top shows on hover, and a drag on it moves the tile.
 - With `@onClose`, the title bar has a close button, and Escape in the tile calls it.
-- The maximize button in the title bar makes the tile cover the whole Tile Tree. In its place, the restore button puts the tile back.
+- The maximize button in the title bar makes the tile cover the whole Tile Tree. In its place, the restore button puts the tile back. With `@maximizable={{false}}`, the tile has no maximize button.
 - `@size` asks for a part of a new split, in percent. See [Ask for a size](/Docs/4-tiling/tile-tree#ask-for-a-size).
 
 ```gjs live preview no-shadow

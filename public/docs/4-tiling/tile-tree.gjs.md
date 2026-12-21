@@ -9,7 +9,7 @@ Each [Tile](/Docs/4-tiling/tile) fills a tile of the tree, and the tiles fill th
 - Move windows and the focus with the keyboard. See [Keyboard shortcuts](#keyboard-shortcuts).
 - When a window closes, the other half of its split takes the space.
 - The maximize button in a title bar makes the window cover the container. The tiles under it keep their places, and the restore button puts the window back. A new window ends the maximize.
-- After each change, the windows slide and grow to their new tiles.
+- After each change, the windows slide and grow to their new tiles. A maximized window grows from its tile, and shrinks back to it.
 
 You own the list of windows. The container renders its block once for each item, and you remove an item in `@onClose`.
 
