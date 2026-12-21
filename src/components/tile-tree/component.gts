@@ -11,7 +11,7 @@ import { modifier } from "ember-modifier";
 import { Handle, Panel, Resizable } from "ember-primitives/components/resizable";
 
 import { reducedMotion, scaleOf } from "../-private/animations.ts";
-import { createSlot, sizeAskedBy, tileOf } from "../-private/window-tiles.ts";
+import { createSlot, minSizeAskedBy, sizeAskedBy, tileOf } from "../-private/window-tiles.ts";
 import {
   isSplit,
   itemsOf,
@@ -138,6 +138,7 @@ const itemOf = (tile: Tile<unknown>): unknown => (isSplit(tile) ? undefined : ti
 interface Tiles {
   resizeLabel: string;
   sizeOf(split: Split<unknown>, half: 0 | 1): number | undefined;
+  minSizeOf(split: Split<unknown>, half: 0 | 1): number | `${number}px`;
   sizesChanged(split: Split<unknown>, sizes: number[]): void;
   slotFor(item: unknown): HTMLElement;
   restoreFocus(slot: HTMLElement): void;
@@ -174,7 +175,7 @@ const TileView: TOC<{
         >
           <Panel
             class="nvp__tile-tree__panel"
-            @minSize={{MIN_SIZE}}
+            @minSize={{@container.minSizeOf current 0}}
             @size={{@container.sizeOf current 0}}
           >
             <TileView @tile={{current.first}} @container={{@container}} />
@@ -182,7 +183,7 @@ const TileView: TOC<{
           <Handle class="nvp__tile-tree__handle" aria-label={{@container.resizeLabel}} />
           <Panel
             class="nvp__tile-tree__panel"
-            @minSize={{MIN_SIZE}}
+            @minSize={{@container.minSizeOf current 1}}
             @size={{@container.sizeOf current 1}}
           >
             <TileView @tile={{current.second}} @container={{@container}} />
@@ -574,6 +575,33 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
 
   sizeOf = (split: Split<unknown>, half: 0 | 1) => this.#sizes.get(split.id)?.[half];
 
+  /**
+   * A half without a `@minWidth` or `@minHeight` along the split keeps `MIN_SIZE`,
+   * so that a drag cannot hide it.
+   */
+  minSizeOf = (split: Split<unknown>, half: 0 | 1): number | `${number}px` => {
+    const px = this.#minPxOf(half === 0 ? split.first : split.second, split.orientation);
+
+    return px > 0 ? `${px}px` : MIN_SIZE;
+  };
+
+  /**
+   * In pixels. Tiles side by side along the axis add up their minimums.
+   * Across the axis, the largest minimum wins.
+   */
+  #minPxOf(tile: Tile<unknown>, axis: Split<unknown>["orientation"]): number {
+    if (!isSplit(tile)) {
+      const slot = this.#slots.get(tile.item);
+
+      return (slot && minSizeAskedBy(slot, axis)) ?? 0;
+    }
+
+    const first = this.#minPxOf(tile.first, axis);
+    const second = this.#minPxOf(tile.second, axis);
+
+    return tile.orientation === axis ? first + second : Math.max(first, second);
+  }
+
   sizesChanged = (split: Split<unknown>, sizes: number[]) => {
     const [first, second] = sizes;
 
@@ -688,6 +716,27 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
       element.removeEventListener("pointerdown", press, { capture: true });
       this.#element = undefined;
     };
+  });
+
+  /**
+   * The container can not get smaller than the `@minWidth` and `@minHeight` of its tiles,
+   * with its padding.
+   * The tree changes when a tile opens, closes, or moves.
+   */
+  get minimum() {
+    const tree = this.tree;
+
+    return {
+      width: tree ? this.#minPxOf(tree, "horizontal") : 0,
+      height: tree ? this.#minPxOf(tree, "vertical") : 0,
+    };
+  }
+
+  keepMinimum = modifier((element: HTMLElement, [minimum]: [{ width: number; height: number }]) => {
+    const length = (px: number) => (px > 0 ? `calc(${px}px + 2 * var(--tile-tree-gap))` : "");
+
+    element.style.minWidth = length(minimum.width);
+    element.style.minHeight = length(minimum.height);
   });
 
   attachDrop = modifier((element: HTMLElement) => {
@@ -898,6 +947,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
       class="nvp__tile-tree"
       data-maximized={{if this.maximized ""}}
       {{this.attach}}
+      {{this.keepMinimum this.minimum}}
       ...attributes
     >
       {{#if this.tree}}

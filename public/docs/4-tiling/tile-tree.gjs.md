@@ -567,6 +567,37 @@ function toggleFiles() {
 }
 ```
 
+## Keep a minimum size
+
+Give a `Tile` a `@minWidth` or a `@minHeight` in pixels, such as `@minHeight="160px"`.
+The tile keeps that size when a handle moves and when the container gets smaller, and the other tiles give up the space.
+The container does not get smaller than its tiles need, so the page scrolls instead.
+A tile without them keeps 10% of its split.
+
+In this demo, the player keeps a height of 160px. Drag the handle between the tiles.
+
+```gjs live preview no-shadow
+import { Tile, TileTree } from "nvp.ui/tile-tree";
+
+<template>
+  <TileTree @tiles={{windows}} @defaultLayout={{layout}} class="min-size-demo" as |item|>
+    <Tile @title={{item}} @minHeight={{minHeightOf item}}>{{item}}</Tile>
+  </TileTree>
+
+  <style>
+    .min-size-demo {
+      height: 20rem;
+    }
+  </style>
+</template>
+
+const windows = ["Player", "Queue"];
+
+const layout = { orientation: "vertical", sizes: [50, 50], first: 0, second: 1 };
+
+const minHeightOf = (item) => (item === "Player" ? "160px" : undefined);
+```
+
 ## Keyboard shortcuts
 
 Put `{{windowShortcuts tile}}` on each `Tile`, with the `tile` that the block yields after the item.

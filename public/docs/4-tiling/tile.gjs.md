@@ -9,6 +9,7 @@ It is part of the page layout: it does not float, and it does not take the focus
 - With `@onClose`, the title bar has a close button, and Escape in the tile calls it.
 - The maximize button in the title bar makes the tile cover the whole Tile Tree. In its place, the restore button puts the tile back. With `@maximizable={{false}}`, the tile has no maximize button.
 - `@size` asks for a part of a new split, in percent. See [Ask for a size](/Docs/4-tiling/tile-tree#ask-for-a-size).
+- `@minWidth` and `@minHeight` keep the tile at least that many pixels, such as `"240px"`. See [Keep a minimum size](/Docs/4-tiling/tile-tree#keep-a-minimum-size).
 
 ```gjs live preview no-shadow
 import { Tile, TileTree } from "nvp.ui/tile-tree";

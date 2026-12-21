@@ -284,6 +284,93 @@ module("TileTree", function (hooks) {
     );
   });
 
+  test("a tile keeps its @minHeight, in its split and in the splits around it", async function (assert) {
+    const notes = trackedArray(["Player", "Queue", "Notes"]);
+    const minHeightOf = (note: string) => (note === "Player" ? ("200px" as const) : undefined);
+    const defaultLayout = {
+      orientation: "vertical",
+      sizes: [50, 50],
+      first: { orientation: "vertical", sizes: [50, 50], first: 0, second: 1 },
+      second: 2,
+    } as const;
+
+    await render(
+      <template>
+        <TileTree
+          @tiles={{notes}}
+          @defaultLayout={{defaultLayout}}
+          style="width: 400px; height: 600px"
+          as |note|
+        >
+          <Tile @title={{note}} @minHeight={{minHeightOf note}}>{{note}}</Tile>
+        </TileTree>
+      </template>,
+    );
+
+    /**
+     * `offsetHeight` is in CSS pixels, which the scale of `#ember-testing` does not change.
+     */
+    const player = () => the(windowNamed("Player").closest<HTMLElement>(".nvp__tile-tree__panel"));
+    const outerSplit = the(find(".nvp__tile-tree > .nvp__tile-tree__split"));
+    const outer = the(
+      findAll(".nvp__tile-tree__handle").find(
+        (handle) => handle.closest(".nvp__tile-tree__split") === outerSplit,
+      ),
+    );
+
+    assert.true(player().offsetHeight >= 200, "Player starts at 200px or more");
+
+    await triggerKeyEvent(outer, "keydown", "Home");
+
+    assert.strictEqual(
+      player().offsetHeight,
+      200,
+      "the outer handle stops at the minimum of Player",
+    );
+
+    the(document.querySelector<HTMLElement>(".nvp__tile-tree")).style.height = "300px";
+
+    assert.strictEqual(player().offsetHeight, 200, "Player keeps 200px in a smaller container");
+  });
+
+  test("the container keeps the @minHeight of a tile that fills it", async function (assert) {
+    const notes = trackedArray(["Player", "Queue"]);
+    const minHeightOf = (note: string) => (note === "Player" ? ("200px" as const) : undefined);
+    const defaultLayout = {
+      orientation: "horizontal",
+      sizes: [50, 50],
+      first: 0,
+      second: 1,
+    } as const;
+
+    await render(
+      <template>
+        <div style="display: flex; flex-direction: column; height: 100px">
+          <TileTree
+            @tiles={{notes}}
+            @defaultLayout={{defaultLayout}}
+            style="width: 400px; flex: 1; min-height: 0"
+            as |note|
+          >
+            <Tile @title={{note}} @minHeight={{minHeightOf note}}>{{note}}</Tile>
+          </TileTree>
+        </div>
+      </template>,
+    );
+
+    const player = the(windowNamed("Player").closest<HTMLElement>(".nvp__tile-tree__panel"));
+
+    assert.strictEqual(player.offsetHeight, 200, "the container grows past its 100px parent");
+
+    notes.splice(0, 1);
+    await rerender();
+
+    assert.true(
+      the(document.querySelector<HTMLElement>(".nvp__tile-tree")).offsetHeight < 200,
+      "without Player, the container fits its parent again",
+    );
+  });
+
   test("the windows of the first render ask for their @size too", async function (assert) {
     const notes = trackedArray(["Editor", "Files"]);
     const sizeOf = (note: string) => (note === "Files" ? 25 : undefined);

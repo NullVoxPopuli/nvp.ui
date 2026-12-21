@@ -24,6 +24,24 @@ export interface TileSignature {
     size?: number;
 
     /**
+     * The smallest width of the tile, in pixels, such as `"240px"`.
+     * The tile keeps it when a handle moves and when the container gets narrower,
+     * and the other tiles give up the space.
+     *
+     * Without it, a tile keeps 10% of a split side by side.
+     */
+    minWidth?: `${number}px`;
+
+    /**
+     * The smallest height of the tile, in pixels, such as `"240px"`.
+     * The tile keeps it when a handle moves and when the container gets shorter,
+     * and the other tiles give up the space.
+     *
+     * Without it, a tile keeps 10% of a split one above the other.
+     */
+    minHeight?: `${number}px`;
+
+    /**
      * Set to `false` for a tile with no maximize button.
      * A tile without decorations has no title bar, so it has no maximize button either.
      *
@@ -65,7 +83,7 @@ export const Tile: TOC<TileSignature> = <template>
   {{#let (marker) as |here|}}
     {{here}}
     {{#let (slotOf here) as |slot|}}
-      {{askSize slot @size}}
+      {{askSize slot @size @minWidth @minHeight}}
       {{#let (placeOf slot) (uniqueId) as |place titleId|}}
         <section
           class="nvp__window"

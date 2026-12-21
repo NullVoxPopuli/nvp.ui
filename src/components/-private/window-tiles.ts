@@ -39,16 +39,31 @@ export function createSlot(host: TileHost, item: unknown) {
 }
 
 const asked = new WeakMap<HTMLElement, number>();
+const askedMin = new WeakMap<HTMLElement, { width: number; height: number }>();
 
 /**
  * A window renders before the container splits a tile for it,
- * so the container can read the size that the window asks for.
+ * so the container can read the size and the minimum size that the window asks for.
  */
-export function askSize(slot: HTMLElement | undefined, size: number | undefined): undefined {
+export function askSize(
+  slot: HTMLElement | undefined,
+  size: number | undefined,
+  minWidth: `${number}px` | undefined,
+  minHeight: `${number}px` | undefined,
+): undefined {
   if (!slot) return;
 
   if (size === undefined) asked.delete(slot);
   else asked.set(slot, size);
+
+  if (minWidth === undefined && minHeight === undefined) askedMin.delete(slot);
+  else askedMin.set(slot, { width: pixels(minWidth), height: pixels(minHeight) });
+}
+
+function pixels(length: `${number}px` | undefined): number {
+  const px = length === undefined ? NaN : parseFloat(length);
+
+  return Number.isFinite(px) ? px : 0;
 }
 
 /**
@@ -57,6 +72,12 @@ export function askSize(slot: HTMLElement | undefined, size: number | undefined)
 export const placeOf = (slot: HTMLElement | undefined) => (slot ? slots.get(slot) : undefined);
 
 export const sizeAskedBy = (slot: HTMLElement) => asked.get(slot);
+
+/**
+ * In pixels.
+ */
+export const minSizeAskedBy = (slot: HTMLElement, orientation: "horizontal" | "vertical") =>
+  askedMin.get(slot)?.[orientation === "horizontal" ? "width" : "height"];
 
 /**
  * A window inside the body of a tiled window is not a tile.
