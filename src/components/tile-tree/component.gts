@@ -220,8 +220,10 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
 
   /**
    * The maximized window, and the windows that it covers.
+   * `ended` stays once a new window or the close of the maximized one ends it,
+   * so that the maximize does not come back when the tiles change again.
    */
-  @tracked covering: { item: unknown; covered: Set<unknown> } | undefined;
+  @tracked covering: { item: unknown; covered: Set<unknown>; ended: boolean } | undefined;
 
   /**
    * Not tracked: the tree changes from what the last render showed,
@@ -253,7 +255,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
   get maximized(): { item: unknown } | undefined {
     const covering = this.covering;
 
-    if (!covering) return;
+    if (!covering || covering.ended) return;
 
     let shown = false;
 
@@ -278,7 +280,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
     this.#shown.active = item;
     this.covering = this.isMaximized(item)
       ? undefined
-      : { item, covered: new Set(this.args.tiles) };
+      : { item, covered: new Set(this.args.tiles), ended: false };
 
     void renderSettled()
       .then(() => this.#move(before))
@@ -300,6 +302,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
     const arranged = this.arranged;
     let tree = arranged === shown.arranged ? shown.tree : (arranged ?? null);
     const tiles = new Set<unknown>(this.args.tiles);
+    const covering = this.covering;
 
     if (!shown.restored) {
       shown.restored = true;
@@ -311,6 +314,8 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
 
       tree = without(tree, item);
       this.#slots.delete(item);
+
+      if (covering && covering.item === item) covering.ended = true;
     }
 
     const placed = new Set(itemsOf(tree));
@@ -320,6 +325,8 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
       if (placed.has(item)) continue;
 
       tree = tree ? this.#split(tree, item) : { item };
+
+      if (covering && !covering.covered.has(item)) covering.ended = true;
 
       /**
        * The next new tile in this change splits this one.

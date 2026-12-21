@@ -1056,6 +1056,34 @@ module("TileTree", function (hooks) {
       .hasAria("label", "Maximize");
   });
 
+  test("a maximize that a new window ended stays ended when that window closes", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+
+    await render(
+      <template>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Tile @title={{note}}>{{note}}</Tile>
+        </TileTree>
+      </template>,
+    );
+
+    await click(the(windowNamed("One").querySelector(".nvp__window__maximize")));
+
+    notes.push("Three");
+    await rerender();
+
+    assert.dom(".nvp__tile-tree[data-maximized]").doesNotExist();
+
+    notes.splice(notes.indexOf("Three"), 1);
+    await rerender();
+
+    assert.dom(".nvp__tile-tree[data-maximized]").doesNotExist();
+    assert.false(hidden(windowNamed("Two")));
+    assert
+      .dom(windowNamed("One").querySelector(".nvp__window__maximize"))
+      .hasAria("label", "Maximize");
+  });
+
   test("a maximized window stays when another window closes", async function (assert) {
     const notes = trackedArray(["One", "Two", "Three"]);
 
@@ -1080,6 +1108,13 @@ module("TileTree", function (hooks) {
 
     assert.dom(".nvp__tile-tree[data-maximized]").doesNotExist("the closed window took it along");
     assert.false(hidden(windowNamed("Two")));
+
+    notes.push("One");
+    await rerender();
+
+    assert
+      .dom(".nvp__tile-tree[data-maximized]")
+      .doesNotExist("it does not come back with the window");
   });
 
   test("a maximized window does not move", async function (assert) {
