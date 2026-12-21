@@ -140,6 +140,7 @@ interface Tiles {
   sizesChanged(split: Split<unknown>, sizes: number[]): void;
   slotFor(item: unknown): HTMLElement;
   restoreFocus(slot: HTMLElement): void;
+  isMaximized(item: unknown): boolean;
 }
 
 /**
@@ -190,6 +191,7 @@ const TileView: TOC<{
     {{else}}
       <div
         class="nvp__tile-tree__tile"
+        data-maximized={{if (@container.isMaximized (itemOf @tile)) ""}}
         {{hostSlot (@container.slotFor (itemOf @tile)) @container}}
       ></div>
     {{/if}}
@@ -203,6 +205,9 @@ const TileView: TOC<{
  * A drag on a handle between two tiles resizes them.
  * A drag on the title bar of a window, onto another tile,
  * moves the window to the side of that tile that is nearest to the pointer.
+ *
+ * A maximized window covers the container, and the tiles under it keep their places.
+ * While it covers them, the windows do not move.
  */
 export class TileTree<T> extends Component<TileTreeSignature<T>> implements TileHost {
   /**
@@ -210,6 +215,11 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
    * New and removed windows change the tree from there.
    */
   @tracked arranged: Tile<unknown> | null | undefined;
+
+  /**
+   * The maximized window, and the windows that it covers.
+   */
+  @tracked covering: { item: unknown; covered: Set<unknown> } | undefined;
 
   /**
    * Not tracked: the tree changes from what the last render showed,
@@ -233,6 +243,34 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
   #focused = new WeakMap<HTMLElement, HTMLElement>();
   #element: HTMLElement | undefined;
   #drop: HTMLElement | undefined;
+
+  /**
+   * A new window ends the maximize, so that it shows.
+   * A closed window that was maximized ends it too.
+   */
+  get maximized(): { item: unknown } | undefined {
+    const covering = this.covering;
+
+    if (!covering) return;
+
+    let shown = false;
+
+    for (const item of this.args.tiles) {
+      if (!covering.covered.has(item)) return;
+      if (item === covering.item) shown = true;
+    }
+
+    return shown ? covering : undefined;
+  }
+
+  isMaximized = (item: unknown) => this.maximized?.item === item;
+
+  toggleMaximized = (item: unknown) => {
+    this.#shown.active = item;
+    this.covering = this.isMaximized(item)
+      ? undefined
+      : { item, covered: new Set(this.args.tiles) };
+  };
 
   get resizeLabel() {
     return this.args.resizeLabel ?? "Resize windows";
@@ -666,7 +704,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
 
     if (!drop || !element) return;
 
-    if (!target) {
+    if (!target || this.maximized) {
       drop.hidden = true;
 
       return;
@@ -699,7 +737,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
 
     this.cancel();
 
-    if (!target) return;
+    if (!target || this.maximized) return;
 
     this.#shown.active = item;
     this.arranged = move(this.#shown.tree, item, target.item, target.zone);
@@ -724,7 +762,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
   #focusToward(item: unknown, direction: Direction) {
     const slot = this.#slots.get(item);
 
-    if (!slot?.isConnected) return;
+    if (!slot?.isConnected || this.maximized) return;
 
     const target = this.#nextTo(item, slot.getBoundingClientRect(), direction);
     const next = target === undefined ? undefined : this.#slots.get(target);
@@ -749,6 +787,8 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
   }
 
   #rotate(item: unknown) {
+    if (this.maximized) return;
+
     const tree = this.#shown.tree;
     const turned = rotate(tree, item, (from, to) => {
       const sizes = this.#sizes.get(from.id);
@@ -765,7 +805,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
   #moveToward(item: unknown, direction: Direction) {
     const slot = this.#slots.get(item);
 
-    if (!slot?.isConnected) return;
+    if (!slot?.isConnected || this.maximized) return;
 
     const target = this.#nextTo(item, slot.getBoundingClientRect(), direction);
     const zone = ZONES[direction];
@@ -827,7 +867,12 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
       {{/in-element}}
     {{/each}}
 
-    <div class="nvp__tile-tree" {{this.attach}} ...attributes>
+    <div
+      class="nvp__tile-tree"
+      data-maximized={{if this.maximized ""}}
+      {{this.attach}}
+      ...attributes
+    >
       {{#if this.tree}}
         <TileView @tile={{this.tree}} @container={{this}} />
       {{/if}}

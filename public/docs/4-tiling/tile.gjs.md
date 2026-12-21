@@ -7,6 +7,7 @@ It is part of the page layout: it does not float, and it does not take the focus
 - Drag the title bar onto another tile to move the tile there.
 - With `@decorations={{false}}`, there is no title bar. A thin strip at the top shows on hover, and a drag on it moves the tile.
 - With `@onClose`, the title bar has a close button, and Escape in the tile calls it.
+- The maximize button in the title bar makes the tile cover the whole Tile Tree. In its place, the restore button puts the tile back.
 - `@size` asks for a part of a new split, in percent. See [Ask for a size](/Docs/4-tiling/tile-tree#ask-for-a-size).
 
 ```gjs live preview no-shadow
@@ -36,6 +37,7 @@ pnpm add nvp.ui
 ## Accessibility
 
 - The tile is a `<section>`, a region of the page. Its title is the accessible name.
+- The maximize button and the restore button are one button with a new name, "Maximize" or "Restore", so the focus stays on it.
 - A tile does not take the focus when it renders, so an `autofocus` field in the page keeps it.
 - When a tile closes with the focus in it, the focus goes back to where it was before the tile opened.
 - The tile with the focus has `[data-active]` and a colored border.

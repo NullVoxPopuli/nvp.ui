@@ -8,6 +8,16 @@ export interface TileHost {
   preview(item: unknown, x: number, y: number): void;
   drop(item: unknown, x: number, y: number): void;
   cancel(): void;
+
+  /**
+   * Whether the tile of `item` covers the whole container.
+   */
+  isMaximized(item: unknown): boolean;
+
+  /**
+   * Makes the tile of `item` cover the whole container, or puts it back in its place.
+   */
+  toggleMaximized(item: unknown): void;
 }
 
 export const SLOT_CLASS = "nvp__tile-tree__slot";
@@ -40,6 +50,11 @@ export function askSize(slot: HTMLElement | undefined, size: number | undefined)
   if (size === undefined) asked.delete(slot);
   else asked.set(slot, size);
 }
+
+/**
+ * The container and the item of a slot.
+ */
+export const placeOf = (slot: HTMLElement | undefined) => (slot ? slots.get(slot) : undefined);
 
 export const sizeAskedBy = (slot: HTMLElement) => asked.get(slot);
 

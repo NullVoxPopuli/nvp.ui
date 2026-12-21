@@ -67,6 +67,11 @@ function the<T extends Element>(element: T | null | undefined): T {
   return element;
 }
 
+/**
+ * qunit-dom counts an element with `visibility: hidden` as visible.
+ */
+const hidden = (element: Element) => getComputedStyle(element).visibility === "hidden";
+
 const titles = () => findAll(".nvp__window__title").map((title) => title.textContent);
 
 /**
@@ -679,6 +684,154 @@ module("TileTree", function (hooks) {
 
     assert.deepEqual(shape(), ["vertical", null, null]);
     assert.dom("[aria-label=Two]").isFocused();
+  });
+
+  test("the maximize button covers the container with the window, and the restore button puts it back", async function (assert) {
+    const notes = trackedArray(["One", "Two", "Three"]);
+
+    await render(
+      <template>
+        <TileTree
+          @tiles={{notes}}
+          @storageKey={{STORAGE_KEY}}
+          style="width: 600px; height: 300px"
+          as |note|
+        >
+          <Tile @title={{note}}><input aria-label={{note}} /></Tile>
+        </TileTree>
+      </template>,
+    );
+
+    const box = (title: string) => {
+      const rect = windowNamed(title).getBoundingClientRect();
+
+      return [rect.left, rect.top, rect.width, rect.height].map(Math.round);
+    };
+    const maximize = () => the(windowNamed("Two").querySelector(".nvp__window__maximize"));
+    const inTile = box("Two");
+    const layout = stored();
+
+    assert.dom(maximize()).hasAria("label", "Maximize");
+
+    await click(maximize());
+
+    const container = the(find(".nvp__tile-tree")).getBoundingClientRect();
+    const covered = windowNamed("Two").getBoundingClientRect();
+
+    assert
+      .dom(maximize())
+      .hasAria("label", "Restore")
+      .isFocused("the same button, so the focus stays");
+    assert.true(covered.width > container.width - 40, "as wide as the container, less the gaps");
+    assert.true(covered.height > container.height - 40, "as tall as the container, less the gaps");
+    assert.deepEqual(shape(), ["horizontal", null, ["vertical", null, null]], "the layout stays");
+    assert.deepEqual(stored(), layout, "and so does the saved layout");
+    assert.true(hidden(windowNamed("One")), "the other windows are hidden under it");
+    assert.true(hidden(windowNamed("Three")));
+    assert.true(hidden(the(find(".nvp__tile-tree__handle"))), "and so are the handles");
+
+    await click(maximize());
+
+    assert.dom(maximize()).hasAria("label", "Maximize").isFocused();
+    assert.deepEqual(box("Two"), inTile, "back in its tile");
+    assert.false(hidden(windowNamed("One")));
+    assert.false(hidden(windowNamed("Three")));
+  });
+
+  test("a new window ends the maximize, so that it shows", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+
+    await render(
+      <template>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Tile @title={{note}}>{{note}}</Tile>
+        </TileTree>
+      </template>,
+    );
+
+    await click(the(windowNamed("One").querySelector(".nvp__window__maximize")));
+
+    assert.true(hidden(windowNamed("Two")));
+
+    notes.push("Three");
+    await rerender();
+
+    assert.dom(".nvp__tile-tree[data-maximized]").doesNotExist();
+    assert.false(hidden(windowNamed("Two")));
+    assert.false(hidden(windowNamed("Three")));
+    assert
+      .dom(windowNamed("One").querySelector(".nvp__window__maximize"))
+      .hasAria("label", "Maximize");
+  });
+
+  test("a maximized window stays when another window closes", async function (assert) {
+    const notes = trackedArray(["One", "Two", "Three"]);
+
+    await render(
+      <template>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Tile @title={{note}}>{{note}}</Tile>
+        </TileTree>
+      </template>,
+    );
+
+    await click(the(windowNamed("One").querySelector(".nvp__window__maximize")));
+
+    notes.splice(notes.indexOf("Three"), 1);
+    await rerender();
+
+    assert.dom(".nvp__tile-tree[data-maximized]").exists();
+    assert.true(hidden(windowNamed("Two")));
+
+    notes.splice(notes.indexOf("One"), 1);
+    await rerender();
+
+    assert.dom(".nvp__tile-tree[data-maximized]").doesNotExist("the closed window took it along");
+    assert.false(hidden(windowNamed("Two")));
+  });
+
+  test("a maximized window does not move", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+
+    await render(
+      <template>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note tile|>
+          <Tile @title={{note}}>
+            <button type="button" aria-label="{{note}} right" {{on "click" (fn tile.move "right")}}>
+              right
+            </button>
+            <button type="button" aria-label="{{note}} turn" {{on "click" tile.rotate}}>
+              turn
+            </button>
+          </Tile>
+        </TileTree>
+      </template>,
+    );
+
+    await click(the(windowNamed("One").querySelector(".nvp__window__maximize")));
+    await click("[aria-label='One right']");
+    await click("[aria-label='One turn']");
+    await dragTo("One", "Two", 0.9, 0.5);
+
+    assert.deepEqual(titles(), ["One", "Two"]);
+    assert.deepEqual(shape(), ["horizontal", null, null]);
+    assert.dom(".nvp__tile-tree__drop").isNotVisible("no drop preview");
+  });
+
+  test("only a tile with a title bar has a maximize button", async function (assert) {
+    const notes = trackedArray(["One"]);
+
+    await render(
+      <template>
+        <TileTree @tiles={{notes}} style="width: 600px; height: 300px" as |note|>
+          <Tile @title={{note}} @decorations={{false}}>
+            <FloatingWindow @title="Inner">Inner</FloatingWindow>
+          </Tile>
+        </TileTree>
+      </template>,
+    );
+
+    assert.dom(".nvp__window__maximize").doesNotExist();
   });
 
   test("a window inside a tiled window floats", async function (assert) {

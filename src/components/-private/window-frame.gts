@@ -2,7 +2,12 @@ import "../variables.css";
 import "../focus.css";
 import "./window-frame.css";
 
+import CloseFullscreenSvg from "@material-symbols/svg-600/outlined/close_fullscreen.svg";
+import OpenInFullSvg from "@material-symbols/svg-600/outlined/open_in_full.svg";
+
+import { Button } from "../button.gts";
 import { DismissButton } from "./dismiss-button.gts";
+import { Icon } from "./icon.gts";
 
 import type { TOC } from "@ember/component/template-only";
 import type { ModifierLike } from "@glint/template";
@@ -64,6 +69,11 @@ export interface WindowFrameBlocks {
 export const Frame: TOC<{
   Args: WindowFrameArgs & {
     titleId: string;
+    /**
+     * Only a tile can be maximized. Without it, there is no maximize button.
+     */
+    onMaximize?: () => void;
+    maximized?: boolean;
     moveWith: ModifierLike<{ Element: HTMLElement }>;
     hasFooter: boolean;
   };
@@ -74,6 +84,22 @@ export const Frame: TOC<{
   {{else}}
     <div class="nvp__window__title-bar" {{@moveWith}}>
       <h2 id={{@titleId}} class="nvp__window__title">{{@title}}</h2>
+
+      {{#if @onMaximize}}
+        {{! One button for both, so the focus stays on it. }}
+        <Button
+          @variant="bare"
+          @onClick={{@onMaximize}}
+          class="nvp__window__maximize"
+          aria-label={{if @maximized "Restore" "Maximize"}}
+        >
+          {{#if @maximized}}
+            <Icon @svg={{CloseFullscreenSvg}} />
+          {{else}}
+            <Icon @svg={{OpenInFullSvg}} />
+          {{/if}}
+        </Button>
+      {{/if}}
 
       {{#if @onClose}}
         <DismissButton
