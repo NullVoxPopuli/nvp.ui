@@ -88,8 +88,17 @@ export const windowStack = modifier(
       next?.focus({ preventScroll: true });
     };
 
+    /**
+     * A dialog, menu or popover in the window closes itself on Escape.
+     * That Escape is for it, not for the window.
+     */
     const keydown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !onEscape) return;
+      if (event.key !== "Escape" || !onEscape || event.defaultPrevented) return;
+
+      const target = event.target instanceof Element ? event.target : null;
+      const nested = target?.closest("dialog, [popover]");
+
+      if (nested && nested !== element && element.contains(nested)) return;
 
       event.preventDefault();
       onEscape();
