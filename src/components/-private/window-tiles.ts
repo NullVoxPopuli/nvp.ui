@@ -1,3 +1,5 @@
+import { trackedWeakMap } from "@ember/reactive/collections";
+
 /**
  * What a tile drag needs from the `TileTree` that holds the tile.
  */
@@ -38,8 +40,12 @@ export function createSlot(host: TileHost, item: unknown) {
   return slot;
 }
 
-const asked = new WeakMap<HTMLElement, number>();
-const askedMin = new WeakMap<HTMLElement, { width: number; height: number }>();
+/**
+ * Tracked, so that a window that changes its `@minWidth` or `@minHeight`
+ * changes the minimums of its container.
+ */
+const asked = trackedWeakMap<HTMLElement, number>();
+const askedMin = trackedWeakMap<HTMLElement, { width: number; height: number }>();
 
 /**
  * A window renders before the container splits a tile for it,

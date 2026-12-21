@@ -1,3 +1,4 @@
+import { tracked } from "@glimmer/tracking";
 import { trackedArray } from "@ember/reactive/collections";
 import {
   click,
@@ -369,6 +370,36 @@ module("TileTree", function (hooks) {
       the(document.querySelector<HTMLElement>(".nvp__tile-tree")).offsetHeight < 200,
       "without Player, the container fits its parent again",
     );
+  });
+
+  test("a tile that changes its @minHeight changes the minimum of the container", async function (assert) {
+    const notes = trackedArray(["Player", "Queue"]);
+    const minHeight = tracked<`${number}px` | undefined>(undefined);
+    const minHeightOf = (note: string) => (note === "Player" ? minHeight.value : undefined);
+
+    await render(
+      <template>
+        <div style="display: flex; flex-direction: column; height: 100px">
+          <TileTree @tiles={{notes}} style="width: 400px; flex: 1; min-height: 0" as |note|>
+            <Tile @title={{note}} @minHeight={{minHeightOf note}}>{{note}}</Tile>
+          </TileTree>
+        </div>
+      </template>,
+    );
+
+    const container = the(document.querySelector<HTMLElement>(".nvp__tile-tree"));
+
+    assert.true(container.offsetHeight <= 100, "no minimum, and the container fits its parent");
+
+    minHeight.value = "200px";
+    await rerender();
+
+    assert.true(container.offsetHeight >= 200, "the container grows to the new minimum");
+
+    minHeight.value = undefined;
+    await rerender();
+
+    assert.true(container.offsetHeight <= 100, "and fits its parent again without it");
   });
 
   test("the windows of the first render ask for their @size too", async function (assert) {
