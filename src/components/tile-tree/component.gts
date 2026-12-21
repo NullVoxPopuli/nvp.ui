@@ -3,24 +3,20 @@ import "./styles.css";
 
 import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
-import { assert } from "@ember/debug";
 import { isDestroying } from "@ember/destroyable";
-import { renderSettled } from "@ember/renderer";
-import { buildWaiter } from "@ember/test-waiters";
 
 import { modifier } from "ember-modifier";
 import { Handle, Panel, Resizable } from "ember-primitives/components/resizable";
 
-import { reducedMotion, scaleOf } from "../-private/animations.ts";
 import { createSlot, minSizeAskedBy, sizeAskedBy, tileOf } from "../-private/window-tiles.ts";
+import { batchSaves, layoutOf, restoreLayout, writeLayout } from "./layout-storage.ts";
+import { MoveAnimation } from "./move-animation.ts";
 import {
   isSplit,
   itemsOf,
   move,
   parentOf,
-  restore,
   rotate,
-  save,
   shapeOf,
   splitAt,
   toEdge,
@@ -85,26 +81,14 @@ export interface TileTreeSignature<T> {
 }
 
 /**
- * Tests wait for the layout to go out.
- */
-const saving = buildWaiter("nvp.ui:tile-tree-layout");
-
-/**
  * In percent of the split, so that a drag on a handle cannot hide a tile.
  */
 const MIN_SIZE = 10;
 
 /**
- * Tests wait for the windows to reach their new tiles.
- */
-const moving = buildWaiter("nvp.ui:tile-tree-move");
-
-/**
  * The side of the next tile that a window takes, so that it passes that tile.
  */
 const ZONES: Record<Direction, Zone> = { left: "left", right: "right", up: "top", down: "bottom" };
-
-const MOVE = { duration: 200, easing: "cubic-bezier(0.2, 0, 0, 1)" };
 
 const FOCUSABLE = [
   "a[href]",
@@ -277,17 +261,12 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
    * A click is not in a render, so the move waits for the render.
    */
   toggleMaximized = (item: unknown) => {
-    const before = this.#measure();
-    const token = moving.beginAsync();
-
-    this.#shown.active = item;
-    this.covering = this.isMaximized(item)
-      ? undefined
-      : { item, covered: new Set(this.args.tiles), ended: false };
-
-    void renderSettled()
-      .then(() => this.#move(before))
-      .finally(() => moving.endAsync(token));
+    this.#mover.afterRender(() => {
+      this.#shown.active = item;
+      this.covering = this.isMaximized(item)
+        ? undefined
+        : { item, covered: new Set(this.args.tiles), ended: false };
+    });
   };
 
   get resizeLabel() {
@@ -349,7 +328,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
       /**
        * The first tree has no tiles on the page to move from.
        */
-      if (shown.tree) this.#queueMove();
+      if (shown.tree) this.#mover.queue();
     }
 
     shown.arranged = arranged;
@@ -360,248 +339,38 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
 
   #restore() {
     const { tiles, defaultLayout, storageKey } = this.args;
-    const itemFor = (index: number) => tiles[index];
-    const setSizes = (split: Split<unknown>, sizes: [number, number]) =>
-      this.#sizes.set(split.id, sizes);
-    const missing: number[] = [];
-    const saved = restore(
-      this.#stored(),
-      (index) => {
-        const item = itemFor(index);
 
-        if (item === undefined) missing.push(index);
-
-        return item;
-      },
-      setSizes,
+    return restoreLayout(storageKey, defaultLayout, tiles, (split, sizes) =>
+      this.#sizes.set(split.id, sizes),
     );
-
-    assert(
-      `The layout that <TileTree> saved under the @storageKey "${storageKey}" has windows that are not in @tiles, at index ${missing.join(", ")}. @tiles has ${tiles.length}. Keep the list of windows after a reload, and render <TileTree> once the list is there. To drop the saved layout, remove "${storageKey}" from localStorage.`,
-      missing.length === 0,
-    );
-
-    return saved ?? restore(defaultLayout, itemFor, setSizes);
   }
 
-  #stored(): unknown {
-    const { storageKey } = this.args;
-
-    if (!storageKey) return null;
-
-    try {
-      return JSON.parse(localStorage.getItem(storageKey) ?? "null");
-    } catch {
-      /**
-       * Storage can be blocked, as in a private window, or hold other text.
-       */
-      return null;
-    }
-  }
+  #mover = new MoveAnimation({
+    element: () => (isDestroying(this) ? undefined : this.#element),
+    slots: () => this.#slots.values(),
+    active: () => this.#slots.get(this.#shown.active),
+  });
 
   /**
-   * Where each window was before the tree changed, as on the screen.
-   */
-  #before: Map<HTMLElement, DOMRect> | undefined;
-
-  /**
-   * Only the last move ends the overflow of the splits.
-   */
-  #lastMove = 0;
-
-  /**
-   * Measures the windows before the render moves them,
-   * and animates each from there to its new tile after it.
-   */
-  #queueMove() {
-    if (this.#before) return;
-
-    const before = this.#measure();
-
-    this.#before = before;
-
-    const token = moving.beginAsync();
-
-    queueMicrotask(() => {
-      this.#before = undefined;
-
-      void this.#move(before).finally(() => moving.endAsync(token));
-    });
-  }
-
-  #measure() {
-    const before = new Map<HTMLElement, DOMRect>();
-
-    for (const slot of this.#slots.values()) {
-      if (!slot.isConnected) continue;
-
-      before.set(slot, slot.getBoundingClientRect());
-    }
-
-    return before;
-  }
-
-  async #move(before: Map<HTMLElement, DOMRect>) {
-    const element = this.#element;
-
-    if (!element || isDestroying(this)) return;
-    if (reducedMotion()) return;
-
-    const scale = scaleOf(element);
-    const animations: Animation[] = [];
-    const run = ++this.#lastMove;
-    const active = this.#slots.get(this.#shown.active);
-
-    for (const slot of this.#slots.values()) {
-      if (!slot.isConnected) continue;
-
-      /**
-       * A window that moves again before it arrives starts from where it is now,
-       * which `before` measured with the old animation on.
-       */
-      for (const running of slot.getAnimations()) running.cancel();
-
-      /**
-       * The window with the focus, such as the one that a drag moved, flies on top.
-       */
-      slot.toggleAttribute("data-moving", slot === active);
-
-      const first = before.get(slot);
-      const last = slot.getBoundingClientRect();
-
-      if (!first) {
-        animations.push(
-          slot.animate(
-            [
-              { opacity: 0, transform: "scale(0.96)" },
-              { opacity: 1, transform: "none" },
-            ],
-            MOVE,
-          ),
-        );
-        continue;
-      }
-
-      const x = (first.left - last.left) / scale;
-      const y = (first.top - last.top) / scale;
-
-      if (
-        Math.abs(x) < 1 &&
-        Math.abs(y) < 1 &&
-        Math.abs(first.width - last.width) < 1 &&
-        Math.abs(first.height - last.height) < 1
-      ) {
-        continue;
-      }
-
-      /**
-       * The size changes, not the scale, so that the text is not stretched.
-       * The content lays out on each frame, as in a resize, so that each scrollbar
-       * in the window stays at its edge.
-       *
-       * Margins move the window, not a transform. A transform puts it between two pixels,
-       * and its edges blur, so an edge that stays in place seems to shake.
-       * A box with a width keeps its start edge, which is on the right in right-to-left text.
-       */
-      const rtl = getComputedStyle(slot).direction === "rtl";
-      const side = rtl ? "marginRight" : "marginLeft";
-      const shift = rtl ? (last.right - first.right) / scale : x;
-      const animation = slot.animate(
-        [
-          {
-            [side]: `${shift}px`,
-            marginTop: `${y}px`,
-            width: `${first.width / scale}px`,
-            height: `${first.height / scale}px`,
-          },
-          {
-            [side]: "0px",
-            marginTop: "0px",
-            width: `${last.width / scale}px`,
-            height: `${last.height / scale}px`,
-          },
-        ],
-        MOVE,
-      );
-
-      animations.push(animation);
-    }
-
-    if (animations.length === 0) return;
-
-    /**
-     * The splits and panels clip, and a window flies over them to its tile.
-     */
-    element.dataset["moving"] = "";
-
-    await Promise.allSettled(animations.map((animation) => animation.finished));
-
-    if (run === this.#lastMove) delete element.dataset["moving"];
-  }
-
-  #saveQueued = false;
-
-  /**
-   * Many changes in one task, such as each panel of a new split,
-   * send the layout out once, after the render.
    * Without `@storageKey`, this still drops the sizes of splits that are gone.
    */
-  #queueSave() {
-    if (this.#saveQueued) return;
-
-    this.#saveQueued = true;
-
-    const token = saving.beginAsync();
-
-    queueMicrotask(() => {
-      this.#saveQueued = false;
-
-      try {
-        this.#save();
-      } finally {
-        saving.endAsync(token);
-      }
-    });
-  }
-
-  #save() {
+  #queueSave = batchSaves(() => {
     const { storageKey, tiles } = this.args;
 
     if (isDestroying(this)) return;
 
-    const indexes = new Map<unknown, number>();
-
-    tiles.forEach((item, index) => indexes.set(item, index));
-
-    const tree = this.#shown.tree;
-    const live = new Set<number>();
-    const layout = tree
-      ? save(
-          tree,
-          (item) => indexes.get(item) ?? -1,
-          (split) => {
-            live.add(split.id);
-
-            return this.#sizes.get(split.id) ?? [50, 50];
-          },
-        )
-      : null;
+    const { layout, splits } = layoutOf(
+      this.#shown.tree,
+      tiles,
+      (split) => this.#sizes.get(split.id) ?? [50, 50],
+    );
 
     for (const id of this.#sizes.keys()) {
-      if (!live.has(id)) this.#sizes.delete(id);
+      if (!splits.has(id)) this.#sizes.delete(id);
     }
 
-    if (!storageKey) return;
-
-    try {
-      if (layout === null) localStorage.removeItem(storageKey);
-      else localStorage.setItem(storageKey, JSON.stringify(layout));
-    } catch {
-      /**
-       * Storage can be blocked or full. The tiles still work.
-       */
-    }
-  }
+    if (storageKey) writeLayout(storageKey, layout);
+  });
 
   sizeOf = (split: Split<unknown>, half: 0 | 1) => this.#sizes.get(split.id)?.[half];
 
