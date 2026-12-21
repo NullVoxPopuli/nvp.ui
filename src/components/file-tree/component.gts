@@ -299,7 +299,10 @@ interface LevelSignature {
 }
 
 /**
- * One folder level. A folder renders the next level inside it.
+ * One folder level. A folder renders the next level in a list inside its item,
+ * so screen readers announce the depth of each row.
+ * Native nested lists, as the APG suggests for a navigation tree:
+ * a `treeitem` could not hold the rename and delete buttons of a row.
  *
  * `buildTree` makes new nodes on every change to `@files`,
  * so the rows are keyed by path. Otherwise every row renders again,
@@ -308,30 +311,34 @@ interface LevelSignature {
 const Level: TOC<LevelSignature> = <template>
   {{#each @nodes key="path" as |node|}}
     {{#if (eq node.kind "folder")}}
-      <li class="nvp__file-tree__item nvp__file-tree__folder-item" style={{depthStyle @depth}}>
-        <button
-          type="button"
-          class="nvp__file-tree__folder"
-          aria-expanded={{if (@tree.isCollapsed node.path) "false" "true"}}
-          data-path={{node.path}}
-          data-parent={{@parent}}
-          {{on "click" (fn @tree.toggle node.path)}}
-          {{on "keydown" @tree.handleRowKey}}
-        >
-          <span class="nvp__file-tree__chevron"><Icon @svg={{ChevronRightSvg}} /></span>
-          <span class="nvp__file-tree__name">{{node.name}}</span>
-        </button>
+      <li class="nvp__file-tree__folder-item">
+        <div class="nvp__file-tree__item" style={{depthStyle @depth}}>
+          <button
+            type="button"
+            class="nvp__file-tree__folder"
+            aria-expanded={{if (@tree.isCollapsed node.path) "false" "true"}}
+            data-path={{node.path}}
+            data-parent={{@parent}}
+            {{on "click" (fn @tree.toggle node.path)}}
+            {{on "keydown" @tree.handleRowKey}}
+          >
+            <span class="nvp__file-tree__chevron"><Icon @svg={{ChevronRightSvg}} /></span>
+            <span class="nvp__file-tree__name">{{node.name}}</span>
+          </button>
+        </div>
+        {{#unless (@tree.isCollapsed node.path)}}
+          <ul class="nvp__file-tree__group">
+            <Level
+              @tree={{@tree}}
+              @nodes={{node.children}}
+              @depth={{next @depth}}
+              @parent={{node.path}}
+            >
+              <:badge as |path|>{{yield path to="badge"}}</:badge>
+            </Level>
+          </ul>
+        {{/unless}}
       </li>
-      {{#unless (@tree.isCollapsed node.path)}}
-        <Level
-          @tree={{@tree}}
-          @nodes={{node.children}}
-          @depth={{next @depth}}
-          @parent={{node.path}}
-        >
-          <:badge as |path|>{{yield path to="badge"}}</:badge>
-        </Level>
-      {{/unless}}
     {{else}}
       <FileRow
         @tree={{@tree}}

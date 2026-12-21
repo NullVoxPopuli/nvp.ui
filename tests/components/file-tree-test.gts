@@ -15,6 +15,8 @@ import {
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
+import axe from "axe-core";
+
 import { FileTree } from "#src/index.ts";
 
 import { setupTabster } from "ember-primitives/test-support";
@@ -103,6 +105,58 @@ module("FileTree", function (hooks) {
     assert.verifySteps(["open b.js"]);
     assert.dom(file("b.js")).hasAttribute("aria-current", "true");
     assert.dom(file("a.js")).doesNotHaveAttribute("aria-current");
+  });
+
+  test("a folder holds its files in a nested list, and axe finds no problems", async function (assert) {
+    const files = ["src/lib/util.js", "src/a.js", "b.js"];
+    const noop = () => undefined;
+
+    await render(
+      <template>
+        <FileTree @files={{files}} @current="src/a.js" @onRename={{noop}} @onRemove={{noop}} />
+      </template>,
+    );
+
+    const itemOf = (selector: string) => find(selector)?.closest("li");
+    const listOf = (selector: string) => itemOf(selector)?.parentElement;
+
+    assert.true(
+      listOf(file("b.js"))?.matches(".nvp__file-tree__list"),
+      "a file at the top is in the top list",
+    );
+    assert.strictEqual(
+      listOf(file("src/a.js"))?.closest("li"),
+      itemOf(folder("src")),
+      "a file is in a list inside the item of its folder",
+    );
+    assert.strictEqual(
+      listOf(folder("src/lib"))?.closest("li"),
+      itemOf(folder("src")),
+      "a folder is in a list inside the item of its folder",
+    );
+    assert.strictEqual(listOf(file("src/lib/util.js"))?.closest("li"), itemOf(folder("src/lib")));
+    assert.strictEqual(listOf(file("src/a.js"))?.tagName, "UL");
+    assert.dom(listOf(file("src/a.js"))).doesNotHaveAttribute("role", "the nested list is a list");
+
+    const nav = find("nav.nvp__file-tree");
+
+    if (!nav) throw new Error("The tree did not render");
+
+    const results = await axe.run(nav);
+
+    assert.deepEqual(
+      results.violations.map(
+        (result) => `${result.id}: ${result.nodes.map((n) => n.html).join(" ")}`,
+      ),
+      [],
+    );
+
+    await click(folder("src"));
+
+    assert.dom(file("src/a.js")).doesNotExist();
+    assert
+      .dom(itemOf(folder("src"))?.querySelector("ul") ?? null)
+      .doesNotExist("a closed folder has no nested list");
   });
 
   test("a folder hides and shows its files", async function (assert) {

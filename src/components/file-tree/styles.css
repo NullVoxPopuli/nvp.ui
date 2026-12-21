@@ -57,6 +57,16 @@
 }
 
 /**
+ * A folder item holds its row and the list of what is in the folder.
+ */
+.nvp__file-tree__folder-item,
+.nvp__file-tree__group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/**
  * The depth indents the content, not the row,
  * so the hover and current backgrounds span the full width.
  */
