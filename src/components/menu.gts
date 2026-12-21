@@ -1,5 +1,3 @@
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-nocheck
 import "./variables.css";
 import "./focus.css";
 import "./-private/kbd-hints.css";
@@ -14,6 +12,13 @@ import { Key } from "./keys.gts";
 
 import type { TOC } from "@ember/component/template-only";
 import type { ComponentLike, ModifierLike } from "@glint/template";
+import type {
+  ContentSignature as PrimitiveContentSignature,
+  Signature as PrimitiveMenuSignature,
+} from "ember-primitives/components/menu";
+
+type PrimitiveBlock = PrimitiveMenuSignature["Blocks"]["default"][0];
+type PrimitiveItems = PrimitiveContentSignature["Blocks"]["default"][0];
 
 /**
  * The items that `<menu.Content>` yields.
@@ -21,12 +26,28 @@ import type { ComponentLike, ModifierLike } from "@glint/template";
 export interface MenuItems {
   Item: ComponentLike<{
     Element: HTMLButtonElement;
-    Args: { onSelect?: (event: Event) => void };
+    Args: {
+      onSelect?: (event: Event) => void;
+      /**
+       * The item stays focusable and in the arrow-key order, with `aria-disabled`.
+       * `@onSelect` is not called, and a click does not close the menu.
+       */
+      disabled?: boolean;
+    };
     Blocks: { default: [] };
   }>;
   LinkItem: ComponentLike<{
-    Element: HTMLAnchorElement;
-    Args: { href: string };
+    /**
+     * A `<button>` when `@disabled` is `true`.
+     */
+    Element: HTMLAnchorElement | HTMLButtonElement;
+    Args: {
+      href: string;
+      /**
+       * The item is a focusable button with `aria-disabled`, and no link.
+       */
+      disabled?: boolean;
+    };
     Blocks: { default: [] };
   }>;
   Separator: ComponentLike<{ Element: HTMLDivElement }>;
@@ -49,7 +70,7 @@ export interface Signature {
      *
      * Defaults to "bottom-start" (aligned with the left edge of the trigger).
      */
-    placement?: string;
+    placement?: PrimitiveMenuSignature["Args"]["placement"];
   };
   Blocks: {
     default: [
@@ -90,7 +111,16 @@ export const Menu: TOC<Signature> = <template>
   </PrimitiveMenu>
 </template>;
 
-const StyledTrigger = <template>
+interface StyledTriggerSignature {
+  Element: HTMLButtonElement;
+  Args: {
+    Trigger: PrimitiveBlock["Trigger"];
+    variant?: Signature["Args"]["variant"];
+  };
+  Blocks: { default: [] };
+}
+
+const StyledTrigger: TOC<StyledTriggerSignature> = <template>
   <@Trigger class="nvp__menu__trigger" data-variant={{@variant}} ...attributes>
     {{yield}}
     <Icon @svg={{ArrowDropDownSvg}} class="nvp__menu__caret" />
@@ -101,7 +131,16 @@ const showPopover = modifier((element: HTMLElement) => {
   element.showPopover();
 });
 
-const StyledContent = <template>
+interface StyledContentSignature {
+  Element: HTMLDivElement;
+  Args: {
+    Content: PrimitiveBlock["Content"];
+    isOpen: boolean;
+  };
+  Blocks: { default: [MenuItems] };
+}
+
+const StyledContent: TOC<StyledContentSignature> = <template>
   <@Content class="nvp__menu__content surface elevation-xl" ...attributes as |items|>
     {{yield
       (hash
@@ -127,18 +166,45 @@ const StyledContent = <template>
   {{/if}}
 </template>;
 
-const StyledItem = <template>
-  <@Item class="nvp__menu__item" @onSelect={{@onSelect}} ...attributes>
+interface StyledItemSignature {
+  Element: HTMLButtonElement;
+  Args: {
+    Item: PrimitiveItems["Item"];
+    onSelect?: (event: Event) => void;
+    disabled?: boolean;
+  };
+  Blocks: { default: [] };
+}
+
+const StyledItem: TOC<StyledItemSignature> = <template>
+  <@Item class="nvp__menu__item" @onSelect={{@onSelect}} @disabled={{@disabled}} ...attributes>
     {{yield}}
   </@Item>
 </template>;
 
-const StyledLinkItem = <template>
-  <@LinkItem class="nvp__menu__link-item" @href={{@href}} ...attributes>
+interface StyledLinkItemSignature {
+  Element: HTMLAnchorElement | HTMLButtonElement;
+  Args: {
+    LinkItem: PrimitiveItems["LinkItem"];
+    href: string;
+    disabled?: boolean;
+  };
+  Blocks: { default: [] };
+}
+
+const StyledLinkItem: TOC<StyledLinkItemSignature> = <template>
+  <@LinkItem class="nvp__menu__link-item" @href={{@href}} @disabled={{@disabled}} ...attributes>
     {{yield}}
   </@LinkItem>
 </template>;
 
-const StyledSeparator = <template>
+interface StyledSeparatorSignature {
+  Element: HTMLDivElement;
+  Args: {
+    Separator: PrimitiveItems["Separator"];
+  };
+}
+
+const StyledSeparator: TOC<StyledSeparatorSignature> = <template>
   <@Separator class="nvp__menu__separator" ...attributes />
 </template>;
