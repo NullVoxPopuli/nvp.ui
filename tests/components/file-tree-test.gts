@@ -255,6 +255,97 @@ module("FileTree", function (hooks) {
     assert.dom("[data-cancel]").isFocused("the focus stays in the confirm step");
   });
 
+  test("after a rename or a new file, the focus goes to its row", async function (assert) {
+    const files = tracked<string[]>(["src/a.js", "b.js"]);
+    const rename = (from: string, to: string) => {
+      files.value = files.value.map((path) => (path === from ? to : path));
+
+      return undefined;
+    };
+    const add = (name: string) => {
+      files.value = files.value.concat(name);
+
+      return undefined;
+    };
+
+    await render(
+      <template><FileTree @files={{files.value}} @onRename={{rename}} @onAdd={{add}} /></template>,
+    );
+
+    await click('[aria-label="Rename src/a.js"]');
+    await fillIn(NAME_INPUT, "src/c.js");
+    await triggerEvent(".nvp__file-tree__form", "submit");
+
+    assert.dom(file("src/c.js")).isFocused("the renamed row has the focus");
+
+    await click("[data-file-tree-add]");
+    await fillIn(NAME_INPUT, "d.js");
+    await triggerEvent(".nvp__file-tree__form", "submit");
+
+    assert.dom(file("d.js")).isFocused("the new row has the focus");
+
+    await press("ArrowUp");
+    assert.dom(file("b.js")).isFocused("the arrow keys go on from the new row");
+  });
+
+  test("Escape in the name field gives the focus back to what opened it", async function (assert) {
+    const files = ["a.js", "b.js"];
+    const noop = () => undefined;
+
+    await render(
+      <template><FileTree @files={{files}} @onRename={{noop}} @onAdd={{noop}} /></template>,
+    );
+
+    await doubleClick(file("b.js"));
+    await press("Escape");
+
+    assert.dom(NAME_INPUT).doesNotExist();
+    assert.dom(file("b.js")).isFocused();
+
+    await click("[data-file-tree-add]");
+    await press("Escape");
+
+    assert.dom("[data-file-tree-add]").isFocused();
+  });
+
+  test("a click outside the name field closes it and leaves the focus there", async function (assert) {
+    const files = ["a.js", "b.js"];
+    const noop = () => undefined;
+
+    await render(
+      <template>
+        <FileTree @files={{files}} @onRename={{noop}} />
+        <button type="button" data-test="outside">Outside</button>
+      </template>,
+    );
+
+    await doubleClick(file("b.js"));
+    await focus('[data-test="outside"]');
+
+    assert.dom(NAME_INPUT).doesNotExist();
+    assert.dom('[data-test="outside"]').isFocused();
+  });
+
+  test("after a delete, the focus goes to the next row, or else the one before", async function (assert) {
+    const files = tracked<string[]>(["a.js", "b.js", "c.js"]);
+    const remove = (path: string) => {
+      files.value = files.value.filter((p) => p !== path);
+    };
+
+    await render(<template><FileTree @files={{files.value}} @onRemove={{remove}} /></template>);
+
+    await click('[aria-label="Delete b.js"]');
+    await click("[data-confirm]");
+
+    assert.dom(file("b.js")).doesNotExist();
+    assert.dom(file("c.js")).isFocused("the next row");
+
+    await click('[aria-label="Delete c.js"]');
+    await click("[data-confirm]");
+
+    assert.dom(file("a.js")).isFocused("the row before, when there is no next row");
+  });
+
   test("import from the file picker or a drop, and show a problem", async function (assert) {
     const files = ["a.js"];
     const onImport = async (picked: File[]) => {

@@ -6,7 +6,9 @@ import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
 import { uniqueId } from "@ember/helper";
 import { trackedSet } from "@ember/reactive/collections";
+import { renderSettled } from "@ember/renderer";
 import { htmlSafe } from "@ember/template";
+import { buildWaiter } from "@ember/test-waiters";
 
 import ChevronRightSvg from "@material-symbols/svg-600/outlined/chevron_right.svg";
 import CloseSvg from "@material-symbols/svg-600/outlined/close.svg";
@@ -135,6 +137,13 @@ const TYPING = getTabsterAttribute(
   true,
 );
 
+const ROW_BUTTON = ".nvp__file-tree__file, .nvp__file-tree__folder";
+
+/**
+ * Tests wait for the focus to move after a rename, a new file, or a delete.
+ */
+const refocusing = buildWaiter("nvp.ui:file-tree-refocus");
+
 const focusAndSelectName = modifier((input: HTMLInputElement) => {
   input.focus();
 
@@ -149,7 +158,14 @@ interface NameFormSignature {
     label: string;
     initial?: string;
     save: (name: string) => string | undefined;
+    /**
+     * The field lost the focus. The focus stays where it went.
+     */
     cancel: () => void;
+    /**
+     * The user pressed Escape. The focus goes back to what opened the field.
+     */
+    escape: () => void;
   };
 }
 
@@ -174,7 +190,7 @@ class NameForm extends Component<NameFormSignature> {
     if (event.key !== "Escape") return;
 
     event.stopPropagation();
-    this.args.cancel();
+    this.args.escape();
   };
 
   <template>
@@ -227,6 +243,7 @@ const FileRow: TOC<FileRowSignature> = <template>
         @initial={{@path}}
         @save={{@tree.renameTo}}
         @cancel={{@tree.stopRenaming}}
+        @escape={{@tree.escapeRenaming}}
       />
     {{else}}
       <button
@@ -341,6 +358,40 @@ export class FileTree extends Component<Signature> {
 
   collapsed = trackedSet<string>();
 
+  nav: HTMLElement | undefined;
+
+  registerNav = modifier((element: HTMLElement) => {
+    this.nav = element;
+  });
+
+  /**
+   * The render removes the focused name field or row, and the focus falls to the page.
+   * After the render, the focus goes to the element that `find` returns,
+   * unless the user already moved the focus somewhere else.
+   */
+  focusAfterRender(wait: unknown, find: () => HTMLElement | null | undefined) {
+    const token = refocusing.beginAsync();
+
+    void Promise.resolve(wait)
+      .then(() => renderSettled())
+      .then(
+        () => {
+          const target = find();
+          const active = document.activeElement;
+
+          if (target?.isConnected && (!active || active === document.body)) target.focus();
+        },
+        () => {},
+      )
+      .finally(() => refocusing.endAsync(token));
+  }
+
+  rowButton(path: string) {
+    return this.nav?.querySelector<HTMLElement>(
+      `.nvp__file-tree__file[data-path="${CSS.escape(path)}"]`,
+    );
+  }
+
   get label() {
     return this.args.label ?? "Files";
   }
@@ -431,10 +482,20 @@ export class FileTree extends Component<Signature> {
     if (this.isAdding) this.isAdding = false;
   };
 
+  escapeAdding = () => {
+    this.stopAdding();
+    this.focusAfterRender(undefined, () =>
+      this.nav?.querySelector<HTMLElement>("[data-file-tree-add]"),
+    );
+  };
+
   add = (name: string) => {
     const problem = this.args.onAdd?.(name);
 
-    if (!problem) this.isAdding = false;
+    if (!problem) {
+      this.isAdding = false;
+      this.focusAfterRender(undefined, () => this.rowButton(name));
+    }
 
     return problem;
   };
@@ -450,6 +511,14 @@ export class FileTree extends Component<Signature> {
     if (this.renaming !== undefined) this.renaming = undefined;
   };
 
+  escapeRenaming = () => {
+    const path = this.renaming;
+
+    this.stopRenaming();
+
+    if (path !== undefined) this.focusAfterRender(undefined, () => this.rowButton(path));
+  };
+
   renameTo = (to: string) => {
     const from = this.renaming;
 
@@ -457,18 +526,35 @@ export class FileTree extends Component<Signature> {
 
     if (to === from) {
       this.renaming = undefined;
+      this.focusAfterRender(undefined, () => this.rowButton(from));
 
       return;
     }
 
     const problem = this.args.onRename?.(from, to);
 
-    if (!problem) this.renaming = undefined;
+    if (!problem) {
+      this.renaming = undefined;
+      this.focusAfterRender(undefined, () => this.rowButton(to));
+    }
 
     return problem;
   };
 
-  remove = (path: string) => this.args.onRemove?.(path);
+  /**
+   * The focus goes to the next row, or else to the row before.
+   * They are found before the delete, while the row is still on the page.
+   */
+  remove = (path: string) => {
+    const rows = Array.from(this.nav?.querySelectorAll<HTMLElement>(ROW_BUTTON) ?? []);
+    const index = rows.indexOf(this.rowButton(path) as HTMLElement);
+    const after = index === -1 ? undefined : (rows[index + 1] ?? rows[index - 1]);
+    const result = this.args.onRemove?.(path);
+
+    this.focusAfterRender(result, () => after);
+
+    return result;
+  };
 
   importFiles = async (files: File[]) => {
     if (!this.args.onImport || files.length === 0) return;
@@ -512,6 +598,7 @@ export class FileTree extends Component<Signature> {
       class="nvp__file-tree"
       aria-label={{this.label}}
       data-drop-target={{if this.isDropTarget "true"}}
+      {{this.registerNav}}
       {{on "dragover" this.handleDragOver}}
       {{on "dragleave" this.handleDragLeave}}
       {{on "drop" this.handleDrop}}
@@ -564,6 +651,7 @@ export class FileTree extends Component<Signature> {
               @initial={{@newFileName}}
               @save={{this.add}}
               @cancel={{this.stopAdding}}
+              @escape={{this.escapeAdding}}
             />
           </li>
         {{/if}}
