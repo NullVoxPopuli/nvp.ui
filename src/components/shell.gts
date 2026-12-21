@@ -1,29 +1,44 @@
-import { colorScheme, sync } from "ember-primitives/color-scheme";
+import Component from "@glimmer/component";
+import { registerDestructor } from "@ember/destroyable";
 
-import type { TOC } from "@ember/component/template-only";
+import { colorScheme } from "ember-primitives/color-scheme";
+
+import type Owner from "@ember/owner";
+
+interface Signature {
+  Blocks: { default: [] };
+}
+
+function setBodyClass(scheme: string | undefined) {
+  const isDark = scheme === "dark";
+
+  document.body.classList.toggle("theme-dark", isDark);
+  document.body.classList.toggle("theme-light", !isDark);
+}
 
 /**
- * Needed when there is the possibility that the set theme is different
- * from the user's prefers-color-scheme.
+ * Keeps a `theme-light` or `theme-dark` class on `<body>` while it is rendered.
  *
- * Reads in the localStorage setting, etc
+ * ember-primitives reads the saved scheme from localStorage, or else the
+ * `prefers-color-scheme` of the user, when `ember-primitives/color-scheme` loads.
  */
-sync();
+export class Shell extends Component<Signature> {
+  constructor(owner: Owner, args: object) {
+    super(owner, args);
 
-function isDark() {
-  return colorScheme.current === "dark";
-}
+    const update = (scheme: string) => setBodyClass(scheme);
 
-function syncBodyClass() {
-  if (isDark()) {
-    document.body.classList.add("theme-dark");
-    document.body.classList.remove("theme-light");
-  } else {
-    document.body.classList.add("theme-light");
-    document.body.classList.remove("theme-dark");
+    setBodyClass(colorScheme.current);
+    colorScheme.on.update(update);
+
+    registerDestructor(this, () => {
+      colorScheme.off.update(update);
+      document.body.classList.remove("theme-dark", "theme-light");
+    });
   }
-}
 
-export const Shell: TOC<{ Blocks: { default: [] } }> = <template>
-  {{(syncBodyClass)}}{{yield}}
-</template>;
+  <template>
+    {{! template-lint-disable no-yield-only }}
+    {{yield}}
+  </template>
+}
