@@ -1,3 +1,5 @@
+import "./variables.css";
+import "./focus.css";
 import "./tabs.css";
 
 import {

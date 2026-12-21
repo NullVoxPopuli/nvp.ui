@@ -1,4 +1,5 @@
 import "ember-mobile-menu/themes/android";
+import "./variables.css";
 import "./application-shell.css";
 
 import { htmlSafe } from "@ember/template";

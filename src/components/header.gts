@@ -1,3 +1,4 @@
+import "./variables.css";
 import "./header.css";
 
 import type { TOC } from "@ember/component/template-only";
