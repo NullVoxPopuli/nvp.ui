@@ -174,4 +174,49 @@ module("Loading", function (hooks) {
 
     assert.verifySteps(["links: 1", "links: 1"]);
   });
+
+  test("a removed Loading gives its WebGL context back", async function (assert) {
+    const shown = tracked(true);
+
+    await render(
+      <template>
+        {{#if shown.value}}
+          <Loading />
+        {{/if}}
+      </template>,
+    );
+
+    await waitUntil(() => canvasState() === "running");
+
+    const gl = document
+      .querySelector<HTMLCanvasElement>(".nvp__loading__canvas")
+      ?.getContext("webgl");
+
+    assert.false(gl?.isContextLost());
+
+    shown.value = false;
+    await rerender();
+
+    assert.true(gl?.isContextLost(), "the browser can reuse the context");
+  });
+
+  test("the ring draws again when a lost context comes back", async function (assert) {
+    await render(<template><Loading /></template>);
+    await waitUntil(() => canvasState() === "running");
+
+    const gl = document
+      .querySelector<HTMLCanvasElement>(".nvp__loading__canvas")
+      ?.getContext("webgl");
+    const lose = gl?.getExtension("WEBGL_lose_context");
+
+    lose?.loseContext();
+    await waitUntil(() => canvasState() === "unsupported");
+    assert.step(`${canvasState()}`);
+
+    lose?.restoreContext();
+    await waitUntil(() => canvasState() === "running");
+    assert.step(`${canvasState()}`);
+
+    assert.verifySteps(["unsupported", "running"]);
+  });
 });

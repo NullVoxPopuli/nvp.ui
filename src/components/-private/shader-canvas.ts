@@ -126,24 +126,10 @@ function readColor(style: CSSStyleDeclaration, name: string, fallback: RGB) {
   return [(pixel[0] ?? 0) / 255, (pixel[1] ?? 0) / 255, (pixel[2] ?? 0) / 255];
 }
 
-const NO_SHADER = {
-  set() {},
-  stop() {},
-};
-
 /**
- * Draws a fragment shader into the canvas until `stop()` runs.
- *
- * - It draws only while the canvas is on screen
- * - It draws one still frame under `prefers-reduced-motion: reduce`
- * - It reads the CSS colors once, at the start
- * - `set()` changes the speed and the floats without a new shader
+ * Draws with the context of the canvas until `stop()` runs.
  */
-export function startShader(
-  canvas: HTMLCanvasElement,
-  source: ShaderProgram,
-  options: ShaderOptions,
-) {
+function run(canvas: HTMLCanvasElement, source: ShaderProgram, options: ShaderOptions) {
   const transparent = source.transparent ?? false;
   const gl = canvas.getContext("webgl", { antialias: false, alpha: transparent });
   const program = gl ? link(gl, source) : null;
@@ -151,7 +137,7 @@ export function startShader(
   if (!gl || !program) {
     options.onState("unsupported");
 
-    return NO_SHADER;
+    return { gl, set() {}, stop() {} };
   }
 
   const buffer = gl.createBuffer();
@@ -318,6 +304,8 @@ export function startShader(
   update();
 
   return {
+    gl,
+
     set(settings: ShaderSettings) {
       speed = settings.speed;
       setFloats(settings.floats, frame === 0);
@@ -334,8 +322,69 @@ export function startShader(
       onScreen.disconnect();
       reducedMotion.removeEventListener("change", update);
       canvas.removeEventListener("webglcontextlost", onLost);
+
+      /**
+       * The objects of a lost context are gone already.
+       */
+      if (lost) return;
+
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
+    },
+  };
+}
+
+/**
+ * Draws a fragment shader into the canvas until `stop()` or `destroy()` runs.
+ *
+ * - It draws only while the canvas is on screen
+ * - It draws one still frame under `prefers-reduced-motion: reduce`
+ * - It reads the CSS colors once, at the start
+ * - `set()` changes the speed and the floats without a new shader
+ * - It starts again when the browser gives back a lost context
+ */
+export function startShader(
+  canvas: HTMLCanvasElement,
+  source: ShaderProgram,
+  options: ShaderOptions,
+) {
+  let speed = options.speed;
+  const floats: Record<string, number> = Object.assign({}, options.floats);
+  let shader = run(canvas, source, options);
+
+  function onRestored() {
+    shader.stop();
+    shader = run(canvas, source, { speed, floats, onState: options.onState });
+  }
+
+  canvas.addEventListener("webglcontextrestored", onRestored);
+
+  function stop() {
+    canvas.removeEventListener("webglcontextrestored", onRestored);
+    shader.stop();
+  }
+
+  return {
+    set(settings: ShaderSettings) {
+      speed = settings.speed;
+      Object.assign(floats, settings.floats);
+      shader.set(settings);
+    },
+
+    /**
+     * Stops drawing, and keeps the context, so a new shader can draw on the same canvas.
+     */
+    stop,
+
+    /**
+     * Stops drawing, and gives the context back to the browser.
+     * Browsers allow only a few WebGL contexts on a page,
+     * and a page that adds and removes many canvases would run out.
+     * The canvas cannot draw with WebGL after this.
+     */
+    destroy() {
+      stop();
+      shader.gl?.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
 }
