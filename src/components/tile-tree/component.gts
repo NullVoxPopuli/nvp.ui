@@ -3,6 +3,7 @@ import "./styles.css";
 
 import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
+import { assert } from "@ember/debug";
 import { isDestroying } from "@ember/destroyable";
 import { renderSettled } from "@ember/renderer";
 import { buildWaiter } from "@ember/test-waiters";
@@ -55,6 +56,8 @@ export interface TileTreeSignature<T> {
      *
      * The layout knows a window by its index in `@tiles`,
      * so keep the list, in its order, after a reload too.
+     * Render the container once the list is there: in development,
+     * a saved window that is not in `@tiles` throws an error.
      */
     storageKey?: string;
 
@@ -356,12 +359,29 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
   }
 
   #restore() {
-    const { tiles, defaultLayout } = this.args;
+    const { tiles, defaultLayout, storageKey } = this.args;
     const itemFor = (index: number) => tiles[index];
     const setSizes = (split: Split<unknown>, sizes: [number, number]) =>
       this.#sizes.set(split.id, sizes);
+    const missing: number[] = [];
+    const saved = restore(
+      this.#stored(),
+      (index) => {
+        const item = itemFor(index);
 
-    return restore(this.#stored(), itemFor, setSizes) ?? restore(defaultLayout, itemFor, setSizes);
+        if (item === undefined) missing.push(index);
+
+        return item;
+      },
+      setSizes,
+    );
+
+    assert(
+      `The layout that <TileTree> saved under the @storageKey "${storageKey}" has windows that are not in @tiles, at index ${missing.join(", ")}. @tiles has ${tiles.length}. Keep the list of windows after a reload, and render <TileTree> once the list is there. To drop the saved layout, remove "${storageKey}" from localStorage.`,
+      missing.length === 0,
+    );
+
+    return saved ?? restore(defaultLayout, itemFor, setSizes);
   }
 
   #stored(): unknown {
