@@ -1,17 +1,8 @@
-:root,
-.theme-light {
-  --window-background: #fff;
-  --window-border-color: #d4d4d4;
-  --window-title-bar-background: #f3f3f3;
-  --window-active-title-bar-background: #e6e6e6;
-  --window-active-border-color: var(--color-primary);
-}
-
-.theme-dark {
-  --window-background: #1c1c1c;
-  --window-border-color: #3a3a3a;
-  --window-title-bar-background: #242424;
-  --window-active-title-bar-background: #2f2f2f;
+:root {
+  --window-background: light-dark(#fff, #1c1c1c);
+  --window-border-color: light-dark(#d4d4d4, #3a3a3a);
+  --window-title-bar-background: light-dark(#f3f3f3, #242424);
+  --window-active-title-bar-background: light-dark(#e6e6e6, #2f2f2f);
   --window-active-border-color: var(--color-primary);
 }
 

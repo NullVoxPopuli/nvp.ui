@@ -1,12 +1,10 @@
-import { modifier } from "ember-modifier";
-import { setColorScheme } from "ember-primitives/color-scheme";
+import "./variables.css";
 
 import type { TOC } from "@ember/component/template-only";
 
-const setTheme = modifier((element: HTMLElement, [theme]: [string]) => {
-  setColorScheme(element, theme);
-});
-
+/**
+ * The theme class sets `color-scheme`, and every color token follows the scheme.
+ */
 export const Theme: TOC<{
   Args: {
     name: "light" | "dark";
@@ -15,7 +13,7 @@ export const Theme: TOC<{
     default: [];
   };
 }> = <template>
-  <div {{setTheme @name}} class="theme-{{@name}}">
+  <div class="theme-{{@name}}">
     {{yield}}
   </div>
 </template>;

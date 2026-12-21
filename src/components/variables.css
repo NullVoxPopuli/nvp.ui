@@ -1,12 +1,9 @@
 :root {
   /**
-    * NOTE: light-dark(light, dark);
-    *       currently only is allowed for colors
-    *
-    *
-    *  Also NOTE: using `light-dark` is incompatible with
-    *             class-based theme switching
-    */
+   * NOTE: light-dark(light, dark) is only allowed for colors.
+   *       A value that is not a color and differs per theme picks
+   *       between two colors where it is used, as Button does for its edge.
+   */
   color-scheme: light dark;
 
   /* General */
@@ -91,50 +88,55 @@
   --gradient-featured: linear-gradient(to right, rgb(124, 58, 237), rgb(79, 70, 229));
 }
 
-/* Default / light mode */
-:root,
-.theme-light {
+/**
+ * Each color has a light and a dark side, and the `color-scheme` of the element picks one.
+ * With no theme class, the scheme is `light dark` from :root, which follows the operating system,
+ * or the scheme that ember-primitives sets on `<html>` for the ThemeToggle.
+ * A theme class sets only the scheme, so all colors of a subtree follow it.
+ */
+:root {
   /* Colors */
-  --color-text: #121212;
-  --color-primary: #88cdff;
-  --color-secondary: #aaaaff;
-  --color-danger: #ff66bb;
+  --color-text: light-dark(#121212, #ffffff);
+  --color-primary: light-dark(#88cdff, #00cdff);
+  --color-secondary: light-dark(#aaaaff, #5555ff);
+  --color-danger: light-dark(#ff66bb, #ee0055);
   /**
    * For danger text on the page, such as an error message.
    * The danger color is a background under the text color, so it is too close to the page.
    */
-  --color-danger-text: color-mix(in oklab, var(--color-danger), var(--color-text) 40%);
-  --color-disable-mix: #bbb;
-  --color-page-background: #eee;
+  --color-danger-text: light-dark(
+    color-mix(in oklab, var(--color-danger), var(--color-text) 40%),
+    color-mix(in oklab, var(--color-danger), var(--color-text) 25%)
+  );
+  --color-disable-mix: light-dark(#bbb, #000);
+  --color-page-background: light-dark(#eee, #111);
 
   /* Focus */
   --ring-size: 6px;
 
   /* Border */
-  --border-color: #efefef;
+  --border-color: light-dark(#efefef, #222);
 
   /* Components */
-  --button-color: rgb(220, 220, 220);
-  --button-edge-mix: 40%;
-  --reason-background-color: rgb(240, 240, 240);
-  --header-background: #fff;
+  --button-color: light-dark(rgb(220, 220, 220), rgb(40, 40, 40));
+  --reason-background-color: light-dark(rgb(240, 240, 240), rgb(50, 50, 50));
+  --header-background: light-dark(#fff, #111);
 
   /**
-   * Hover and press mix the button color away from the dark text.
-   * Black makes the text too hard to read, so press uses gray.
+   * Hover and press mix the button color away from the text.
+   * In light mode, black makes the dark text too hard to read, so press uses gray.
    */
-  --button-hover-color-mix: #fff;
-  --button-pressed-color-mix: #999;
-  --button-primary-shade: 0%;
+  --button-hover-color-mix: light-dark(#fff, #000);
+  --button-pressed-color-mix: light-dark(#999, #000);
 }
 
 /**
  * Not on :root, because <html> would then keep the light background in dark mode.
- * With no background on <html>, the canvas takes the background of <body>,
- * which has the theme class.
+ * With no background on <html>, the canvas takes the background of <body>.
  */
 body,
-.theme-light {
+.theme-light,
+.theme-dark {
   background: var(--color-page-background);
   color: var(--color-text);
 }
@@ -157,47 +159,12 @@ body,
   line-height: 1.2;
 }
 
-/**
- * The scheme picks the side of each `light-dark()`, such as the ring colors.
- * `--ring-color` is set on :root, so a theme sets the scheme, not that color.
- */
 .theme-light {
   color-scheme: light;
 }
 
 .theme-dark {
   color-scheme: dark;
-
-  /* Colors */
-  --color-text: #ffffff;
-  --color-primary: #00cdff;
-  --color-secondary: #5555ff;
-  --color-danger: #ee0055;
-  --color-danger-text: color-mix(in oklab, var(--color-danger), var(--color-text) 25%);
-  --color-disable-mix: #000;
-  --color-page-background: #111;
-
-  /* Border */
-  --border-color: #222;
-
-  /* Components */
-  --button-color: rgb(40, 40, 40);
-
-  /* White text is far from the button color, so a small mix is enough for the edge */
-  --button-edge-mix: 15%;
-  --reason-background-color: rgb(50, 50, 50);
-  --header-background: #111;
-
-  /**
-   * Hover and press mix the button color away from the white text.
-   * The primary color is too light for white text, so primary buttons are darker.
-   */
-  --button-hover-color-mix: #000;
-  --button-pressed-color-mix: #000;
-  --button-primary-shade: 30%;
-
-  background: var(--color-page-background);
-  color: var(--color-text);
 }
 
 @media (prefers-reduced-motion) {
