@@ -225,7 +225,10 @@
   white-space: normal;
   position: absolute;
   text-align: left;
-  border: var(--reason-border);
+  /**
+   * A light tooltip is almost the color of a light page, so its edge needs a line.
+   */
+  border: var(--reason-border, 1px solid color-mix(in oklab, var(--color-text) 25%, transparent));
   color: var(--color-text);
   border-radius: 4px;
   font-size: 90%;
@@ -241,7 +244,7 @@
     position: absolute;
     z-index: -1;
     background: var(--reason-background-color);
-    border: var(--reason-border);
+    border: var(--reason-border, 1px solid color-mix(in oklab, var(--color-text) 25%, transparent));
     width: 8px;
     height: 8px;
     transform: rotate(45deg);
