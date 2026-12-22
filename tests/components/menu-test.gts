@@ -240,4 +240,46 @@ module("Menu", function (hooks) {
     assert.dom(".custom-trigger").hasAttribute("aria-expanded", "true");
     assert.dom(".nvp__menu__item").hasText("Item 1");
   });
+
+  test("a disabled Item is announced as disabled and does not run", async function (assert) {
+    const select = () => assert.step("select");
+
+    await render(
+      <template>
+        <Menu as |menu|>
+          <menu.Trigger>Open</menu.Trigger>
+          <menu.Content as |Items|>
+            <Items.Item @onSelect={{select}} @disabled={{true}}>Delete</Items.Item>
+          </menu.Content>
+        </Menu>
+      </template>,
+    );
+
+    await click(".nvp__menu__trigger");
+
+    assert.dom(".nvp__menu__item").hasAttribute("aria-disabled", "true");
+
+    await click(".nvp__menu__item");
+
+    assert.verifySteps([]);
+    assert.dom(".nvp__menu__content").exists("the menu stays open");
+  });
+
+  test("a disabled LinkItem has no link", async function (assert) {
+    await render(
+      <template>
+        <Menu as |menu|>
+          <menu.Trigger>Open</menu.Trigger>
+          <menu.Content as |Items|>
+            <Items.LinkItem @href="/somewhere" @disabled={{true}}>Somewhere</Items.LinkItem>
+          </menu.Content>
+        </Menu>
+      </template>,
+    );
+
+    await click(".nvp__menu__trigger");
+
+    assert.dom("a.nvp__menu__link-item").doesNotExist();
+    assert.dom("button.nvp__menu__link-item").hasAttribute("aria-disabled", "true");
+  });
 });
