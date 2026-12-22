@@ -2,6 +2,9 @@ import "./variables.css";
 import "./focus.css";
 import "./toast.css";
 
+import { renderSettled } from "@ember/renderer";
+import { buildWaiter } from "@ember/test-waiters";
+
 import { modifier } from "ember-modifier";
 
 import { DismissButton } from "./-private/dismiss-button.gts";
@@ -188,13 +191,95 @@ const stackToasts = modifier((list: HTMLElement) => {
 const durationOf = (duration: number | undefined) => duration ?? DEFAULT_DURATION;
 
 /**
+ * For each list of toasts, the element that had the focus before the focus went into the list.
+ */
+const focusBefore = new WeakMap<HTMLElement, HTMLElement>();
+
+/**
+ * The focus that moves after a dismiss comes from the page, not from outside the list,
+ * so it keeps the element from before.
+ */
+let refocusingAfterDismiss = false;
+
+const rememberFocusBefore = modifier((list: HTMLElement) => {
+  const handler = (event: FocusEvent) => {
+    const from = event.relatedTarget;
+
+    if (refocusingAfterDismiss) return;
+    if (from instanceof HTMLElement && list.contains(from)) return;
+
+    if (from instanceof HTMLElement) {
+      focusBefore.set(list, from);
+    } else {
+      focusBefore.delete(list);
+    }
+  };
+
+  list.addEventListener("focusin", handler);
+
+  return () => list.removeEventListener("focusin", handler);
+});
+
+/**
+ * Tests wait for the focus to move after a dismiss.
+ */
+const refocusing = buildWaiter("nvp.ui:toast-refocus");
+
+const rowOf = (toast: HTMLElement) => Number(toast.style.getPropertyValue("--toast-row"));
+
+/**
+ * The caller removes the toast, and the focus in it would fall to the page.
+ * After the render, the focus goes to the dismiss button of the next toast,
+ * or else of the toast before, or else back to where it was before the toaster.
+ * A dismiss with the focus outside the toast leaves the focus alone.
+ */
+function dismissByUser(onDismiss: () => void, event?: Event) {
+  const toast = (event?.currentTarget as Element | null | undefined)?.closest<HTMLElement>(
+    ".nvp__toast",
+  );
+  const list = toast?.parentElement;
+
+  if (!toast || !list || !toast.contains(document.activeElement)) {
+    onDismiss();
+
+    return;
+  }
+
+  const row = rowOf(toast);
+  const token = refocusing.beginAsync();
+
+  onDismiss();
+
+  void renderSettled()
+    .then(() => {
+      const active = document.activeElement;
+
+      if (toast.isConnected || (active && active !== document.body)) return;
+
+      const fronts = Array.from(
+        list.querySelectorAll<HTMLElement>(":scope > .nvp__toast:not([inert])"),
+      ).sort((a, b) => rowOf(a) - rowOf(b));
+      const next = fronts.find((front) => rowOf(front) >= row) ?? fronts.at(-1);
+      const target =
+        next?.querySelector<HTMLElement>(".nvp__toast__dismiss") ?? focusBefore.get(list);
+
+      if (!target?.isConnected) return;
+
+      refocusingAfterDismiss = true;
+      target.focus();
+      refocusingAfterDismiss = false;
+    })
+    .finally(() => refocusing.endAsync(token));
+}
+
+/**
  * Escape anywhere in the toast dismisses it.
  * The key comes from the dismiss button, the only focusable part,
  * or from content in the block.
  */
 const dismissOnEscape = modifier((element: HTMLElement, [onDismiss]: [() => void]) => {
   const handler = (event: KeyboardEvent) => {
-    if (event.key === "Escape") onDismiss();
+    if (event.key === "Escape") dismissByUser(onDismiss, event);
   };
 
   element.addEventListener("keydown", handler);
@@ -222,7 +307,7 @@ export const Toaster: TOC<ToasterSignature> = <template>
     {{showPopover}}
     ...attributes
   >
-    <ol class="nvp__toaster__list" aria-live="polite" {{stackToasts}}>
+    <ol class="nvp__toaster__list" aria-live="polite" {{stackToasts}} {{rememberFocusBefore}}>
       {{yield}}
     </ol>
   </section>
@@ -247,7 +332,7 @@ export const Toast: TOC<ToastSignature> = <template>
     <DismissButton
       class="nvp__toast__dismiss"
       @label={{if @dismissLabel @dismissLabel "Dismiss"}}
-      @onClick={{fn @onDismiss "dismiss"}}
+      @onClick={{fn dismissByUser (fn @onDismiss "dismiss")}}
     />
   </li>
 </template>;

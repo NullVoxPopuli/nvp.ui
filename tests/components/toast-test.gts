@@ -102,6 +102,68 @@ module("Toast", function (hooks) {
     assert.verifySteps(["timeout"]);
   });
 
+  test("after a dismiss, the focus goes to the next toast, and then back to the page", async function (assert) {
+    const toasts = trackedArray(["Saved", "Copied", "Sent"]);
+    const dismiss = (message: string) => {
+      toasts.splice(toasts.indexOf(message), 1);
+    };
+
+    await render(
+      <template>
+        <button type="button" class="before">Before</button>
+        <Toaster>
+          {{#each toasts as |message|}}
+            <Toast @duration={{Infinity}} @onDismiss={{fn dismiss message}}>{{message}}</Toast>
+          {{/each}}
+        </Toaster>
+      </template>,
+    );
+
+    const dismissOf = (message: string) =>
+      Array.from(document.querySelectorAll(".nvp__toast"))
+        .find((toast) => toast.textContent?.includes(message))
+        ?.querySelector("button") ?? null;
+
+    await focus(".before");
+    await focus(dismissOf("Copied") as HTMLElement);
+    await click(dismissOf("Copied") as HTMLElement);
+
+    assert.dom(dismissOf("Sent")).isFocused("the next toast");
+
+    await triggerKeyEvent(dismissOf("Sent") as HTMLElement, "keydown", "Escape");
+
+    assert.dom(dismissOf("Saved")).isFocused("the toast before, when there is no next toast");
+
+    await click(dismissOf("Saved") as HTMLElement);
+
+    assert.dom(".nvp__toast").doesNotExist();
+    assert.dom(".before").isFocused("the element that had the focus before the toaster");
+  });
+
+  test("a dismiss from outside the toast leaves the focus alone", async function (assert) {
+    const toasts = trackedArray(["Saved", "Copied"]);
+    const dismiss = (message: string) => {
+      toasts.splice(toasts.indexOf(message), 1);
+    };
+
+    await render(
+      <template>
+        <button type="button" class="outside">Outside</button>
+        <Toaster>
+          {{#each toasts as |message|}}
+            <Toast @duration={{Infinity}} @onDismiss={{fn dismiss message}}>{{message}}</Toast>
+          {{/each}}
+        </Toaster>
+      </template>,
+    );
+
+    await focus(".outside");
+    await triggerKeyEvent(".nvp__toast button", "keydown", "Escape");
+
+    assert.dom(".nvp__toast").exists({ count: 1 });
+    assert.dom(".outside").isFocused();
+  });
+
   test("@variant and @position", async function (assert) {
     const dismiss = () => {};
 
