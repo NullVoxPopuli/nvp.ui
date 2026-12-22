@@ -1,3 +1,5 @@
+import { assert } from "@ember/debug";
+
 /**
  * `horizontal` puts the two halves side by side, `vertical` stacks them.
  */
@@ -272,12 +274,45 @@ function isSize(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
+function indexesOf(saved: unknown, into: number[] = []): number[] {
+  if (typeof saved === "number") {
+    into.push(saved);
+  } else if (typeof saved === "object" && saved !== null) {
+    const { first, second } = saved as Record<string, unknown>;
+
+    indexesOf(first, into);
+    indexesOf(second, into);
+  }
+
+  return into;
+}
+
+function repeatedIn(saved: unknown): number[] {
+  const indexes = indexesOf(saved);
+
+  return Array.from(new Set(indexes.filter((index, at) => indexes.indexOf(index) !== at)));
+}
+
 /**
  * A saved layout can come from storage that an older version wrote,
  * so anything that is not a layout is no tile.
  * An index with no item is no tile, and the other half of its split takes its place.
+ * A window has one tile, so in development, an index that comes twice is an error.
  */
 export function restore<T>(
+  saved: unknown,
+  itemFor: (index: number) => T | undefined,
+  setSizes: (split: Split<T>, sizes: [number, number]) => void,
+): Tile<T> | null {
+  assert(
+    `A layout of <TileTree> has the same window in more than one tile, at index ${repeatedIn(saved).join(", ")}. Each index of @tiles can be in a layout once.`,
+    repeatedIn(saved).length === 0,
+  );
+
+  return tileFrom(saved, itemFor, setSizes);
+}
+
+function tileFrom<T>(
   saved: unknown,
   itemFor: (index: number) => T | undefined,
   setSizes: (split: Split<T>, sizes: [number, number]) => void,
@@ -294,8 +329,8 @@ export function restore<T>(
 
   if (orientation !== "horizontal" && orientation !== "vertical") return null;
 
-  const restoredFirst = restore(first, itemFor, setSizes);
-  const restoredSecond = restore(second, itemFor, setSizes);
+  const restoredFirst = tileFrom(first, itemFor, setSizes);
+  const restoredSecond = tileFrom(second, itemFor, setSizes);
 
   if (!restoredFirst) return restoredSecond;
   if (!restoredSecond) return restoredFirst;
