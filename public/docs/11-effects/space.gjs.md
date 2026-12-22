@@ -1,9 +1,7 @@
 # Space
 
-`<Space>` draws an animated space scene behind some content.
-A WebGL shader draws each frame on the GPU.
-Use it for a hero section, an empty state, or a 404 page.
-For other shaders, see [Making shaders](/Docs/11-effects/shaders).
+An animated space scene behind its content, drawn with WebGL, for example for a hero section or a 404 page.
+To draw your own scene, see [Making shaders](/Docs/11-effects/shaders).
 
 ```gjs live preview no-shadow
 import { Space } from "nvp.ui/space";
@@ -29,7 +27,7 @@ import { Space } from "nvp.ui/space";
 
 ## Scenes
 
-Set `@scene` to pick a shader.
+`@scene` picks the scene.
 
 ```gjs live preview no-shadow
 import { Space } from "nvp.ui/space";
@@ -61,7 +59,7 @@ import { Space } from "nvp.ui/space";
 
 ## Speed
 
-`@speed` multiplies the speed of the animation.
+`@speed` multiplies the animation speed.
 
 ```gjs live preview no-shadow
 import { Space } from "nvp.ui/space";
@@ -85,8 +83,7 @@ import { Space } from "nvp.ui/space";
 
 ## Colors
 
-Set `--space-color` and `--space-accent-color` to change the colors of the nebula gas and the starfield glow.
-The shader reads them once, when it renders.
+Set `--space-color` and `--space-accent-color`. They are read once, on render.
 
 ```gjs live preview no-shadow
 import { Space } from "nvp.ui/space";
@@ -113,11 +110,10 @@ import { Space } from "nvp.ui/space";
 
 ## Accessibility
 
-- The canvas is `aria-hidden`, so a screen reader reads only the content
-- The content color is light, because the scene is dark in both themes
-- With `prefers-reduced-motion: reduce`, the shader draws one still frame
-- The shader stops when the scene scrolls off screen
-- Without WebGL, a dark CSS gradient shows instead
+- The canvas is hidden from screen readers.
+- The scene is dark in both themes, so the content is always light.
+- With `prefers-reduced-motion: reduce`, the scene does not move.
+- Without WebGL, a dark CSS gradient renders instead.
 
 ## API Reference
 
@@ -131,7 +127,7 @@ import { ComponentSignature } from "kolay";
 
 ### CSS Variables
 
-|          name          | description                                              |
-| :--------------------: | :------------------------------------------------------- |
-|    `--space-color`     | The color of the main gas and the glow. Default: #7451ac |
-| `--space-accent-color` | The color of the bright gas. Default: #f08c5a            |
+|          name          | description                                                |
+| :--------------------: | :--------------------------------------------------------- |
+|    `--space-color`     | the main color of the gas and the glow. Default: `#7451ac` |
+| `--space-accent-color` | the color of the bright gas. Default: `#f08c5a`            |

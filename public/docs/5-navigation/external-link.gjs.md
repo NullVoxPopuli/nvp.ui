@@ -1,15 +1,11 @@
 # ExternalLink
 
-The `<ExternalLink />` component is a light wrapper around the [Anchor element][mdn-a], which will always make your link an external link.
+A link that opens in a new tab.
 
-[mdn-a]: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a
+It always has `target="_blank"` and `rel="noreferrer noopener"`.
 
-This component always has `target=_blank` and `rel='noreferrer noopener'`.
-
-The link always has a faint underline, so it does not depend on color alone.
-The underline gets darker on hover and on keyboard focus.
-
-In a header or a nav bar, where the place already shows that the text is a link, you can remove the underline:
+The underline is always visible, so that the link does not rely on color alone.
+Where the context already marks the text as a link, such as in a nav bar, you can remove it:
 
 ```css
 .my-header .nvp__external-link {
@@ -55,7 +51,7 @@ none
 
 Public selectors:
 
-|                 key                 | description                                  |
-| :---------------------------------: | :------------------------------------------- |
-|        `.nvp__external-link`        | The anchor class                             |
-| `.nvp__external-link__link-content` | The wrapper element around the block content |
+|                 key                 | description                          |
+| :---------------------------------: | :----------------------------------- |
+|        `.nvp__external-link`        | the `<a>`                            |
+| `.nvp__external-link__link-content` | the wrapper around the block content |

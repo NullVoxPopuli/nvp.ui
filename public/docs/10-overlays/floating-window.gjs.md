@@ -1,18 +1,15 @@
 # Floating Window
 
-A window that does not block the page.
-Many windows can be open at the same time, and the page behind them stays usable.
-Drag a title bar to move a window.
-Drag an edge or a corner to resize it. The edge or corner lights up when the pointer gets near it.
-A click or the focus in a window brings it to the front.
+A non-modal window that floats over the page. Several can be open at once.
+Drag the title bar to move it, or an edge or a corner to resize it.
 
-The window is open while it renders: you own the list of windows, and you remove a window in `@onClose`.
-For a question that the user must answer before they continue, use a [Dialog](/Docs/10-overlays/dialog).
-To place windows side by side in the page instead, use a [Tile Tree](/Docs/4-tiling/tile-tree) of [Tiles](/Docs/4-tiling/tile).
+You own the list of windows. A window is open while it renders, and you remove it in `@onClose`.
 
-Make the content of a window fully responsive, because the user can resize the window.
-Use sizes that follow the window, such as percent, flex, and grid, and not fixed widths.
-For a layout that changes at a width, use a container query on your own wrapper with `container-type: inline-size`, and not a viewport media query.
+- For a question that the user must answer first, use a [Dialog](/Docs/10-overlays/dialog).
+- For panels side by side in the page, use a [Tile Tree](/Docs/4-tiling/tile-tree).
+
+The user can resize the window, so make its content responsive.
+Use a container query on your own wrapper (`container-type: inline-size`), not a viewport media query.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -46,7 +43,7 @@ const close = (note) => windows.splice(windows.indexOf(note), 1);
 
 ## A footer
 
-The `:footer` block puts actions at the bottom of the window.
+The `:footer` block renders at the bottom of the window.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -76,10 +73,9 @@ const hide = () => (isOpen.value = false);
 
 ## No decorations
 
-`@decorations={{false}}` removes the title bar, for a window that holds one control, such as a [command palette](/Docs/7-input/search#in-a-window).
-The window then has no close button.
-A thin strip at the top shows when the pointer is over the window. Drag it to move the window.
-The `@title` is still the accessible name, and Escape still calls `@onClose`.
+`@decorations={{false}}` removes the title bar and the close button, for example for a [command palette](/Docs/7-input/search#in-a-window).
+To move the window, drag the strip that appears at the top on hover.
+`@title` is still the accessible name, and Escape still calls `@onClose`.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -115,10 +111,9 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- The window is a non-modal `<dialog>`. Its title is the accessible name.
-- When a window opens, the focus moves into it. When it closes with the focus in it, the focus goes back to where it was before.
-- Escape, with the focus in a window, calls `@onClose`.
-- The front window has `[data-active]`, a darker title bar and a larger shadow.
+- The window is a non-modal `<dialog>`, named by its title.
+- Focus moves into the window when it opens. If the window closes with focus in it, focus returns to where it was before.
+- Escape calls `@onClose` of the window that has focus.
 
 ## API Reference
 
@@ -136,28 +131,28 @@ import { ComponentSignature } from "kolay";
 
 ### State Attributes
 
-|        key        | description                                 |
-| :---------------: | :------------------------------------------ |
-|  `[data-active]`  | the window is in front of the other windows |
-| `[data-dragging]` | a pointer drags the window now              |
-| `[data-resizing]` | a pointer resizes the window now            |
-| `[data-resized]`  | the window has the size of the last resize  |
+|        key        | description                               |
+| :---------------: | :---------------------------------------- |
+|  `[data-active]`  | the front window                          |
+| `[data-dragging]` | present while the window is dragged       |
+| `[data-resizing]` | present while the window is resized       |
+| `[data-resized]`  | present after the user resizes the window |
 
 ### CSS Variables
 
-|                variable                | description                                                            |
-| :------------------------------------: | :--------------------------------------------------------------------- |
-|            `--window-width`            | the width of the window. Default `24rem`                               |
-|          `--window-min-width`          | the smallest width of a resize. Default `12rem`                        |
-|         `--window-min-height`          | the smallest height of a resize. Default `8rem`                        |
-|        `--window-resize-reach`         | how far from the edge the pointer can start a resize. Default `0.5rem` |
-|   `--window-resize-highlight-color`    | the color of the edge or corner under the pointer                      |
-|   `--window-resize-highlight-width`    | the width of that highlight. Default `3px`                             |
-|           `--window-z-index`           | the z-index of the back window. Default `100`                          |
-|        `--window-cascade-step`         | how far each new window moves down and right. Default `1.5rem`         |
-|         `--window-background`          | the color of the window                                                |
-|        `--window-border-color`         | the color of the border and the title bar line                         |
-|    `--window-title-bar-background`     | the color of the title bar                                             |
-| `--window-active-title-bar-background` | the color of the title bar of the front window                         |
-|           `--window-shadow`            | the shadow                                                             |
-|        `--window-active-shadow`        | the shadow of the front window                                         |
+|                variable                | description                                                    |
+| :------------------------------------: | :------------------------------------------------------------- |
+|            `--window-width`            | the initial width. Default: `24rem`                            |
+|          `--window-min-width`          | the minimum width. Default: `12rem`                            |
+|         `--window-min-height`          | the minimum height. Default: `8rem`                            |
+|        `--window-resize-reach`         | how far from the edge a resize can start. Default: `0.5rem`    |
+|   `--window-resize-highlight-color`    | the color of the edge or corner on hover                       |
+|   `--window-resize-highlight-width`    | the width of that highlight. Default: `3px`                    |
+|           `--window-z-index`           | the z-index of the back window. Default: `100`                 |
+|        `--window-cascade-step`         | the offset of each new window from the last. Default: `1.5rem` |
+|         `--window-background`          | the background                                                 |
+|        `--window-border-color`         | the color of the border and the line under the title bar       |
+|    `--window-title-bar-background`     | the background of the title bar                                |
+| `--window-active-title-bar-background` | the background of the title bar of the front window            |
+|           `--window-shadow`            | the shadow                                                     |
+|        `--window-active-shadow`        | the shadow of the front window                                 |

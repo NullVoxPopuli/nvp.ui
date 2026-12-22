@@ -1,9 +1,7 @@
 # Glitch
 
-`<Glitch>` tears some content into skewed, colored slices, like a broken video signal.
-The effect is only CSS. It runs no JavaScript.
-The content is calm for about a second, then it tears. On hover or focus, it glitches without a pause.
-For a quieter effect, use [Aberration](/Docs/11-effects/aberration).
+Tears its content into colored slices, like a broken video signal. It glitches every few seconds, and continuously on hover or focus.
+It is CSS only. For a subtler effect, use [Aberration](/Docs/11-effects/aberration).
 
 ```gjs live preview no-shadow
 import { Glitch } from "nvp.ui/glitch";
@@ -16,7 +14,7 @@ import { Glitch } from "nvp.ui/glitch";
 
 ## Sizes
 
-The offsets use `em` units, so they grow with the font size of the content.
+The offsets scale with the font size.
 
 ```gjs live preview no-shadow
 import { Glitch } from "nvp.ui/glitch";
@@ -29,7 +27,7 @@ import { Glitch } from "nvp.ui/glitch";
 
 ## Colors
 
-Set `--glitch-color` and `--glitch-accent-color` to change the colors of the slices.
+Set `--glitch-color` and `--glitch-accent-color`:
 
 ```gjs live preview no-shadow
 import { Glitch } from "nvp.ui/glitch";
@@ -50,12 +48,9 @@ import { Glitch } from "nvp.ui/glitch";
 
 ## Accessibility
 
-- The content renders three times. The two copies are `aria-hidden`, so a screen reader reads the content once
-- The copies are `inert`, so links and buttons in them are not in the tab order
-- The copies are absolutely positioned and only transforms move, so the layout does not change
-- No rule changes opacity, so nothing flashes
-- With `prefers-reduced-motion: reduce`, the copies hold still as a colored shadow
-- The content does not wrap. Use it on a few words. Long or moving text is hard to read
+- The content renders three times, but screen readers and the tab order get it once.
+- With `prefers-reduced-motion: reduce`, the slices do not move.
+- The content does not wrap. Use it on a few words.
 
 ## API Reference
 
@@ -73,7 +68,7 @@ import { ComponentSignature } from "kolay";
 
 ### CSS Variables
 
-|          name           | description                                              |
-| :---------------------: | :------------------------------------------------------- |
-|    `--glitch-color`     | The color of the left copy. #00b3d6 light, #00f0ff dark  |
-| `--glitch-accent-color` | The color of the right copy. #e0115f light, #ff2a7a dark |
+|          name           | description                                                             |
+| :---------------------: | :---------------------------------------------------------------------- |
+|    `--glitch-color`     | the color of the left copy. `#00b3d6` in light mode, `#00f0ff` in dark  |
+| `--glitch-accent-color` | the color of the right copy. `#e0115f` in light mode, `#ff2a7a` in dark |

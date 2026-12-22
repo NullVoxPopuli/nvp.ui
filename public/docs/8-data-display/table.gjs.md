@@ -1,8 +1,8 @@
 # Table
 
-A styled data table on top of [`@universal-ember/table`](https://github.com/universal-ember/table), which supplies the accessible structure, the column and row model, and the plugins. Columns are configuration, and rows come from data. The header row stays in view while the page scrolls. Long cell content wraps, so the table never scrolls sideways.
+A styled data table, built on [`@universal-ember/table`](https://github.com/universal-ember/table). The header sticks to the top while the page scrolls. Long content wraps, so the table does not scroll sideways.
 
-The table follows the [Tabular Data](/Docs/1-get-started/tabular-data) conventions. The data endpoint sorts, filters, and pages. The URL holds that state, and the table only shows it and links to the next state.
+The table does not sort, filter, or page the rows. Your endpoint does, from query params. See [Tabular Data](/Docs/1-get-started/tabular-data).
 
 ```gjs live preview no-shadow
 import { Table } from "nvp.ui/table";
@@ -35,13 +35,11 @@ const columns = [
 
 ## Columns
 
-Each column is a [`TableColumn`](#tablecolumn): a `@universal-ember/table` column config, plus how nvp.ui lays it out. A `Cell` component renders a cell that needs markup, and receives the arguments in [`CellSignature`](#cellsignature).
+Each column is a [`TableColumn`](#tablecolumn): a `@universal-ember/table` column config, plus layout options. For a cell with markup, set `Cell` to a component that takes [`CellSignature`](#cellsignature).
 
 ## Sorting
 
-The `sort` query param holds the sort, in the {json:api} syntax: `?sort=count` is ascending, `?sort=-count` is descending. Each sortable header is a link that sets `sort` for its column: ascending first, then it toggles. The link keeps every other query param, so the current page stays. The header carries `aria-sort`, from the `DataSorting` plugin.
-
-The table does not sort the rows. The app passes `sort` to the endpoint, which sorts. Only columns that the endpoint can sort by opt in with `sortable: true`. See [Tabular Data](/Docs/1-get-started/tabular-data#loading-the-data) to load the data.
+Set `sortable: true` on each column that the endpoint can sort by. Its header becomes a link that sets the `sort` query param: ascending first, then the reverse on each click. See [Loading the data](/Docs/1-get-started/tabular-data#loading-the-data).
 
 ```gjs live preview no-shadow
 import { Table } from "nvp.ui/table";
@@ -73,13 +71,13 @@ function sorted(sort) {
 
 ## Resizing
 
-Drag the edge between two headers to change the width of the columns. Touch works the same way, and on a device with a touch screen the edge is a larger target. With a focused edge, the left and right arrow keys do the same. The table stays as wide as its container, so a column grows only by taking width from the columns after it, and it stops at 64px.
+Set `resizable: true` on columns to resize them by dragging the edge between their headers. The edge also takes focus, and moves with the left and right arrow keys. Both columns next to an edge must be resizable.
 
-Columns opt in with `resizable: true`. An edge is resizable if the columns on both sides opt in. Here, the Actions column does not opt in, so the Added column has no edge.
+- The table keeps its width, so a column takes space from the columns after it. The minimum column width is 64px.
+- A table with a resizable column starts with equal column widths, not widths based on the content.
+- Widths are not saved. They reset when the table renders again.
 
-A table with a resizable column starts with equal column widths, because its widths no longer come from the cell content. So the widths stay the same when the rows change, for example after a sort. Widths are not in the URL. They reset when the table renders again.
-
-A `width` in pixels gives a column a fixed width, and the other columns share the rest. On a resizable column, the `width` is the width it starts at. Here, the Actions column keeps 96px.
+`width` sets the width of a column in pixels, or the initial width of a resizable one. Here, the Actions column stays at 96px.
 
 ```gjs live preview no-shadow
 import { Table } from "nvp.ui/table";
@@ -107,7 +105,7 @@ const columns = [
 
 ## Configurable columns
 
-The app chooses which columns to show, and passes a new `@columns` array. Keep one object for each column, and pass a subset of those objects. The table keeps the cells of a column for as long as its object is the same, so a change renders only the columns that it adds.
+To show or hide columns, pass a new `@columns` array. Reuse the same column objects, so that only the added columns render.
 
 ```gjs live preview no-shadow
 import { trackedSet } from "@ember/reactive/collections";
@@ -165,7 +163,7 @@ const shown = () => ALL.filter(isShown);
 
 ## Empty
 
-With no data, the rows are not rendered and the `empty` block takes their place. The header stays, so the columns are still visible.
+With no data, the `empty` block renders in place of the rows. The header stays visible.
 
 ```gjs live preview no-shadow
 import { Table } from "nvp.ui/table";
@@ -195,7 +193,7 @@ import { ComponentSignature } from "kolay";
 </template>
 ```
 
-The sort is not an argument. It comes from the `sort` query param.
+The sort order is not an argument. It comes from the `sort` query param.
 
 ### TableColumn
 

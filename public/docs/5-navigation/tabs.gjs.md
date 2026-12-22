@@ -1,6 +1,6 @@
 # Tabs
 
-`<Tabs>` shows one panel of content at a time. A row of tabs selects which panel shows. The first tab is selected at the start.
+Shows one panel at a time, with a row of tabs to select it. The first tab is selected by default.
 
 ```gjs live preview no-shadow
 import { Tabs } from "nvp.ui/tabs";
@@ -16,13 +16,11 @@ import { Tabs } from "nvp.ui/tabs";
 
 ## Writing a tab
 
-`<Tabs>` yields a `Tab` component. There are three ways to write a tab:
+`<Tabs>` yields a `Tab` component, which takes one of:
 
-- With `@label` and `@content`, for short text
-- With `@label`, and the default block for the panel
-- With the `<:button>` and `<:content>` blocks, for markup in the tab itself
-
-`@label` and `@content` also take a component.
+- `@label` and `@content`, each a string or a component
+- `@label` and a default block for the panel
+- `<:button>` and `<:content>` blocks, for markup in the tab
 
 ```gjs live preview no-shadow
 import { Tabs } from "nvp.ui/tabs";
@@ -47,7 +45,7 @@ import { Tabs } from "nvp.ui/tabs";
 
 ## Orientation
 
-`@orientation` puts the tabs on one side of the panel: `top` (the default), `bottom`, `left`, or `right`.
+`@orientation` is the side of the panel that the tabs are on: `top` (the default), `bottom`, `left`, or `right`.
 
 ```gjs live preview no-shadow
 import { Tabs } from "nvp.ui/tabs";
@@ -75,7 +73,7 @@ import { Tabs } from "nvp.ui/tabs";
 
 ## Variants
 
-`@variant` sets the color that marks the selected tab: `primary` (the default), `secondary`, or `danger`.
+`@variant` sets the color of the selected tab: `primary` (the default), `secondary`, or `danger`.
 
 ```gjs live preview no-shadow
 import { Tabs } from "nvp.ui/tabs";
@@ -105,10 +103,9 @@ import { Tabs } from "nvp.ui/tabs";
 
 `<Tabs>` follows the [WAI-ARIA tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/), through the [ember-primitives Tabs](https://ember-primitives.pages.dev/3-ui/tabs).
 
-- The tabs have `role="tab"` in a `role="tablist"`, and the panel has `role="tabpanel"`
-- The tab list is one tab stop. The arrow keys move the focus between the tabs, and wrap at the ends
-- A tab is selected when it gets the focus
-- Tab moves the focus from the tab list into the panel
+- The tabs are one tab stop. The arrow keys move between them, and wrap.
+- Focusing a tab selects it.
+- Tab moves focus into the panel.
 
 ## API Reference
 
@@ -141,10 +138,10 @@ Without `@label`, the `<:button>` block is the tab and the `<:content>` block is
 
 ### CSS Variables
 
-| Name                       | Description                                                    |
-| -------------------------- | -------------------------------------------------------------- |
-| `--highlight-color`        | the color that marks the selected tab. Set by `@variant`       |
-| `--tab-selected-height`    | the thickness of the mark on the selected tab. Default: `10px` |
-| `--tabpanel-border-radius` | the corner radius of the panel. Default: `var(--radius)`       |
-| `--tabpanel-border-style`  | the border style of the panel. Default: `var(--border-style)`  |
-| `--tabpanel-border-width`  | the border width of the panel. Default: `var(--border-width)`  |
+| Name                       | Description                                                   |
+| -------------------------- | ------------------------------------------------------------- |
+| `--highlight-color`        | the color of the selected tab. Set by `@variant`              |
+| `--tab-selected-height`    | the thickness of the selected tab's edge. Default: `10px`     |
+| `--tabpanel-border-radius` | the corner radius of the panel. Default: `var(--radius)`      |
+| `--tabpanel-border-style`  | the border style of the panel. Default: `var(--border-style)` |
+| `--tabpanel-border-width`  | the border width of the panel. Default: `var(--border-width)` |

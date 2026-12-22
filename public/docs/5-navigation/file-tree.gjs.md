@@ -1,13 +1,12 @@
 # FileTree
 
-The files of a project, with folders.
-A `/` in a path makes a folder: `src/app.gjs` shows `app.gjs` in the folder `src`.
-A folder with only one folder in it shows as one row, such as `src/lib`.
-When the tree has a height, the list of files scrolls.
-Each `@on…` argument adds the action that goes with it.
+A list of the files of a project, with folders.
 
-A file in `@files` is a path, or a [`FileTreeInfo`](#filetreeinfo) object.
-A file with `pinned: true` shows first, with no rename and no delete.
+- `@files` takes paths, or [`FileTreeInfo`](#filetreeinfo) objects. `src/app.gjs` renders as `app.gjs` in the folder `src`.
+- A folder that contains only one folder shares a row with it, such as `src/lib`.
+- A file with `pinned: true` comes first, and cannot be renamed or deleted.
+- An action is available only when you pass its argument, such as `@onAdd` or `@onRename`.
+- If you give the tree a height, the list scrolls.
 
 ```gjs live preview no-shadow
 import { FileTree } from "nvp.ui/file-tree";
@@ -106,9 +105,9 @@ function importFiles(picked) {
 }
 ```
 
-## Only to open files
+## Read-only
 
-With only `@onOpen`, the tree has no action buttons.
+With only `@onOpen`, the tree has no buttons to add, rename, or delete.
 
 ```gjs live preview no-shadow
 import { FileTree } from "nvp.ui/file-tree";
@@ -144,12 +143,12 @@ pnpm add nvp.ui
 - The tree is a `<nav>`, named by `@label`.
 - Each file is a button. The current file has `aria-current="true"`.
 - Each folder is a button with `aria-expanded`.
-- The list is one tab stop. Tab goes to the row that had the focus last, or to the current file. This needs [Tabster](/Docs/1-get-started/intro#set-up).
-- `ArrowUp` and `ArrowDown` move to the row above or below. `ArrowLeft` and `ArrowRight` move between the buttons of a row.
-- On a folder, `ArrowRight` opens it and `ArrowLeft` closes it. On a file or a closed folder, `ArrowLeft` goes to the folder above it.
-- The rename and delete buttons show on hover and on focus. On a touch screen, they always show.
-- Delete asks for a confirmation first, with `InlineConfirmButton`.
-- `Escape` closes the name field without a change. A problem from `@onAdd` or `@onRename` is in an alert, linked to the field with `aria-describedby`.
+- The tree is one tab stop. Tab goes to the last focused row, or to the current file. This needs [tabster](/Docs/1-get-started/intro#set-up).
+- `ArrowUp` and `ArrowDown` move between rows. `ArrowLeft` and `ArrowRight` move between the buttons of a row.
+- On a folder, `ArrowRight` opens it and `ArrowLeft` closes it. On a file or a closed folder, `ArrowLeft` goes to the parent folder.
+- The rename and delete buttons appear on hover and focus, and are always visible on touch screens.
+- Delete asks for confirmation, with an [InlineConfirmButton](/Docs/6-actions/inline-confirm-button).
+- `Escape` cancels a rename or a new file. An error from `@onAdd` or `@onRename` is an alert, linked to the field with `aria-describedby`.
 
 ## API Reference
 

@@ -1,8 +1,8 @@
 # Sparkles
 
-`<Sparkles>` puts twinkling stars around some content.
-The star and the twinkle come from the replay-repeat welcome art.
-The colors come from the purple Kerrigan avatar on [nullvoxpopuli.com](https://nullvoxpopuli.com).
+Adds twinkling stars around its content.
+
+The star comes from the replay-repeat welcome art, and the colors from the purple Kerrigan avatar on [nullvoxpopuli.com](https://nullvoxpopuli.com).
 
 ```gjs live preview no-shadow
 import { Sparkles } from "nvp.ui/sparkles";
@@ -14,7 +14,7 @@ import { Sparkles } from "nvp.ui/sparkles";
 
 ## Sizes
 
-The stars use `em` units, so they grow with the font size of the content.
+The stars scale with the font size.
 
 ```gjs live preview no-shadow
 import { Sparkles } from "nvp.ui/sparkles";
@@ -27,7 +27,7 @@ import { Sparkles } from "nvp.ui/sparkles";
 
 ## Colors
 
-Set `--sparkles-color` and `--sparkles-accent-color` to change the colors of the stars.
+Set `--sparkles-color` and `--sparkles-accent-color`:
 
 ```gjs live preview no-shadow
 import { Sparkles } from "nvp.ui/sparkles";
@@ -57,9 +57,8 @@ import { Sparkles } from "nvp.ui/sparkles";
 
 ## Accessibility
 
-- The stars are `aria-hidden`, so a screen reader reads only the content
-- The stars are absolutely positioned, so the layout does not change
-- With `prefers-reduced-motion: reduce`, the stars hold still
+- The stars are hidden from screen readers.
+- With `prefers-reduced-motion: reduce`, the stars do not move.
 
 ## API Reference
 
@@ -77,7 +76,7 @@ import { ComponentSignature } from "kolay";
 
 ### CSS Variables
 
-|           name            | description                                                  |
-| :-----------------------: | :----------------------------------------------------------- |
-|    `--sparkles-color`     | The color of the large stars. #7451ac light, #b08dff dark    |
-| `--sparkles-accent-color` | The color of the small top star. #814f62 light, #d0a39c dark |
+|           name            | description                                                              |
+| :-----------------------: | :----------------------------------------------------------------------- |
+|    `--sparkles-color`     | the color of the large stars. `#7451ac` in light mode, `#b08dff` in dark |
+| `--sparkles-accent-color` | the color of the small star. `#814f62` in light mode, `#d0a39c` in dark  |

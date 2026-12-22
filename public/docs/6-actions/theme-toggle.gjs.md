@@ -1,6 +1,6 @@
 # ThemeToggle
 
-Switches between light mode and dark mode
+Switches the page between light and dark mode.
 
 ```gjs live preview no-shadow
 import { ThemeToggle } from "nvp.ui/theme-toggle";
@@ -30,11 +30,7 @@ import { ThemeToggle } from "nvp.ui/theme-toggle";
 </template>
 ```
 
-## Features
-
-- Toggles the theme, managed by ['color-scheme'](https://ember-primitives.pages.dev/6-utils/color-scheme)
-- Live updates if anything else changes the current color scheme.
-- Defaults to the user's preferred color scheme.
+It starts with the user's preferred color scheme, and updates when anything else changes the [color scheme](https://ember-primitives.pages.dev/6-utils/color-scheme).
 
 ## Installation
 
@@ -43,12 +39,6 @@ pnpm add nvp.ui
 ```
 
 ## Anatomy
-
-```js
-import { ThemeToggle } from "nvp.ui/theme-toggle";
-```
-
-or for non-tree-shaking environments:
 
 ```js
 import { ThemeToggle } from "nvp.ui/theme-toggle";

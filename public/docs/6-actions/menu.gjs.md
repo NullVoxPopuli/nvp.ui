@@ -1,8 +1,6 @@
 # Menu
 
-A dropdown menu with full keyboard navigation, variant theming, and keyboard shortcut hints. Built on `ember-primitives` Menu.
-
-The trigger ends with a caret (`arrow_drop_down`), which points up while the menu is open.
+A button that opens a dropdown menu.
 
 ```gjs live preview no-shadow
 import { Menu } from "nvp.ui/menu";
@@ -51,7 +49,7 @@ const noop = () => {};
 
 ## Items with icons
 
-Each item is a row, so an icon and its label line up with no extra CSS.
+Put the icon before the label. No extra CSS is needed.
 
 ```gjs live preview no-shadow
 import ContentCopy from "@material-symbols/svg-600/outlined/content_copy.svg";
@@ -85,9 +83,8 @@ const noop = () => {};
 
 ## Floating action button
 
-A round `<Button>` in the corner opens its actions on a quarter circle.
-`menu.trigger` makes the `<Button>` the trigger, and CSS puts the items on the arc.
-The arrow keys move through the items in DOM order, from the top item to the left item.
+`menu.trigger` makes any `<Button>` the trigger. Here, CSS places the items on an arc.
+The arrow keys follow DOM order, so order the items as they appear.
 
 ```gjs live preview no-shadow
 import Add from "@material-symbols/svg-600/outlined/add.svg";
@@ -235,10 +232,7 @@ const noop = () => {};
 
 ## Account switcher
 
-A real-world composition: a sidebar's account switcher. The `bare`
-variant removes the trigger's button chrome so it aligns flush with
-the navigation around it, and `LinkItem` keeps switching as plain
-navigation — the current account is marked with `aria-current`.
+`@variant="bare"` removes the button styles from the trigger. Mark the current account's `LinkItem` with `aria-current`.
 
 ```gjs live preview no-shadow
 import { Menu } from "nvp.ui/menu";
@@ -284,11 +278,9 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- Full keyboard navigation with arrow keys, Enter to select, Escape to close
-- Keyboard shortcut hints displayed at the bottom of the open menu
-- Hints are hidden on touch devices via `@media (pointer: coarse)`
-- Menu trigger and items are focusable and keyboard-accessible
-- The caret is hidden from screen readers. The trigger's `aria-expanded` tells them if the menu is open.
+- The arrow keys move between items, Enter selects one, and Escape closes the menu.
+- The open menu shows keyboard hints at the bottom, except on touch devices.
+- The trigger has `aria-expanded`. The caret is hidden from screen readers.
 
 ## API Reference
 
@@ -302,20 +294,20 @@ import { ComponentSignature } from "kolay";
 
 ### State Attributes
 
-|   attribute    | values                                              | description                                                     |
-| :------------: | :-------------------------------------------------- | :-------------------------------------------------------------- |
-| `data-variant` | `primary`, `secondary`, `danger`, `default`, `bare` | Trigger button color variant (`bare` removes the button chrome) |
+|   attribute    | values                                              | description                             |
+| :------------: | :-------------------------------------------------- | :-------------------------------------- |
+| `data-variant` | `primary`, `secondary`, `danger`, `default`, `bare` | on the trigger: the value of `@variant` |
 
 ### Styling
 
 Public selectors:
 
-|           key           | description                         |
-| :---------------------: | :---------------------------------- |
-|  `.nvp__menu__trigger`  | Trigger button                      |
-|   `.nvp__menu__caret`   | Caret at the end of the trigger     |
-|  `.nvp__menu__content`  | Dropdown content container          |
-|   `.nvp__menu__item`    | Menu item button                    |
-| `.nvp__menu__link-item` | Menu link item                      |
-| `.nvp__menu__separator` | Visual separator line               |
-| `.nvp__menu__kbd-hints` | Keyboard hint bar at bottom of menu |
+|           key           | description                                  |
+| :---------------------: | :------------------------------------------- |
+|  `.nvp__menu__trigger`  | the trigger                                  |
+|   `.nvp__menu__caret`   | the caret in the trigger                     |
+|  `.nvp__menu__content`  | the menu                                     |
+|   `.nvp__menu__item`    | an `Item`                                    |
+| `.nvp__menu__link-item` | a `LinkItem`                                 |
+| `.nvp__menu__separator` | a `Separator`                                |
+| `.nvp__menu__kbd-hints` | the keyboard hints at the bottom of the menu |

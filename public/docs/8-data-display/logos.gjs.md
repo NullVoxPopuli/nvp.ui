@@ -1,8 +1,7 @@
 # Logos
 
-Material Symbols has no brand logos, so nvp.ui has the logos that its users need most.
-Each logo is as tall as the text.
-The GitHub logo has the text color. The Ember logo has the colors of the Ember brand.
+The GitHub and Ember logos, which Material Symbols does not have. Each logo is as tall as the text around it.
+The GitHub logo takes the text color. The Ember logo has its brand colors.
 
 ```gjs live preview no-shadow
 import { EmberLogo } from "nvp.ui/ember-logo";
@@ -18,16 +17,13 @@ import { GitHubLogo } from "nvp.ui/github-logo";
 
 ## Ember logo colors
 
-The [Ember brand guidelines](https://emberjs.com/logos/) allow three colors for the logo.
-`@color` takes `"red"` (the default), `"black"`, or `"white"`.
+`@color` is `"red"` (the default), `"black"`, or `"white"`, the colors that the [Ember brand guidelines](https://emberjs.com/logos/) allow.
 
-- Use red on a black or white background.
-- On other backgrounds, use black or white, whichever has more contrast.
-- On an Ember red background, use only white.
+- On black or white, use red.
+- On other colors, use black or white, whichever has more contrast.
+- On Ember red, use white.
 
-Do not change the logo in other ways: no other colors, no effects, no stretch, and keep the ® mark.
-The logo shows that a project uses Ember. It must not look like an endorsement by the Ember project.
-Read the [brand guidelines](https://emberjs.com/logos/) before you use the logo.
+Do not change the logo in other ways, remove the ® mark, or suggest that the Ember project endorses yours.
 
 ```gjs live preview no-shadow
 import { EmberLogo } from "nvp.ui/ember-logo";
@@ -42,10 +38,9 @@ import { EmberLogo } from "nvp.ui/ember-logo";
 </template>
 ```
 
-## Names for screen readers
+## Accessible names
 
-A logo is hidden from screen readers.
-In a link, give the link a name.
+Logos are hidden from screen readers by default. If a link has only a logo, name the link.
 
 ```gjs live preview no-shadow
 import { EmberLogo } from "nvp.ui/ember-logo";
@@ -58,15 +53,13 @@ import { EmberLogo } from "nvp.ui/ember-logo";
 </template>
 ```
 
-To give the logo its own name, pass `role="img"`, an `aria-label`, and `aria-hidden="false"`:
+To name the logo itself, pass `role="img"`, an `aria-label`, and `aria-hidden="false"`:
 
 ```gjs live preview no-shadow
 import { GitHubLogo } from "nvp.ui/github-logo";
 
 <template><GitHubLogo role="img" aria-label="GitHub" aria-hidden="false" /></template>
 ```
-
-## A link to GitHub
 
 For a link to a repository, use [GitHubButton](/Docs/6-actions/github-button).
 
@@ -106,14 +99,14 @@ import { ComponentSignature } from "kolay";
 
 Public selectors:
 
-|         key         | description                                      |
-| :-----------------: | :----------------------------------------------- |
-|    `.nvp__logo`     | Every logo. Sets the height and the alignment.   |
-| `.nvp__ember-logo`  | The Ember logo. Sets the width from the height.  |
-| `.nvp__github-logo` | The GitHub logo. Sets the width from the height. |
+|         key         | description     |
+| :-----------------: | :-------------- |
+|    `.nvp__logo`     | every logo      |
+| `.nvp__ember-logo`  | the Ember logo  |
+| `.nvp__github-logo` | the GitHub logo |
 
 ## Credit
 
 The GitHub mark is from [Octicons](https://github.com/primer/octicons), under the MIT license.
-The Ember logo is a trademark of Tilde Inc. Use it as the [Ember brand guidelines](https://emberjs.com/logos/) say.
+The Ember logo is a trademark of Tilde Inc.
 See [Third-party notices](https://github.com/NullVoxPopuli/nvp.ui/blob/main/THIRD-PARTY-NOTICES.md).

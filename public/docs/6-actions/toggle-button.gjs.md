@@ -1,10 +1,6 @@
 # ToggleButton
 
-A toggle button is a button with persistent on / off state (mute, loop, record-arm, etc).
-It composes the [Button](/Docs/6-actions/button) component, so disabled toggles
-still explain _why_ they are disabled, and adds the `aria-pressed` attribute --
-which is what tells assistive technology that the button is a toggle, and whether
-that toggle is currently on.
+A [Button](/Docs/6-actions/button) with an on/off state, for example for mute or loop.
 
 ```gjs live preview no-shadow
 import { ToggleButton } from "nvp.ui/toggle-button";
@@ -56,9 +52,8 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- screen-reader users hear the toggle state, e.g. "Mute, toggle button, pressed", per the [WAI-ARIA button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
-- everything from [Button](/Docs/6-actions/button) applies: the toggle is always focusable, and the disabled reason is a focusable tooltip
-- `@tooltip` shows a hint on hover and on keyboard focus, for toggles that show only an icon. If `@disabled` is set, the disabled reason takes its place
+- Screen readers announce the state, for example "Mute, toggle button, pressed", per the [WAI-ARIA button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/).
+- `@disabled` and `@tooltip` work as on [Button](/Docs/6-actions/button#accessibility).
 
 ## API Reference
 
@@ -76,11 +71,10 @@ import { ComponentSignature } from "kolay";
 
 ### State Attributes
 
-|       key        | description                                 |
-| :--------------: | :------------------------------------------ |
-| `[aria-pressed]` | `"true"` or `"false"`, mirroring `@pressed` |
+|       key        | description                                    |
+| :--------------: | :--------------------------------------------- |
+| `[aria-pressed]` | `"true"` or `"false"`: the value of `@pressed` |
 
 ### Styling
 
-Pressed toggles (`[aria-pressed="true"]`) render with the same held-down look as
-an `:active` button.
+A pressed toggle looks the same as a `Button` that is held down (`:active`).

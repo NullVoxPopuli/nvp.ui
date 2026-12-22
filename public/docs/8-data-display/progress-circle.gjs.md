@@ -1,6 +1,6 @@
 # Progress Circle
 
-`<ProgressCircle>` shows progress as a ring that fills up, with the percent in the middle. `@value` goes from 0 to 100.
+A ring that fills as `@value` goes from 0 to 100, with the percentage in the middle.
 
 ```gjs live preview
 import { ProgressCircle } from "nvp.ui/progress-circle";
@@ -28,7 +28,7 @@ const randomPercent = () => Math.random() * 100;
 
 ## Fixed values
 
-When `@value` changes, the ring moves to the new value in half a second.
+Changes to `@value` animate for half a second.
 
 ```gjs live preview no-shadow
 import { ProgressCircle } from "nvp.ui/progress-circle";
@@ -43,11 +43,8 @@ import { ProgressCircle } from "nvp.ui/progress-circle";
 
 ## Accessibility
 
-The component uses the [ember-primitives Progress](https://ember-primitives.pages.dev/3-ui/progress).
-
-- The root element has `role="progressbar"`, with `aria-valuemin`, `aria-valuemax`, and `aria-valuenow`
-- `aria-valuetext` reads the value as a percent, for example "25%"
-- Give each circle a name with `aria-label` or `aria-labelledby`
+- The ring is a `role="progressbar"`, from the [ember-primitives Progress](https://ember-primitives.pages.dev/3-ui/progress). Screen readers read the value as a percentage.
+- Name each one with `aria-label` or `aria-labelledby`.
 
 ## API Reference
 

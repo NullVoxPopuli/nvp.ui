@@ -1,15 +1,12 @@
 # Header
 
-The `<Header />` component provides a navigation bar for your application. By
-default (`@position="auto"`) it sticks to the top, but moves to the **bottom**
-of tall or narrow containers -- where thumbs can reach it, mobile-style. You
-can also pin it explicitly with `@position="top"` or `@position="bottom"`.
+A sticky header for the app.
 
 ## Auto positioning
 
-Drag the frame's resize handle (bottom-right corner): make it narrow or taller
-than it is wide, and the header moves to the bottom. Widen it back out and the
-header returns to the top.
+By default (`@position="auto"`), the header sticks to the top, and moves to the bottom in narrow or tall containers, where thumbs can reach it.
+
+Drag the resize handle in the bottom-right corner of the frame to see it move.
 
 ```gjs live preview no-shadow
 import { Header } from "nvp.ui/header";
@@ -68,32 +65,18 @@ import { Header } from "nvp.ui/header";
 </template>
 ```
 
-How "auto" decides, using two container queries -- **narrow**
-(`(max-width: 480px)`) and **tall** (`(max-aspect-ratio: 1/1)`):
+The header moves to the bottom when its container is:
 
-- **narrow** works inside any container, including `<ApplicationShell>`'s
-  `inline-size` wrapper -- the docs site you are reading uses it, so this
-  site's header sits at the bottom on phones
-- **tall** (portrait aspect ratio) additionally applies inside
-  `container-type: size` elements, like the demo frame above -- or this
-  site's layout root, so half-screening a portrait-ish window moves this
-  site's header to the bottom too. It is a
-  separate query on purpose: query-container selection is feature-dependent,
-  so a combined `or` query would skip `inline-size` containers entirely
-  (aspect-ratio needs size containment) and "narrow" would stop working in
-  the shell
-- with **no container ancestor** at all, `@container` rules never match
-  (there is no viewport fallback for rules), so "auto" stays at the top;
-  add a `container-type` to your layout root to opt in
+- 480px wide or less, with `container-type: inline-size` or `size`
+- at least as tall as it is wide, with `container-type: size`
 
-The bottom placement pins via `position: sticky` + flex `order`, so the
-header's parent should be a column flex (or grid) layout that fills the
-container -- `<ApplicationShell>`'s content pane is one, and the demo frame
-above shows the minimal standalone setup.
+Without a container, the header stays at the top. `<ApplicationShell>` is an `inline-size` container.
+
+At the bottom, the header relies on `order` and `position: sticky`. Its parent must be a column flex or grid layout that fills the container, as `<ApplicationShell>` is.
 
 ## Explicit top
 
-`@position="top"` always sticks to the top, no matter the container:
+`@position="top"` always sticks to the top:
 
 ```gjs live preview no-shadow
 import { Header } from "nvp.ui/header";
@@ -142,8 +125,7 @@ import { Header } from "nvp.ui/header";
 
 ## Explicit bottom
 
-Use `@position="bottom"` to always stick the header to the bottom. Scroll this
-container to see it stay anchored:
+`@position="bottom"` always sticks to the bottom:
 
 ```gjs live preview no-shadow
 import { Header } from "nvp.ui/header";
@@ -208,23 +190,16 @@ import { ComponentSignature } from "kolay";
 
 ### State Attributes
 
-|       key       | description                                                              |
-| :-------------: | :----------------------------------------------------------------------- |
-| `data-position` | The authored `@position`: `"auto"` (the default), `"top"`, or `"bottom"` |
+|       key       | description                                                |
+| :-------------: | :--------------------------------------------------------- |
+| `data-position` | the value of `@position`: `"auto"`, `"top"`, or `"bottom"` |
 
 ### Styling
 
 Public selectors:
 
-|          key          | description                         |
-| :-------------------: | :---------------------------------- |
-|    `.nvp__header`     | The header element                  |
-| `.nvp__header__left`  | Container for left-aligned content  |
-| `.nvp__header__right` | Container for right-aligned content |
-
-The header uses `position: sticky` with:
-
-- `top: 0` for `@position="top"` (and `"auto"` on wide containers)
-- `bottom: 0` for `@position="bottom"` (and `"auto"` on narrow/tall
-  containers, which also sets flex `order: 1` so column layouts place it last)
-- the elevation shadow casts upward whenever the header sits at the bottom
+|          key          | description        |
+| :-------------------: | :----------------- |
+|    `.nvp__header`     | the header         |
+| `.nvp__header__left`  | the `:left` block  |
+| `.nvp__header__right` | the `:right` block |

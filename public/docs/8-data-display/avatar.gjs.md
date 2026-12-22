@@ -1,6 +1,6 @@
 # Avatar
 
-Display user profile images with graceful fallback to initials or icons. Group avatars together with an overlapping layout that expands on hover.
+A round user image that falls back to initials or an icon. An `AvatarGroup` overlaps its avatars, and spreads them on hover.
 
 ```gjs live preview no-shadow
 import { Avatar, AvatarGroup } from "nvp.ui/avatar";
@@ -59,9 +59,9 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- Set `@alt` on each Avatar for screen reader descriptions
-- AvatarGroup uses `role="group"` for semantic grouping
-- The default SVG fallback has `aria-hidden="true"` so screen readers skip it
+- Set `@alt` on each Avatar.
+- `AvatarGroup` has `role="group"`.
+- The default fallback icon is hidden from screen readers.
 
 ## API Reference
 
@@ -95,15 +95,15 @@ import { ComponentSignature } from "kolay";
 
 ### State Attributes
 
-|  attribute  | values                     | description                |
-| :---------: | :------------------------- | :------------------------- |
-| `data-size` | `small`, `medium`, `large` | Controls avatar dimensions |
+|  attribute  | values                     | description          |
+| :---------: | :------------------------- | :------------------- |
+| `data-size` | `small`, `medium`, `large` | the value of `@size` |
 
 ### Styling
 
 Public selectors:
 
-|         key          | description                         |
-| :------------------: | :---------------------------------- |
-|    `.nvp__avatar`    | Root avatar element                 |
-| `.nvp__avatar-group` | Group container with overlap layout |
+|         key          | description |
+| :------------------: | :---------- |
+|    `.nvp__avatar`    | an avatar   |
+| `.nvp__avatar-group` | the group   |

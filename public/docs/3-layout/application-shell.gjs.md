@@ -1,8 +1,8 @@
 # ApplicationShell
 
-A full application layout that combines theme management, a sticky header, a responsive sidebar, mobile menu support, and a main content area into a single component.
+A full-page layout with a [`Header`](/Docs/3-layout/header), a sidebar, and a mobile menu.
 
-Internally includes [`Shell`](/Docs/6-actions/theme-toggle) (theme sync), [`Header`](/Docs/3-layout/header), and a push-style mobile menu (via [ember-mobile-menu](https://github.com/nickschot/ember-mobile-menu)).
+It needs a parent with a height, such as `100dvh`.
 
 ```gjs live preview no-shadow
 import { ApplicationShell } from "nvp.ui/application-shell";
@@ -53,40 +53,28 @@ import { ApplicationShell } from "nvp.ui/application-shell";
 
 ## Named Blocks
 
-The component exposes four named blocks:
+| Block          | Description                                                           |
+| :------------- | :-------------------------------------------------------------------- |
+| `:headerLeft`  | the left side of the header, after the menu toggle                    |
+| `:headerRight` | the right side of the header                                          |
+| `:nav`         | the navigation. Renders twice: in the sidebar, and in the mobile menu |
+| `:default`     | the main content                                                      |
 
-| Block          | Description                                                                          |
-| :------------- | :----------------------------------------------------------------------------------- |
-| `:headerLeft`  | Left side of the header — rendered after the hamburger toggle                        |
-| `:headerRight` | Right side of the header — typically links, theme toggle, etc.                       |
-| `:nav`         | Sidebar navigation — rendered both in the desktop sidebar and the mobile menu drawer |
-| `:default`     | Main content area                                                                    |
+A click in the mobile menu closes it.
 
-## What's included
-
-ApplicationShell handles all of the following so you don't have to:
-
-- **Theme syncing** — `Shell` is included, which reads the user's color scheme preference and syncs `theme-light` / `theme-dark` classes on `<body>`
-- **Sticky header** — `Header` is included with `:left` and `:right` slots wired to `:headerLeft` and `:headerRight`
-- **Mobile menu** — A push-style drawer (via `ember-mobile-menu`) that shows the `:nav` content on small screens. Tapping a nav item closes the drawer automatically.
-- **Hamburger toggle** — Automatically shown in the header on screens below 768px, hidden on desktop
-- **Responsive grid** — Sidebar + main content in a CSS grid. The sidebar hides below 768px (use the mobile menu instead).
+The shell also keeps a `theme-light` or `theme-dark` class on `<body>`, in sync with the [ThemeToggle](/Docs/6-actions/theme-toggle).
 
 ## Swipe to open
 
-On touch screens, a swipe to the right from the left edge opens the mobile menu.
-The swipe must start in the first 24px of the shell.
-That is the side padding of the content, so the zone covers no content.
+On touch screens, a swipe to the right that starts in the first 24px of the shell opens the mobile menu.
+24px is the side padding of the content, so the swipe does not conflict with code blocks or sliders.
 
-A wider zone is easier to hit, but it reaches into the content.
-Then a swipe that starts on a code block or a range slider near the left edge does not scroll the code block or move the slider.
-
-In iOS Safari, a swipe that starts in the outer 15px of the screen goes to the browser back gesture.
+In iOS Safari, the outer 15px of the screen belongs to the browser's back gesture.
 
 ## Scroll position
 
 The content pane scrolls, not the document.
-To start each page at the top and to restore the position on back, see [Scroll position](/Docs/5-navigation/scroll-position).
+To reset and restore its scroll position on navigation, see [Scroll position](/Docs/5-navigation/scroll-position).
 
 ## Minimal example
 
@@ -135,16 +123,15 @@ import { ComponentSignature } from "kolay";
 
 ### CSS Classes
 
-| Class                                | Description                              |
-| :----------------------------------- | :--------------------------------------- |
-| `.nvp__application-shell__layout`    | The sidebar + main grid container        |
-| `.nvp__application-shell__sidebar`   | The sidebar wrapper (hidden below 768px) |
-| `.nvp__application-shell__content`   | The main content area                    |
-| `.nvp__application-shell__menu-icon` | The hamburger menu SVG icon              |
+| Class                              | Description                             |
+| :--------------------------------- | :-------------------------------------- |
+| `.nvp__application-shell__layout`  | the grid of the sidebar and the content |
+| `.nvp__application-shell__sidebar` | the sidebar                             |
+| `.nvp__application-shell__content` | the `<main>` element                    |
 
 ### Responsive behavior
 
-Uses container queries, so the component responds to its container's width rather than the viewport.
+The layout uses container queries, so it responds to the width of the shell, not of the viewport.
 
 | Container width | Sidebar | Hamburger toggle              |
 | :-------------- | :------ | :---------------------------- |

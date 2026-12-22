@@ -2,13 +2,9 @@
 
 A button with a menu of other actions, like the merge button on a GitHub pull request.
 
-The main button runs the current action.
-The caret button opens a menu.
-Picking an item in the menu makes it the current action. It does not run it.
+The main button runs the selected action. The caret button opens a menu to select another one, without running it.
 
-The caller owns the current action: pass it in as `@selected`, and get the new one from `@onSelect`.
-So the choice can live in the URL, in local storage, or in a tracked property.
-`@onClick` gets the click event, and the caller runs its current action.
+You own the selection. Pass it as `@selected`, and update it in `@onSelect`. Run the action in `@onClick`.
 
 ```gjs live preview no-shadow
 import Component from "@glimmer/component";
@@ -62,14 +58,10 @@ export default class Demo extends Component {
 
 ## Custom items
 
-`@actions` is the short form.
-For full control, leave it out and use two blocks:
+For custom markup, omit `@actions` and use two blocks:
 
 - `<:default>` is the content of the main button.
-- `<:menu as |Items|>` is the content of the menu. `Items` has the `Item`, `LinkItem` and `Separator` of [Menu](/Docs/6-actions/menu), plus `Choice`.
-
-`Choice` is the item that `@actions` makes: a check mark, a title and a description.
-It has `@checked`, `@description`, `@disabled` and `@onSelect`.
+- `<:menu as |Items|>` is the content of the menu. `Items` has the `Item`, `LinkItem`, and `Separator` of [Menu](/Docs/6-actions/menu), plus [`Choice`](#choice), the item that `@actions` renders.
 
 ```gjs live preview no-shadow
 import Component from "@glimmer/component";
@@ -111,7 +103,7 @@ export default class Demo extends Component {
 
 ## Variants
 
-Every `<Button>` variant works. The two buttons get the same colors.
+`@variant` works as on [Button](/Docs/6-actions/button), and colors both buttons.
 
 ```gjs live preview no-shadow
 import { MenuButton } from "nvp.ui/menu-button";
@@ -155,12 +147,9 @@ const noop = () => {};
 
 ## Disabled
 
-`@disabled` is the reason the whole control is disabled.
-The main button stays focusable and shows the reason, like a disabled `<Button>`.
-The caret button cannot be focused or opened.
+`@disabled` takes the reason, and disables both buttons. The main button stays focusable and shows it.
 
-A single action can be disabled with `disabled: true`.
-It shows in the menu, but it cannot become the current action.
+To disable one action, set `disabled: true` on it. It stays in the menu, but cannot be selected.
 
 ```gjs live preview no-shadow
 import Component from "@glimmer/component";
@@ -217,13 +206,11 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- the two buttons are in a [ButtonGroup](/Docs/6-actions/button-group), a `role="group"` element with `@label` as its name
-- the caret button has `@menuLabel` as its name, and `aria-haspopup` and `aria-expanded`
-- the menu items are `menuitemradio` items. `aria-checked` is `"true"` on the current action
-- the title of an item is its name, and the description is its description
-- arrow keys move through the items, Enter picks one, and Escape closes the menu, as in [Menu](/Docs/6-actions/menu)
-- a disabled item stays focusable with `aria-disabled`, and a click on it keeps the menu open
-- a disabled control keeps the main button focusable, so the reason is available to keyboard and screen reader users
+- The two buttons are in a `role="group"`, named by `@label`. `@menuLabel` names the caret button.
+- The items are `menuitemradio`s. The selected one has `aria-checked="true"`.
+- The description of an item is its accessible description, not part of its name.
+- The keyboard works as in [Menu](/Docs/6-actions/menu).
+- A disabled item is focusable. Clicking it does not close the menu.
 
 ## API Reference
 
@@ -277,11 +264,11 @@ import { APIDocs } from "kolay";
 
 ### State Attributes
 
-|        key        | description                                            |
-| :---------------: | :----------------------------------------------------- |
-| `[data-variant]`  | on the group and on both buttons, mirroring `@variant` |
-| `[aria-checked]`  | `"true"` on the menu item of the current action        |
-| `[aria-disabled]` | on a disabled item, and on both buttons when disabled  |
+|        key        | description                                                     |
+| :---------------: | :-------------------------------------------------------------- |
+| `[data-variant]`  | on the group and both buttons: the value of `@variant`          |
+| `[aria-checked]`  | `"true"` on the item of the selected action                     |
+| `[aria-disabled]` | on a disabled item, and on both buttons when `@disabled` is set |
 
 ### Styling
 
@@ -296,4 +283,4 @@ import { APIDocs } from "kolay";
 |           variable            | description                      |
 | :---------------------------: | :------------------------------- |
 | `--menu-button-divider-color` | the line between the two buttons |
-|  `--menu-button-menu-width`   | the widest the menu gets         |
+|  `--menu-button-menu-width`   | the maximum width of the menu    |

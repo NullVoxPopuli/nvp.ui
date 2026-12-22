@@ -1,9 +1,7 @@
 # Dialog
 
-A modal dialog with a title bar, a body and an optional footer.
-Drag the title bar to move the dialog, for example to see the page behind it.
-It is a styled [`Modal` from ember-primitives](https://ember-primitives.pages.dev/3-ui/dialog),
-so it is a native `<dialog>` that opens with `showModal()`.
+A modal dialog with a title bar, a body, and an optional footer. Drag the title bar to move it.
+It is a styled [`Modal` from ember-primitives](https://ember-primitives.pages.dev/3-ui/dialog), which uses a native `<dialog>`.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -65,8 +63,7 @@ const copy = () => navigator.clipboard.writeText(url);
 
 ## Long content
 
-The body scrolls when the dialog is too tall for the viewport.
-The title bar and the footer stay in view.
+The body scrolls when the dialog is taller than the viewport. The title bar and the footer stay visible.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -97,8 +94,7 @@ const lines = Array.from({ length: 40 }, (_, i) => `Line ${i + 1}`);
 
 ## A form that closes the dialog
 
-A `<form method="dialog">` closes the dialog when it is submitted.
-`@onClose` gets the `value` of the button that submitted the form.
+A `<form method="dialog">` closes the dialog on submit. `@onClose` receives the `value` of the submit button.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -148,21 +144,14 @@ pnpm add nvp.ui
 ## Accessibility
 
 The dialog follows the [WAI-ARIA dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
-The native `<dialog>` and `showModal()` give most of it:
 
-- Focus moves into the dialog when it opens.
-  Put `autofocus` on an element to choose which one gets the focus.
-- The page behind the dialog is inert. <kbd>Tab</kbd> stays in the dialog.
+- Focus moves into the dialog when it opens, to the `autofocus` element if there is one.
+- The page behind the dialog is inert.
 - <kbd>Escape</kbd> closes the dialog.
-- Focus goes back to the button that has `focusOnClose`.
+- Focus returns to the button that has `focusOnClose`.
+- The title names the dialog. `@closeLabel` names the close button. Default: "Close".
 
-The heading in the title bar is the accessible name of the dialog (`aria-labelledby`).
-The close button has the accessible name "Close". Use `@closeLabel` to change it.
-
-Only a pointer can move the dialog.
-The move changes only where the dialog is on the screen,
-so keyboard and screen reader users do not lose a function.
-At phone width, the dialog uses the full width of the screen.
+At phone width, the dialog fills the width of the screen.
 
 ## API Reference
 
@@ -190,15 +179,15 @@ import { ComponentSignature } from "kolay";
 
 ### State Attributes
 
-|        key        | description                    |
-| :---------------: | :----------------------------- |
-| `[data-dragging]` | a pointer drags the dialog now |
+|        key        | description                         |
+| :---------------: | :---------------------------------- |
+| `[data-dragging]` | present while the dialog is dragged |
 
 ### CSS Variables
 
-|         variable          | description                                  |
-| :-----------------------: | :------------------------------------------- |
-|     `--dialog-width`      | the width above phone width. Default `32rem` |
-|   `--dialog-background`   | the color of the dialog                      |
-|  `--dialog-border-color`  | the border and the divider lines             |
-| `--dialog-backdrop-color` | the color over the page behind the dialog    |
+|         variable          | description                                        |
+| :-----------------------: | :------------------------------------------------- |
+|     `--dialog-width`      | the width, except at phone width. Default: `32rem` |
+|   `--dialog-background`   | the background                                     |
+|  `--dialog-border-color`  | the color of the border and the dividers           |
+| `--dialog-backdrop-color` | the color over the page behind the dialog          |

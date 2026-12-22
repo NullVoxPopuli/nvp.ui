@@ -1,11 +1,9 @@
 # Banner
 
-A short message in a band across the middle of the window, for example "URL copied to clipboard".
-Use it for a confirmation after a keyboard shortcut, where the user does not look at a button.
-For a message that must not cover the page, use a [Toast](/Docs/9-feedback/toast).
+A short message in a band across the window, for example "URL copied to clipboard".
+Use it to confirm a keyboard shortcut, when the user is not looking at a button. If the message must not cover the page, use a [Toast](/Docs/9-feedback/toast).
 
-You own the time. Set `@isShowing` to `true`, and back to `false` when the message must go away.
-The banner fades in and out. The page under it still takes the clicks.
+You control when it is visible, with `@isShowing`. It does not hide by itself.
 
 ```gjs live preview no-shadow
 import { Banner } from "nvp.ui/banner";
@@ -30,7 +28,7 @@ const copy = () => {
 
 ## Variants
 
-`@variant="success"` colors the edges green.
+`@variant="success"` makes the edges green.
 
 ```gjs live preview no-shadow
 import { Banner } from "nvp.ui/banner";
@@ -61,12 +59,10 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- The banner is a `status` live region, so a screen reader reads the message when it shows.
-- The banner stays in the page while it is hidden, so that screen readers know the live region before the first message.
-- While it is hidden, the message is `visibility: hidden` and is not in the accessibility tree.
-- The banner takes no pointer events and no focus. Do not put buttons or links in it.
-- A banner is not for errors: an error must stay until the user reads it. Use a `StatusBar` with `@variant="error"`.
-- With reduced motion, the banner does not fade.
+- The banner is a `role="status"` live region, and stays in the DOM while hidden, so that screen readers announce the message.
+- It does not take focus or pointer events. Do not put buttons or links in it.
+- Do not use it for errors, which must stay until the user reads them. Use a [StatusBar](/Docs/9-feedback/status-bar) with `@variant="error"`.
+- With reduced motion, it does not fade.
 
 ## API Reference
 
@@ -80,10 +76,10 @@ import { ComponentSignature } from "kolay";
 
 ### State Attributes
 
-|       key        | description                          |
-| :--------------: | :----------------------------------- |
-| `[data-showing]` | present while the message shows      |
-| `[data-variant]` | the variant: `"info"` or `"success"` |
+|       key        | description                         |
+| :--------------: | :---------------------------------- |
+| `[data-showing]` | present while the banner is visible |
+| `[data-variant]` | `"info"` or `"success"`             |
 
 ### Styling
 

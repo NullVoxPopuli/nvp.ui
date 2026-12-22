@@ -1,10 +1,10 @@
 # Timeline
 
-A timeline component built on CSS grid + subgrid. Supports vertical activity feeds, horizontal steppers, status indicators, and inline expanded content.
+A list of events or steps, vertical or horizontal.
 
 ## Vertical
 
-Use `@indicator` for a compact syntax with the default block for content.
+`@indicator` sets the content of the dot, and the default block sets the summary.
 
 ```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
@@ -56,7 +56,7 @@ import { Timeline } from "nvp.ui/timeline";
 
 ## Named blocks
 
-For more control, use `<:indicator>` and `<:summary>` named blocks instead.
+For markup in the dot, use the `<:indicator>` and `<:summary>` blocks.
 
 ```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
@@ -83,7 +83,7 @@ import { Timeline } from "nvp.ui/timeline";
 
 ## Plain dots
 
-Omit `@indicator` and the `<:indicator>` block for a simple dot style.
+Without an indicator, the dot is plain.
 
 ```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
@@ -98,9 +98,9 @@ import { Timeline } from "nvp.ui/timeline";
 </template>
 ```
 
-## Expanded content
+## Details
 
-Use the `<:content>` named block for expanded detail (comments, cards). It aligns to the summary column via CSS subgrid.
+The `<:content>` block adds details under the summary, such as a comment or a card.
 
 ```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
@@ -163,7 +163,7 @@ import { Timeline } from "nvp.ui/timeline";
 
 ## Horizontal
 
-Use `@horizontal={{true}}` for a stepper or progress tracker layout.
+Use `@horizontal={{true}}` for a stepper.
 
 ```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
@@ -203,12 +203,8 @@ import { Timeline } from "nvp.ui/timeline";
 
 ## Status vs indicator
 
-`@status` and `@indicator` / `<:indicator>` control different things:
-
-- **`@status`** sets the dot's **color** — green for `complete`, primary for `current`, neutral for `incomplete`
-- **`@indicator`** (or `<:indicator>`) sets the dot's **content** — an icon, emoji, or text rendered inside it
-
-They're independent. You can combine any status color with any icon, or omit the indicator for a plain dot.
+`@status` sets the color of the dot: green for `complete`, primary for `current`, and neutral for `incomplete`.
+`@indicator` or `<:indicator>` sets its content. You can use either one without the other.
 
 ## API Reference
 
@@ -242,25 +238,25 @@ import { ComponentSignature } from "kolay";
 
 ### CSS Custom Properties
 
-|          Property           |             Default             | Description                       |
-| :-------------------------: | :-----------------------------: | :-------------------------------- |
-|   `--timeline-line-color`   | `light-dark(#d4d4d8, #3f3f46)`  | Color of the connecting line      |
-|   `--timeline-line-width`   |              `2px`              | Width of the connecting line      |
-|    `--timeline-dot-size`    |            `2.25rem`            | Diameter of the indicator dot     |
-|     `--timeline-dot-bg`     | `light-dark(#f4f4f5, #27272a)`  | Background of the default dot     |
-|   `--timeline-dot-border`   | `light-dark(#e4e4e7, #3f3f46)`  | Border color of the default dot   |
-|  `--timeline-content-gap`   |             `1rem`              | Gap between indicator and content |
-|    `--timeline-item-gap`    |            `0.5rem`             | Vertical spacing between items    |
-| `--timeline-complete-color` |            `#22c55e`            | Color for complete status         |
-| `--timeline-current-color`  | `var(--color-primary, #3b82f6)` | Color for current status          |
+|          Property           |             Default             | Description                         |
+| :-------------------------: | :-----------------------------: | :---------------------------------- |
+|   `--timeline-line-color`   | `light-dark(#d4d4d8, #3f3f46)`  | color of the line                   |
+|   `--timeline-line-width`   |              `2px`              | width of the line                   |
+|    `--timeline-dot-size`    |            `2.25rem`            | diameter of the dot                 |
+|     `--timeline-dot-bg`     | `light-dark(#f4f4f5, #27272a)`  | background of the dot               |
+|   `--timeline-dot-border`   | `light-dark(#e4e4e7, #3f3f46)`  | border color of the dot             |
+|  `--timeline-content-gap`   |             `1rem`              | gap between the dot and the content |
+|    `--timeline-item-gap`    |            `0.5rem`             | gap between items                   |
+| `--timeline-complete-color` |            `#22c55e`            | color of the `complete` status      |
+| `--timeline-current-color`  | `var(--color-primary, #3b82f6)` | color of the `current` status       |
 
 ### CSS Classes
 
-|            Class            | Description                                      |
-| :-------------------------: | :----------------------------------------------- |
-|      `.nvp__timeline`       | The grid container                               |
-|   `.nvp__timeline__item`    | A single timeline entry (subgrid row)            |
-| `.nvp__timeline__indicator` | The indicator column (draws connecting line)     |
-|    `.nvp__timeline__dot`    | The circular dot/icon                            |
-|  `.nvp__timeline__summary`  | The summary/headline area                        |
-|  `.nvp__timeline__content`  | Expanded inline content detail (subgrid-aligned) |
+|            Class            | Description                          |
+| :-------------------------: | :----------------------------------- |
+|      `.nvp__timeline`       | the timeline                         |
+|   `.nvp__timeline__item`    | an item                              |
+| `.nvp__timeline__indicator` | the column with the dot and the line |
+|    `.nvp__timeline__dot`    | the dot                              |
+|  `.nvp__timeline__summary`  | the summary                          |
+|  `.nvp__timeline__content`  | the `<:content>` block               |

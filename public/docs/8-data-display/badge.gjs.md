@@ -1,6 +1,6 @@
 # Badge
 
-A short label for a status, a count, or a tag. A badge can show icons and can have a button on its side.
+A short label for a status, a count, or a tag, with optional icons and a button.
 
 ```gjs live preview no-shadow
 import { Badge } from "nvp.ui/badge";
@@ -15,8 +15,7 @@ import { Badge } from "nvp.ui/badge";
 
 ## Icons
 
-Put an icon before the text with `<:start>`, and after the text with `<:end>`.
-The `@start` and `@end` args take a string, such as an emoji.
+Put icons in the `<:start>` and `<:end>` blocks. For text or an emoji, use `@start` and `@end`.
 
 ```gjs live preview no-shadow
 import { Badge } from "nvp.ui/badge";
@@ -47,9 +46,7 @@ import Person from "@material-symbols/svg-600/outlined/person-fill.svg";
 
 ## Button
 
-The `<:button>` block gets a `Button` that fits the badge.
-It takes the same args as [Button](/Docs/6-actions/button), such as `@onClick` and `@tooltip`.
-A button with only an icon needs an `aria-label`.
+The `<:button>` block yields a `Button` sized for the badge, with the same arguments as [Button](/Docs/6-actions/button).
 
 ```gjs live preview no-shadow
 import { trackedArray } from "@ember/reactive/collections";
@@ -94,10 +91,10 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- The badge is plain text in a `<span>`. Screen readers read it with the text around it.
-- Icons have `aria-hidden="true"`. If an icon has a meaning, put that meaning in the text too.
-- The side button is a real `<button>`. Give it an `aria-label` when it shows only an icon.
-- If the button removes its badge, the focus goes away with it. Move the focus to a near element.
+- The badge is a `<span>`, and screen readers read it as part of the text around it.
+- Icons in a badge need `aria-hidden="true"`. If an icon has a meaning, put it in the text too.
+- An icon-only button needs an `aria-label`.
+- If the button removes the badge, move focus to a related element.
 
 ## API Reference
 
@@ -111,27 +108,27 @@ import { ComponentSignature } from "kolay";
 
 ### State Attributes
 
-|   attribute    | values                                   | description           |
-| :------------: | :--------------------------------------- | :-------------------- |
-| `data-variant` | `primary`, `secondary`, `danger`, absent | Controls badge colors |
+|   attribute    | values                                   | description             |
+| :------------: | :--------------------------------------- | :---------------------- |
+| `data-variant` | `primary`, `secondary`, `danger`, absent | the value of `@variant` |
 
 ### Styling
 
 Public selectors:
 
-|          key          | description                    |
-| :-------------------: | :----------------------------- |
-|     `.nvp__badge`     | Root badge element             |
-|  `.nvp__badge__text`  | The badge text                 |
-| `.nvp__badge__start`  | Content before the text        |
-|  `.nvp__badge__end`   | Content after the text         |
-| `.nvp__badge__button` | Wrapper around the side button |
+|          key          | description                   |
+| :-------------------: | :---------------------------- |
+|     `.nvp__badge`     | the badge                     |
+|  `.nvp__badge__text`  | the text                      |
+| `.nvp__badge__start`  | the content before the text   |
+|  `.nvp__badge__end`   | the content after the text    |
+| `.nvp__badge__button` | the wrapper around the button |
 
 CSS variables:
 
 |           key            | description                                    |
 | :----------------------: | :--------------------------------------------- |
-|     `--badge-color`      | The color of the background and the edge       |
-| `--badge-background-mix` | How much of `--badge-color` the background has |
-|   `--badge-font-size`    | The text size, `0.875em` by default            |
-|     `--badge-radius`     | The corner radius                              |
+|     `--badge-color`      | the color of the background and the border     |
+| `--badge-background-mix` | the share of `--badge-color` in the background |
+|   `--badge-font-size`    | the font size (default `0.875em`)              |
+|     `--badge-radius`     | the corner radius                              |

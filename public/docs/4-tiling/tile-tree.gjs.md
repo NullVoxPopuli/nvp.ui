@@ -1,29 +1,21 @@
 # Tile Tree
 
-Tiles the windows in it, as a tiling window manager does.
-Each [Tile](/Docs/4-tiling/tile) fills a tile of the tree, and the tiles fill the container.
+A tiling window manager for the page.
+Each [Tile](/Docs/4-tiling/tile) fills part of the container, and the tree divides the space between them.
 
-- A new window splits the window with the focus, along its longer side.
+- A new tile splits the tile that last had focus, along its longer side.
 - Drag the gap between two tiles to resize them.
-- Drag a title bar onto another tile to move the window there. It takes the side of that tile that is nearest to the pointer.
-- Move windows and the focus with the keyboard. See [Keyboard shortcuts](#keyboard-shortcuts).
-- When a window closes, the other half of its split takes the space.
-- The maximize button in a title bar makes the window cover the container. The tiles under it keep their places, and the restore button puts the window back. A new window ends the maximize.
-- After each change, the windows slide and grow to their new tiles. A maximized window grows from its tile, and shrinks back to it.
+- Drag a title bar onto another tile to move the tile there. It lands on the side nearest to the pointer.
+- Move tiles and focus with the [keyboard](#keyboard-shortcuts).
+- Maximize a tile to cover the container. Restoring it, or opening a new tile, brings back the layout.
 
-You own the list of windows. The container renders its block once for each item, and you remove an item in `@onClose`.
+You own the list of tiles. `TileTree` renders its block once for each item in `@tiles`, and you remove the item in `@onClose`.
 
-Make the content of each window fully responsive.
-A window changes size when windows open, close, or move, and its content lays out again on each frame of the move.
-Use sizes that follow the window, such as percent, flex, and grid, and not fixed widths.
-For a layout that changes at a width, use a container query on your own wrapper with `container-type: inline-size`, and not a viewport media query.
+Tiles change size often, so make their content responsive.
+Use a container query on your own wrapper (`container-type: inline-size`), not a viewport media query.
 
-Any component can go in a window.
-This demo has a file tree, an editor, a WebGL shader, an image, and an activity log.
-The file tree window has `@decorations={{false}}`: it has no title bar, so drag the strip at its top to move it, and press Escape to close it.
-Edit `src/shaders/plasma.frag` in the editor to change the shader.
-The demo keeps its windows, its files, and the layout after a reload.
-"Full screen" gives the tiles the whole screen.
+In this demo, the file tree has `@decorations={{false}}`. Drag the strip at its top to move it, and press Escape to close it.
+To change the shader, edit `src/shaders/plasma.frag` in the editor.
 
 ```gjs live preview no-shadow
 import { Aberration } from "nvp.ui/aberration";
@@ -513,27 +505,19 @@ function store() {
 
 ## App layout
 
-[Open the app layout demo](/demos/tile-tree/app-layout). It needs the whole screen.
+[Open the app layout demo](/demos/tile-tree/app-layout), a full-screen mail app.
 
-The demo is a mail app, and each part of it is a window: the navigation, the message list, the message, the contact, and a weekly report.
-Each window lays out its content from the size of its own tile, with container queries, and not from the size of the screen.
-So the navigation is a rail in a narrow tile, a sidebar in a wider one, and a top bar in a short, wide one.
-The message list shows more columns as its tile gets wider.
-
-Each icon in the navigation opens one more window on each click: a message list, a contact, the weekly report, or a new draft.
-Each message list has its filters at its top, and the filters of a list add up. Open two lists to see two filters side by side.
-A message opens in its own window, next to the other messages from the same list, so many messages can be open at once.
-
-The buttons at the top put the windows in four layouts. From there, drag, resize, and close the windows to make your own layout.
+Each part of the app is a tile, and adapts to the size of the tile with container queries.
+For example, the navigation is a rail in a narrow tile, a sidebar in a wider one, and a top bar in a short, wide one.
+The buttons at the top switch between four layouts.
 
 ## Ask for a size
 
-A new split gives each half the same size.
-Give a `Tile` a `@size`, in percent, to ask for a different part of its new split.
-The other half gets the rest.
-A window asks when it opens, and when a drag moves it to another tile.
+By default, a new split divides the space equally.
+Set `@size` on a `Tile` to ask for a percentage of the split. The other half gets the rest.
+The size applies when the tile opens, and when it moves to another tile.
 
-In this demo, the file list asks for 25% each time it opens.
+Here, the file list opens at 25%.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -569,12 +553,12 @@ function toggleFiles() {
 
 ## Keep a minimum size
 
-Give a `Tile` a `@minWidth` or a `@minHeight` in pixels, such as `@minHeight="160px"`.
-The tile keeps that size when a handle moves and when the container gets smaller, and the other tiles give up the space.
-The container does not get smaller than its tiles need, so the page scrolls instead.
-A tile without them keeps 10% of its split.
+Set `@minWidth` or `@minHeight` on a `Tile`, in pixels.
+The minimum applies when the user drags a handle and when the container shrinks.
+The container cannot shrink below the total that its tiles need.
+Without a minimum, a tile keeps at least 10% of its split.
 
-In this demo, the player keeps a height of 160px. Drag the handle between the tiles.
+Here, the player stays at least 160px tall. Drag the handle between the tiles.
 
 ```gjs live preview no-shadow
 import { Tile, TileTree } from "nvp.ui/tile-tree";
@@ -600,35 +584,18 @@ const minHeightOf = (item) => (item === "Player" ? "160px" : undefined);
 
 ## Keyboard shortcuts
 
-Put `{{windowShortcuts tile}}` on each `Tile`, with the `tile` that the block yields after the item.
-Then, with the focus in a window, hold <kbd>Alt</kbd> (<kbd>⌥</kbd> Option on a Mac):
+Add `{{windowShortcuts tile}}` to each `Tile`. The block yields `tile` after the item.
+With focus in a tile, hold <kbd>Alt</kbd> (<kbd>⌥</kbd> Option on a Mac) and press:
 
-- The keys in the places of <kbd>I</kbd>, <kbd>J</kbd>, <kbd>K</kbd>, and <kbd>L</kbd> on a QWERTY keyboard move the focus to the next window. On Dvorak, they are <kbd>C</kbd>, <kbd>H</kbd>, <kbd>T</kbd>, and <kbd>N</kbd>.
-- Add <kbd>Shift</kbd> to move the window instead.
-- <kbd>R</kbd> rotates the split of the window.
+- <kbd>I</kbd>, <kbd>J</kbd>, <kbd>K</kbd>, or <kbd>L</kbd> to move focus up, left, down, or right.
+- <kbd>Shift</kbd> with one of those keys to move the tile.
+- <kbd>R</kbd> to rotate the split that the tile is in.
 
-The shortcuts use Alt and not Super, because many operating systems use Super to move their own windows.
+The direction keys go by position, so on Dvorak they are <kbd>C</kbd>, <kbd>H</kbd>, <kbd>T</kbd>, and <kbd>N</kbd>.
+<kbd>R</kbd> goes by letter. If a layout has <kbd>R</kbd> in one of the four direction positions, it moves focus instead.
 
-`WindowShortcutHints` lists these keys, with the letters of the layout of the user.
-Some browsers tell the page the layout when it loads, and others only tell it the letter of each key that you press.
-So the hints can change after your first key press. The letters stay in `localStorage` for the next visit.
-
-<details>
-<summary>Why the direction keys go by place, and R goes by letter</summary>
-
-The four direction keys make a shape under the hand, as the arrow keys do.
-You remember the shape, so `windowShortcuts` reads `event.code`, which names the place of a key.
-On each layout, the shape stays and only the letters on it change.
-
-<kbd>R</kbd> is for "rotate". You remember the letter, so `windowShortcuts` reads `event.key`, which is the letter that the key types.
-On Dvorak, <kbd>R</kbd> is where <kbd>O</kbd> is on QWERTY.
-On a Mac, Option changes the character that a key types, so there the letter comes from what `WindowShortcutHints` learned about the layout.
-
-The places come first.
-If a layout puts <kbd>R</kbd> in one of the four places, that key moves the focus.
-So give a letter shortcut a letter that is not in those places on common layouts.
-
-</details>
+`WindowShortcutHints` lists the shortcuts with the letters of the user's keyboard layout.
+Not every browser exposes the layout, so the letters can change after the first key press. They are saved in `localStorage`.
 
 ```gjs live preview no-shadow
 import { Tile, TileTree, WindowShortcutHints, windowShortcuts } from "nvp.ui/tile-tree";
@@ -664,31 +631,30 @@ import { Tile, TileTree, WindowShortcutHints, windowShortcuts } from "nvp.ui/til
 const WINDOWS = ["One", "Two", "Three"];
 ```
 
-For other keys, call the `tile` yourself. A direction is `"left"`, `"right"`, `"up"`, or `"down"`.
+To use other keys, call the methods of `tile`. A direction is `"left"`, `"right"`, `"up"`, or `"down"`.
 
-- `tile.focus(direction)` puts the focus in the window of the next tile in that direction.
-- `tile.move(direction)` moves the window past the next tile in that direction, as a drag does. With no tile there, the window takes that whole side of the container.
-- `tile.rotate()` turns the split of the window a quarter turn clockwise.
+- `tile.focus(direction)` moves focus to the next tile in that direction.
+- `tile.move(direction)` moves the tile past the next tile in that direction. If there is none, the tile takes that whole side of the container.
+- `tile.rotate()` rotates the split a quarter turn clockwise.
 
 ## Keep the layout after a reload
 
-Give `@storageKey` a name. The container saves the tiles and their sizes in `localStorage` under that name, after each change.
+Set `@storageKey` to save the layout in `localStorage` under that key.
 
 ```hbs
 <TileTree @tiles={{windows}} @storageKey="my-app/tiles" as |item|>
 ```
 
-The layout knows a window by its index in `@tiles`.
-You keep the list of windows yourself, in the same order, as the demo does.
+The layout refers to each tile by its index in `@tiles`, so save the list too, and restore it in the same order.
 
-- The container reads the layout once, when it renders the first time.
-- An item with an index that is not in the layout splits a tile, as a new window does.
-- A layout that the container cannot read, such as one from an older version, is ignored.
+- The layout is read once, on the first render.
+- A tile that is not in the layout opens as a new tile.
+- A layout that cannot be read, such as one from an older version, is ignored.
 
 ## Start from a layout
 
-`@defaultLayout` is the layout when there is no saved one, for example on the first visit.
-It has the shape that `@storageKey` saves, so you can arrange the windows by hand, copy the layout from `localStorage`, and use it as the default.
+`@defaultLayout` applies when there is no saved layout.
+It has the same format as the saved one, so you can arrange the tiles by hand and copy the layout from `localStorage`.
 
 ```gjs
 import { Tile, TileTree } from "nvp.ui/tile-tree";
@@ -717,10 +683,10 @@ const defaultLayout = {
 </template>
 ```
 
-- A window is its index in `@tiles`.
-- A split has its orientation and the sizes of its two halves in percent. `horizontal` puts the halves side by side, and `vertical` stacks them.
-- A saved layout wins over `@defaultLayout`.
-- A window that the layout does not place splits a tile, as a new window does.
+- `first` and `second` are each an index in `@tiles`, or another split.
+- `horizontal` puts the halves side by side, and `vertical` stacks them.
+- `sizes` are percentages.
+- A tile that is not in the layout opens as a new tile.
 
 ## Installation
 
@@ -730,13 +696,13 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- Each [Tile](/Docs/4-tiling/tile) is a region of the page. See its page for the focus and the keys.
-- The gaps between the tiles are window splitters (`role="separator"`). With the focus on one, the arrow keys resize the tiles, and Home and End move the gap to its limits.
-- `@resizeLabel` is the accessible name of the gaps. Default: "Resize windows".
-- A pointer drag moves a window to another tile. With `windowShortcuts`, the keyboard moves it too. See [Keyboard shortcuts](#keyboard-shortcuts).
-- The tiles under a maximized window have `visibility: hidden`, so the focus and screen readers skip them.
-- `WindowShortcutHints` is a `<dl>`. Give it a name with `aria-label` or `aria-labelledby`.
-- With `prefers-reduced-motion: reduce`, the windows go to their new tiles at once, with no animation.
+- Each [Tile](/Docs/4-tiling/tile#accessibility) is a region.
+- The gap between two tiles is a window splitter (`role="separator"`). The arrow keys resize the tiles, and Home and End move the splitter to its limits.
+- `@resizeLabel` is the accessible name of the splitters. Default: "Resize windows".
+- Without `windowShortcuts`, only a pointer can move a tile.
+- The tiles under a maximized tile are hidden from keyboard focus and screen readers.
+- `WindowShortcutHints` is a `<dl>`. Name it with `aria-label` or `aria-labelledby`.
+- With `prefers-reduced-motion: reduce`, tiles move without animation.
 
 ## API Reference
 
@@ -766,19 +732,19 @@ import { APIDocs } from "kolay";
 
 |        key         | element                 | description                                |
 | :----------------: | :---------------------- | :----------------------------------------- |
-|  `[data-moving]`   | `.nvp__tile-tree`       | the windows slide to their new tiles now   |
-|  `[data-moving]`   | `.nvp__tile-tree__slot` | the window that flies on top during a move |
-|   `[data-zone]`    | `.nvp__tile-tree__drop` | the side of the tile that the window takes |
-| `[data-maximized]` | `.nvp__tile-tree`       | a window covers the container now          |
-| `[data-maximized]` | `.nvp__tile-tree__tile` | the tile of the window that covers it      |
+|  `[data-moving]`   | `.nvp__tile-tree`       | present while tiles animate                |
+|  `[data-moving]`   | `.nvp__tile-tree__slot` | the tile that animates above the others    |
+|   `[data-zone]`    | `.nvp__tile-tree__drop` | the side of the target that the tile takes |
+| `[data-maximized]` | `.nvp__tile-tree`       | present while a tile is maximized          |
+| `[data-maximized]` | `.nvp__tile-tree__tile` | the maximized tile                         |
 
 ### CSS Variables
 
 |          variable          | description                                            |
 | :------------------------: | :----------------------------------------------------- |
 |     `--tile-tree-gap`      | the gap around and between the tiles. Default `0.5rem` |
-| `--tile-tree-handle-color` | the line in a gap under the pointer, or with the focus |
-|  `--tile-tree-drop-color`  | the preview of where a moved window goes               |
+| `--tile-tree-handle-color` | the line in a gap on hover and focus                   |
+|  `--tile-tree-drop-color`  | the preview of where a dragged tile lands              |
 
 ### WindowShortcutHints
 

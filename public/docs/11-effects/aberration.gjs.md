@@ -1,8 +1,7 @@
 # Aberration
 
-`<Aberration>` gives some content colored fringes, like the color edges of a cheap camera lens.
-The effect is only CSS. It runs no JavaScript.
-Every few seconds, the fringes flicker for a moment. For a stronger effect, use [Glitch](/Docs/11-effects/glitch).
+Adds colored fringes to its content, like the chromatic aberration of a camera lens. They flicker every few seconds.
+It is CSS only. For a stronger effect, use [Glitch](/Docs/11-effects/glitch).
 
 ```gjs live preview no-shadow
 import { Aberration } from "nvp.ui/aberration";
@@ -14,7 +13,7 @@ import { Aberration } from "nvp.ui/aberration";
 
 ## Sizes
 
-The offsets use `em` units, so they grow with the font size of the content.
+The offsets scale with the font size.
 
 ```gjs live preview no-shadow
 import { Aberration } from "nvp.ui/aberration";
@@ -27,7 +26,7 @@ import { Aberration } from "nvp.ui/aberration";
 
 ## Colors
 
-Set `--aberration-color` and `--aberration-accent-color` to change the colors of the fringes.
+Set `--aberration-color` and `--aberration-accent-color`:
 
 ```gjs live preview no-shadow
 import { Aberration } from "nvp.ui/aberration";
@@ -51,11 +50,9 @@ import { Aberration } from "nvp.ui/aberration";
 
 ## Accessibility
 
-- The content renders three times. The two copies are `aria-hidden`, so a screen reader reads the content once
-- The copies are `inert`, so links and buttons in them are not in the tab order
-- The copies are absolutely positioned, so the layout does not change
-- With `prefers-reduced-motion: reduce`, the copies hold still as a colored shadow
-- Use it on short text. Long or moving text is hard to read
+- The content renders three times, but screen readers and the tab order get it once.
+- With `prefers-reduced-motion: reduce`, the fringes do not flicker.
+- Use it on short text. Long or moving text is hard to read.
 
 ## API Reference
 
@@ -73,7 +70,7 @@ import { ComponentSignature } from "kolay";
 
 ### CSS Variables
 
-|            name             | description                                              |
-| :-------------------------: | :------------------------------------------------------- |
-|    `--aberration-color`     | The color of the left copy. #0a8fa8 light, #3fd8f5 dark  |
-| `--aberration-accent-color` | The color of the right copy. #c2255c light, #ff5c93 dark |
+|            name             | description                                                             |
+| :-------------------------: | :---------------------------------------------------------------------- |
+|    `--aberration-color`     | the color of the left copy. `#0a8fa8` in light mode, `#3fd8f5` in dark  |
+| `--aberration-accent-color` | the color of the right copy. `#c2255c` in light mode, `#ff5c93` in dark |

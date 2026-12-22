@@ -1,9 +1,7 @@
 # RangeSlider
 
-A slider with two thumbs, for a range between a start and an end value:
-a price range, a time window, or the loop of a media player.
-It is a styled [`Slider` from ember-primitives](https://ember-primitives.pages.dev/3-ui/slider),
-so each thumb is a native `<input type="range">`.
+A slider with two thumbs, for a range such as prices or a time window.
+It is a styled [`Slider` from ember-primitives](https://ember-primitives.pages.dev/3-ui/slider).
 
 ```gjs live preview no-shadow
 import { RangeSlider } from "nvp.ui/range-slider";
@@ -34,9 +32,7 @@ const seconds = (value) => `${value.toFixed(1)}s`;
 
 ## Content on the track
 
-The default block renders inside the track, under the thumbs.
-`position` turns a value into a percentage of the track width,
-for example to show a playhead.
+The default block renders in the track, under the thumbs. Use the yielded `position` to convert a value to a percentage of the track width, for example to place a playhead.
 
 ```gjs live preview no-shadow
 import { RangeSlider } from "nvp.ui/range-slider";
@@ -83,20 +79,18 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-Each thumb is a native `<input type="range">`, so it has the `slider` role,
-per the [WAI-ARIA multi-thumb slider pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/).
-The two thumbs are in a `group`, and `@label` names the group.
-The browser gives the keys:
+The slider follows the [WAI-ARIA multi-thumb slider pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/).
+Each thumb is an `<input type="range">`, in a `group` named by `@label`.
 
-| key                       | action                         |
-| :------------------------ | :----------------------------- |
-| `ArrowLeft` / `ArrowDown` | one step lower                 |
-| `ArrowRight` / `ArrowUp`  | one step higher                |
-| `PageDown` / `PageUp`     | a bigger step lower / higher   |
-| `Home`                    | to the lowest value it can go  |
-| `End`                     | to the highest value it can go |
+| key                       | action                       |
+| :------------------------ | :--------------------------- |
+| `ArrowLeft` / `ArrowDown` | one step lower               |
+| `ArrowRight` / `ArrowUp`  | one step higher              |
+| `PageDown` / `PageUp`     | a larger step lower / higher |
+| `Home`                    | to the lowest allowed value  |
+| `End`                     | to the highest allowed value |
 
-The thumbs cannot pass each other. They stay at least `@minGap` apart.
+The thumbs cannot cross, and stay at least `@minGap` apart.
 
 ## API Reference
 

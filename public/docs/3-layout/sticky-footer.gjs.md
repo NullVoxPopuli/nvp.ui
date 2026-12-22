@@ -1,12 +1,8 @@
 # StickyFooter
 
-The `<StickyFooter />` component is a page layout with a footer. When the
-content is short, the footer is at the bottom of the window. When the content
-is long, the footer is after the content.
+A page layout with a footer. The footer sits at the bottom of the window when the content is short, and after the content when it is long.
 
-It is a styled wrapper around the [StickyFooter from ember-primitives][primitive].
-The primitive scrolls inside a parent with a set height. This one lets the page
-scroll, so that a phone can hide its browser bars on scroll.
+It is a styled [StickyFooter from ember-primitives][primitive] that scrolls with the page, not inside a parent with a set height.
 
 [primitive]: https://ember-primitives.pages.dev/4-layouts/sticky-footer
 
@@ -55,11 +51,9 @@ import { StickyFooter } from "nvp.ui/sticky-footer";
 
 ## Long content
 
-Scroll inside the box. The footer is after the content, so it shows at the end.
+Scroll to the end of the box to see the footer.
 
-In an app, the page scrolls, and the layout fills the window. In a box that
-scrolls, such as this demo, set `--sticky-footer-min-height` to the height of
-the box.
+The layout fills the window by default. In a box that scrolls, like this one, set `--sticky-footer-min-height` to the height of the box.
 
 ```gjs live preview no-shadow
 import { ExternalLink } from "nvp.ui/external-link";
@@ -119,9 +113,7 @@ import { StickyFooter } from "nvp.ui/sticky-footer";
 
 ## With Polite Sticky
 
-A header with [`politeSticky`](/Docs/3-layout/polite-sticky) goes in the
-`content` block. It slides away when you scroll down, and comes back when you
-scroll up. The footer stays after the content.
+Put a header with [`politeSticky`](/Docs/3-layout/polite-sticky) in the `content` block.
 
 ```gjs live preview no-shadow
 import { ExternalLink } from "nvp.ui/external-link";
@@ -184,16 +176,8 @@ import { politeSticky } from "nvp.ui/polite-sticky";
 </template>
 ```
 
-Do not use `politeSticky` for the footer of this layout:
-
-- A polite footer is always on the screen, at its bottom edge. This footer is
-  after the content, so it shows only at the end. The two do opposite things.
-- `...attributes` go on the wrapper of the layout, not on the `<footer>`. A
-  modifier on `<StickyFooter>` makes the whole layout sticky.
-
-If you want a footer that is always in reach, put a `<footer>` with
-`politeSticky` in a page that does not use `StickyFooter`, or use
-`<Header @position="bottom">`.
+Do not put `politeSticky` on `<StickyFooter>`. Attributes and modifiers go on the wrapper, so the whole layout would stick.
+For a footer that is always in reach, use `<Header @position="bottom">`, or a `<footer>` with `politeSticky`.
 
 ## Installation
 
@@ -223,14 +207,14 @@ none
 
 Set these on the layout or on any ancestor.
 
-|              key               | default               | description                                               |
-| :----------------------------: | :-------------------- | :-------------------------------------------------------- |
-|  `--sticky-footer-min-height`  | `100dvh`              | The height that the footer stays at the bottom of         |
-|  `--sticky-footer-max-width`   | `none`                | The width of the footer content, to line up with the page |
-|   `--sticky-footer-padding`    | `1.5rem 1rem`         | The padding of the footer                                 |
-|     `--sticky-footer-gap`      | `0.5rem 1.5rem`       | The space between the items in the footer                 |
-|    `--sticky-footer-color`     | the text color at 70% | The color of the text and the links                       |
-| `--sticky-footer-border-color` | the text color at 12% | The color of the line above the footer                    |
+|              key               | default               | description                             |
+| :----------------------------: | :-------------------- | :-------------------------------------- |
+|  `--sticky-footer-min-height`  | `100dvh`              | the minimum height of the layout        |
+|  `--sticky-footer-max-width`   | `none`                | the maximum width of the footer content |
+|   `--sticky-footer-padding`    | `1.5rem 1rem`         | the footer padding                      |
+|     `--sticky-footer-gap`      | `0.5rem 1.5rem`       | the gap between footer items            |
+|    `--sticky-footer-color`     | the text color at 70% | the color of the text and links         |
+| `--sticky-footer-border-color` | the text color at 12% | the color of the top border             |
 
 ### Styling
 

@@ -1,6 +1,6 @@
 # Button
 
-The accessible button is an improvement on the native `<button>` by providing additional information when disabled, tooltips, etc
+A `<button>` with variants, tooltips, and a disabled state that explains itself.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -54,8 +54,7 @@ const Reasoning = <template>
 
 ## Tooltips
 
-A button with only an icon does not say what it does. `@tooltip` shows a short hint on hover and on keyboard focus.
-Put the shortcut key in it, so that people find the shortcut too.
+`@tooltip` shows a hint on hover and keyboard focus. Use it to explain an icon-only button, or to show a shortcut.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -89,13 +88,9 @@ const Hint = <template>
 </template>
 ```
 
-If `@disabled` is set, the disabled reason takes the place of the tooltip.
-The `@tooltip` does not render at all, so neither sighted users nor screen readers get it, until `@disabled` is unset again.
-In the demo above, the Redo button shows "Nothing to redo", not "Redo".
+While `@disabled` is set, its reason replaces the tooltip. In the demo, the Redo button shows "Nothing to redo".
 
-On hover, the tooltip waits 300ms before it shows, so a pointer that only passes over a row of buttons shows no tooltips.
-On keyboard focus, it shows at once.
-To change the wait, set `--tooltip-delay`.
+On hover, the tooltip appears after `--tooltip-delay`. On keyboard focus, it appears immediately.
 
 ## Installation
 
@@ -105,15 +100,10 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- The button is always focusable with both mouse and keyboard
-- Usage of the `disabled` attribute is forbidden, as a button should explain _why_ it is disabled and ideally provided a call to action if the user can do something about that disabled state
-- screen-reader users will be able to read the disabled reason's text after the contents of the button
-  - sighted users have visual indication that a button may be disabled and hovering / focusing will reveal the reason
-  - the disabled reason tooltip is focusable so that both mouse and keyboard users can interact with the tooltip
-- `@tooltip` is the description of the button (`aria-describedby`), not part of its name, so an icon-only button still needs an `aria-label`
-  - the tooltip shows on hover and on keyboard focus, and stays while the pointer is on it
-  - if `@disabled` is set, the disabled reason takes the place of the tooltip, and the `@tooltip` does not render
-  - <kbd>Escape</kbd> hides the tooltip until the pointer or the focus leaves the button ([WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html))
+- `@disabled` sets `aria-disabled`, not `disabled`, so the button stays focusable and people can read the reason.
+- The reason comes after the button's content for screen readers. Its tooltip is focusable, so it can contain a link.
+- `@tooltip` is the description of the button (`aria-describedby`), not its name. An icon-only button still needs an `aria-label`.
+- <kbd>Escape</kbd> hides the tooltip until the pointer or focus leaves the button ([WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)).
 
 ## API Reference
 
@@ -133,13 +123,13 @@ none
 
 Public selectors:
 
-|               key               | description                             |
-| :-----------------------------: | :-------------------------------------- |
-| `.nvp__button__disabled-reason` | the tooltip with the `@disabled` reason |
-|     `.nvp__button__tooltip`     | the tooltip with the `@tooltip` hint    |
+|               key               | description             |
+| :-----------------------------: | :---------------------- |
+| `.nvp__button__disabled-reason` | the `@disabled` tooltip |
+|     `.nvp__button__tooltip`     | the `@tooltip` tooltip  |
 
 CSS variables:
 
-|        key        | description                                                                                |
-| :---------------: | :----------------------------------------------------------------------------------------- |
-| `--tooltip-delay` | how long the pointer must stay on the button before the `@tooltip` shows (default `300ms`) |
+|        key        | description                                                    |
+| :---------------: | :------------------------------------------------------------- |
+| `--tooltip-delay` | the delay before `@tooltip` appears on hover (default `300ms`) |

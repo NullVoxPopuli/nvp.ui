@@ -1,7 +1,7 @@
 # ButtonGroup
 
-`ButtonGroup` joins buttons into one shape: the buttons share their borders, and only the outer corners are round.
-To put groups in a row with a line between them, use a [Toolbar](/Docs/6-actions/toolbar).
+Joins buttons into one shape, with shared borders.
+For a row of groups, use a [Toolbar](/Docs/6-actions/toolbar).
 
 ```gjs live preview no-shadow
 import { ButtonGroup } from "nvp.ui/button-group";
@@ -31,9 +31,8 @@ const toggle = (state) => () => (state.value = !state.value);
 
 ## Segmented buttons
 
-A `ButtonGroup` alone, without a `Toolbar`, is a row of joined buttons.
-Each button stays a tab stop of its own.
-With `ToggleButton`s, the pressed button shows which option is on.
+Use `ToggleButton`s to show which option is selected.
+Each button is its own tab stop.
 
 ```gjs live preview no-shadow
 import { ButtonGroup } from "nvp.ui/button-group";
@@ -56,8 +55,7 @@ const show = (value) => () => (view.value = value);
 
 ## Variants
 
-All the `@variant`s of Button work in a group.
-Members of a group can have different variants.
+Each button can have its own `@variant`.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -99,8 +97,7 @@ import { ButtonGroup } from "nvp.ui/button-group";
 
 ## Disabled buttons
 
-A disabled member keeps its place in the group.
-Like every Button, it stays focusable and tells why it is disabled.
+A disabled button stays in the group, and shows its reason as any [Button](/Docs/6-actions/button) does.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -129,7 +126,7 @@ import Undo from "@material-symbols/svg-600/outlined/undo.svg";
 
 ## Vertical
 
-Set `@orientation="vertical"` to join the buttons from top to bottom.
+`@orientation="vertical"` stacks the buttons.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -151,9 +148,8 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- `ButtonGroup` has `role="group"`. Give it a name with `aria-label` or `aria-labelledby`.
-- A button that shows only an icon needs `aria-label`. Put `aria-hidden="true"` on the icon, and add a `@tooltip` for sighted users.
-- A `ToggleButton` says "pressed" or "not pressed" to screen readers, and looks pushed in when it is pressed.
+- The group has `role="group"`. Name it with `aria-label` or `aria-labelledby`.
+- An icon-only button needs an `aria-label`. Hide the icon with `aria-hidden="true"`, and add a `@tooltip` for sighted users.
 
 ## API Reference
 
@@ -175,5 +171,4 @@ import { ComponentSignature } from "kolay";
 | :----------------------------- | :---------------------------------- |
 | `--button-group-divider-color` | the line between two `bare` members |
 
-The group changes the corners and borders of its direct `<button>` and `<a>` children.
-A Menu trigger is a `<button>`, so a Menu can be a member too.
+The group styles its direct `<button>` and `<a>` children. A Menu trigger is a `<button>`, so it can be in a group too.

@@ -1,7 +1,7 @@
 # Toolbar
 
-A `Toolbar` puts controls and [ButtonGroups](/Docs/6-actions/button-group) in a row, with a line between two groups.
-The toolbar is one tab stop: press Tab to go into the toolbar, then use the arrow keys.
+A row of controls and [ButtonGroups](/Docs/6-actions/button-group), with a line between groups.
+The toolbar is one tab stop. The arrow keys move between its controls.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -25,14 +25,10 @@ import { Toolbar } from "nvp.ui/toolbar";
 
 ## Labels for icons
 
-A touch screen shows no `title` and no tooltips, so an icon alone does not say what a button does.
-Put a `Label` in each icon button, and add a `LabelsToggle`.
-The toggle changes the icons into a menu of text buttons, until the next action.
-The menu of a horizontal toolbar is in reverse order: the right end of the row is at the top, next to the corner where the menu opens.
-The menu of a vertical toolbar keeps the order of the column.
+Touch screens show no tooltips, so an icon-only button has nothing to explain it.
+Put a `Label` in each button, and add a `LabelsToggle`. The toggle turns the toolbar into a menu with visible labels, until the user picks an action.
 
-By default, the toggle shows only on touch screens.
-This demo uses `@showOn="always"`, so that you can try it with a mouse.
+The toggle appears only on touch screens. This demo uses `@showOn="always"`.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -120,28 +116,20 @@ const run = (name) => () => (last.value = name);
 const toggleFiles = () => (files.value = !files.value);
 ```
 
-A component that renders a control in a toolbar can import `ToolbarLabel` from `nvp.ui/toolbar`.
-It is the same component as the yielded `Label`.
+To use `Label` in your own component, import `ToolbarLabel` from `nvp.ui/toolbar`.
 
-Each label shows on the start side of its icon, and the menu is as wide as the longest label and its icon.
-The menu is a column, so the box of the toolbar changes size.
-To show the menu over other content, put the toolbar in a corner with `position: absolute`, as in the demo.
+The menu changes the size of the toolbar. To keep the content around it in place, position the toolbar absolutely, as in the demo.
 
-Set `--toolbar-menu-shadow` for a shadow under the menu.
+A horizontal toolbar opens as a menu in reverse order, with the last control at the top. A vertical toolbar keeps its order.
 
 ## Orientation
 
-Set `@orientation="vertical"` to put the controls in a column.
-Up and Down Arrow then move the focus.
+`@orientation="vertical"` puts the controls in a column. The up and down arrow keys then move focus.
 
-Set `@orientation="auto"` for a toolbar on the edge of a panel that can be narrow, for example a code editor on a phone.
-The toolbar then picks its direction from the size of the panel:
+`@orientation="auto"` picks the direction from the size of the panel that the toolbar is in, for example a code editor.
+The toolbar is a column when the panel is 480px wide or less and tall enough for the column. Otherwise, it is a row.
 
-- If the panel is 480px wide or less, the toolbar is a column.
-- If the panel is wider, the toolbar is a row.
-- If the column is taller than the panel, the toolbar stays a row.
-
-To let the toolbar measure the panel, put the toolbar directly in the panel, and make the panel a [CSS container](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries):
+Put the toolbar directly in the panel, and make the panel a [CSS container](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries):
 
 ```css
 .panel {
@@ -149,9 +137,9 @@ To let the toolbar measure the panel, put the toolbar directly in the panel, and
 }
 ```
 
-Without `container-type`, the toolbar cannot measure the width, so it stays a row.
+Without `container-type`, the toolbar stays a row.
 
-Drag the resize handle of the frame (bottom-right corner) to see the change.
+Drag the resize handle in the bottom-right corner of the frame:
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -223,17 +211,16 @@ import Fit from "@material-symbols/svg-600/outlined/fit_screen.svg";
 pnpm add nvp.ui
 ```
 
-`Toolbar` needs [tabster](https://tabster.io) for the arrow keys. See [Set up](/Docs/1-get-started/intro#set-up).
+`Toolbar` needs [tabster](/Docs/1-get-started/intro#set-up) for the arrow keys.
 
 ## Accessibility
 
-- `Toolbar` has `role="toolbar"`. Give it a name with `aria-label` or `aria-labelledby`.
-- `Toolbar` follows the [WAI-ARIA toolbar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/). The toolbar is one tab stop. The arrow keys move the focus between all controls in all groups. Home and End go to the first and the last control. When the focus comes back with Tab, it goes to the control that had it last.
-- `aria-orientation` always matches the layout, also with `@orientation="auto"` and while the labels show.
-- Use a `Toolbar` for 3 or more controls only.
-- A `Label` is the name of its control for screen readers, also while it is hidden.
-- In the menu, Down Arrow always moves the focus down on the screen, also when the menu is in reverse order.
-- The `LabelsToggle` is a toggle button with the name "Show labels". Escape hides the labels and puts the focus back on it.
+- `Toolbar` follows the [WAI-ARIA toolbar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/). Name it with `aria-label` or `aria-labelledby`.
+- Home and End go to the first and last control. Tab returns to the last focused control.
+- `aria-orientation` always matches the layout.
+- Use a toolbar for 3 or more controls.
+- A `Label` names its control for screen readers, even when it is hidden.
+- The `LabelsToggle` is a toggle button named "Show labels". Escape hides the labels, and focuses the toggle.
 
 ## API Reference
 
@@ -247,11 +234,11 @@ import { ComponentSignature } from "kolay";
 
 ### Styling
 
-| CSS variable                | description                                       |
-| :-------------------------- | :------------------------------------------------ |
-| `--toolbar-gap`             | the space between two groups in a toolbar         |
-| `--toolbar-divider-color`   | the line between two groups in a toolbar          |
-| `--toolbar-menu-background` | the background of the menu, while the labels show |
-| `--toolbar-menu-shadow`     | the `box-shadow` of the menu                      |
+| CSS variable                | description                         |
+| :-------------------------- | :---------------------------------- |
+| `--toolbar-gap`             | the gap between groups              |
+| `--toolbar-divider-color`   | the line between groups             |
+| `--toolbar-menu-background` | the background of the labels menu   |
+| `--toolbar-menu-shadow`     | the `box-shadow` of the labels menu |
 
-The toggle has the class `nvp__toolbar__labels-toggle`. Its styles have zero specificity, so a class from your app wins.
+To style the toggle, use the class `nvp__toolbar__labels-toggle`. Its default styles have zero specificity.

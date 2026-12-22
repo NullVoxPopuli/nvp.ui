@@ -1,21 +1,17 @@
 # Scroll position
 
-In a single-page app, a new page keeps the scroll position of the previous page.
-On a phone, a link at the bottom of a long page opens the next page in its middle.
-Back does not return to where you were.
+By default, a single-page app keeps the scroll position when the page changes.
 
-[`scrollRestoration`](https://ember-primitives.pages.dev/4-routing/scroll-restoration) from ember-primitives fixes this:
+[`scrollRestoration`](https://ember-primitives.pages.dev/4-routing/scroll-restoration) from ember-primitives sets it as a browser would:
 
-- a new page starts at the top
-- a link with a hash, such as `/Docs/3-layout/header#api-reference`, scrolls to that heading
-- back and forward return to where the page was
-- a change to only the query params, such as a table sort, does not scroll
-
-These docs use it. Scroll down, open another page, then press back.
+- A new page starts at the top.
+- A link with a hash scrolls to that element.
+- Back and forward restore the position.
+- A change to only the query params does not scroll.
 
 ## Set up
 
-Apply `@scrollRestoration` to your router, next to `@properLinks`.
+Apply `@scrollRestoration` to your router, with `@properLinks`, which routes plain `<a>` clicks through the router.
 
 ```ts
 import EmberRouter from "@ember/routing/router";
@@ -28,21 +24,15 @@ import { applicationShellScrollElement } from "nvp.ui/application-shell";
 export default class Router extends EmberRouter {}
 ```
 
-`@properLinks` makes plain `<a>` tags navigate in the app, and keeps the hash of a link.
-`@scrollRestoration` then sets the scroll position.
-
 ## The scroll element
 
-[`ApplicationShell`](/Docs/3-layout/application-shell) scrolls its content pane, not the document, so that the header and the sidebar stick.
-Pass `applicationShellScrollElement` as `element`, or the scroll position of the document changes and the page does not move.
-
-Without `ApplicationShell`, leave out `element`. The document scrolls by default.
+[`ApplicationShell`](/Docs/3-layout/application-shell) scrolls its content pane, not the document, so pass `applicationShellScrollElement` as `element`.
+Without `ApplicationShell`, omit `element`.
 
 ## Pages that load after the transition
 
-If a page shows a loading state first, the saved position can be further down than the loading state.
-Set `manual: true`, and render `{{restoreScroll}}` after the content loads.
-Pass the content, so that the position is applied again when the content changes.
+If a page renders a loading state first, it can be too short to scroll to the saved position.
+Set `manual: true`, and render `{{restoreScroll}}` after the content loads. Pass it the content, so that it runs again when the content changes.
 
 ```ts
 @properLinks
@@ -62,8 +52,6 @@ import { restoreScroll } from "ember-primitives/scroll-restoration";
   {{/if}}
 </template>
 ```
-
-These docs load each page with kolay, so they use `manual: true`.
 
 ## API Reference
 

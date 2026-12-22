@@ -1,10 +1,9 @@
 # Search
 
-A search field over a list of results, for a command palette or a quick search.
+A search field with a list of results, for example for a command palette.
 It is a styled [`CommandPalette` from ember-primitives](https://ember-primitives.pages.dev/5-floaty-bits/command-palette).
-The focus stays in the field: the arrow keys move the active result, and Enter picks it.
 
-The component does not filter. You read the text in `@onQueryChange`, and give the matching items to `@items`.
+The component does not filter. Filter in `@onQueryChange`, and pass the matches to `@items`.
 
 ```gjs live preview no-shadow
 import { Search } from "nvp.ui/search";
@@ -50,10 +49,7 @@ const pick = (fruit) => (picked.value = fruit.label);
 
 ## In a tile tree
 
-The search renders where you put it, so it can fill a tile of a [Tile Tree](/Docs/4-tiling/tile-tree).
-The search window has `@decorations={{false}}`, so the field is at the top of its tile.
-Pick a note to open it in a new tile.
-Press Escape in the field to close the search, and "Search notes" opens it again.
+Search renders in place, so it can go in a [Tile](/Docs/4-tiling/tile). Pick a note to open it in a new tile.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -165,10 +161,8 @@ function close(item) {
 
 ## In a window
 
-For a command palette, put the search in a [Floating Window](/Docs/10-overlays/floating-window) with `@decorations={{false}}`.
-The window has no title bar, so the field is at the top.
-`@autofocus` puts the focus in the field when the window opens.
-Escape, or a pick, closes the window.
+For a command palette, put the search in a [Floating Window](/Docs/10-overlays/floating-window) with `@decorations={{false}}`, and set `@autofocus`.
+Close the window when the user picks an item. Escape closes it too.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -242,8 +236,7 @@ const run = (command) => {
 
 ## Links
 
-An item with an `href` is a link. Enter, or a click, goes to the URL.
-A click with a modifier key opens the link in a new tab, and does not call `@onSelect`.
+An item with an `href` is a link. A click with a modifier key opens it in a new tab, and does not call `@onSelect`.
 
 ```gjs live preview no-shadow
 import { Search } from "nvp.ui/search";
@@ -277,16 +270,14 @@ const PAGES = [
 pnpm add nvp.ui
 ```
 
-Search needs tabster for the arrow keys. See [Set up](/Docs/1-get-started/intro#set-up).
+Search needs [tabster](/Docs/1-get-started/intro#set-up) for the arrow keys.
 
 ## Accessibility
 
-- The field is a combobox (`role="combobox"`) over a listbox of options. `@label` is its accessible name.
-- The focus stays in the field. The arrow keys move the active option, and `aria-activedescendant` names it.
-- The pointer and the arrow keys set the same active option, so only one option is active at a time.
-- Enter picks the active option. With no active option, Enter picks the first one.
-- The status line has `role="status"`, so a screen reader reads the number of results when it changes.
-- The field shows a focus ring on its edge, inside the border.
+- The field is a combobox with a listbox, named by `@label`.
+- Focus stays in the field. The arrow keys and the pointer move the active option (`aria-activedescendant`).
+- Enter picks the active option, or the first one if none is active.
+- The number of results is a `role="status"`, so screen readers announce it when it changes.
 
 ## API Reference
 
@@ -314,16 +305,16 @@ import { APIDocs } from "kolay";
 
 ### State Attributes
 
-|          key           | element                 | description                  |
-| :--------------------: | :---------------------- | :--------------------------- |
-| `[data-active="true"]` | `.nvp__search__result`  | the option that Enter picks  |
-|     `[data-empty]`     | `.nvp__search__results` | no items. The list is hidden |
+|          key           | element                 | description                                     |
+| :--------------------: | :---------------------- | :---------------------------------------------- |
+| `[data-active="true"]` | `.nvp__search__result`  | the active option                               |
+|     `[data-empty]`     | `.nvp__search__results` | present when there are no items. Hides the list |
 
 ### CSS Variables
 
-|           variable            | description                                                   |
-| :---------------------------: | :------------------------------------------------------------ |
-|     `--search-max-height`     | the largest height. The results scroll after it. Default none |
-|    `--search-active-color`    | the background of the active result                           |
-|  `--search-field-background`  | the background of the field                                   |
-| `--search-field-border-color` | the border of the field                                       |
+|           variable            | description                                                       |
+| :---------------------------: | :---------------------------------------------------------------- |
+|     `--search-max-height`     | the maximum height, after which the results scroll. Default: none |
+|    `--search-active-color`    | the background of the active option                               |
+|  `--search-field-background`  | the background of the field                                       |
+| `--search-field-border-color` | the border color of the field                                     |

@@ -1,8 +1,7 @@
 # Loading
 
-`<Loading>` shows that something is loading.
-A WebGL shader draws a ring of glowing plasma, with a bright head that goes around it.
-With `@progress`, the ring fills to a value instead.
+An animated ring, drawn with WebGL, that shows that something is loading. With `@progress`, it shows how much is done.
+For a CSS-only alternative, use a [Spinner](/Docs/9-feedback/spinner).
 
 ```gjs live preview no-shadow
 import { Loading } from "nvp.ui/loading";
@@ -12,8 +11,7 @@ import { Loading } from "nvp.ui/loading";
 
 ## Label
 
-A screen reader reads `@label` when the indicator shows. The default is "Loading".
-The label is not visible, so put visible text next to it if the wait is long.
+`@label` is the accessible name. The default is "Loading". It is not visible, so for a long wait, add visible text too.
 
 ```gjs live preview no-shadow
 import { Loading } from "nvp.ui/loading";
@@ -38,7 +36,7 @@ import { Loading } from "nvp.ui/loading";
 
 ## Size
 
-Set `--loading-size` to change the size. The default is `2.5rem`.
+`--loading-size` sets the size. The default is `2.5rem`.
 
 ```gjs live preview no-shadow
 import { Loading } from "nvp.ui/loading";
@@ -72,9 +70,7 @@ import { Loading } from "nvp.ui/loading";
 
 ## Progress
 
-Set `@progress` to a number from 0 to 100 when you know how far along the work is.
-The ring stops spinning, and an arc fills clockwise from the top to the value.
-A new value moves the arc over a few frames, so it does not jump.
+Set `@progress` to a number from 0 to 100. The ring stops spinning, and fills clockwise from the top.
 
 ```gjs live preview no-shadow
 import { tracked } from "@glimmer/tracking";
@@ -111,7 +107,7 @@ function update(event) {
 
 ## Speed
 
-`@speed` multiplies the speed of the animation.
+`@speed` multiplies the animation speed.
 
 ```gjs live preview no-shadow
 import { Loading } from "nvp.ui/loading";
@@ -124,9 +120,8 @@ import { Loading } from "nvp.ui/loading";
 
 ## Colors
 
-Set `--loading-color` and `--loading-accent-color` to change the colors.
-The head has the first color, and the tail fades to the second.
-The shader reads them once, when it renders, so use plain colors, not `light-dark()`.
+`--loading-color` is the color of the head, and `--loading-accent-color` is the color of the tail.
+They are read once, on render, and cannot use `light-dark()`.
 
 ```gjs live preview no-shadow
 import { Loading } from "nvp.ui/loading";
@@ -147,16 +142,13 @@ import { Loading } from "nvp.ui/loading";
 
 ## Accessibility
 
-- The element has `role="status"`, so a screen reader reads the label when it shows
-- With `@progress`, the element is a `role="progressbar"`, with `@label` as its name and the value in `aria-valuenow`
-- The canvas is `aria-hidden`
-- With `prefers-reduced-motion: reduce`, the shader draws one still frame
-- The shader stops when the indicator scrolls off screen
-- Without WebGL, a CSS ring shows instead
+- Without `@progress`, the element has `role="status"`. With it, the element has `role="progressbar"`.
+- With `prefers-reduced-motion: reduce`, the ring does not move.
 
-Each indicator uses one WebGL context.
-Browsers limit the number of contexts on a page, and drop the oldest when there are too many.
-A dropped indicator shows the CSS ring, so use one indicator for a group, not one for each row.
+## Performance
+
+Each `<Loading>` uses a WebGL context, and browsers limit how many a page can have. Use one for a group of items, not one for each row.
+Without a context, a CSS ring renders instead. The animation stops while the ring is off screen.
 
 ## API Reference
 
@@ -174,8 +166,8 @@ import { ComponentSignature } from "kolay";
 
 ### CSS Variables
 
-|           name           | description                                         |
-| :----------------------: | :-------------------------------------------------- |
-|     `--loading-size`     | The width and height. Default: 2.5rem               |
-|    `--loading-color`     | The color of the head of the ring. Default: #8b5cf6 |
-| `--loading-accent-color` | The color at the end of the tail. Default: #22d3ee  |
+|           name           | description                               |
+| :----------------------: | :---------------------------------------- |
+|     `--loading-size`     | the width and height. Default: `2.5rem`   |
+|    `--loading-color`     | the color of the head. Default: `#8b5cf6` |
+| `--loading-accent-color` | the color of the tail. Default: `#22d3ee` |

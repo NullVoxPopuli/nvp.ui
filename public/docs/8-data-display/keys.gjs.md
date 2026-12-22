@@ -1,9 +1,7 @@
 # Keys
 
-`Key` shows one key of the keyboard, and `KeyCombo` shows keys to press together.
-They look like keycaps, and are sized to sit in a line of text, a menu, or a tooltip.
-They are styled [`Key` and `KeyCombo` from ember-primitives](https://ember-primitives.pages.dev/3-ui/key-combo),
-so each key is a `<kbd>` element.
+`Key` shows a key, and `KeyCombo` shows keys to press together. Both scale with the text around them.
+They are styled [`Key` and `KeyCombo` from ember-primitives](https://ember-primitives.pages.dev/3-ui/key-combo).
 
 ```gjs live preview no-shadow
 import { Key, KeyCombo } from "nvp.ui/keys";
@@ -16,12 +14,9 @@ import { Key, KeyCombo } from "nvp.ui/keys";
 
 ## Mac keys
 
-`@mac` is the combo to show on a Mac.
-Other platforms show `@keys`.
-On a Mac, the combo above shows `⌘+Shift+Z`.
-VoiceOver reads ⌘ as "command".
+`@mac` is the combo to show on a Mac, and `@keys` is the combo for other platforms.
 
-A string splits on `+`. To show the `+` key, give an array:
+A string splits on `+`. To show the `+` key, pass an array:
 
 ```gjs live preview no-shadow
 import { KeyCombo } from "nvp.ui/keys";
@@ -36,9 +31,7 @@ const zoomInMac = ["⌘", "+"];
 
 ## A list of shortcuts
 
-`Shortcuts` is a description list (`<dl>`).
-Each `Item` puts the keys in a `<dt>`, and what they do in a `<dd>`.
-For keys that are not one combo, such as a range, use the `<:keys>` block.
+`Shortcuts` renders a list of keys and what they do. For keys that are not one combo, such as a range, use the `<:keys>` block.
 
 ```gjs live preview no-shadow
 import { Key, Shortcuts } from "nvp.ui/keys";
@@ -64,8 +57,7 @@ import { Key, Shortcuts } from "nvp.ui/keys";
 
 ## In a menu or a tooltip
 
-The keys take their size from the text around them,
-so they fit in a small tooltip too.
+Keys fit in a menu item and in a tooltip.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -111,12 +103,10 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- Each key is a `<kbd>` element, which is the HTML element for keyboard input
-- The `+` between the keys of a combo is text, so a screen reader reads "Ctrl plus Z"
-- `Shortcuts` is a `<dl>`, so a screen reader announces a list and the number of items
-  - each item is a `<div>` with one `<dt>` and one `<dd>`, which HTML allows in a `<dl>`
-  - give the list a name with `aria-labelledby` or `aria-label`, for example from a heading above it
-- The keys only show a shortcut. They do not add a key handler
+- Each key is a `<kbd>`.
+- The `+` between keys is text, so screen readers read, for example, "Ctrl plus Z".
+- `Shortcuts` is a `<dl>`. Name it with `aria-labelledby` or `aria-label`.
+- These components do not handle key presses.
 
 ## API Reference
 
@@ -176,7 +166,7 @@ import { ComponentSignature } from "kolay";
 
 ### Styling
 
-A parent element can set these variables for all the keys in it.
+Set these on a parent to style all the keys in it.
 
 | CSS variable             | default                                |
 | :----------------------- | :------------------------------------- |

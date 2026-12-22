@@ -1,30 +1,24 @@
 # Tabular Data
 
-Every list of records that a user reads supports sort, filter, and page. This is a base requirement of the data endpoint, as accessibility is a base requirement of the UI. A collection that cannot sort, filter, or page is not finished.
-
-[Table](/Docs/8-data-display/table) and [Pagination](/Docs/5-navigation/pagination) depend on these conventions. They have no options to do it another way.
+[Table](/Docs/8-data-display/table) and [Pagination](/Docs/5-navigation/pagination) expect the data endpoint to sort, filter, and page. They have no client-side mode.
 
 ## Query params
 
-The endpoint and the app URL use the same query params, with no brackets. The app passes them to the endpoint unchanged.
+The app URL and the endpoint use the same query params. The app passes them on unchanged.
 
-| Param    | Example               |                                                              |
-| -------- | --------------------- | ------------------------------------------------------------ |
-| `sort`   | `sort=-created,title` | comma separated fields, `-` for descending, as in {json:api} |
-| `page`   | `page=2`              | the page, counted from 1; the server sets the page size      |
-| a filter | `status=active`       | one param per field, named after the field                   |
+| Param    | Example               |                                                                                                              |
+| -------- | --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `sort`   | `sort=-created,title` | comma-separated fields, `-` for descending, as in [{json:api}](https://jsonapi.org/format/#fetching-sorting) |
+| `page`   | `page=2`              | the page number, from 1; the server sets the page size                                                       |
+| a filter | `status=active`       | one param per field, named after the field                                                                   |
 
-The [{json:api} `sort` syntax](https://jsonapi.org/format/#fetching-sorting) is the sort format.
-
-The response tells the client how many pages there are, for example in `meta.totalPages`. Without the total, the UI cannot render the last page link.
-
-The server does the work. The client never sorts, filters, or pages a full collection in memory, because the full collection does not fit on the client as the data grows.
+The response must include the number of pages, for example in `meta.totalPages`. Pagination needs it to link to the last page.
 
 ## Loading the data
 
-The app URL holds the state, so a user can reload, share, or go back and get the same view. The components write the params with plain links. A [WarpDrive](https://warp-drive.io) `<Request>` reads them and sends them to the endpoint. WarpDrive caches each response, so a sort or page that the user already saw shows at once, and it can refresh the list after a change.
+The components change the URL with plain links, so reload, share, and back all keep the view. A [WarpDrive](https://warp-drive.io) `<Request>` reads the params and sends them to the endpoint. WarpDrive caches the responses.
 
-A builder turns the params into the request:
+A builder turns the params into a request:
 
 ```ts
 import type { RequestInfo } from "@warp-drive/core/types/request";
@@ -48,7 +42,7 @@ export function queryLinks(query: LinksQuery): RequestInfo {
 }
 ```
 
-The component reads the params from the URL with `qp`, and gives the response to the [Table](/Docs/8-data-display/table) and [Pagination](/Docs/5-navigation/pagination):
+The component reads the params with `qp`, and passes the response to the [Table](/Docs/8-data-display/table) and [Pagination](/Docs/5-navigation/pagination):
 
 ```gjs
 import { Request } from "@warp-drive/ember";
@@ -80,9 +74,9 @@ const columns = [
 </template>
 ```
 
-`cacheOptions.types` lets the store mark the list as stale when the app creates or deletes a `link`. Then `@autorefresh` loads the list again, and the current rows stay on the screen until the new response arrives.
+`cacheOptions.types` marks the list as stale when the app creates or deletes a `link`. `@autorefresh` then reloads it, and keeps the current rows visible until the response arrives.
 
-The route declares the params, so that the router keeps them in the URL. The route loads no data, so the params need no `refreshModel`:
+Declare the params on the route, so that the router keeps them in the URL. The route does not load the data, so it needs no `refreshModel`, and no controller:
 
 ```ts
 import Route from "@ember/routing/route";
@@ -92,12 +86,10 @@ export default class LinksRoute extends Route {
 }
 ```
 
-The route needs no controller. Ember makes one for query params declared only on the route.
-
 <details>
 <summary>Loading the data in the route, without WarpDrive</summary>
 
-A route can send the params to the endpoint with `fetch`. With `refreshModel`, each param change runs `model` again. Nothing caches the response, so going back to a page sends the request again.
+With `refreshModel`, each param change runs `model` again. Nothing caches the responses, so going back to a page sends the request again.
 
 ```ts
 import Route from "@ember/routing/route";
@@ -123,7 +115,7 @@ export default class LinksRoute extends Route {
 
 </details>
 
-Anchor clicks must reach the router. `properLinks` from ember-primitives does that for every anchor in the app:
+The links are plain anchors. `properLinks` from ember-primitives routes their clicks through the router:
 
 ```ts
 import EmberRouter from "@ember/routing/router";
@@ -133,9 +125,8 @@ import { properLinks } from "ember-primitives/proper-links";
 export default class Router extends EmberRouter {}
 ```
 
-## Rules the components follow
+## Link behavior
 
-- A link never removes a query param. It sets its own param and keeps every other param, including ones that other parts of the UI own.
-- A sort change keeps the current page. The first page link is always there.
-- A column sorts only if it opts in with `sortable: true`, because the endpoint decides which fields it can sort by.
-- A header sorts by one column: ascending first, then it toggles between ascending and descending.
+- A link sets its own param and keeps all others, so a sort change stays on the current page.
+- Only columns with `sortable: true` have sort links.
+- The table sorts by one column at a time. The first click sorts ascending, and later clicks reverse the order.

@@ -1,15 +1,13 @@
 # Focus management
 
-Keyboard users and screen reader users follow the focus.
-The focus must always show, and it must always go to a place that makes sense.
+What nvp.ui does with keyboard focus, and what your app must do.
 
 ## The focus ring
 
-The focus ring has two layers: an inner ring in `--ring-inner-color` and an outer ring in `--ring-color`.
-The inner ring inverts with the theme, so the ring shows on light and dark surfaces.
-The ring shows on `:focus-visible` only, so a mouse click does not show it.
+The focus ring has an inner ring in `--ring-inner-color` and an outer ring in `--ring-color`, so it is visible on light and dark surfaces.
+It appears on `:focus-visible` only, not on a mouse click.
 
-Press <kbd>Tab</kbd> to move the focus through these buttons:
+Press <kbd>Tab</kbd> to move through these buttons:
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -38,67 +36,52 @@ import { Button } from "nvp.ui/button";
 
 ### Outer or inner ring
 
-Use the outer ring (`--ring-shadow`) by default.
-The outer ring is larger than the element, so every interactive element needs at least `--padding-1` of space between it and a hard edge.
+Use `--ring-shadow` by default. It draws outside the element, so leave at least `--padding-1` of space around the element.
 
-Use the inner ring (`--ring-shadow-inset`) when the outer ring does not show completely:
+Use `--ring-shadow-inset` where the outer ring would be covered or clipped:
 
-- Neighbors touch the element, for example joined buttons in a group.
-- A container clips the element with `overflow`.
-- The element fills its container to the edge, for example a row in a list.
-
-The [InlineConfirmButton](/Docs/6-actions/inline-confirm-button) uses the inner ring on its cancel and confirm buttons.
+- joined buttons in a group
+- elements in a container with `overflow`
+- rows that fill the width of a list
 
 ### Tokens
 
-| Token                 | Use                                      |
-| :-------------------- | :--------------------------------------- |
-| `--ring-size`         | the full width of the two rings          |
-| `--ring-color`        | the color of the outer layer             |
-| `--ring-inner-color`  | the color of the inner layer             |
-| `--ring-shadow`       | the ring outside the edge of the element |
-| `--ring-shadow-inset` | the ring inside the edge of the element  |
+| Token                 | Use                                |
+| :-------------------- | :--------------------------------- |
+| `--ring-size`         | the total width of both rings      |
+| `--ring-color`        | the outer ring color               |
+| `--ring-inner-color`  | the inner ring color               |
+| `--ring-shadow`       | a `box-shadow` outside the element |
+| `--ring-shadow-inset` | a `box-shadow` inside the element  |
 
-Do not remove or shrink the focus ring.
-If a design needs a different ring, change these tokens.
+Do not remove or shrink the ring. To restyle it, change these tokens.
 
 ## Where the focus goes
 
-When a component opens or closes, it moves the focus for you.
+These components move focus for you:
 
-| Component                                                    | When it opens                      | When it closes                               |
-| :----------------------------------------------------------- | :--------------------------------- | :------------------------------------------- |
-| [Dialog](/Docs/10-overlays/dialog)                           | into the dialog, or to `autofocus` | to the button that has `focusOnClose`        |
-| [FloatingWindow](/Docs/10-overlays/floating-window)          | into the window                    | back to where it was, if the focus was in it |
-| [Tile](/Docs/4-tiling/tile)                                  | does not move it                   | back to where it was, if the focus was in it |
-| [InlineConfirmButton](/Docs/6-actions/inline-confirm-button) | to the cancel button               | back to the first-state button               |
+| Component                                                    | When it opens                                  | When it closes                              |
+| :----------------------------------------------------------- | :--------------------------------------------- | :------------------------------------------ |
+| [Dialog](/Docs/10-overlays/dialog)                           | into the dialog, or to the `autofocus` element | to the button that has `focusOnClose`       |
+| [FloatingWindow](/Docs/10-overlays/floating-window)          | into the window                                | to where it was, if focus was in the window |
+| [Tile](/Docs/4-tiling/tile)                                  | does not move                                  | to where it was, if focus was in the tile   |
+| [InlineConfirmButton](/Docs/6-actions/inline-confirm-button) | to the cancel button                           | to the original button                      |
 
 ## Focus traps
 
-A modal step keeps the focus until the user answers it.
-In a [Dialog](/Docs/10-overlays/dialog), the page behind it is inert.
-In the confirm step of an [InlineConfirmButton](/Docs/6-actions/inline-confirm-button), <kbd>Tab</kbd> stays between the cancel and confirm buttons.
+A [Dialog](/Docs/10-overlays/dialog) and the confirm step of an [InlineConfirmButton](/Docs/6-actions/inline-confirm-button) keep focus until the user answers.
 <kbd>Escape</kbd> always leaves the trap.
 
 ## One tab stop per widget
 
-A composite widget, for example a tab list or a toolbar, is one tab stop.
-The arrow keys move the focus in the widget.
-So <kbd>Tab</kbd> goes past the widget in one press, and a long toolbar does not slow down the user.
+[Tabs](/Docs/5-navigation/tabs), [Toolbar](/Docs/6-actions/toolbar), [Menu](/Docs/6-actions/menu), and [FileTree](/Docs/5-navigation/file-tree) are one tab stop each. The arrow keys move focus inside them.
 
-- [Tabs](/Docs/5-navigation/tabs): the arrow keys move between the tabs.
-- [Toolbar](/Docs/6-actions/toolbar): the arrow keys move between all controls, and <kbd>Home</kbd> and <kbd>End</kbd> go to the ends.
-- [Menu](/Docs/6-actions/menu): the arrow keys move between the items.
-
-These widgets and the focus trap of `InlineConfirmButton` need [tabster](https://tabster.io).
-See [Set up](/Docs/1-get-started/intro#set-up).
+Arrow keys and focus traps need [tabster](/Docs/1-get-started/intro#set-up).
 
 ## In your app
 
-- Keep disabled controls focusable with `aria-disabled`, so the user can read why they are disabled.
+- Disable controls with `aria-disabled`, not `disabled`, so they stay focusable and can explain why.
   See the [Accessibility](/Docs/2-accessibility/intro) tenets.
-- If an action removes the focused element, move the focus to a related element.
-  For example, after a delete, move the focus to the next row, or to the list.
-  Otherwise the focus goes to the `body`, and the user loses their place.
-- Do not move the focus after an event that the user did not start, for example a timer or a network response.
-- In a dialog, put `autofocus` on the safest element, for example the cancel button of a destructive action.
+- When an action removes the focused element, move focus to a related one. For example, after a delete, focus the next row or the list. Otherwise focus falls back to `<body>`.
+- Do not move focus in response to something the user did not start, such as a timer or a network response.
+- In a destructive dialog, put `autofocus` on the cancel button.

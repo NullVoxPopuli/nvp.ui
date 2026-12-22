@@ -1,10 +1,10 @@
 # BrowserWindow
 
-A browser window mockup for demos, documentation, and screenshots. Inspired by [zachleat/browser-window](https://github.com/zachleat/browser-window).
+A mock browser window for demos, docs, and screenshots. Inspired by [zachleat/browser-window](https://github.com/zachleat/browser-window).
 
 ## OS Styles
 
-Use `@os` to choose a browser chrome style. The default is macOS.
+`@os` sets the window style. The default is macOS.
 
 ```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
@@ -46,9 +46,9 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 ## Tabs
 
-Pass `@tabs` with an array of strings to render a tab bar. The first tab is active. When tabs are present, a toolbar row with back/forward navigation and the URL bar appears below the tabs.
+`@tabs` takes an array of strings. The first tab is active. With tabs, the URL bar moves to a toolbar below them.
 
-The `@tabStyle` defaults to `"safari"` on macOS and `"firefox"` on other OS styles.
+`@tabStyle` defaults to `"safari"` on macOS and `"firefox"` on the others.
 
 ```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
@@ -91,7 +91,7 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 ## Without URL bar
 
-Omit `@url` to show just the header chrome.
+Omit `@url` to show only the title bar.
 
 ```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
@@ -129,7 +129,7 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 ## Shadow
 
-Use `@shadow` to add a layered drop shadow for a floating effect.
+`@shadow` adds a drop shadow.
 
 ```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
@@ -163,7 +163,7 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 ## Grayscale
 
-Use `@grayscale` to render the macOS traffic-light circles in neutral tones.
+`@grayscale` removes the color from the macOS window buttons.
 
 ```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
@@ -177,7 +177,7 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 ## Flush content
 
-Use `@flush` to remove body padding — useful for images or iframes that should fill edge-to-edge.
+`@flush` removes the padding of the body, for example for an image or an iframe.
 
 ```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";

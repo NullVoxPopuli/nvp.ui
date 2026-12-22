@@ -43,9 +43,7 @@ The app can then import icons too. See [Icons](/Docs/1-get-started/icons).
 
 ### Keyboard focus
 
-nvp.ui needs [tabster](https://tabster.io) for keyboard focus.
-Tabster moves the focus with the arrow keys in [Tabs](/Docs/5-navigation/tabs), [Menu](/Docs/6-actions/menu), [MenuButton](/Docs/6-actions/menu-button), [Toolbar](/Docs/6-actions/toolbar) and [FileTree](/Docs/5-navigation/file-tree).
-It also keeps the focus in the confirm step of an [InlineConfirmButton](/Docs/6-actions/inline-confirm-button), which [FileTree](/Docs/5-navigation/file-tree) uses for delete.
+Some components need [tabster](https://tabster.io) for arrow keys and focus traps: [FileTree](/Docs/5-navigation/file-tree), [InlineConfirmButton](/Docs/6-actions/inline-confirm-button), [Menu](/Docs/6-actions/menu), [MenuButton](/Docs/6-actions/menu-button), [Search](/Docs/7-input/search), [Tabs](/Docs/5-navigation/tabs), and [Toolbar](/Docs/6-actions/toolbar).
 
 Call `setupTabster` from `ember-primitives/tabster` once, in the application route:
 

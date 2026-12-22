@@ -1,15 +1,12 @@
 # Polite Sticky
 
-A modifier that makes sticky headers and footers "polite" — they stay out of the way while you read.
+A modifier that slides a sticky header or footer out of view while the user scrolls away from it, and back when they reverse.
 
-- On a **header**: slides up as the user scrolls down, slides back on scroll up
-- On a **footer**: slides down as the user scrolls up, slides back on scroll down
-
-The element type is detected automatically from the tag name (`<header>` vs `<footer>`). The animation is scroll-linked — the element tracks scroll position 1:1 via a `--polite-offset` CSS variable.
+It treats a `<footer>` as a footer, and any other element as a header.
 
 ## Header
 
-Scroll down inside the box — the header slides away. Scroll back up — it reappears.
+Scroll down in the box to hide the header, and up to show it.
 
 ```gjs live preview no-shadow
 import { politeSticky } from "nvp.ui/polite-sticky";
@@ -114,7 +111,7 @@ import { politeSticky } from "nvp.ui/polite-sticky";
 
 ## Footer
 
-Scroll up inside the box — the footer slides away. Scroll back down — it reappears.
+Scroll up in the box to hide the footer, and down to show it.
 
 ```gjs live preview no-shadow
 import { politeSticky } from "nvp.ui/polite-sticky";
@@ -168,12 +165,6 @@ import { politeSticky } from "nvp.ui/polite-sticky";
 </template>
 ```
 
-## Features
-
-- **Scroll-linked animation** — tracks scroll position 1:1 via `--polite-offset` CSS variable
-- **Auto-detects header vs footer** — applies the correct scroll behavior based on element type
-- **GPU-accelerated** — uses `translateY` for composited animations
-
 ## Installation
 
 ```bash
@@ -184,14 +175,14 @@ pnpm add nvp.ui
 
 ### CSS Classes
 
-|         class          | description                                        |
-| :--------------------: | :------------------------------------------------- |
-|     `.nvp__polite`     | Applied to the element when the modifier is active |
-| `.nvp__polite__header` | Applied when the element is detected as a header   |
-| `.nvp__polite__footer` | Applied when the element is detected as a footer   |
+|         class          | description                     |
+| :--------------------: | :------------------------------ |
+|     `.nvp__polite`     | every element with the modifier |
+| `.nvp__polite__header` | a header                        |
+| `.nvp__polite__footer` | a footer                        |
 
 ### CSS Custom Properties
 
-|     property      | description                                              |
-| :---------------: | :------------------------------------------------------- |
-| `--polite-offset` | Set by the modifier on scroll. The pixel offset to apply |
+|     property      | description                                                   |
+| :---------------: | :------------------------------------------------------------ |
+| `--polite-offset` | how far the element has moved, in pixels. Set by the modifier |
