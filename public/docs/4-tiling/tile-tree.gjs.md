@@ -681,7 +681,7 @@ Give `@storageKey` a name. The container saves the tiles and their sizes in `loc
 The layout knows a window by its index in `@tiles`.
 You keep the list of windows yourself, in the same order, as the demo does.
 
-- The container reads the layout once, when it renders the first time. If the list comes from a request, render the container once it has loaded: `{{#if loaded}}`.
+- The container reads the layout once, when it renders the first time.
 - An item with an index that is not in the layout splits a tile, as a new window does.
 - An index in the layout with no item is an error in development, because the list is not the one that the layout was saved with. In production it leaves no tile, and the other half of its split takes the space.
 - A layout that the container cannot read, such as one from an older version, is ignored.
