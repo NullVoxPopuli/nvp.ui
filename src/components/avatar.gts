@@ -1,3 +1,4 @@
+import "./variables.css";
 import "./avatar.css";
 
 import PersonSvg from "@material-symbols/svg-600/outlined/person-fill.svg";
