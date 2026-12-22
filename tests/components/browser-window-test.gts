@@ -247,6 +247,42 @@ module("BrowserWindow", function (hooks) {
       assert.dom(".nvp__browser-window").hasAttribute("data-tab-style", "chrome");
     });
 
+    for (const os of ["mac", "windows", "ubuntu", "generic"] as const) {
+      test(`the ${os} tabs are decoration that screen readers skip`, async function (assert) {
+        await render(
+          <template>
+            <BrowserWindow @os={{os}} @tabs={{tabs}} @url="https://example.com">
+              <p>Hello</p>
+            </BrowserWindow>
+          </template>,
+        );
+
+        assert.dom("[role=tablist]").doesNotExist();
+        assert.dom("[role=tab]").doesNotExist();
+        assert.dom(".nvp__browser-window__tabs").hasAttribute("aria-hidden", "true");
+        assert.dom(".nvp__browser-window__tab").exists({ count: 3 });
+        assert.dom(".nvp__browser-window__tab:nth-child(1)").hasText("Home");
+        assert.dom(".nvp__browser-window__url").hasText("https://example.com");
+        assert.dom(".nvp__browser-window__body").hasText("Hello");
+        assert.dom(".nvp__browser-window [aria-hidden] .nvp__browser-window__url").doesNotExist();
+        assert.dom(".nvp__browser-window [aria-hidden] p").doesNotExist();
+      });
+    }
+
+    test("windows and ubuntu tabs have close and new-tab icons", async function (assert) {
+      await render(
+        <template>
+          <BrowserWindow @os="windows" @tabs={{tabs}}>content</BrowserWindow>
+          <BrowserWindow @os="mac" @tabs={{tabs}}>content</BrowserWindow>
+        </template>,
+      );
+
+      assert.dom("[data-os=windows] .nvp__browser-window__tab-close").exists({ count: 3 });
+      assert.dom("[data-os=windows] .nvp__browser-window__new-tab").exists();
+      assert.dom("[data-os=mac] .nvp__browser-window__tab-close").doesNotExist();
+      assert.dom("[data-os=mac] .nvp__browser-window__new-tab").doesNotExist();
+    });
+
     test("does not render tabs or toolbar when @tabs is not provided", async function (assert) {
       await render(
         <template>
