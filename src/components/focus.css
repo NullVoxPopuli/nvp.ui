@@ -1,3 +1,9 @@
+/**
+ * `tabindex="-1"` is for containers that code focuses, such as a dialog or a page region,
+ * so it gets no ring. A control with `tabindex="-1"` still matches its own entry.
+ * `[role="tab"][aria-selected]` makes the `:focus-visible` rule (0,3,0),
+ * so a selected tab keeps its ring over a component rule.
+ */
 a,
 button,
 input,
@@ -7,7 +13,7 @@ textarea,
 [role="button"],
 [role="tab"],
 [role="tab"][aria-selected],
-[tabindex] {
+[tabindex]:not([tabindex="-1"]) {
   &:focus,
   &:focus-visible {
     outline: 2px solid transparent;
@@ -16,11 +22,12 @@ textarea,
   }
   /**
    * Due to the size of the focus ring, every interactive must have at least 4px (--padding-1, by default)
-   * of space between it and a hard boundary
+   * of space between it and a hard boundary.
+   *
+   * The ring is a box-shadow, so it follows the border-radius of the element.
    */
   &:focus-visible {
     box-shadow: var(--ring-shadow);
-    border-radius: var(--radius) !important;
     z-index: var(--z-focused) !important;
   }
 }
