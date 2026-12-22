@@ -1419,6 +1419,60 @@ module("TileTree", function (hooks) {
     );
   });
 
+  test("a layout with a window in two tiles is an error", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+    const layout = { orientation: "horizontal", sizes: [50, 50], first: 0, second: 0 } as const;
+    const errors: string[] = [];
+
+    setupOnerror((error: Error) => errors.push(error.message));
+
+    await render(
+      <template>
+        <TileTree
+          @tiles={{notes}}
+          @defaultLayout={{layout}}
+          style="width: 600px; height: 400px"
+          as |note|
+        >
+          <Tile @title={{note}}>{{note}}</Tile>
+        </TileTree>
+      </template>,
+    );
+
+    assert.deepEqual(errors, [
+      "Assertion Failed: A layout of <TileTree> has the same window in more than one tile, at index 0. Each index of @tiles can be in a layout once.",
+    ]);
+  });
+
+  test("a saved layout with a window in two tiles is an error", async function (assert) {
+    const notes = trackedArray(["One", "Two"]);
+    const errors: string[] = [];
+
+    store({
+      orientation: "horizontal",
+      sizes: [50, 50],
+      first: 1,
+      second: { orientation: "vertical", sizes: [50, 50], first: 0, second: 1 },
+    });
+    setupOnerror((error: Error) => errors.push(error.message));
+
+    await render(
+      <template>
+        <TileTree
+          @tiles={{notes}}
+          @storageKey={{STORAGE_KEY}}
+          style="width: 600px; height: 400px"
+          as |note|
+        >
+          <Tile @title={{note}}>{{note}}</Tile>
+        </TileTree>
+      </template>,
+    );
+
+    assert.strictEqual(errors.length, 1);
+    assert.true(errors[0]?.includes("at index 1."), errors[0]);
+  });
+
   test("a window that @defaultLayout does not place splits a tile", async function (assert) {
     const notes = trackedArray(["One", "Two", "Three"]);
 
