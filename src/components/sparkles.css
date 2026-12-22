@@ -1,18 +1,11 @@
 /**
  * Colors from the purple Kerrigan avatar on nullvoxpopuli.com.
  *
- * They are on the theme classes, like the --color-* tokens,
- * so the nearest Theme wins.
+ * Like the --color-* tokens, the `color-scheme` of the nearest Theme picks the side.
  */
-:root,
-.theme-light {
-  --sparkles-color: #7451ac;
-  --sparkles-accent-color: #814f62;
-}
-
-.theme-dark {
-  --sparkles-color: #b08dff;
-  --sparkles-accent-color: #d0a39c;
+:root {
+  --sparkles-color: light-dark(#7451ac, #b08dff);
+  --sparkles-accent-color: light-dark(#814f62, #d0a39c);
 }
 
 .nvp__sparkles {

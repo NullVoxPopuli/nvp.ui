@@ -1,14 +1,7 @@
-:root,
-.theme-light {
-  --dialog-background: #fff;
-  --dialog-border-color: #d4d4d4;
-  --dialog-backdrop-color: rgb(0 0 0 / 0.35);
-}
-
-.theme-dark {
-  --dialog-background: #1c1c1c;
-  --dialog-border-color: #3a3a3a;
-  --dialog-backdrop-color: rgb(0 0 0 / 0.65);
+:root {
+  --dialog-background: light-dark(#fff, #1c1c1c);
+  --dialog-border-color: light-dark(#d4d4d4, #3a3a3a);
+  --dialog-backdrop-color: light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.65));
 }
 
 .nvp__dialog {

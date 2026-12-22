@@ -70,10 +70,18 @@
     in oklab,
     color-mix(
         in oklab,
-        color-mix(
-          in oklab,
-          var(--button-background-color),
-          var(--color-text) var(--button-edge-mix)
+        light-dark(
+          color-mix(
+            in oklab,
+            var(--button-background-color),
+            var(--color-text) var(--button-edge-mix, 40%)
+          ),
+          /* White text is far from the button color, so a small mix is enough for the edge */
+          color-mix(
+              in oklab,
+              var(--button-background-color),
+              var(--color-text) var(--button-edge-mix, 15%)
+            )
         ),
         var(--button-border-color-mix) var(--button-hover-mix)
       )
@@ -83,10 +91,12 @@
 
   /* States */
   &[data-variant="primary"] {
-    --button-background-color: color-mix(
-      in oklab,
-      var(--color-primary),
-      #000 var(--button-primary-shade, 0%)
+    /**
+     * The dark primary color is too light for white text, so dark primary buttons are darker.
+     */
+    --button-background-color: light-dark(
+      color-mix(in oklab, var(--color-primary), #000 var(--button-primary-shade, 0%)),
+      color-mix(in oklab, var(--color-primary), #000 var(--button-primary-shade, 30%))
     );
   }
   &[data-variant="secondary"] {

@@ -1,16 +1,9 @@
 /**
- * They are on the theme classes, like the --color-* tokens,
- * so the nearest Theme wins.
+ * Like the --color-* tokens, the `color-scheme` of the nearest Theme picks the side.
  */
-:root,
-.theme-light {
-  --glitch-color: #00b3d6;
-  --glitch-accent-color: #e0115f;
-}
-
-.theme-dark {
-  --glitch-color: #00f0ff;
-  --glitch-accent-color: #ff2a7a;
+:root {
+  --glitch-color: light-dark(#00b3d6, #00f0ff);
+  --glitch-accent-color: light-dark(#e0115f, #ff2a7a);
 }
 
 /**

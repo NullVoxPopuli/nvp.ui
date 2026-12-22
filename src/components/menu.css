@@ -47,7 +47,18 @@
   /* The same edge as Button */
   border-color: color-mix(
     in oklab,
-    color-mix(in oklab, var(--button-background-color), var(--color-text) var(--button-edge-mix)),
+    light-dark(
+      color-mix(
+        in oklab,
+        var(--button-background-color),
+        var(--color-text) var(--button-edge-mix, 40%)
+      ),
+      color-mix(
+        in oklab,
+        var(--button-background-color),
+        var(--color-text) var(--button-edge-mix, 15%)
+      )
+    ),
     var(--button-border-color-mix) var(--button-hover-mix)
   );
 

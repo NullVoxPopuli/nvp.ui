@@ -1,16 +1,9 @@
 /**
- * They are on the theme classes, like the --color-* tokens,
- * so the nearest Theme wins.
+ * Like the --color-* tokens, the `color-scheme` of the nearest Theme picks the side.
  */
-:root,
-.theme-light {
-  --aberration-color: #0a8fa8;
-  --aberration-accent-color: #c2255c;
-}
-
-.theme-dark {
-  --aberration-color: #3fd8f5;
-  --aberration-accent-color: #ff5c93;
+:root {
+  --aberration-color: light-dark(#0a8fa8, #3fd8f5);
+  --aberration-accent-color: light-dark(#c2255c, #ff5c93);
 }
 
 .nvp__aberration {
