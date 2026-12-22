@@ -9,6 +9,7 @@ import {
   render,
   rerender,
   settled,
+  setupOnerror,
   triggerEvent,
   triggerKeyEvent,
   waitFor,
@@ -1268,21 +1269,21 @@ module("TileTree", function (hooks) {
     assert.strictEqual(localStorage.getItem(STORAGE_KEY), null, "no windows, no layout");
   });
 
-  test("a layout keeps only the windows that are there", async function (assert) {
+  test("@defaultLayout keeps only the windows that are there", async function (assert) {
     const notes = trackedArray(["One", "Two", "Three"]);
 
-    store({
+    const defaultLayout = {
       orientation: "vertical",
       sizes: [30, 70],
       first: 5,
       second: { orientation: "horizontal", sizes: [50, 50], first: 0, second: 1 },
-    });
+    } as const;
 
     await render(
       <template>
         <TileTree
           @tiles={{notes}}
-          @storageKey={{STORAGE_KEY}}
+          @defaultLayout={{defaultLayout}}
           style="width: 600px; height: 400px"
           as |note|
         >
@@ -1298,6 +1299,42 @@ module("TileTree", function (hooks) {
     );
     assert.deepEqual(titles(), ["One", "Two", "Three"]);
   });
+
+  for (const [when, tiles, missing] of [
+    ["one window is gone", ["One", "Two"], "at index 2. @tiles has 2."],
+    ["the windows are not there yet", [], "at index 0, 1, 2. @tiles has 0."],
+  ] as const) {
+    test(`a saved window that is not in @tiles is an error: ${when}`, async function (assert) {
+      const layout = {
+        orientation: "horizontal",
+        sizes: [20, 80],
+        first: 0,
+        second: { orientation: "vertical", sizes: [70, 30], first: 1, second: 2 },
+      };
+      const errors: string[] = [];
+
+      store(layout);
+      setupOnerror((error: Error) => errors.push(error.message));
+
+      await render(
+        <template>
+          <TileTree
+            @tiles={{tiles}}
+            @storageKey={{STORAGE_KEY}}
+            style="width: 600px; height: 400px"
+            as |note|
+          >
+            <Tile @title={{note}}>{{note}}</Tile>
+          </TileTree>
+        </template>,
+      );
+
+      assert.strictEqual(errors.length, 1);
+      assert.true(errors[0]?.includes(`"${STORAGE_KEY}"`), "names the key");
+      assert.true(errors[0]?.includes(missing), errors[0]);
+      assert.deepEqual(stored(), layout, "the saved layout stays");
+    });
+  }
 
   test("a layout that is not a layout is no layout", async function (assert) {
     const notes = trackedArray(["One", "Two"]);
