@@ -16,7 +16,7 @@ import {
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
-import { FloatingWindow, Tile, TileTree } from "#src/index.ts";
+import { Dialog, FloatingWindow, Menu, Tile, TileTree } from "#src/index.ts";
 
 import type { WindowDirection } from "#src/index.ts";
 
@@ -447,6 +447,40 @@ module("TileTree", function (hooks) {
       first: { orientation: "horizontal", sizes: [20, 80], first: 2, second: 0 },
       second: 1,
     });
+  });
+
+  test("Escape in a tile closes it, but not Escape in a dialog or menu in the tile", async function (assert) {
+    const close = () => assert.step("close tile");
+
+    await render(
+      <template>
+        <Tile @title="Notes" @onClose={{close}}>
+          <input aria-label="text" />
+
+          <Dialog @open={{true}} as |d|>
+            <d.Dialog @title="Share"><input aria-label="email" /></d.Dialog>
+          </Dialog>
+
+          <Menu as |menu|>
+            <menu.Trigger>Actions</menu.Trigger>
+            <menu.Content as |Items|>
+              <Items.Item>One</Items.Item>
+            </menu.Content>
+          </Menu>
+        </Tile>
+      </template>,
+    );
+
+    await triggerKeyEvent("[aria-label=email]", "keydown", "Escape");
+    assert.verifySteps([], "a dialog in the tile");
+
+    await click(".nvp__menu__trigger");
+    await triggerKeyEvent(".nvp__menu__item", "keydown", "Escape");
+    assert.verifySteps([], "a menu in the tile");
+    assert.dom(".nvp__menu__content").doesNotExist("the menu closes");
+
+    await triggerKeyEvent("[aria-label=text]", "keydown", "Escape");
+    assert.verifySteps(["close tile"]);
   });
 
   test("the other half of a split takes the space of a closed window", async function (assert) {

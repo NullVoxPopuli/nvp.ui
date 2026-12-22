@@ -3,7 +3,7 @@ import { click, focus, render, rerender, triggerEvent, triggerKeyEvent } from "@
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
-import { Button, FloatingWindow } from "#src/index.ts";
+import { Button, Dialog, FloatingWindow, Menu } from "#src/index.ts";
 
 function windowNamed(title: string) {
   const found = Array.from(document.querySelectorAll("dialog.nvp__window")).find(
@@ -148,6 +148,67 @@ module("FloatingWindow", function (hooks) {
 
     assert.verifySteps(["close"]);
     assert.dom(".nvp__window__close", document.body).hasAttribute("aria-label", "Close");
+  });
+
+  test("Escape in a dialog in the window does not close the window", async function (assert) {
+    const close = () => assert.step("close window");
+
+    await render(
+      <template>
+        <FloatingWindow @title="Notes" @onClose={{close}}>
+          <Dialog @open={{true}} as |d|>
+            <d.Dialog @title="Share"><input aria-label="email" /></d.Dialog>
+          </Dialog>
+        </FloatingWindow>
+      </template>,
+    );
+
+    await triggerKeyEvent(body("[aria-label=email]"), "keydown", "Escape");
+
+    assert.verifySteps([]);
+  });
+
+  test("Escape in a menu in the window does not close the window", async function (assert) {
+    const close = () => assert.step("close window");
+
+    await render(
+      <template>
+        <FloatingWindow @title="Notes" @onClose={{close}}>
+          <Menu as |menu|>
+            <menu.Trigger>Actions</menu.Trigger>
+            <menu.Content as |Items|>
+              <Items.Item>One</Items.Item>
+            </menu.Content>
+          </Menu>
+        </FloatingWindow>
+      </template>,
+    );
+
+    await click(body(".nvp__menu__trigger"));
+    await triggerKeyEvent(body(".nvp__menu__item"), "keydown", "Escape");
+
+    assert.verifySteps([]);
+    assert.dom(".nvp__menu__content", document.body).doesNotExist("the menu closes");
+  });
+
+  test("an Escape that a control in the window handles does not close the window", async function (assert) {
+    const close = () => assert.step("close window");
+    const handle = (event: KeyboardEvent) => {
+      assert.step("handled");
+      event.preventDefault();
+    };
+
+    await render(
+      <template>
+        <FloatingWindow @title="Notes" @onClose={{close}}>
+          <input aria-label="text" {{on "keydown" handle}} />
+        </FloatingWindow>
+      </template>,
+    );
+
+    await triggerKeyEvent(body("[aria-label=text]"), "keydown", "Escape");
+
+    assert.verifySteps(["handled"]);
   });
 
   test("a drag on the title bar moves the window", async function (assert) {
