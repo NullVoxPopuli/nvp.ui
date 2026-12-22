@@ -517,6 +517,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
   /**
    * Many changes in one task, such as each panel of a new split,
    * send the layout out once, after the render.
+   * Without `@storageKey`, this still drops the sizes of splits that are gone.
    */
   #queueSave() {
     if (this.#saveQueued) return;
@@ -539,7 +540,7 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
   #save() {
     const { storageKey, tiles } = this.args;
 
-    if (!storageKey || isDestroying(this)) return;
+    if (isDestroying(this)) return;
 
     const indexes = new Map<unknown, number>();
 
@@ -562,6 +563,8 @@ export class TileTree<T> extends Component<TileTreeSignature<T>> implements Tile
     for (const id of this.#sizes.keys()) {
       if (!live.has(id)) this.#sizes.delete(id);
     }
+
+    if (!storageKey) return;
 
     try {
       if (layout === null) localStorage.removeItem(storageKey);
