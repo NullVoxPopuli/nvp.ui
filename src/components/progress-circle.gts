@@ -1,5 +1,5 @@
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-nocheck
+import "./progress-circle.css";
+
 import { Progress } from "ember-primitives/components/progress";
 
 import type { TOC } from "@ember/component/template-only";
@@ -14,7 +14,7 @@ export interface Signature {
    *
    * Give it a name with `aria-label` or `aria-labelledby`.
    */
-  Element: HTMLElement;
+  Element: HTMLDivElement;
   Args: {
     /**
      * How far along the progress is, from 0 to 100.
@@ -31,7 +31,7 @@ export interface Signature {
 export const ProgressCircle: TOC<Signature> = <template>
   <Progress class="nvp_progress-circle" @value={{@value}} ...attributes as |x|>
     <x.Indicator class="nvp_progress" />
-    <svg width="200" height="200" viewPort="0 0 100 100">
+    <svg width="200" height="200" viewBox="0 0 200 200">
       <circle
         r={{r}}
         cx="100"
@@ -52,28 +52,5 @@ export const ProgressCircle: TOC<Signature> = <template>
         stroke-dashoffset="{{toOffset x.percent}}"
       ></circle>
     </svg>
-    {{! template-lint-disable no-forbidden-elements }}
-    <style>
-      .nvp_progress-circle {
-        .nvp_progress {
-          height: 200px;
-          width: 200px;
-          position: absolute;
-          text-align: center;
-        }
-
-        svg circle {
-          transition: stroke-dashoffset 0.5s linear;
-          stroke: #555;
-          stroke-width: 1rem;
-        }
-
-        .nvp_progress:after {
-          content: attr(data-percent) "%";
-          line-height: 200px;
-          font-size: 1.5rem;
-        }
-      }
-    </style>
   </Progress>
 </template>;
