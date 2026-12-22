@@ -74,6 +74,22 @@ module("MenuButton", function (hooks) {
     assert.dom(ACTION).hasText("Merge pull request");
   });
 
+  test("the fallback skips a disabled first action", async function (assert) {
+    const rebaseFirst = actions.slice(2).concat(actions.slice(0, 2));
+
+    await render(
+      <template>
+        <MenuButton @actions={{rebaseFirst}} @label="Merge" @menuLabel="Choose merge method" />
+      </template>,
+    );
+
+    assert.dom(ACTION).hasText("Merge pull request");
+
+    await click(TOGGLE);
+
+    assert.dom(`${ITEM}[aria-checked="true"]`).hasText(/Create a merge commit/);
+  });
+
   test("the main button calls @onClick, and shows the current action", async function (assert) {
     const run = () => assert.step("run");
 
