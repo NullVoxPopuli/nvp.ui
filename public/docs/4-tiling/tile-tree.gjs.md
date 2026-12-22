@@ -718,7 +718,7 @@ const defaultLayout = {
 </template>
 ```
 
-- A window is its index in `@tiles`. Each index can be in the layout once. In development, an index that comes twice is an error.
+- A window is its index in `@tiles`.
 - A split has its orientation and the sizes of its two halves in percent. `horizontal` puts the halves side by side, and `vertical` stacks them.
 - A saved layout wins over `@defaultLayout`.
 - A window that the layout does not place splits a tile, as a new window does.
