@@ -112,9 +112,12 @@
 
   /**
    * The user can read the message and reach the button.
+   * The pointer or the focus on any toast stops every timer:
+   * the toasts behind the front one of a stack are inert,
+   * so they are never in `:hover` or `:focus-within` themselves.
    */
-  &[data-timed]:hover,
-  &[data-timed]:focus-within {
+  .nvp__toaster__list:hover > &[data-timed],
+  .nvp__toaster__list:focus-within > &[data-timed] {
     animation-play-state: paused;
   }
 

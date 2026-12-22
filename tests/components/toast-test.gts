@@ -12,6 +12,11 @@ import type { DismissReason } from "#src/components/toast.gts";
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const playState = () =>
   getComputedStyle(document.querySelector(".nvp__toast") as Element).animationPlayState;
+const playStates = () =>
+  Array.from(
+    document.querySelectorAll(".nvp__toast"),
+    (toast) => getComputedStyle(toast).animationPlayState,
+  );
 
 module("Toast", function (hooks) {
   setupRenderingTest(hooks);
@@ -75,6 +80,38 @@ module("Toast", function (hooks) {
 
     await triggerKeyEvent(".nvp__toast button", "keydown", "Escape");
     assert.verifySteps(["dismiss"]);
+  });
+
+  test("the focus in a toast stops the time of every toast, also those behind it", async function (assert) {
+    const toasts = trackedArray(["Saved", "Saved", "Copied"]);
+    /**
+     * The timers end together, in no set order.
+     */
+    const dismiss = (reason: DismissReason) => assert.step(reason);
+
+    await render(
+      <template>
+        <Toaster>
+          {{#each toasts as |message|}}
+            <Toast @duration={{30}} @onDismiss={{dismiss}}>{{message}}</Toast>
+          {{/each}}
+        </Toaster>
+        <button type="button" class="outside">Outside</button>
+      </template>,
+    );
+
+    await focus(".nvp__toast:not([inert]) button");
+
+    assert.deepEqual(playStates(), ["paused", "paused", "paused"]);
+
+    await wait(60);
+    assert.verifySteps([], "no timeout while the focus is in the list");
+
+    await focus(".outside");
+    assert.deepEqual(playStates(), ["running", "running", "running"]);
+
+    await wait(60);
+    assert.verifySteps(["timeout", "timeout", "timeout"]);
   });
 
   test("the focus in the toast stops the time", async function (assert) {
@@ -246,30 +283,36 @@ module("Toast", function (hooks) {
   module("with forced states", function (hooks) {
     setupForcedStates(hooks);
 
-    test("the pointer on the toast stops the time", async function (assert) {
+    test("the pointer on the list stops the time of every toast, also those behind", async function (assert) {
       const dismiss = (reason: DismissReason) => assert.step(reason);
 
       await render(
         <template>
           <Toaster>
             <Toast @duration={{30}} @onDismiss={{dismiss}}>Saved</Toast>
+            <Toast @duration={{30}} @onDismiss={{dismiss}}>Saved</Toast>
           </Toaster>
         </template>,
       );
 
-      const toast = document.querySelector(".nvp__toast") as HTMLElement;
+      assert.dom(".nvp__toast[inert]").exists({ count: 1 }, "one toast is behind the other");
 
-      forceState(toast, "hover");
-      assert.strictEqual(playState(), "paused");
+      /**
+       * The pointer on any toast puts the list in `:hover`, as its ancestor.
+       */
+      const list = document.querySelector(".nvp__toaster__list") as HTMLElement;
+
+      forceState(list, "hover");
+      assert.deepEqual(playStates(), ["paused", "paused"]);
 
       await wait(60);
-      assert.verifySteps([], "no timeout while the pointer is on the toast");
+      assert.verifySteps([], "no timeout while the pointer is on the list");
 
-      toast.removeAttribute("data-force-hover");
-      assert.strictEqual(playState(), "running");
+      list.removeAttribute("data-force-hover");
+      assert.deepEqual(playStates(), ["running", "running"]);
 
       await wait(60);
-      assert.verifySteps(["timeout"]);
+      assert.verifySteps(["timeout", "timeout"]);
     });
   });
 });
