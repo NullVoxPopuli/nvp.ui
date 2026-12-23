@@ -1,5 +1,56 @@
 # Changelog
 
+## Release (2026-12-23)
+
+* nvp.ui 0.31.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#310](https://github.com/NullVoxPopuli/nvp.ui/pull/310) Upgrade dependencies ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#308](https://github.com/NullVoxPopuli/nvp.ui/pull/308) Upgrade ember-primitives to 0.71.0 ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#307](https://github.com/NullVoxPopuli/nvp.ui/pull/307) Upgrade ember-primitives to 0.70.1 ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#292](https://github.com/NullVoxPopuli/nvp.ui/pull/292) TileTree: layout storage and the move animation in their own modules ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#302](https://github.com/NullVoxPopuli/nvp.ui/pull/302) TileTree: assert that a layout has each window once ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#286](https://github.com/NullVoxPopuli/nvp.ui/pull/286) TileTree: restore a saved layout when its windows come later ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#289](https://github.com/NullVoxPopuli/nvp.ui/pull/289) FileTree: nest each folder's rows in a list inside its item ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#287](https://github.com/NullVoxPopuli/nvp.ui/pull/287) TileTree: a maximize that ended stays ended ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#281](https://github.com/NullVoxPopuli/nvp.ui/pull/281) MenuButton: a disabled action is not the fallback current action ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#298](https://github.com/NullVoxPopuli/nvp.ui/pull/298) Toast: pause every toast while the list has the pointer or the focus ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#293](https://github.com/NullVoxPopuli/nvp.ui/pull/293) Toast: move the focus after a dismiss ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#290](https://github.com/NullVoxPopuli/nvp.ui/pull/290) Make color-scheme the one owner of the theme ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#300](https://github.com/NullVoxPopuli/nvp.ui/pull/300) Focus ring: keep the shape of the element ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#297](https://github.com/NullVoxPopuli/nvp.ui/pull/297) ProgressCircle: viewBox, a stylesheet, and real types ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#278](https://github.com/NullVoxPopuli/nvp.ui/pull/278) Fix the themeToggle test helper ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#279](https://github.com/NullVoxPopuli/nvp.ui/pull/279) Escape in a nested dialog or menu does not close the window ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#294](https://github.com/NullVoxPopuli/nvp.ui/pull/294) Menu: type-check the component, and pass @disabled to items ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#295](https://github.com/NullVoxPopuli/nvp.ui/pull/295) Shell: set the body theme class while rendered, and remove it on teardown ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#291](https://github.com/NullVoxPopuli/nvp.ui/pull/291) Dependency cleanup: peers for shared packages, unused devDependencies, real attw ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#299](https://github.com/NullVoxPopuli/nvp.ui/pull/299) BrowserWindow: decorative tabs are not announced as tabs ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#288](https://github.com/NullVoxPopuli/nvp.ui/pull/288) Tile: changes to @minWidth and @minHeight reach the container ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#296](https://github.com/NullVoxPopuli/nvp.ui/pull/296) Import variables.css in every component that uses its tokens ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#285](https://github.com/NullVoxPopuli/nvp.ui/pull/285) TileTree: drop the sizes of gone splits without @storageKey ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#283](https://github.com/NullVoxPopuli/nvp.ui/pull/283) FileTree: move the focus after a rename, a new file, or a delete ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#280](https://github.com/NullVoxPopuli/nvp.ui/pull/280) FileTree: key rows by path so they keep their state ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#284](https://github.com/NullVoxPopuli/nvp.ui/pull/284) Space and Loading release their WebGL context, and recover a lost one ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#282](https://github.com/NullVoxPopuli/nvp.ui/pull/282) Resolve ring shadows and the tooltip border per element ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+
+#### :memo: Documentation
+* `nvp.ui`
+  * [#306](https://github.com/NullVoxPopuli/nvp.ui/pull/306) Docs: upgrade kolay to 6.0.4 ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#303](https://github.com/NullVoxPopuli/nvp.ui/pull/303) Docs: fix the blank API sections on 10 pages ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+
+#### :house: Internal
+* `nvp.ui`
+  * [#311](https://github.com/NullVoxPopuli/nvp.ui/pull/311) Credit NullVoxPopuli-ai-agent's PRs to NullVoxPopuli in releases ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#310](https://github.com/NullVoxPopuli/nvp.ui/pull/310) Upgrade dependencies ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#309](https://github.com/NullVoxPopuli/nvp.ui/pull/309) Toast tests: do not race a 30 ms timer ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+
+#### Committers: 1
+- [@NullVoxPopuli](https://github.com/NullVoxPopuli)
+
 ## Release (2026-12-21)
 
 * nvp.ui 0.30.0 (minor)
