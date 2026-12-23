@@ -78,8 +78,8 @@ export default defineConfig({
     // a wasm-providing dependency
     exclude: ["content-tag"],
     // for top-level-await, etc
-    esbuildOptions: {
-      target: "esnext",
+    rolldownOptions: {
+      transform: { target: "esnext" },
     },
   },
 });
