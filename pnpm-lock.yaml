@@ -43,8 +43,8 @@ importers:
         specifier: '>= 4.2.0'
         version: 4.2.2(@babel/core@7.28.5)
       ember-primitives:
-        specifier: ^0.70.0
-        version: 0.70.0(8ce7d0fda214ad455f8f3e6a0febc08d)
+        specifier: ^0.70.1
+        version: 0.70.1(8ce7d0fda214ad455f8f3e6a0febc08d)
       ember-resources:
         specifier: '>= 7.0.4'
         version: 7.0.7(d9a65d822b1da6b8a0e95d45deba6f2d)
@@ -4159,8 +4159,8 @@ packages:
       '@glint/template':
         optional: true
 
-  ember-primitives@0.70.0:
-    resolution: {integrity: sha512-N0FSAAZocUh8+jygiREgXooY0cq+qk4krEi5qtjl/pKwRwEhJuvoVWapeeoecirSgGk6FY8hhZ5wXJQ+b3DOLw==}
+  ember-primitives@0.70.1:
+    resolution: {integrity: sha512-rLmil1S/puqz0dBsEFUgqUZof6mhDnORGF9FPUd+tigk+i85wfb5CGRrnqI6jEjEi9c/QrQ0lJZ2FWMiJf8cOQ==}
     hasBin: true
     peerDependencies:
       '@ember/test-helpers': '>= 3.2.0'
@@ -13275,9 +13275,8 @@ snapshots:
       - '@babel/core'
       - supports-color
 
-  ember-primitives@0.70.0(8ce7d0fda214ad455f8f3e6a0febc08d):
+  ember-primitives@0.70.1(8ce7d0fda214ad455f8f3e6a0febc08d):
     dependencies:
-      '@babel/runtime': 7.29.2
       '@ember/test-waiters': 4.1.1(43e1560687bcde2da87aa1090c9177a4)
       '@embroider/addon-shim': 1.10.2
       '@floating-ui/dom': 1.7.6
@@ -17738,7 +17737,7 @@ snapshots:
   tracked-built-ins@4.1.0(@babel/core@7.28.5):
     dependencies:
       '@embroider/addon-shim': 1.10.2
-      decorator-transforms: 2.3.1(@babel/core@7.28.5)
+      decorator-transforms: 2.4.0(@babel/core@7.28.5)
       ember-tracked-storage-polyfill: 1.0.0
     transitivePeerDependencies:
       - '@babel/core'
@@ -17755,7 +17754,7 @@ snapshots:
   tracked-toolbox@2.2.0(@babel/core@7.28.5):
     dependencies:
       '@embroider/addon-shim': 1.10.2
-      decorator-transforms: 2.3.1(@babel/core@7.28.5)
+      decorator-transforms: 2.4.0(@babel/core@7.28.5)
       ember-cache-primitive-polyfill: 1.0.1(@babel/core@7.28.5)
     transitivePeerDependencies:
       - '@babel/core'
