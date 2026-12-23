@@ -6,14 +6,7 @@ import { moveDialog, offsetOf } from "../-private/dialog-offset.ts";
  * An edge, or a corner as two edges, such as `"top left"`.
  */
 export type ResizeEdge =
-  | "top"
-  | "right"
-  | "bottom"
-  | "left"
-  | "top left"
-  | "top right"
-  | "bottom right"
-  | "bottom left";
+  "top" | "right" | "bottom" | "left" | "top left" | "top right" | "bottom right" | "bottom left";
 
 interface Signature {
   Element: HTMLElement;

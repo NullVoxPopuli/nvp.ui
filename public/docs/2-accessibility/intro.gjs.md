@@ -13,7 +13,7 @@ This only happens during development, and in production, the CSS that applies th
 ## Tenents
 
 - **Never** use tooltips (via [`title`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/title#accessibility_concerns) or [`role='tooltip'](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/tooltip_role#accessibility_concerns)`.  
-This is because `title`and`role='tooltip'` are not focusable, and cannot have nested interactives within them.
+  This is because `title`and`role='tooltip'` are not focusable, and cannot have nested interactives within them.
   Without focus, the user is not able to interact with anything inside the tooltip or title, which includes text selection -- a useful capability if the user wants to communicate with support.
 
 - **Never** use the `disabled` attribute on interactive elements. This is because `disabled` is not focusable.
