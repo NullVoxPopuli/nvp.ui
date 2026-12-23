@@ -34,22 +34,6 @@ export default defineConfig({
       // All of this goes away when these addons are converted to V2
       // HOWEVER -- @ember/render-modifiers should be killed
       {
-        find: "ember-a11y-testing/test-support",
-        replacement: `${nm}/ember-a11y-testing/addon-test-support`,
-      },
-      {
-        find: "@ember/render-modifiers/modifiers/did-insert",
-        replacement: `${nm}/@ember/render-modifiers/addon/modifiers/did-insert`,
-      },
-      {
-        find: "@ember/render-modifiers/modifiers/did-update",
-        replacement: `${nm}/@ember/render-modifiers/addon/modifiers/did-update`,
-      },
-      {
-        find: "@ember/render-modifiers/modifiers/will-destroy",
-        replacement: `${nm}/@ember/render-modifiers/addon/modifiers/will-destroy`,
-      },
-      {
         find: "ember-set-body-class/helpers/set-body-class",
         replacement: `${nm}/ember-set-body-class/addon/helpers/set-body-class`,
       },
@@ -94,8 +78,8 @@ export default defineConfig({
     // a wasm-providing dependency
     exclude: ["content-tag"],
     // for top-level-await, etc
-    esbuildOptions: {
-      target: "esnext",
+    rolldownOptions: {
+      transform: { target: "esnext" },
     },
   },
 });

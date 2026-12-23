@@ -157,7 +157,7 @@ function parseSorts<T>(param: unknown): SortItem<T>[] {
       key.startsWith("-")
         ? { property: key.slice(1), direction: SortDirection.Descending }
         : { property: key, direction: SortDirection.Ascending },
-    ) as SortItem<T>[];
+    );
 }
 
 /**

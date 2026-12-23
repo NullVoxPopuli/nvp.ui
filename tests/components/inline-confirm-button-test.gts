@@ -536,7 +536,11 @@ module("InlineConfirmButton", function (hooks) {
       const cancel = find(CANCEL) as HTMLElement;
 
       cancel.blur();
-      cancel.focus({ focusVisible } as FocusOptions);
+
+      /** The DOM types have `focusVisible` from TypeScript 6 on. */
+      const options: FocusOptions & { focusVisible?: boolean } = { focusVisible };
+
+      cancel.focus(options);
 
       /**
        * The hint fades. The end value matters here.

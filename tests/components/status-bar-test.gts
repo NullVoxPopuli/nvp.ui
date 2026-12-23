@@ -50,7 +50,7 @@ module("StatusBar", function (hooks) {
   });
 
   test("the dismiss button calls @onDismiss", async function (assert) {
-    const state = trackedObject({ error: "Unexpected token" as string | undefined });
+    const state = trackedObject<{ error: string | undefined }>({ error: "Unexpected token" });
     const dismiss = () => {
       assert.step("dismiss");
       state.error = undefined;

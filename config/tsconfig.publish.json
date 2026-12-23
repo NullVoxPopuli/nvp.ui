@@ -1,8 +1,8 @@
 {
   "extends": "@ember/library-tsconfig",
-  "include": ["../src"],
+  "include": ["../src", "../types/ember-mobile-menu.d.ts"],
   "compilerOptions": {
-    "baseUrl": "../",
+    "rootDir": "../src",
     "declarationDir": "../declarations",
     "isolatedModules": true,
     "types": [
