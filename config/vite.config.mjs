@@ -31,6 +31,12 @@ export default defineConfig({
       },
       { find: "nvp.ui", replacement: `${process.cwd()}/src/index.ts` },
 
+      /**
+       * In dev, the pages under `public/docs` resolve these to a relative path,
+       * which Vite refuses to serve.
+       */
+      { find: /^@material-symbols\//, replacement: `${nm}/@material-symbols/` },
+
       // All of this goes away when these addons are converted to V2
       // HOWEVER -- @ember/render-modifiers should be killed
       {
