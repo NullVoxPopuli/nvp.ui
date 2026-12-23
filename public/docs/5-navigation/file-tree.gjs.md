@@ -157,7 +157,11 @@ pnpm add nvp.ui
 import { ComponentSignature } from "kolay";
 
 <template>
-  <ComponentSignature @package="." @module="declarations/components/file-tree" @name="Signature" />
+  <ComponentSignature
+    @package="."
+    @module="declarations/components/file-tree/component"
+    @name="Signature"
+  />
 </template>
 ```
 

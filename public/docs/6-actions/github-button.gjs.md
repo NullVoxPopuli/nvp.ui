@@ -51,7 +51,7 @@ import { ComponentSignature } from "kolay";
 <template>
   <ComponentSignature
     @package="."
-    @module="declarations/components/github-button"
+    @module="declarations/components/github-button/component"
     @name="Signature"
   />
 </template>

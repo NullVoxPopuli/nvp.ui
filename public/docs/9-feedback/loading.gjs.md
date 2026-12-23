@@ -166,7 +166,7 @@ import { ComponentSignature } from "kolay";
 <template>
   <ComponentSignature
     @package="."
-    @module="declarations/components/loading"
+    @module="declarations/components/loading/component"
     @name="LoadingSignature"
   />
 </template>

@@ -125,7 +125,11 @@ import { Space } from "nvp.ui/space";
 import { ComponentSignature } from "kolay";
 
 <template>
-  <ComponentSignature @package="." @module="declarations/components/space" @name="SpaceSignature" />
+  <ComponentSignature
+    @package="."
+    @module="declarations/components/space/component"
+    @name="SpaceSignature"
+  />
 </template>
 ```
 
