@@ -157,6 +157,7 @@ module("Dialog", function (hooks) {
      * Escape runs the "request close" steps of the dialog.
      * A synthetic keydown does not, so the test starts them directly.
      */
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- needed before TypeScript 5.9
     const dialog = dialogElement() as RequestCloseDialog;
 
     await closeOf(dialog, () => dialog.requestClose());
