@@ -14,21 +14,20 @@ import type { ArgsFor } from "ember-modifier";
 
 export interface SpaceSignature {
   /**
-   * A block `<div>` that holds the canvas and the content.
-   * Give it a size, for example a `min-height`.
+   * A `<div>` around the canvas and the content. Give it a height.
    */
   Element: HTMLDivElement;
   Args: {
     /**
-     * The shader to draw. Default: `"starfield"`.
+     * The scene. Default: `"starfield"`.
      *
-     * - starfield: stars that slowly come closer
-     * - nebula: glowing gas and dark dust in front of the stars
+     * - `"starfield"`: stars that slowly come closer
+     * - `"nebula"`: glowing gas and dark dust in front of the stars
      */
     scene?: SpaceScene;
 
     /**
-     * A multiplier for the speed of the animation. Default: `1`.
+     * Multiplies the animation speed. Default: `1`.
      */
     speed?: number;
   };
@@ -87,13 +86,10 @@ class Shader extends Modifier<ShaderSignature> {
 }
 
 /**
- * An animated space scene behind some content, drawn by a WebGL shader.
+ * An animated space scene behind its content, drawn with WebGL.
  *
- * The canvas is `aria-hidden`, so screen readers only see the content.
- *
- * The shader draws only while the canvas is on screen.
- * Under `prefers-reduced-motion: reduce`, it draws one still frame.
- * Without WebGL, a CSS gradient shows instead.
+ * With `prefers-reduced-motion: reduce`, the scene does not move.
+ * Without WebGL, a CSS gradient renders instead.
  */
 export const Space: TOC<SpaceSignature> = <template>
   <div class="nvp__space" data-scene={{if @scene @scene "starfield"}} ...attributes>

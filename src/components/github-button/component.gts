@@ -13,26 +13,25 @@ import type { TOC } from "@ember/component/template-only";
 
 export interface Signature {
   /**
-   * The `<a>` element. It opens the page in a new tab.
+   * The `<a>` element.
    */
   Element: HTMLAnchorElement;
   Args: {
     /**
-     * The repository, as `"org/repo"` or as a full URL.
-     * A name goes to `https://github.com/org/repo`. A full URL is used as it is.
+     * The repository as `"org/repo"`, or any full URL.
      */
     repo: string;
   };
   Blocks: {
     /**
-     * The text of the link. The default is "GitHub".
+     * The text of the link. Default: "GitHub".
      */
     default: [];
   };
 }
 
 /**
- * A link to a GitHub repository, with the look of a Button.
+ * A link to a GitHub repository that looks like a `Button`. It opens in a new tab.
  */
 export const GitHubButton: TOC<Signature> = <template>
   <ExternalLink class="nvp__button nvp__github-button" href={{githubUrl @repo}} ...attributes>

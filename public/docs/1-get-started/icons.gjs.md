@@ -130,7 +130,7 @@ const copy = (file) => navigator.clipboard?.writeText(`@material-symbols/svg-600
 const USES = [
   {
     use: "Close or dismiss",
-    rule: "Close takes something off the screen. It does not delete data. To delete data, use delete.",
+    rule: "Do not use this to delete data. Use delete.",
     icons: [
       icon(
         Close,
@@ -141,7 +141,7 @@ const USES = [
   },
   {
     use: "Open and close",
-    rule: "The shape tells the user where the content opens. A chevron opens content in place, and the content pushes the page down. A solid triangle opens a menu on top of the page.",
+    rule: "A chevron expands content in place. A solid triangle opens a menu over the page.",
     icons: [
       icon(
         ChevronRight,
@@ -162,7 +162,7 @@ const USES = [
   },
   {
     use: "Go back and forward",
-    rule: "A chevron moves one step through a list of items of the same kind. An arrow with a tail goes to a different view.",
+    rule: "A chevron goes to the next or previous item. An arrow goes to a different view.",
     icons: [
       icon(
         ChevronLeft,
@@ -188,7 +188,7 @@ const USES = [
   },
   {
     use: "Show and hide a side panel",
-    rule: "The double chevron points to where the panel goes.",
+    rule: "The chevrons point to where the panel goes.",
     icons: [
       icon(
         KeyboardDoubleArrowLeft,
@@ -324,7 +324,7 @@ const USES = [
   },
   {
     use: "Code",
-    rule: "Show the icon for what a click does, not for what is on the screen now.",
+    rule: "Show what a click does, not the current state.",
     icons: [
       icon(Code, "outlined/code", "Show the source code."),
       icon(CodeOff, "outlined/code_off", "Hide the source code."),
@@ -400,14 +400,12 @@ const USES = [
 
 ## Motion
 
-Some icons in nvp.ui components move to show a change of state:
+These icons animate when their state changes, except with `prefers-reduced-motion`:
 
 - `arrow_drop_down` in Menu and MenuButton points up while the menu is open.
 - `chevron_right` in FileTree turns down while the folder is open.
 - `light_mode` and `dark_mode` in ThemeToggle turn in when the ball moves away.
 - `open_in_new` in ExternalLink moves toward its corner on hover and focus.
-
-If the user asks for reduced motion (`prefers-reduced-motion`), the icons change with no motion.
 
 ## Brand icons
 

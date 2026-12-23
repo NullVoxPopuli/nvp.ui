@@ -9,34 +9,29 @@ import type { TOC } from "@ember/component/template-only";
 
 export interface SoulsBannerSignature {
   /**
-   * The `Banner` element: a dark band across the middle of the window.
-   * The page under it still takes the clicks.
+   * A dark band across the window. It does not block clicks.
    */
   Element: HTMLDivElement;
   Args: {
     /**
-     * Shows the message. The band fades in, then the message comes into focus and grows.
-     *
-     * You own the time: set it back to `false` when the message must go away.
+     * Whether the banner is visible. It does not hide by itself.
      */
     isShowing: boolean;
 
     /**
-     * The color of the message, as any CSS color.
-     * Default: a red for "You died", brighter than the games for contrast.
+     * The color of the message. Default: red.
      */
     color?: string;
 
     /**
-     * Adds an echo: a faint copy of the message that grows and fades once,
-     * each time the message shows. Default: `false`.
+     * Adds a faint copy of the message that grows and fades once. Default: `false`.
      */
     echo?: boolean;
   };
   Blocks: {
     /**
-     * The message, for example "You died" or "Humanity restored".
-     * It shows in capital letters, so write it in normal case for screen readers.
+     * The message, for example "You died".
+     * CSS makes it uppercase, so write it in normal case for screen readers.
      */
     default: [];
   };
@@ -52,8 +47,6 @@ const messageColor = modifier((element: HTMLElement, [color]: [string | undefine
 
 /**
  * A large message in a dark band, like the death screen of a soulslike game.
- *
- * The echo is `aria-hidden` and `inert`, so screen readers read the message once.
  */
 export const SoulsBanner: TOC<SoulsBannerSignature> = <template>
   <Banner @isShowing={{@isShowing}} class="nvp__souls-banner" {{messageColor @color}} ...attributes>

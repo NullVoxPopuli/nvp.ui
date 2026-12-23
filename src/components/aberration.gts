@@ -10,8 +10,7 @@ export interface AberrationSignature {
   Element: HTMLSpanElement;
   Blocks: {
     /**
-     * The content to aberration.
-     * It renders three times, so keep it short and static.
+     * The content. It renders three times, so keep it short and static.
      */
     default: [];
   };
@@ -26,12 +25,10 @@ const Copy: TOC<{ Args: { at: string }; Blocks: { default: [] } }> = <template>
 </template>;
 
 /**
- * Content with colored fringes, like the color edges of a cheap camera lens.
+ * Adds colored fringes to its content, like the chromatic aberration of a camera lens.
+ * Screen readers and the tab order get the content once.
  *
- * The copies are `aria-hidden`, `inert`, and absolutely positioned,
- * so screen readers and the layout only see the content.
- *
- * Under `prefers-reduced-motion: reduce`, the copies hold still.
+ * With `prefers-reduced-motion: reduce`, the fringes do not flicker.
  */
 export const Aberration: TOC<AberrationSignature> = <template>
   <span class="nvp__aberration" ...attributes>

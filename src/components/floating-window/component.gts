@@ -11,7 +11,7 @@ import type { TOC } from "@ember/component/template-only";
 
 export interface FloatingWindowSignature {
   /**
-   * The native `<dialog>` element, shown without a backdrop.
+   * The `<dialog>` element. It is not modal.
    */
   Element: HTMLDialogElement;
   Args: WindowFrameArgs;
@@ -41,16 +41,12 @@ const EDGES: ResizeEdge[] = [
 ];
 
 /**
- * A window that does not block the page.
- * Many windows can be open at the same time.
+ * A non-modal window that floats over the page. The user can move and resize it.
  *
- * The window is open while it renders, so wrap it in an `{{#if}}` or an `{{#each}}`.
- * It renders at the end of `<body>`, above the page, also when it renders inside a `Tile`.
- * A pointer drag on the title bar moves it, inside the viewport.
- * A pointer drag on an edge or a corner resizes it.
- * The window that last got the focus, or a click, is in front.
+ * It is open while it renders, so wrap it in an `{{#if}}` or an `{{#each}}`.
+ * It always renders at the end of `<body>`.
  *
- * To place windows side by side in the page instead, use a `TileTree` of `Tile`s.
+ * For windows side by side in the page, use a `TileTree`.
  */
 export const FloatingWindow: TOC<FloatingWindowSignature> = <template>
   {{#in-element (pageBody) insertBefore=null}}

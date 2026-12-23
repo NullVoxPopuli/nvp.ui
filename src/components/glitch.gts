@@ -10,8 +10,7 @@ export interface GlitchSignature {
   Element: HTMLSpanElement;
   Blocks: {
     /**
-     * The content to glitch.
-     * It renders three times, so keep it short and static.
+     * The content. It renders three times, so keep it short and static.
      */
     default: [];
   };
@@ -26,13 +25,11 @@ const Copy: TOC<{ Args: { at: string }; Blocks: { default: [] } }> = <template>
 </template>;
 
 /**
- * Content that tears into skewed, colored slices, like a broken video signal.
- * On hover or focus, it glitches without a pause.
+ * Tears its content into colored slices, like a broken video signal.
+ * On hover or focus, it glitches continuously.
+ * Screen readers and the tab order get the content once.
  *
- * The copies are `aria-hidden`, `inert`, and absolutely positioned,
- * so screen readers and the layout only see the content.
- *
- * Under `prefers-reduced-motion: reduce`, the copies hold still.
+ * With `prefers-reduced-motion: reduce`, the slices do not move.
  */
 export const Glitch: TOC<GlitchSignature> = <template>
   <span class="nvp__glitch" ...attributes>

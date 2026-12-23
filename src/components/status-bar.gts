@@ -10,42 +10,34 @@ import type { TOC } from "@ember/component/template-only";
 
 export interface Signature {
   /**
-   * The bar. Place it where the status belongs,
-   * for example at the bottom of a panel.
+   * The bar.
    */
   Element: HTMLDivElement;
   Args: {
     /**
-     * What kind of message the bar shows. Default: `"info"`.
+     * The kind of message. Default: `"info"`.
      *
-     * Screen readers read an `"error"` at once (`role="alert"`).
-     * They read the other kinds when the user is idle (`role="status"`).
-     *
-     * A `"progress"` bar shows a spinner.
+     * Screen readers announce an `"error"` immediately, and the others when the user is idle.
      */
     variant?: "info" | "progress" | "success" | "error";
 
     /**
-     * Called when the user clicks the dismiss button.
-     * Without `@onDismiss`, the bar has no dismiss button.
+     * Adds a dismiss button. Called when the user clicks it.
      *
-     * The bar does not hide itself:
-     * the caller removes the message.
+     * The bar does not hide itself, so remove the message here.
      */
     onDismiss?: () => void;
 
     /**
-     * The name of the dismiss button for screen readers.
-     * Default: `"Dismiss"`.
+     * The accessible name of the dismiss button. Default: `"Dismiss"`.
      */
     dismissLabel?: string;
 
     /**
-     * Fade the bar out this many milliseconds after its content last changed.
-     * New content shows the bar again.
+     * Fades the bar out this many milliseconds after its content changes.
+     * New content shows it again.
      *
      * An `"error"` does not fade.
-     * Without `@fadeAfter`, the bar does not fade.
      */
     fadeAfter?: number;
   };
@@ -92,10 +84,8 @@ const fadeWhenIdle = modifier(
 const isError = (variant: Signature["Args"]["variant"]) => variant === "error";
 
 /**
- * A bar with one message: information, progress, success or an error.
- *
- * The caller owns the message.
- * The bar shows it, and tells `@onDismiss` when the user dismisses it.
+ * Shows one message: information, progress, success, or an error.
+ * It stays until you change it.
  */
 export const StatusBar: TOC<Signature> = <template>
   <div

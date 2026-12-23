@@ -12,27 +12,25 @@ export interface AvatarSignature {
   Element: HTMLSpanElement;
   Args: {
     /**
-     * The image URL for the avatar
+     * The URL of the image.
      */
     src: string;
     /**
-     * Alt text for the avatar image (used for accessibility)
+     * The alt text of the image.
      */
     alt?: string;
     /**
-     * Size variant
+     * Default: `"medium"`.
      */
     size?: "small" | "medium" | "large";
     /**
-     * Milliseconds to wait before showing fallback content.
-     * Prevents flashing for fast connections.
+     * Milliseconds to wait before the fallback appears, so that it does not flash on fast connections.
      */
     delayMs?: number;
   };
   Blocks: {
     /**
-     * Content to show when the image fails to load or while loading.
-     * Typically initials or an icon.
+     * Shown while the image loads, or if it fails to load. Usually initials or an icon.
      */
     fallback: [];
   };
@@ -42,8 +40,7 @@ export interface AvatarGroupSignature {
   Element: HTMLDivElement;
   Args: {
     /**
-     * Size variant applied to the group layout spacing.
-     * Individual avatars still need their own @size.
+     * Sets the overlap of the avatars. Set `@size` on each `Avatar` too.
      */
     size?: "small" | "medium" | "large";
   };

@@ -8,46 +8,39 @@ import type { TOC } from "@ember/component/template-only";
 
 export interface Signature {
   /**
-   * The drop zone, a `<label>` around a file `<input>`,
-   * so a click anywhere in it opens the file picker.
+   * The drop zone, a `<label>` around a file `<input>`.
    */
   Element: HTMLLabelElement;
   Args: {
     /**
-     * Called with the files that the user dropped or picked.
-     *
-     * Only files that match `@accept` are passed.
-     * If no file matches, `@onFiles` is not called.
+     * Called with the dropped or picked files that match `@accept`.
+     * Not called if none match.
      */
     onFiles: (files: File[]) => void;
 
     /**
-     * Which files to take, with the syntax of the `accept` attribute
-     * of a file input, for example `"video/*"` or `".json,application/json"`.
-     *
-     * The file picker shows only these files.
-     * A drop with other files is ignored.
+     * The file types to accept, with the syntax of the `accept` attribute of a file input,
+     * for example `"video/*"` or `".json,application/json"`.
      */
     accept?: string;
 
     /**
-     * Take more than one file. Default: `false`.
+     * Accept more than one file. Default: `false`.
      */
     multiple?: boolean;
   };
   Blocks: {
     /**
-     * The content of the drop zone.
-     * Default: "Drop a file here, or click to choose one".
+     * The content of the zone. Default: "Drop a file here, or click to choose one".
      *
-     * `isDragging` is `true` while files are over the drop zone.
+     * `isDragging` is `true` while files are over the zone.
      */
     default: [{ isDragging: boolean }];
   };
 }
 
 /**
- * A styled `FileDrop` from ember-primitives, with default text.
+ * A drop zone for files. A click opens the file picker.
  */
 export const FileDrop: TOC<Signature> = <template>
   <PrimitiveFileDrop

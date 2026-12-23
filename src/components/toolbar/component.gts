@@ -24,20 +24,16 @@ export interface ToolbarLabelSignature {
   Element: HTMLSpanElement;
   Blocks: {
     /**
-     * The text of the control.
+     * The text of the label.
      */
     default: [];
   };
 }
 
 /**
- * The text of a control that shows only an icon.
+ * Names an icon-only control. It is visible only while the toolbar shows its labels.
  *
- * Screen readers read it as the name of the control.
- * On the screen, it shows only while the toolbar shows its labels.
- *
- * The toolbar yields it as `Label`. A component that renders a control
- * in a toolbar can import it instead.
+ * The toolbar yields it as `Label`. Import it to use it in your own component.
  */
 export const ToolbarLabel: TOC<ToolbarLabelSignature> = <template>
   <span class="nvp__toolbar__label" ...attributes>{{yield}}</span>
@@ -45,37 +41,34 @@ export const ToolbarLabel: TOC<ToolbarLabelSignature> = <template>
 
 export interface LabelsToggleSignature {
   /**
-   * The `<button>` that shows and hides the labels.
+   * The `<button>` element.
    */
   Element: HTMLButtonElement;
   Args: {
     /**
-     * When the button shows.
-     *
-     * Defaults to "touch": only on devices with a touch screen,
-     * because there `title` and hover tooltips do not show.
-     * With "always": on every device.
+     * Where the toggle is visible: only on touch screens, or on every device.
+     * Default: `"touch"`.
      */
     showOn?: "touch" | "always";
     /**
-     * Whether the labels show. The toolbar gives it.
+     * Whether the labels are visible. Set by the toolbar.
      */
     pressed: boolean;
     /**
-     * Shows or hides the labels. The toolbar gives it.
+     * Shows or hides the labels. Set by the toolbar.
      */
     onClick: () => void;
   };
   Blocks: {
     /**
-     * The content of the button. Defaults to a help icon.
+     * The content of the button. Default: a help icon.
      */
     default?: [];
   };
 }
 
 /**
- * The toolbar yields it as `LabelsToggle`.
+ * Shows and hides the labels of a toolbar. The toolbar yields it as `LabelsToggle`.
  */
 export const LabelsToggle: TOC<LabelsToggleSignature> = <template>
   <button
@@ -98,42 +91,30 @@ export const LabelsToggle: TOC<LabelsToggleSignature> = <template>
 
 export interface Signature {
   /**
-   * The `role="toolbar"` element.
-   *
-   * Give it a name with `aria-label` or `aria-labelledby`.
+   * The `role="toolbar"` element. Name it with `aria-label` or `aria-labelledby`.
    */
   Element: HTMLDivElement;
   Args: {
     /**
-     * The direction of the toolbar, and so of the arrow keys that move the focus.
+     * The direction of the toolbar, and of its arrow keys. Default: `"horizontal"`.
      *
-     * Defaults to "horizontal": Left and Right Arrow.
-     * With "vertical": Up and Down Arrow.
-     *
-     * With "auto": vertical in a container that is 480px wide or less,
-     * but only if the column fits in the height of the parent element.
-     * Without a container ancestor (`container-type`), it stays horizontal.
-     *
-     * While the toolbar shows its labels, it is vertical.
+     * `"auto"` is vertical in a container that is 480px wide or less,
+     * if the column fits the height of the parent. It needs an ancestor with a `container-type`.
      */
     orientation?: "horizontal" | "vertical" | "auto";
   };
   Blocks: {
     /**
-     * The controls, usually in ButtonGroups.
-     *
-     * A line shows between two ButtonGroups.
+     * The controls, usually in `ButtonGroup`s, with a line between groups.
      */
     default: [
       {
         /**
-         * The text of a control that shows only an icon.
-         * Put it in the control, next to the icon.
+         * The label of an icon-only control. Put it in the control, next to the icon.
          */
         Label: typeof ToolbarLabel;
         /**
-         * A button that changes the icons into text buttons
-         * until the next action.
+         * A button that shows the labels, until the user picks an action.
          */
         LabelsToggle: WithBoundArgs<typeof LabelsToggle, "pressed" | "onClick">;
       },

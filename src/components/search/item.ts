@@ -1,22 +1,19 @@
 /**
- * One result in the list.
- *
- * Extra properties stay on the object, and `@onSelect` gets the same object back.
+ * A result. `@onSelect` receives the same object, so it can have extra properties.
  */
 export interface SearchItem {
   /**
-   * The main text of the result.
+   * The main text.
    */
   label: string;
 
   /**
-   * A second, smaller line under the label.
+   * A smaller line under the label.
    */
   description?: string;
 
   /**
-   * Makes the result a link.
-   * Enter, or a click, goes to this URL.
+   * Makes the result a link to this URL.
    */
   href?: string;
 }

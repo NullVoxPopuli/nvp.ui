@@ -7,15 +7,12 @@ import type { TOC } from "@ember/component/template-only";
 
 export interface Signature {
   /**
-   * A band across the middle of the window, in front of the page.
-   * The page under it still takes the clicks.
+   * A band across the window, over the page. It does not block clicks.
    */
   Element: HTMLDivElement;
   Args: {
     /**
-     * Shows the message. The banner fades in and out.
-     *
-     * You own the time: set it back to `false` when the message must go away.
+     * Whether the banner is visible. It does not hide by itself.
      */
     isShowing: boolean;
 
@@ -26,8 +23,7 @@ export interface Signature {
   };
   Blocks: {
     /**
-     * The message. Keep it short: the banner is for a confirmation
-     * that the user cannot miss, for example "URL copied to clipboard".
+     * The message. Keep it short, for example "URL copied to clipboard".
      */
     default: [];
   };

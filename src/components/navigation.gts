@@ -5,40 +5,22 @@ import type { TOC } from "@ember/component/template-only";
 
 export interface Signature {
   /**
-   * The `<nav>` element.
-   *
-   * When there are multiple `<nav>` elements on a page,
-   * pass an `aria-label` to distinguish them.
+   * The `<nav>` element. If the page has more than one, give each an `aria-label`.
    */
   // there is no HTMLNavigationElement — <nav> is a plain HTMLElement
   Element: HTMLElement;
   Blocks: {
     /**
-     * The navigation's content -- typically one or more
-     * `<NavigationList>`s (with or without `@label`s).
+     * Usually one or more `<NavigationList>`s.
      */
     default: [];
   };
 }
 
 /**
- * The navigation landmark: a `<nav>` that owns its own layout and
- * responsiveness, independent of what renders it.
+ * A sticky `<nav>` that scrolls when it is taller than the viewport.
  *
- * - **Sticky + scroll**: sticks `--navigation-top` (default `0px`)
- *   below the viewport top and scrolls its own overflow, so long
- *   navs never push the page around.
- * - **Responsive**: inside a size container (e.g. `<ApplicationShell>`),
- *   it keeps a comfortable `min-width` on wide containers and tightens
- *   its padding on narrow ones (like the shell's mobile tray).
- *
- * ### Contract with `<ApplicationShell>`
- *
- * The shell decides *where* navigation appears (the sidebar column on
- * wide viewports, the mobile tray + hamburger on narrow ones) and sets
- * `--navigation-top` to its sticky header's height. `<Navigation>`
- * owns everything about its own box: stickiness, overflow, padding,
- * and width. The shell does not style the nav's contents.
+ * `--navigation-top` is the space above it. `<ApplicationShell>` sets it to the height of its header.
  *
  * @example
  * ```gts

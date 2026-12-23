@@ -1,15 +1,14 @@
 /**
- * A file in `@files` of `FileTree`, when a plain path is not enough.
+ * A file with options, for `@files` of `FileTree`.
  */
 export interface FileTreeInfo {
   /**
-   * The path of the file. A `/` in it makes a folder.
+   * The path of the file. A `/` makes a folder.
    */
   path: string;
 
   /**
-   * The file shows first, above the folders, with no rename and no delete.
-   * For example, the entry file of a project.
+   * Puts the file first, and prevents rename and delete. For example, for an entry file.
    */
   pinned?: boolean;
 }

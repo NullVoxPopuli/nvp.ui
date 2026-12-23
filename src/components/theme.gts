@@ -3,7 +3,7 @@ import "./variables.css";
 import type { TOC } from "@ember/component/template-only";
 
 /**
- * The theme class sets `color-scheme`, and every color token follows the scheme.
+ * Sets the theme of its content.
  */
 export const Theme: TOC<{
   Args: {

@@ -24,98 +24,80 @@ import type Owner from "@ember/owner";
 
 export interface Signature {
   /**
-   * The first-state `<button>`, provided by `<Button>`.
+   * The original `<button>`.
    */
   Element: ButtonSignature["Element"];
   Args: {
     /**
-     * Runs when the user clicks the confirm button.
+     * Called when the user confirms.
      *
-     * If it returns a promise, both buttons are disabled
-     * and `@pendingLabel` shows until the promise settles.
-     *
-     * After success, `@successLabel` shows for a moment,
-     * then the first state comes back.
-     * A rejected promise brings back the first state at once:
-     * handle the error in `@onConfirm`.
+     * If it returns a promise, both buttons are disabled until it settles.
+     * If the promise rejects, the button resets, so handle the error here.
      */
     onConfirm: () => unknown;
 
     /**
-     * The accessible name of the first-state button.
-     *
-     * Use it when the button shows only an icon.
+     * The accessible name of an icon-only button.
      */
     label?: string;
 
     /**
-     * The text of the confirm button. Default: "Confirm".
+     * The text of the confirm button. Default: `"Confirm"`.
      */
     confirmLabel?: string;
 
     /**
-     * The text of the cancel button. Default: "Cancel".
+     * The text of the cancel button. Default: `"Cancel"`.
      */
     cancelLabel?: string;
 
     /**
-     * The text that replaces "confirm:" in the tab above the confirm step
-     * while `@onConfirm` runs. Default: "Working…".
-     *
-     * Screen readers announce it.
+     * The status while `@onConfirm` runs. Screen readers announce it. Default: `"Working…"`.
      */
     pendingLabel?: string;
 
     /**
-     * The text that replaces "confirm:" in the tab after `@onConfirm` succeeds.
-     * Default: "Done".
-     *
-     * Screen readers announce it.
+     * The status after `@onConfirm` succeeds. Screen readers announce it. Default: `"Done"`.
      */
     successLabel?: string;
 
     /**
-     * Milliseconds before the confirm step goes back to the first state.
-     * Default: 5000.
+     * Milliseconds before the confirm step closes. Default: `5000`.
      *
-     * The time stops while the focus or the pointer is in the confirm step.
+     * Pauses while the confirm step has focus or the pointer is over it.
      */
     timeout?: number;
 
     /**
-     * Which edge of the first-state button the confirm step lines up with.
-     * Default: "end".
+     * The edge of the button that the confirm step aligns to. Default: `"end"`.
      *
-     * The confirm step unfolds away from this edge,
-     * over the content next to it, so nothing next to it moves.
-     * If there is no room on that side, it unfolds the other way.
+     * The confirm step slides away from this edge, or the other way if there is no room.
      */
     align?: "start" | "end";
 
     /**
-     * What colors to make the first-state button.
+     * The color of the button.
      */
     variant?: ButtonSignature["Args"]["variant"];
 
     /**
-     * What colors to make the confirm button. Default: "danger".
+     * The color of the confirm button. Default: `"danger"`.
      */
     confirmVariant?: ButtonSignature["Args"]["variant"];
 
     /**
-     * Why the first-state button is disabled.
-     * See `Button`.
+     * The reason the button is disabled, as on `Button`.
      */
     disabled?: ButtonSignature["Args"]["disabled"];
 
     /**
-     * A short hint on hover and on keyboard focus of the first-state button.
+     * A hint that appears on hover and keyboard focus, as on `Button`.
      */
     tooltip?: ButtonSignature["Args"]["tooltip"];
   };
   Blocks: {
     /**
-     * The content of the first-state button: text, an icon, or both.
+     * The content of the button.
      */
     default: [];
   };

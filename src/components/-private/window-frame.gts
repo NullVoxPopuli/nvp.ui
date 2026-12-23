@@ -17,47 +17,40 @@ import type { ModifierLike } from "@glint/template";
  */
 export interface WindowFrameArgs {
   /**
-   * The text of the heading in the title bar.
-   *
-   * The heading is the accessible name of the window.
+   * The heading in the title bar, and the accessible name of the window.
    */
   title: string;
 
   /**
-   * Called when the user clicks the close button,
-   * or presses Escape with the focus in the window.
-   * The caller removes the window.
+   * Called when the user clicks the close button, or presses Escape with focus in the window.
+   * Remove the window here.
    *
-   * Without it, the window has no close button.
+   * Without it, there is no close button.
    */
   onClose?: () => void;
 
   /**
-   * Accessible name of the close button. Default: `"Close"`.
+   * The accessible name of the close button. Default: `"Close"`.
    */
   closeLabel?: string;
 
   /**
-   * Set to `false` for a window with no title bar, such as a command palette.
-   * The window then has no close button.
-   * A thin strip at the top shows on hover, and a drag on it moves the window.
-   * The `@title` is still its accessible name, and Escape still calls `@onClose`.
+   * Set to `false` to remove the title bar and its buttons. Default: `true`.
    *
-   * Default: `true`.
+   * A strip at the top then appears on hover, to drag the window.
+   * Escape still calls `@onClose`.
    */
   decorations?: boolean;
 }
 
 export interface WindowFrameBlocks {
   /**
-   * The body of the window. It scrolls when it is too tall for its space.
+   * The body. It scrolls when its content does not fit.
    */
   default: [];
 
   /**
-   * Actions at the bottom of the window.
-   *
-   * Without this block, the window has no footer.
+   * Content at the bottom of the window, such as buttons.
    */
   footer: [];
 }

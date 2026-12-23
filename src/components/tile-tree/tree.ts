@@ -1,7 +1,7 @@
 import { assert } from "@ember/debug";
 
 /**
- * `horizontal` puts the two halves side by side, `vertical` stacks them.
+ * `horizontal` puts the halves side by side, and `vertical` stacks them.
  */
 export type Orientation = "horizontal" | "vertical";
 
@@ -16,25 +16,22 @@ export type Zone = "left" | "right" | "top" | "bottom";
 export type Direction = "left" | "right" | "up" | "down";
 
 /**
- * What the block of a `TileTree` can do with the tile of its window,
- * for example from keyboard shortcuts.
+ * Methods to move a tile, move focus, and rotate a split.
  */
 export interface WindowTile {
   /**
-   * Moves the window past the next tile in `direction`, as a drag does.
-   * With no tile there, the window takes that whole side of the container.
+   * Moves the tile past the next tile in `direction`.
+   * If there is none, the tile takes that whole side of the container.
    */
   move(direction: Direction): void;
 
   /**
-   * Moves the focus to the window of the next tile in `direction`,
-   * where its focus was the last time.
+   * Moves focus to the next tile in `direction`, to the element that last had focus there.
    */
   focus(direction: Direction): void;
 
   /**
-   * Turns the split of the window a quarter turn clockwise.
-   * Side by side becomes one above the other, and back, with the halves swapped.
+   * Rotates the split that the tile is in a quarter turn clockwise.
    */
   rotate(): void;
 }
@@ -243,8 +240,8 @@ export function shapeOf<T>(
 
 /**
  * The tiles and their sizes, as JSON.
- * A window is the index of its item in `@tiles`.
- * A split has its orientation, and the sizes of its two halves in percent.
+ *
+ * A tile is its index in `@tiles`. A split has an orientation, and the sizes of its halves in percent.
  */
 export type WindowLayout =
   | number

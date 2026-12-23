@@ -13,19 +13,16 @@ export interface SparklesSignature {
   Element: HTMLSpanElement;
   Blocks: {
     /**
-     * The content to sparkle around.
+     * The content.
      */
     default: [];
   };
 }
 
 /**
- * Decorative stars that twinkle around some content.
+ * Adds decorative, twinkling stars around its content.
  *
- * The stars are `aria-hidden` and absolutely positioned,
- * so screen readers and the layout only see the content.
- *
- * Under `prefers-reduced-motion: reduce`, the stars hold still.
+ * With `prefers-reduced-motion: reduce`, the stars do not move.
  */
 export const Sparkles: TOC<SparklesSignature> = <template>
   <span class="nvp__sparkles" ...attributes>

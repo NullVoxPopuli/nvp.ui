@@ -27,75 +27,70 @@ import type { TOC } from "@ember/component/template-only";
 
 export interface Signature {
   /**
-   * The `<nav>` around the tree.
+   * The `<nav>` element.
    */
   Element: HTMLElement;
   Args: {
     /**
-     * The files, as paths or as `FileTreeInfo` objects.
-     * A `/` in a path makes a folder:
-     * `src/app.js` shows the file `app.js` in the folder `src`.
+     * The files, as paths or `FileTreeInfo` objects.
+     * A `/` in a path makes a folder: `src/app.js` is `app.js` in the folder `src`.
      */
     files: readonly FileTreeEntry[];
 
     /**
-     * The accessible name of the tree, and the text above it.
-     * Default: "Files".
+     * The heading above the tree, and its accessible name. Default: `"Files"`.
      */
     label?: string;
 
     /**
-     * The path of the open file. It shows as the current file.
+     * The path of the current file.
      */
     current?: string;
 
     /**
-     * Called with the path of the file that the user clicked.
+     * Called with the path of the file that the user clicks.
      */
     onOpen?: (path: string) => void;
 
     /**
-     * Shows the "New file" button.
+     * Adds a "New file" button. Called with the name that the user types.
      *
-     * Called with the name that the user typed.
-     * Return a problem, such as "That name is taken", to keep the name field open
-     * and show the problem. Return nothing when the file was added.
+     * To reject the name, return an error message, such as "That name is taken".
      */
     onAdd?: (path: string) => string | undefined;
 
     /**
-     * Shows a rename button on each file. A double click on a file also renames it.
+     * Adds a rename button to each file. A double click renames too.
      *
-     * Return a problem to keep the name field open and show the problem.
+     * To reject the name, return an error message.
      */
     onRename?: (from: string, to: string) => string | undefined;
 
     /**
-     * Shows a delete button on each file. The user confirms first.
+     * Adds a delete button to each file. Called after the user confirms.
      */
     onRemove?: (path: string) => unknown;
 
     /**
-     * Shows the "Import files" button, and takes files dropped on the tree.
+     * Adds an "Import files" button, and accepts files dropped on the tree.
      *
-     * Return a problem, such as "app.js is already in the project", to show it.
+     * To show an error, return a message, such as "app.js is already in the project".
      */
     onImport?: (files: File[]) => string | undefined | Promise<string | undefined>;
 
     /**
-     * The text in the name field when the user adds a file.
-     * Default: an empty field.
+     * The initial text of the name field for a new file. Default: empty.
      */
     newFileName?: string;
   };
   Blocks: {
     /**
-     * Shows after the name of each file, for example a tag such as "entry".
+     * Content after each file name, for example a tag such as "entry".
      */
     badge: [path: string];
 
     /**
-     * Shows below the tree, for example a hint about how to add files.
+     * Content below the tree.
      */
     footer: [];
   };
@@ -355,7 +350,7 @@ const Level: TOC<LevelSignature> = <template>
 
 /**
  * A list of the files of a project, with folders.
- * Each `@on…` argument adds the action that goes with it.
+ * An action is available only when you pass its argument, such as `@onAdd`.
  */
 export class FileTree extends Component<Signature> {
   @tracked isAdding = false;

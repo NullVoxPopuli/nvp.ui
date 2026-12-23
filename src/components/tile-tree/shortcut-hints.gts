@@ -8,14 +8,13 @@ import type { TOC } from "@ember/component/template-only";
 
 export interface WindowShortcutHintsSignature {
   /**
-   * The `<dl>` element. Give it a name with `aria-label` or `aria-labelledby`.
+   * The `<dl>` element. Name it with `aria-label` or `aria-labelledby`.
    */
   Element: HTMLDListElement;
 }
 
 /**
- * The keys of `windowShortcuts`, with the letters of the layout of the user.
- * While it is on the page, it learns the letters from each key press.
+ * Lists the keys of `windowShortcuts`, with the letters of the user's keyboard layout.
  */
 export const WindowShortcutHints: TOC<WindowShortcutHintsSignature> = <template>
   <dl class="nvp__window-shortcut-hints" {{learnLayout}} ...attributes>

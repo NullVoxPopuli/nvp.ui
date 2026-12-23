@@ -29,8 +29,7 @@ export interface MenuItems {
     Args: {
       onSelect?: (event: Event) => void;
       /**
-       * The item stays focusable and in the arrow-key order, with `aria-disabled`.
-       * `@onSelect` is not called, and a click does not close the menu.
+       * Prevents selecting the item. It stays focusable, and a click does not close the menu.
        */
       disabled?: boolean;
     };
@@ -44,7 +43,7 @@ export interface MenuItems {
     Args: {
       href: string;
       /**
-       * The item is a focusable button with `aria-disabled`, and no link.
+       * Renders a disabled button instead of a link. It stays focusable.
        */
       disabled?: boolean;
     };
@@ -57,18 +56,11 @@ export interface Signature {
   Element: null;
   Args: {
     /**
-     * Color variant for the trigger button.
-     *
-     * `bare` removes the button chrome entirely (background, border,
-     * shadow) so the trigger can align with surrounding content —
-     * e.g. as a sidebar's account switcher.
+     * The color of the trigger. `bare` removes the background, border, and shadow.
      */
     variant?: "primary" | "secondary" | "danger" | "default" | "bare";
     /**
-     * Placement of the menu content relative to the trigger.
-     * Uses floating-ui placement values.
-     *
-     * Defaults to "bottom-start" (aligned with the left edge of the trigger).
+     * Where the menu opens, as a floating-ui placement. Default: `"bottom-start"`.
      */
     placement?: PrimitiveMenuSignature["Args"]["placement"];
   };
@@ -77,11 +69,7 @@ export interface Signature {
       {
         Trigger: ComponentLike<{ Element: HTMLButtonElement; Blocks: { default: [] } }>;
         /**
-         * Makes any button the trigger, for example a `<Button>`
-         * that is one part of a larger control.
-         *
-         * The button gets no menu trigger styles,
-         * so it keeps its own look.
+         * A modifier that makes any button the trigger. It adds no styles.
          */
         trigger: ModifierLike<{ Element: HTMLElement }>;
         Content: ComponentLike<{

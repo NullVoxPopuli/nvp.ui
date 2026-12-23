@@ -11,51 +11,40 @@ export interface BadgeSignature {
   Element: HTMLSpanElement;
   Args: {
     /**
-     * What colors to make the badge.
+     * The color of the badge.
      */
     variant?: "danger" | "primary" | "secondary" | "default" | undefined;
 
     /**
-     * Content before the badge text, such as an icon.
-     *
-     * The `<:start>` block should not be used if using this arg
+     * Text or an emoji before the content. For an icon, use the `<:start>` block, not both.
      */
     start?: string;
 
     /**
-     * Content after the badge text, such as an icon.
-     *
-     * The `<:end>` block should not be used if using this arg
+     * Text or an emoji after the content. For an icon, use the `<:end>` block, not both.
      */
     end?: string;
   };
   Blocks: {
     /**
-     * The badge text
+     * The text of the badge.
      */
     default: [];
 
     /**
-     * Content before the badge text, such as an icon.
-     *
-     * The `@start` arg should not be used if using this block
+     * Content before the text, such as an icon. Replaces `@start`.
      */
     start: [];
 
     /**
-     * Content after the badge text, such as an icon.
-     *
-     * The `@end` arg should not be used if using this block
+     * Content after the text, such as an icon. Replaces `@end`.
      */
     end: [];
 
     /**
-     * A button on the side of the badge, for example to remove it.
+     * A button at the end of the badge, for example to remove it.
      *
-     * The block gets the nvp.ui `Button`, styled to fit the badge.
-     * It takes the same args, such as `@onClick` and `@tooltip`.
-     *
-     * A button with only an icon needs an `aria-label`.
+     * Yields a `Button` sized for the badge. An icon-only button needs an `aria-label`.
      */
     button: [Button: ComponentLike<ButtonSignature>];
   };

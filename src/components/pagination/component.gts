@@ -85,10 +85,7 @@ const Edge: TOC<EdgeSignature> = <template>
 
 export interface Signature {
   /**
-   * The `<nav>` around the links.
-   *
-   * Its accessible name is "Pagination".
-   * Set `aria-label` to change it.
+   * The `<nav>` element. It is named "Pagination". To change the name, set `aria-label`.
    */
   Element: HTMLElement;
   Args: {
@@ -97,21 +94,12 @@ export interface Signature {
 }
 
 /**
- * Page links, driven by the router.
- *
- * The current page is the `page` query param, counted from 1.
- * Each link is a plain anchor whose href is the current URL
- * with `page` set and every other query param kept.
- * The router is the click handler.
+ * Page links that set the `page` query param, counted from 1, and keep all other params.
  *
  * The app must:
- * - hand anchor clicks to the router, with `properLinks`
+ * - route anchor clicks through the router, with `properLinks`
  *   from `ember-primitives/proper-links`
- * - declare `page` on the route that reads it
- *
- * The layout never changes shape as the page changes:
- * - first, previous, next and last are always rendered
- * - five page links slide around the current page
+ * - declare `page` in the `queryParams` of the route
  */
 export const Pagination: TOC<Signature> = <template>
   <nav class="nvp__pagination" aria-label="Pagination" ...attributes>

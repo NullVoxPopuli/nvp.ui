@@ -130,23 +130,18 @@ const StyledTab: TOC<BlocksTab | LabelTab | LabelContentTab> = <template>
 export interface Signature {
   Args: {
     /**
-     * Override the default tab orientation relative to the tabpanel content
-     *
-     * Default: top
+     * The side of the panel that the tabs are on. Default: `"top"`.
      */
     orientation?: "top" | "left" | "right" | "bottom";
 
     /**
-     * Override the default selection color to the tablist.
-     * This is the color to indicate the active tab.
-     *
-     * Default: 'primary'
+     * The color of the selected tab. Default: `"primary"`.
      */
     variant?: "primary" | "secondary" | "danger";
   };
   Blocks: {
     /**
-     * Yields the `Tab` component. Render one `Tab` for each tab.
+     * Yields `Tab`. Render one for each tab.
      */
     default: [Tab];
   };

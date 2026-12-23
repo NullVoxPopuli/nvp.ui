@@ -12,84 +12,60 @@ import type { ComponentLike } from "@glint/template";
 
 export interface Signature {
   /**
-   * The underlying `<button>` element.
-   *
-   * Attributes and modifiers are forwarded via `...attributes`,
-   * enabling toggle-button state (`aria-pressed`), extra event
-   * listeners, test selectors, etc.
+   * The `<button>` element.
    */
   Element: HTMLButtonElement;
   Args: {
     /**
-     * The `@disabled` describes why a button is disabled.
-     * This information will appear in a focusable tooltip so that users may
-     * understand why their button is disabled.
+     * The reason the button is disabled. Setting it disables the button.
      *
-     * Additionally, when clicking the button, the `@disabled` information will appear.
-     *
-     * Sets the `aria-disabled` attribute as well.
-     *
-     * The reason takes the place of the `@tooltip`, which does not render while the button is disabled.
+     * The button gets `aria-disabled`, so it stays focusable, and shows the reason in a tooltip.
+     * The reason replaces `@tooltip`.
      */
     disabled?: string | ComponentLike;
 
     /**
-     * A short hint that shows on hover and on keyboard focus,
-     * for example what an icon-only button does and its shortcut key.
+     * A hint that appears on hover and keyboard focus.
      *
-     * Screen readers get it as the description of the button.
-     * Escape hides it until the pointer or the focus leaves.
-     *
-     * If `@disabled` is set, the `@disabled` reason takes the place of the tooltip:
-     * the `@tooltip` does not render, for sighted users or for screen readers.
+     * It is the accessible description of the button, not its name,
+     * so an icon-only button still needs an `aria-label`.
      */
     tooltip?: string | ComponentLike;
 
     /**
-     * What action to perform upon click
+     * Called when the user clicks the button.
      */
     onClick?: (event: Event) => void;
 
     /**
-     * What colors to make the button.
-     *
-     * `bare` removes the button chrome entirely (background, border,
-     * shadow) so the button aligns flush with surrounding content.
+     * The color of the button. `bare` removes the background, border, and shadow.
      */
     variant?: "danger" | "primary" | "secondary" | "default" | "bare" | undefined;
 
     /**
-     * Content before the button contents (such as for an icon)
-     *
-     * The `<:start>` block should not be used if using this arg
+     * Text or an emoji before the content. For an icon, use the `<:start>` block, not both.
      */
     start?: string;
     /**
-     * Content after the button contents (such as for an icon)
-     *
-     * The `<:end>` block should not be used if using this arg
+     * Text or an emoji after the content. For an icon, use the `<:end>` block, not both.
      */
     end?: string;
   };
   Blocks: {
     /**
-     * Default content for button contents
+     * The content of the button.
      */
     default: [];
     /**
-     * Default content for button contents
+     * The content of the button, for use with the other named blocks.
      */
     text: [];
     /**
-     * Content before the button contents (such as for an icon)
-     *
-     * The `@start` arg should not be used if using this block
+     * Content before the text, such as an icon. Replaces `@start`.
      */
     start: [];
     /**
-     * Content after the button contents (such as for an icon)
-     *
-     * The `@end` arg should not be used if using this block
+     * Content after the text, such as an icon. Replaces `@end`.
      */
     end: [];
   };

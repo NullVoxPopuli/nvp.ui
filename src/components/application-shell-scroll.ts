@@ -1,9 +1,7 @@
 /**
- * The element that scrolls the page inside an `ApplicationShell`.
+ * The element that scrolls in an `ApplicationShell`. The document does not scroll.
  *
- * The content pane scrolls, not the document,
- * so that the header and the sidebar can stick.
- * Pass this to `@scrollRestoration` from ember-primitives as `element`.
+ * Pass this as `element` to `@scrollRestoration` from ember-primitives.
  */
 export function applicationShellScrollElement(): Element | null {
   return (

@@ -115,17 +115,15 @@ const letterTyped = (event: KeyboardEvent) =>
   isMac() ? letterOf(event.code) : event.key.toUpperCase();
 
 /**
- * Keyboard shortcuts for a window in a `TileTree`,
- * with the focus in the window:
+ * Keyboard shortcuts for a tile in a `TileTree`, while focus is in the tile:
  *
- * - Alt (Option on a Mac) and a direction key moves the focus to the next window.
- * - Alt, Shift, and a direction key moves the window.
- * - Alt and R turns the split of the window.
+ * - Alt (Option on a Mac) and I, J, K, or L moves focus up, left, down, or right.
+ * - Alt, Shift, and one of those keys moves the tile.
+ * - Alt and R rotates the split.
  *
- * Alt, and not Super, because operating systems use Super to move their own windows.
- * The direction keys are in the places of I, J, K, and L on a QWERTY keyboard.
- * R goes by its letter. On a Mac, that is the letter that `WindowShortcutHints`
- * learned for the key, because Option changes the character that the key types.
+ * I, J, K, and L go by their positions on a QWERTY keyboard. R goes by its letter.
+ * On a Mac, Option changes the character that a key types,
+ * so there the letter is the one that `WindowShortcutHints` learned for the key.
  */
 export const windowShortcuts = modifier<{
   Element: HTMLElement;

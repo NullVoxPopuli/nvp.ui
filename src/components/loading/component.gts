@@ -13,28 +13,22 @@ import type { ArgsFor } from "ember-modifier";
 
 export interface LoadingSignature {
   /**
-   * The `role="status"` element,
-   * or the `role="progressbar"` element when `@progress` is set.
-   * Set `--loading-size` to change its size.
+   * A `role="status"` element, or a `role="progressbar"` element with `@progress`.
    */
   Element: HTMLDivElement;
   Args: {
     /**
-     * The text that a screen reader reads. Default: `"Loading"`.
-     * It is not visible.
+     * The accessible name. It is not visible. Default: `"Loading"`.
      */
     label?: string;
 
     /**
-     * How far along the work is, from 0 to 100.
-     * When it is set, the ring does not spin,
-     * and an arc fills to the value.
-     * A value out of that range shows as 0 or 100.
+     * The progress from 0 to 100. Without it, the ring spins.
      */
     progress?: number;
 
     /**
-     * A multiplier for the speed of the animation. Default: `1`.
+     * Multiplies the animation speed. Default: `1`.
      */
     speed?: number;
   };
@@ -101,15 +95,10 @@ const progressVariable = modifier((element: HTMLElement, [progress]: [number | u
 });
 
 /**
- * A loading indicator: a ring of glowing plasma, drawn by a WebGL shader.
+ * An animated loading ring, drawn with WebGL.
  *
- * It is a `role="status"` region with a hidden label,
- * so a screen reader reads "Loading" when it shows.
- * With `@progress`, it is a `role="progressbar"` with the label as its name.
- *
- * The shader draws only while the canvas is on screen.
- * Under `prefers-reduced-motion: reduce`, it draws one still frame.
- * Without WebGL, a CSS ring shows instead.
+ * With `prefers-reduced-motion: reduce`, the ring does not move.
+ * Without WebGL, a CSS ring renders instead.
  */
 export const Loading: TOC<LoadingSignature> = <template>
   <div

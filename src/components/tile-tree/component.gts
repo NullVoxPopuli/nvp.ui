@@ -29,52 +29,43 @@ import type { TOC } from "@ember/component/template-only";
 
 export interface TileTreeSignature<T> {
   /**
-   * The box that the tiles fill. Give it a height.
+   * The container of the tiles. Give it a height.
    */
   Element: HTMLDivElement;
   Args: {
     /**
-     * One tile for each item, in a tree of splits.
-     * A new item splits the tile that last had the focus.
-     * When an item goes away, the other half of its split takes the space.
+     * The items to render a tile for.
+     * A new item splits the tile that last had focus.
      */
     tiles: readonly T[];
 
     /**
-     * Accessible name of the handles between the tiles.
+     * The accessible name of the handles between the tiles.
      * Default: `"Resize windows"`.
      */
     resizeLabel?: string;
 
     /**
-     * The `localStorage` key that keeps the tiles and their sizes
-     * after a reload. Without it, the layout is not saved.
+     * The `localStorage` key to save the layout under. Without it, the layout is not saved.
      *
-     * The layout knows a window by its index in `@tiles`,
-     * so keep the list, in its order, after a reload too.
-     * Render the container once the list is there: in development,
-     * a saved window that is not in `@tiles` throws an error.
+     * The layout refers to each tile by its index in `@tiles`,
+     * so restore the same list, in the same order, before you render the container.
      */
     storageKey?: string;
 
     /**
-     * The tiles and their sizes when there is no saved layout,
-     * for example on the first visit.
-     * It has the shape that `@storageKey` saves:
-     * a window is its index in `@tiles`,
-     * and a split has its orientation and the sizes of its two halves in percent.
+     * The layout when there is no saved one, in the same format.
      *
-     * A window that the layout does not place splits a tile, as a new window does.
+     * A tile that is not in the layout opens as a new tile.
      */
     defaultLayout?: WindowLayout;
   };
   Blocks: {
     /**
-     * Renders once for each item.
-     * Put a `<Window>` in it: the window fills its tile, and does not float.
+     * Renders once for each item. Put a `<Tile>` in it.
      *
-     * `tile` moves the window, moves the focus from it, or turns its split,
-     * for example from keyboard shortcuts.
+     * `tile` has methods to move the tile, move focus, and rotate the split,
+     * for example for keyboard shortcuts.
      */
     default: [item: T, tile: WindowTile];
   };
@@ -188,15 +179,10 @@ const TileView: TOC<{
 </template>;
 
 /**
- * Tiles the windows in it, as a tiling window manager does.
+ * A tiling window manager for the page.
  *
- * Each window fills a tile of a tree of splits.
- * A drag on a handle between two tiles resizes them.
- * A drag on the title bar of a window, onto another tile,
- * moves the window to the side of that tile that is nearest to the pointer.
- *
- * A maximized window covers the container, and the tiles under it keep their places.
- * While it covers them, the windows do not move.
+ * The user can resize tiles with the handles between them, move them by their title bars,
+ * and maximize them.
  */
 export class TileTree<T> extends Component<TileTreeSignature<T>> implements TileHost {
   /**

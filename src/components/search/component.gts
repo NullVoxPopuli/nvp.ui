@@ -14,36 +14,28 @@ import type { SearchItem } from "./item.ts";
 
 export interface SearchSignature<T extends SearchItem = SearchItem> {
   /**
-   * The element around the field, the results and the status line.
+   * The element around the field, the results, and the status line.
    */
   Element: HTMLDivElement;
   Args: {
     /**
-     * The results to show, in the order to show them.
-     *
-     * The component does not filter. Read the text in `@onQueryChange`,
-     * and give back the items that match it.
+     * The results, in order. The component does not filter them.
      */
     items: T[];
 
     /**
-     * Called with the text in the field each time it changes.
+     * Called with the text in the field when it changes. Update `@items` here.
      */
     onQueryChange?: (query: string) => void;
 
     /**
-     * The text in the field. When this value changes, the field shows it.
-     *
-     * The component keeps its own copy too,
-     * so this value does not need to follow each key press.
+     * Sets the text in the field when the value changes.
+     * The component keeps its own copy, so you do not need to update this on each key press.
      */
     query?: string;
 
     /**
-     * Called when the user picks a result,
-     * with a click, or with Enter in the field.
-     *
-     * Enter with no active result picks the first result.
+     * Called when the user picks a result, with a click or Enter.
      */
     onSelect?: (item: T, event: Event) => void;
 
@@ -53,43 +45,39 @@ export interface SearchSignature<T extends SearchItem = SearchItem> {
     label?: string;
 
     /**
-     * The hint in the empty field. Default: the `@label`.
+     * The placeholder of the field. Default: the `@label`.
      */
     placeholder?: string;
 
     /**
-     * Puts the focus in the field when a `Dialog` or a `Window` around it opens.
+     * Focuses the field when the `Dialog` or `FloatingWindow` around it opens.
      *
-     * Use it only in a dialog or a window.
-     * On the page, it moves the focus when the page loads, with no warning to the user.
+     * Do not use it outside of these, because it moves focus when the page loads.
      */
     autofocus?: boolean;
 
     /**
-     * The text in the status line under the results.
-     * A screen reader reads it when it changes.
-     *
-     * Default: the number of results, or "No results" when the field has text and nothing matches.
+     * The status line under the results, which screen readers announce.
+     * Default: the number of results, or "No results".
      */
     status?: string;
 
     /**
-     * A key combination that calls `@onOpen` from anywhere on the page, such as `"mod+k"`.
-     * `mod` is Meta on macOS and Control on other systems.
+     * A page-wide shortcut that calls `@onOpen`, such as `"mod+k"`.
+     * `mod` is Meta on macOS, and Control elsewhere.
      *
-     * The key combination works only while the component is on the page.
+     * It works only while the component is rendered.
      */
     hotkey?: string;
 
     /**
-     * Called when the user presses the `@hotkey`.
-     * For example, the `open` of the `Dialog` that the search is in.
+     * Called when the user presses the `@hotkey`, for example to open the `Dialog` around the search.
      */
     onOpen?: () => void;
   };
   Blocks: {
     /**
-     * Replaces the label and the description of each result.
+     * Replaces the label and description of each result.
      */
     item: [item: T];
   };
@@ -104,16 +92,10 @@ function statusOf(items: SearchItem[], query: string) {
 }
 
 /**
- * A search field over a list of results, for a command palette or a quick search.
+ * A search field with a list of results, for example for a command palette.
+ * It renders in place, so it can go in a `Dialog`, a `FloatingWindow`, or a `Tile`.
  *
- * It is a styled `CommandPalette` from ember-primitives.
- * The focus stays in the field. The arrow keys move the active result,
- * and Enter picks it.
- *
- * The component renders in place, so it can go in a `Dialog`, a `Window`, a tile
- * of a `TileTree`, or the page.
- *
- * The keyboard handling uses tabster, which the application sets up.
+ * The arrow keys need tabster, which the app sets up.
  */
 export class Search<T extends SearchItem = SearchItem> extends Component<SearchSignature<T>> {
   get label() {

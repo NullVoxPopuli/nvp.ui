@@ -7,15 +7,15 @@ import type { TOC } from "@ember/component/template-only";
 
 export interface Signature {
   /**
-   * The `<svg>` element.
-   * The logo is hidden from screen readers, so the link or the text next to it gives the name.
-   * To give the logo its own name, pass `role="img"` and an `aria-label`, and `aria-hidden="false"`.
+   * The `<svg>` element. It is hidden from screen readers.
+   *
+   * To name the logo, pass `role="img"`, an `aria-label`, and `aria-hidden="false"`.
    */
   Element: SVGSVGElement;
 }
 
 /**
- * The GitHub mark, from Octicons. It is as tall as the text and has the text color.
+ * The GitHub mark, from Octicons. It has the height and the color of the text.
  */
 export const GitHubLogo: TOC<Signature> = <template>
   <GitHubSvg

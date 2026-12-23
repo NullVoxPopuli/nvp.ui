@@ -17,57 +17,52 @@ export interface BrowserWindowSignature {
   Element: HTMLDivElement;
   Args: {
     /**
-     * URL displayed in the address bar.
-     * If omitted, no URL bar is shown.
+     * The URL in the address bar. Without it, there is no address bar.
      */
     url?: string;
 
     /**
-     * Which browser chrome style to render.
+     * The style of the window.
      *
-     * - `"mac"` (default) — macOS traffic-light circles
-     * - `"windows"` — Windows-style minimize / maximize / close icons (right-aligned)
-     * - `"ubuntu"` — Ubuntu/GNOME-style with rounded close / minimize / maximize buttons
-     * - `"generic"` — Plain bar with no window controls
+     * - `"mac"` (default): macOS circles
+     * - `"windows"`: Windows icons, on the right
+     * - `"ubuntu"`: round GNOME buttons
+     * - `"generic"`: no window controls
      */
     os?: "mac" | "windows" | "ubuntu" | "generic";
 
     /**
-     * Tab labels to display in a tab bar.
-     * The first tab is rendered as active.
+     * The labels of the tabs. The first tab is active.
      */
     tabs?: string[];
 
     /**
-     * Which tab visual style to use.
+     * The style of the tabs.
      *
-     * - `"safari"` — rounded pill tabs (default when `@os` is `"mac"`)
-     * - `"chrome"` — Material-style rounded rectangle tabs
-     * - `"firefox"` — Proton-style rounded rectangle tabs
-     *
-     * Defaults to `"safari"` when `@os` is `"mac"`, `"firefox"` otherwise.
+     * - `"safari"`: pill tabs. The default when `@os` is `"mac"`
+     * - `"chrome"`: Material-style tabs
+     * - `"firefox"`: Proton-style tabs. The default for every other `@os`
      */
     tabStyle?: "safari" | "chrome" | "firefox";
 
     /**
-     * Remove padding from the content area and let content
-     * (images, iframes) fill edge-to-edge.
+     * Removes the padding of the body, for example for an image or an iframe.
      */
     flush?: boolean;
 
     /**
-     * Add a layered drop shadow to the window.
+     * Adds a drop shadow.
      */
     shadow?: boolean;
 
     /**
-     * Render the traffic-light circles in grayscale (macOS style only).
+     * Removes the color from the macOS circles.
      */
     grayscale?: boolean;
   };
   Blocks: {
     /**
-     * The content rendered inside the browser window body.
+     * The body of the window.
      */
     default: [];
   };
@@ -104,30 +99,16 @@ const Tabs: TOC<{
 </template>;
 
 /**
- * A browser window mockup for demos and documentation.
+ * A mock browser window for demos, docs, and screenshots.
  *
  * Inspired by [zachleat/browser-window](https://github.com/zachleat/browser-window).
  *
- * @example Basic usage (macOS style)
+ * @example
  * ```gts
  * import { BrowserWindow } from "nvp.ui/browser-window";
  *
  * <template>
- *   <BrowserWindow @url="https://example.com">
- *     <p>Hello world!</p>
- *   </BrowserWindow>
- * </template>
- * ```
- *
- * @example With tabs
- * ```gts
- * import { BrowserWindow } from "nvp.ui/browser-window";
- *
- * <template>
- *   <BrowserWindow
- *     @url="https://example.com"
- *     @tabs={{(Array "Home" "About" "Contact")}}
- *   >
+ *   <BrowserWindow @url="https://example.com" @tabs={{array "Home" "About"}}>
  *     <p>Hello world!</p>
  *   </BrowserWindow>
  * </template>

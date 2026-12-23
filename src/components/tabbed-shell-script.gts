@@ -9,18 +9,16 @@ import type { TOC } from "@ember/component/template-only";
 import type { WithBoundArgs } from "@glint/template";
 
 /**
- * One tab: the items of `@scripts`, and the args of the yielded `Tab`.
+ * A tab, as an item of `@scripts` or the arguments of `Tab`.
  */
 export interface ShellScript {
   /**
-   * The text of the tab, for example the name of a package manager.
+   * The text of the tab.
    */
   label: string;
 
   /**
-   * The shell script that shows when the tab is selected.
-   *
-   * Line breaks in the string show as line breaks.
+   * The script. Line breaks are kept.
    */
   script: string;
 }
@@ -51,12 +49,12 @@ function noBlockWithScripts(hasBlock: boolean) {
 }
 
 /**
- * The tabs come from `@scripts`, so there is no block.
+ * The form with `@scripts`.
  */
 export interface ScriptsSignature {
   Args: {
     /**
-     * One tab per item, in order.
+     * The tabs, in order.
      */
     scripts: ShellScript[];
   };
@@ -66,7 +64,7 @@ export interface ScriptsSignature {
 }
 
 /**
- * The tabs come from the yielded `Tab`, so there is no `@scripts`.
+ * The form with a block.
  */
 export interface BlockSignature {
   Args: {
@@ -80,10 +78,9 @@ export interface BlockSignature {
 export type TabbedShellScriptSignature = ScriptsSignature | BlockSignature;
 
 /**
- * Shows one shell script per tab,
- * for example the same install command for each package manager.
+ * Shows variants of a shell command in tabs, for example one for each package manager.
  *
- * Pass `@scripts`, or write each tab in the block. Not both.
+ * Pass `@scripts`, or write each tab in the block.
  *
  * @example
  * ```gjs

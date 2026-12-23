@@ -10,15 +10,12 @@ const toOffset = (x: number) => ((100 - x) / 100) * size;
 
 export interface Signature {
   /**
-   * The `role="progressbar"` element.
-   *
-   * Give it a name with `aria-label` or `aria-labelledby`.
+   * The `role="progressbar"` element. Name it with `aria-label` or `aria-labelledby`.
    */
   Element: HTMLDivElement;
   Args: {
     /**
-     * How far along the progress is, from 0 to 100.
-     * A value out of that range shows as 0 or 100.
+     * The progress, from 0 to 100.
      */
     value: number;
     /**

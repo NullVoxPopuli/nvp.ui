@@ -7,35 +7,30 @@ import type { ComponentLike } from "@glint/template";
 const isString = (x: unknown) => typeof x === "string";
 
 /**
- * Two usage modes:
- *
- * **Compact:** `@indicator` arg + default block for content.
- *
- * **Named blocks:** `<:indicator>`, `<:summary>`, and `<:content>` for full control.
+ * An item takes `@indicator` and a default block,
+ * or the `<:indicator>`, `<:summary>`, and `<:content>` blocks.
  */
 export type ItemSignature =
   | {
       Element: HTMLDivElement;
       Args: {
         /**
-         * Controls the **color** of the indicator dot.
+         * The color of the dot.
          *
-         * - `complete` — green dot
-         * - `current`  — primary-color dot with a pulse ring
-         * - `incomplete` (default) — neutral dot
+         * - `complete`: green
+         * - `current`: the primary color, with a pulse ring
+         * - `incomplete` (default): neutral
          */
         status?: "complete" | "current" | "incomplete";
 
         /**
-         * Icon or symbol rendered **inside** the indicator dot.
-         *
-         * Accepts a string (e.g. an emoji) or a component.
+         * The content of the dot, such as an emoji or an icon component.
          */
         indicator: string | ComponentLike;
       };
       Blocks: {
         /**
-         * Main content for this timeline entry.
+         * The summary.
          */
         default: [];
         indicator: never;
@@ -47,11 +42,11 @@ export type ItemSignature =
       Element: HTMLDivElement;
       Args: {
         /**
-         * Controls the **color** of the indicator dot.
+         * The color of the dot.
          *
-         * - `complete` — green dot
-         * - `current`  — primary-color dot with a pulse ring
-         * - `incomplete` (default) — neutral dot
+         * - `complete`: green
+         * - `current`: the primary color, with a pulse ring
+         * - `incomplete` (default): neutral
          */
         status?: "complete" | "current" | "incomplete";
 
@@ -59,19 +54,15 @@ export type ItemSignature =
       };
       Blocks: {
         /**
-         * Custom icon or symbol rendered **inside** the indicator dot.
-         *
-         * If omitted, a smaller plain dot is rendered instead.
+         * The content of the dot. Without it, the dot is smaller and plain.
          */
         indicator: [];
         /**
-         * Brief headline for this timeline entry.
+         * The summary.
          */
         summary: [];
         /**
-         * Optional expanded content (e.g. an inline comment card).
-         * Placed below the summary, aligned to the content column
-         * via CSS subgrid.
+         * Details below the summary, such as a comment.
          */
         content: [];
         default: never;
@@ -110,7 +101,7 @@ export interface TimelineSignature {
   Element: HTMLDivElement;
   Args: {
     /**
-     * Lay items out left-to-right instead of top-to-bottom.
+     * Lays the items out from left to right, for example for a stepper.
      */
     horizontal?: boolean;
   };
@@ -120,34 +111,18 @@ export interface TimelineSignature {
 }
 
 /**
- * A timeline component built on CSS grid + subgrid.
+ * A list of events or steps, vertical or horizontal.
  *
- * Supports vertical (default) and horizontal orientations,
- * status indicators, and inline block content.
- *
- * @example Vertical activity feed
+ * @example
  * ```gts
  * import { Timeline } from "nvp.ui/timeline";
  *
  * <template>
  *   <Timeline as |Item|>
- *     <Item @status="complete" @indicator="✓">
- *       <strong>alice</strong> merged the PR
- *     </Item>
- *     <Item @status="current" @indicator="→">
- *       Deploying to production…
- *     </Item>
+ *     <Item @status="complete" @indicator="✓">Merged the PR</Item>
+ *     <Item @status="current" @indicator="→">Deploying to production</Item>
  *   </Timeline>
  * </template>
- * ```
- *
- * @example Horizontal stepper
- * ```gts
- * <Timeline @horizontal={{true}} as |Item|>
- *   <Item @status="complete" @indicator="💳">Confirmed</Item>
- *   <Item @status="current" @indicator="🚚">On its way</Item>
- *   <Item @indicator="🏠">Delivered</Item>
- * </Timeline>
  * ```
  */
 export const Timeline: TOC<TimelineSignature> = <template>

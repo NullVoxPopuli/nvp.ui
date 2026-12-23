@@ -1,11 +1,5 @@
 /**
- * The page numbers to show as links.
- *
- * `count` consecutive pages around the current one,
- * clamped to the collection.
- *
- * The window slides as the current page changes.
- * Its size does not, so the links never move.
+ * The page numbers to link to: up to `count` consecutive pages around the current one.
  *
  *   pageSlots(1, 20, 5)  → [1, 2, 3, 4, 5]
  *   pageSlots(10, 20, 5) → [8, 9, 10, 11, 12]

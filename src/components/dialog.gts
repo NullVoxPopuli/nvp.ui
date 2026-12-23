@@ -19,21 +19,17 @@ type PrimitiveDialog = ModalSignature["Blocks"]["default"][0]["Dialog"];
 
 export interface DialogContentSignature {
   /**
-   * The native `<dialog>` element.
-   *
-   * For example, `closedby="any"` lets a click on the backdrop close it.
+   * The `<dialog>` element. To close it with a click on the backdrop, set `closedby="any"`.
    */
   Element: HTMLDialogElement;
   Args: {
     /**
-     * The text of the heading in the title bar.
-     *
-     * The heading is the accessible name of the dialog.
+     * The heading in the title bar, and the accessible name of the dialog.
      */
     title: string;
 
     /**
-     * Accessible name of the close button. Default: `"Close"`.
+     * The accessible name of the close button. Default: `"Close"`.
      */
     closeLabel?: string;
 
@@ -49,14 +45,12 @@ export interface DialogContentSignature {
   };
   Blocks: {
     /**
-     * The body of the dialog. It scrolls when it is too tall for the viewport.
+     * The body. It scrolls when the dialog is taller than the viewport.
      */
     default: [{ close: () => void }];
 
     /**
-     * Actions at the bottom of the dialog, such as a `Button` that closes it.
-     *
-     * Without this block, the dialog has no footer.
+     * Content at the bottom of the dialog, such as buttons.
      */
     footer: [{ close: () => void }];
   };
@@ -66,17 +60,14 @@ export interface Signature {
   Args: {
     /**
      * Opens or closes the dialog when the value changes.
-     *
-     * The dialog keeps its own state too,
-     * so this value does not need to follow every open and close.
+     * The dialog keeps its own state, so you do not need to update this when it closes.
      */
     open?: boolean;
 
     /**
-     * Called when the dialog closes, with the `returnValue` of the `<dialog>`.
+     * Called when the dialog closes, with its `returnValue`.
      *
-     * A `<form method="dialog">` sets the `returnValue`
-     * to the `value` of the button that submitted it.
+     * A `<form method="dialog">` sets that to the `value` of the submit button.
      */
     onClose?: (returnValue: string) => void;
   };
@@ -84,12 +75,12 @@ export interface Signature {
     default: [
       {
         /**
-         * True while the dialog is open.
+         * Whether the dialog is open.
          */
         isOpen: boolean;
 
         /**
-         * Opens the dialog as a modal.
+         * Opens the dialog.
          */
         open: () => void;
 
@@ -99,14 +90,13 @@ export interface Signature {
         close: () => void;
 
         /**
-         * Put this modifier on the button that opens the dialog.
-         * Focus goes back to that button when the dialog closes.
+         * A modifier for the button that opens the dialog.
+         * Focus returns to that button when the dialog closes.
          */
         focusOnClose: ModifierLike<{ Element: HTMLElement }>;
 
         /**
-         * The styled `<dialog>`, with a title bar, a body and a footer.
-         * Render it once.
+         * The dialog. Render it once.
          */
         Dialog: WithBoundArgs<typeof DialogContent, "Dialog" | "close">;
       },
@@ -144,11 +134,8 @@ const DialogContent: TOC<DialogContentSignature> = <template>
 </template>;
 
 /**
- * A modal `<dialog>` with a title bar, a body and an optional footer.
- * A pointer drag on the title bar moves it, inside the viewport.
- *
- * It is a styled `Modal` from ember-primitives,
- * so the block gives the same `isOpen`, `open`, `close` and `focusOnClose`.
+ * A modal `<dialog>` with a title bar, a body, and an optional footer.
+ * The user can drag it by the title bar.
  */
 export const Dialog: TOC<Signature> = <template>
   <Modal @open={{@open}} @onClose={{@onClose}} as |m|>

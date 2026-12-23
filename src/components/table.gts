@@ -36,59 +36,41 @@ export type Align = "start" | "center" | "end";
 const MIN_COLUMN_WIDTH = 64;
 
 /**
- * A column.
+ * A `@universal-ember/table` column config, plus layout options.
  *
- * The `@universal-ember/table` config, plus how nvp.ui lays it out:
- * - upstream: `key`, `name`, `value`, `Cell`
- * - nvp.ui: `align`, `nowrap`, `sortable`, `resizable`, `width`
- *
- * Extra keys are kept.
- * A `Cell` component reads them from `@column.config`.
+ * Extra keys are kept. A `Cell` component reads them from `@column.config`.
  */
 export interface TableColumn<T = unknown> extends ColumnConfig<T> {
   /**
-   * Text alignment of the column.
-   * Numbers usually want `end`.
-   *
-   * Default: start
+   * The text alignment. Use `end` for numbers. Default: `start`.
    */
   align?: Align;
   /**
-   * Keeps the column's cells on one line.
-   *
-   * For ids, dates, short codes.
+   * Keeps the cells on one line, for example for ids and dates.
    */
   nowrap?: boolean;
   /**
-   * Whether the header links to a sort by this column.
-   *
-   * The sort key is the column `key`.
-   * Only columns the endpoint can sort by opt in.
+   * Makes the header a link that sorts by the column `key`.
+   * Set it only for columns that the endpoint can sort by.
    */
   sortable?: boolean;
   /**
-   * Whether the edge between this column and the next one can be dragged.
-   *
-   * Both columns must opt in.
-   * Widths are not in the URL, and last until the table is removed.
+   * Lets the user drag the edge between this column and the next one.
+   * Both columns must be resizable.
    */
   resizable?: boolean;
   /**
-   * The width of the column in pixels.
+   * The width in pixels, or the initial width of a `resizable` column.
+   * The columns without a width share the rest.
    *
-   * A column that is not `resizable` keeps this width,
-   * and the other columns share the rest.
-   * For a `resizable` column, it is the width it starts at.
-   *
-   * A table with a `width` or a `resizable` column does not size its columns
-   * from the content, so they keep their widths when the rows change.
+   * With a `width` or a `resizable` column, the content no longer affects the column widths.
    */
   width?: number;
   [extra: string]: unknown;
 }
 
 /**
- * The arguments a `Cell` component receives.
+ * The arguments of a `Cell` component.
  */
 export interface CellSignature<T = unknown> {
   Args: {
@@ -99,26 +81,25 @@ export interface CellSignature<T = unknown> {
 
 export interface Signature<T = unknown> {
   /**
-   * The `<table>`.
+   * The `<table>` element.
    */
   Element: HTMLTableElement;
   Args: {
     columns: TableColumn<T>[];
     data: T[];
     /**
-     * The table's accessible name, rendered as a visually hidden `<caption>`.
-     *
-     * A visible title is a heading outside the table.
+     * The accessible name of the table, as a visually hidden `<caption>`.
+     * For a visible title, add a heading outside the table.
      */
     caption: string;
   };
   Blocks: {
     /**
-     * Shown instead of the rows when there is no data.
+     * Shown in place of the rows when there is no data.
      */
     empty: [];
     /**
-     * Below the table: pagination, totals, notes.
+     * Content below the table, such as pagination or totals.
      */
     footer: [];
   };

@@ -8,22 +8,22 @@ import { Slider } from "ember-primitives/components/slider";
 
 export interface Signature {
   /**
-   * The outer element, with `role="group"`.
+   * The `role="group"` element.
    */
   Element: HTMLSpanElement;
   Args: {
     /**
-     * Accessible name for the group of two thumbs.
+     * The accessible name of the group.
      */
     label: string;
 
     /**
-     * The lowest value. Default: `0`.
+     * The minimum value. Default: `0`.
      */
     min?: number;
 
     /**
-     * The highest value.
+     * The maximum value.
      */
     max: number;
 
@@ -38,57 +38,48 @@ export interface Signature {
     end: number;
 
     /**
-     * Values snap to multiples of `@step`, counted from `@min`. Default: `1`.
-     *
-     * Arrow keys move a thumb by one step.
+     * The size of a step, counted from `@min`. Default: `1`.
      */
     step?: number;
 
     /**
-     * The smallest distance between the two thumbs. Default: `@step`.
+     * The minimum distance between the thumbs. Default: `@step`.
      */
     minGap?: number;
 
     /**
      * Called with the new values when a thumb moves.
-     *
-     * The slider is controlled: it shows `@start` and `@end`,
-     * so pass the new values back in.
+     * Pass them back as `@start` and `@end`.
      */
     onChange: (start: number, end: number) => void;
 
     /**
-     * Called with the values when a move ends:
-     * at the end of a drag, and after each key press.
-     *
-     * For example, to record one undo step per move, not one per `@onChange`.
+     * Called with the values at the end of a drag, and after each key press.
+     * For example, to record one undo step for each move.
      */
     onCommit?: (start: number, end: number) => void;
 
     /**
-     * Turns a value into text for assistive technology (`aria-valuetext`)
-     * and for the visible thumb labels.
-     *
-     * Default: the number as is.
+     * Formats a value for the visible label and for screen readers.
+     * Default: the number.
      */
     formatValue?: (value: number) => string;
 
     /**
-     * Accessible name of the first thumb. Default: `"Start"`.
+     * The accessible name of the first thumb. Default: `"Start"`.
      */
     startLabel?: string;
 
     /**
-     * Accessible name of the second thumb. Default: `"End"`.
+     * The accessible name of the second thumb. Default: `"End"`.
      */
     endLabel?: string;
   };
   Blocks: {
     /**
-     * Extra content inside the track, under the thumbs,
-     * for example a playhead.
+     * Content in the track, under the thumbs, for example a playhead.
      *
-     * `position` turns a value into a percentage of the track width.
+     * `position` converts a value to a percentage of the track width.
      */
     default: [{ position: (value: number) => number }];
   };

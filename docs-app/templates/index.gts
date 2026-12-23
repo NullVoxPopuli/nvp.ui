@@ -16,8 +16,8 @@ export default Route(
       <section class="docs-hero">
         <h1>nvp.ui</h1>
         <p class="docs-hero__tagline">
-          A UI kit for building professional, sleek Ember apps quickly. Accessible components, light
-          &amp; dark theming, and a surface-based design system &mdash; powered by
+          A UI kit for building professional, sleek Ember apps quickly. Accessible components with
+          light and dark themes, built on
           <a href="https://ember-primitives.pages.dev/">ember-primitives</a>.
         </p>
 
@@ -36,8 +36,7 @@ export default Route(
       <section class="docs-landing__section">
         <h2>See it in action</h2>
         <p>
-          These are the real components, running live. Everything you see in these docs is built
-          with nvp.ui itself.
+          These are live components. The docs site is built with nvp.ui too.
         </p>
 
         <BrowserWindow @os="mac" @url="https://your-app.example">
@@ -86,30 +85,27 @@ export default Route(
           <li class="surface elevation-sm">
             <h3>Accessible by default</h3>
             <p>
-              Keyboard navigation, focus management, and sensible ARIA come built-in. Every docs
-              page is audited with axe on every change.
+              Components handle keyboard navigation, focus, and ARIA. The tests run an axe audit on
+              every docs page.
             </p>
           </li>
           <li class="surface elevation-sm">
-            <h3>Light &amp; dark, for free</h3>
+            <h3>Light and dark themes</h3>
             <p>
-              Components are themeable through CSS custom properties and adapt to the user's color
-              scheme preference automatically.
+              Components follow the user's color scheme. Change their styles with CSS custom
+              properties.
             </p>
           </li>
           <li class="surface elevation-sm">
-            <h3>Surfaces &amp; elevation</h3>
+            <h3>Surfaces and elevation</h3>
             <p>
-              A physical-world-inspired surface system keeps nested panels, cards, and menus
-              visually consistent without manual color picking.
+              Nested panels, cards, and menus get their background color from their depth.
             </p>
           </li>
           <li class="surface elevation-sm">
-            <h3>Typed, modern Ember</h3>
+            <h3>Typed</h3>
             <p>
-              Glint-ready signatures, native
-              <code>&lt;template&gt;</code>
-              components, and zero-config usage with Vite.
+              Components have Glint signatures.
             </p>
           </li>
         </ul>
