@@ -84,7 +84,11 @@ pnpm add nvp.ui
 import { ComponentSignature } from "kolay";
 
 <template>
-  <ComponentSignature @package="." @module="declarations/components/ember-logo" @name="Signature" />
+  <ComponentSignature
+    @package="."
+    @module="declarations/components/ember-logo/component"
+    @name="Signature"
+  />
 </template>
 ```
 

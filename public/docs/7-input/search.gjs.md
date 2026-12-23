@@ -296,7 +296,7 @@ import { ComponentSignature } from "kolay";
 <template>
   <ComponentSignature
     @package="."
-    @module="declarations/components/search"
+    @module="declarations/components/search/component"
     @name="SearchSignature"
   />
 </template>

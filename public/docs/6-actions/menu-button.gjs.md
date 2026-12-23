@@ -233,7 +233,7 @@ import { ComponentSignature } from "kolay";
 <template>
   <ComponentSignature
     @package="."
-    @module="declarations/components/menu-button"
+    @module="declarations/components/menu-button/component"
     @name="Signature"
   />
 </template>
@@ -247,7 +247,11 @@ The items in the `<:menu>` block.
 import { APIDocs } from "kolay";
 
 <template>
-  <APIDocs @package="." @module="declarations/components/menu-button" @name="MenuButtonItems" />
+  <APIDocs
+    @package="."
+    @module="declarations/components/menu-button/component"
+    @name="MenuButtonItems"
+  />
 </template>
 ```
 
@@ -259,7 +263,7 @@ import { ComponentSignature } from "kolay";
 <template>
   <ComponentSignature
     @package="."
-    @module="declarations/components/menu-button"
+    @module="declarations/components/menu-button/component"
     @name="ChoiceSignature"
   />
 </template>
@@ -271,7 +275,11 @@ import { ComponentSignature } from "kolay";
 import { APIDocs } from "kolay";
 
 <template>
-  <APIDocs @package="." @module="declarations/components/menu-button" @name="MenuButtonAction" />
+  <APIDocs
+    @package="."
+    @module="declarations/components/menu-button/component"
+    @name="MenuButtonAction"
+  />
 </template>
 ```
 
