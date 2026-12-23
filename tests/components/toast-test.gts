@@ -9,6 +9,14 @@ import { forceState, setupForcedStates } from "../helpers/force-state.ts";
 
 import type { DismissReason } from "#src/components/toast.gts";
 
+/** Longer than any test, so that the time never ends by itself. */
+const LONG = 60_000;
+
+/** Ends the time of every toast. The browser sends the events with a later frame. */
+const endTime = () => {
+  for (const animation of document.getAnimations()) animation.finish();
+};
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const playState = () =>
   getComputedStyle(document.querySelector(".nvp__toast") as Element).animationPlayState;
@@ -87,13 +95,17 @@ module("Toast", function (hooks) {
     /**
      * The timers end together, in no set order.
      */
-    const dismiss = (reason: DismissReason) => assert.step(reason);
+    let count = 0;
+    const dismiss = (reason: DismissReason) => {
+      count++;
+      assert.step(reason);
+    };
 
     await render(
       <template>
         <Toaster>
           {{#each toasts as |message|}}
-            <Toast @duration={{30}} @onDismiss={{dismiss}}>{{message}}</Toast>
+            <Toast @duration={{LONG}} @onDismiss={{dismiss}}>{{message}}</Toast>
           {{/each}}
         </Toaster>
         <button type="button" class="outside">Outside</button>
@@ -110,17 +122,22 @@ module("Toast", function (hooks) {
     await focus(".outside");
     assert.deepEqual(playStates(), ["running", "running", "running"]);
 
-    await wait(60);
+    endTime();
+    await waitUntil(() => count === 3);
     assert.verifySteps(["timeout", "timeout", "timeout"]);
   });
 
   test("the focus in the toast stops the time", async function (assert) {
-    const dismiss = (reason: DismissReason) => assert.step(reason);
+    let count = 0;
+    const dismiss = (reason: DismissReason) => {
+      count++;
+      assert.step(reason);
+    };
 
     await render(
       <template>
         <Toaster>
-          <Toast @duration={{30}} @onDismiss={{dismiss}}>Saved</Toast>
+          <Toast @duration={{LONG}} @onDismiss={{dismiss}}>Saved</Toast>
         </Toaster>
         <button type="button" class="outside">Outside</button>
       </template>,
@@ -135,7 +152,8 @@ module("Toast", function (hooks) {
     await focus(".outside");
     assert.strictEqual(playState(), "running");
 
-    await wait(60);
+    endTime();
+    await waitUntil(() => count === 1);
     assert.verifySteps(["timeout"]);
   });
 
@@ -284,13 +302,17 @@ module("Toast", function (hooks) {
     setupForcedStates(hooks);
 
     test("the pointer on the list stops the time of every toast, also those behind", async function (assert) {
-      const dismiss = (reason: DismissReason) => assert.step(reason);
+      let count = 0;
+      const dismiss = (reason: DismissReason) => {
+        count++;
+        assert.step(reason);
+      };
 
       await render(
         <template>
           <Toaster>
-            <Toast @duration={{30}} @onDismiss={{dismiss}}>Saved</Toast>
-            <Toast @duration={{30}} @onDismiss={{dismiss}}>Saved</Toast>
+            <Toast @duration={{LONG}} @onDismiss={{dismiss}}>Saved</Toast>
+            <Toast @duration={{LONG}} @onDismiss={{dismiss}}>Saved</Toast>
           </Toaster>
         </template>,
       );
@@ -311,7 +333,8 @@ module("Toast", function (hooks) {
       list.removeAttribute("data-force-hover");
       assert.deepEqual(playStates(), ["running", "running"]);
 
-      await wait(60);
+      endTime();
+      await waitUntil(() => count === 2);
       assert.verifySteps(["timeout", "timeout"]);
     });
   });
