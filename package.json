@@ -142,7 +142,7 @@
     "ember-template-lint": "^7.6.0",
     "eslint": "^9.39.2",
     "expect-type": "^1.4.0",
-    "kolay": "^6.0.2",
+    "kolay": "^6.0.4",
     "playwright": "^1.66.0",
     "prettier": "^3.7.4",
     "prettier-plugin-ember-template-tag": "^2.1.2",
