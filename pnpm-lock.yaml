@@ -168,8 +168,8 @@ importers:
         specifier: ^9.3.0
         version: 9.3.0(5c3b4cf94564e2c0bc28dc761d9c4731)
       ember-repl:
-        specifier: ^8.3.0
-        version: 8.3.0(f1738f2aa05bfd02504024f90932c1a3)
+        specifier: ^8.3.1
+        version: 8.3.1(f1738f2aa05bfd02504024f90932c1a3)
       ember-resize-observer-service:
         specifier: ^1.1.0
         version: 1.1.0
@@ -2598,10 +2598,6 @@ packages:
     resolution: {integrity: sha512-e9PamQeZQ8a69fJwJ4jX18GIGFUgnax2uKBVWJlXznN7wJI8crevWDo3hKIDE5Yw9MAwlb7ICG/uV3DAq4EfsQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@ungap/structured-clone@1.3.0':
-    resolution: {integrity: sha512-WmoN8qaIAo7WTYWbAZuG8PYEhn5fkz7dZrqTBZ7dtt//lL2Gwms1IcnQ5yHqjDfX8Ft5j4YzDM23f87zBfDe9g==}
-    deprecated: Potential CWE-502 - Update to 1.3.1 or higher
-
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
@@ -3494,8 +3490,8 @@ packages:
       '@codemirror/state': ^6.3.3
       '@codemirror/view': ^6.22.3
 
-  codemirror-lang-glimdown@2.0.5:
-    resolution: {integrity: sha512-+85Sopy2iRAPt0sUcEWtDPztFsNWkYvoOhm1mzaqvnRh3muoHBHrlSqc/DCqIl4+yM1tFJ+CiTIEI1ntjnLBxw==}
+  codemirror-lang-glimdown@2.0.6:
+    resolution: {integrity: sha512-BqVYL0quV52FIi8dPGk6CdjbmRP2W+DXmcVhf6TZRnJ0L0cI6iql1/bicHhNFBpi9jeF1NvUmtQ5M9eh+Ovf8w==}
     peerDependencies:
       '@codemirror/state': ^6.3.3
       '@codemirror/view': 6.39.12
@@ -3505,8 +3501,8 @@ packages:
     peerDependencies:
       '@codemirror/view': ^6.22.3
 
-  codemirror-lang-glimmer-js@2.0.5:
-    resolution: {integrity: sha512-CmD/0jYXSuCKKavvP43bWDzIYa/WOgfcAjjvKT7aadj3Gqt3R/iE00ZkmPCx1D+IXQpoXVbLtd5++d7e24TbyQ==}
+  codemirror-lang-glimmer-js@2.0.6:
+    resolution: {integrity: sha512-w9FeLBDzBQ+mGYvD/plKnbjxv6FNmJgvWwIgsYF0sAlajGOkUDs04jhCCOlwtrhG/wCe3KPRPNKszg8udBIH4g==}
     peerDependencies:
       '@codemirror/view': 6.39.12
 
@@ -3515,8 +3511,8 @@ packages:
     peerDependencies:
       '@lezer/common': ^1.1.2
 
-  codemirror-lang-glimmer@2.0.5:
-    resolution: {integrity: sha512-cktcfPtCit2Ubv4qlfVrpvUIBv9ZZwP+//lNt372IzQANj7njLsTmbPYT3nKooWFSOj36MZAM3e9cYpW+KDlkA==}
+  codemirror-lang-glimmer@2.0.6:
+    resolution: {integrity: sha512-5jNswW5pkgls51rGz4xZM6tOzW6xg7T3nV9QDfWiPGlrg6WimGJfXWjHyvubvBGRBlUOPiPnvSYrWJRmcjcgkQ==}
     peerDependencies:
       '@lezer/common': ^1.1.2
 
@@ -4356,8 +4352,8 @@ packages:
       '@ember/test-helpers': '>=3.0.3'
       qunit: ^2.13.0 || ^3.0.0
 
-  ember-repl@8.3.0:
-    resolution: {integrity: sha512-Ped/0Bue7jYpTtwZpYd+8d/xBst1H+YRO/a6q2esDmj3nXHZsq1DamnzxDnvOI9GnQnkeEmZr924XZlh3224yw==}
+  ember-repl@8.3.1:
+    resolution: {integrity: sha512-bETNibcGQ3fYln6oUDvAHOgyiRA5fsAmbtqWVBGeRR9aZCNmBXFYlJN60arXDBZK4wOxhuyvxSIcy1aU0gOxWw==}
     peerDependencies:
       '@glint/template': ^1.11.2
     peerDependenciesMeta:
@@ -6943,8 +6939,8 @@ packages:
   repl-sdk@2.0.0:
     resolution: {integrity: sha512-yq7u7pQYTBKqaGd327/D1cXRTi0pvi4ZllzBv1yrK7MCUr8kHXmS1OKPC/KdOiIQ/2O7Jg+xX6r7q3pi8mv6Hg==}
 
-  repl-sdk@3.0.0:
-    resolution: {integrity: sha512-1RHklVMPg12aHSaAYCAntZ/7vbs5XR/4cVAT79jnZbrAGjFw9kU2pp0TszTARu2Y+o/pA8JCd/cbfHuJuSSgBA==}
+  repl-sdk@3.0.1:
+    resolution: {integrity: sha512-km1rIuKX4a2h6HDfirwuLxY5x1odUi0BYc/vVTK/pSvVpf7hFBaO/96KTdA0Jc87yGCX9kda23quMV7awlhR3A==}
 
   request-light@0.7.0:
     resolution: {integrity: sha512-lMbBMrDoxgsyO+yB3sDcrDuX85yYt7sS8BfQd11jtbW/z5ZWgLZRcEGLsLoYw7I0WSUGQBs8CC8ScIxkTX1+6Q==}
@@ -11390,8 +11386,6 @@ snapshots:
       '@typescript-eslint/types': 8.77.0
       eslint-visitor-keys: 5.0.1
 
-  '@ungap/structured-clone@1.3.0': {}
-
   '@ungap/structured-clone@1.4.0': {}
 
   '@universal-ember/table@4.1.2(6cffff6b6884900e1868ae59b141fc68)':
@@ -12484,7 +12478,7 @@ snapshots:
       - '@codemirror/lang-css'
       - '@codemirror/language'
 
-  codemirror-lang-glimdown@2.0.5(630e15c320b276b66c8b1a153adaedbc):
+  codemirror-lang-glimdown@2.0.6(630e15c320b276b66c8b1a153adaedbc):
     dependencies:
       '@codemirror/lang-html': 6.4.11
       '@codemirror/lang-javascript': 6.2.4
@@ -12501,8 +12495,8 @@ snapshots:
       '@lezer/lr': 1.4.8
       '@lezer/markdown': 1.6.3
       '@replit/codemirror-lang-svelte': 6.0.0(2f556cbaeb053bd36ccd5b91883a2545)
-      codemirror-lang-glimmer: 2.0.5(@lezer/common@1.5.0)
-      codemirror-lang-glimmer-js: 2.0.5(a82e47558070302726807efd21dd0cda)
+      codemirror-lang-glimmer: 2.0.6(@lezer/common@1.5.0)
+      codemirror-lang-glimmer-js: 2.0.6(a82e47558070302726807efd21dd0cda)
       codemirror-lang-mermaid: 0.5.0
     transitivePeerDependencies:
       - '@codemirror/autocomplete'
@@ -12523,7 +12517,7 @@ snapshots:
     transitivePeerDependencies:
       - '@lezer/common'
 
-  codemirror-lang-glimmer-js@2.0.5(a82e47558070302726807efd21dd0cda):
+  codemirror-lang-glimmer-js@2.0.6(a82e47558070302726807efd21dd0cda):
     dependencies:
       '@codemirror/lang-css': 6.3.1
       '@codemirror/lang-html': 6.4.11
@@ -12533,7 +12527,7 @@ snapshots:
       '@lezer/highlight': 1.2.3
       '@lezer/javascript': 1.5.4
       '@lezer/lr': 1.4.8
-      codemirror-lang-glimmer: 2.0.5(@lezer/common@1.5.0)
+      codemirror-lang-glimmer: 2.0.6(@lezer/common@1.5.0)
     transitivePeerDependencies:
       - '@lezer/common'
 
@@ -12553,7 +12547,7 @@ snapshots:
       '@lezer/lr': 1.4.8
       lezer-glimmer: 2.0.3
 
-  codemirror-lang-glimmer@2.0.5(@lezer/common@1.5.0):
+  codemirror-lang-glimmer@2.0.6(@lezer/common@1.5.0):
     dependencies:
       '@codemirror/autocomplete': 6.20.0
       '@codemirror/lang-css': 6.3.1
@@ -13497,7 +13491,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  ember-repl@8.3.0(f1738f2aa05bfd02504024f90932c1a3):
+  ember-repl@8.3.1(f1738f2aa05bfd02504024f90932c1a3):
     dependencies:
       '@ember/test-helpers': 5.8.1(@babel/core@7.29.21)
       '@ember/test-waiters': 4.1.2
@@ -13507,7 +13501,7 @@ snapshots:
       ember-primitives: 0.71.0(dd1aeb5ee02a31688d3052bedf151421)
       ember-resources: 7.1.0(0e735e680406b46d53eafc0d846a9f2e)
       mermaid: 11.17.2
-      repl-sdk: 3.0.0(@lezer/javascript@1.5.4)(@lezer/lr@1.4.8)
+      repl-sdk: 3.0.1(@lezer/javascript@1.5.4)(@lezer/lr@1.4.8)
     optionalDependencies:
       '@glint/template': 1.11.2
     transitivePeerDependencies:
@@ -14705,7 +14699,7 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
       '@types/unist': 3.0.3
-      '@ungap/structured-clone': 1.3.0
+      '@ungap/structured-clone': 1.4.0
       hast-util-from-parse5: 8.0.3
       hast-util-to-parse5: 8.0.1
       html-void-elements: 3.0.0
@@ -15252,7 +15246,7 @@ snapshots:
       decorator-transforms: 2.4.0(@babel/core@7.29.21)
       ember-modifier: 4.3.0(@babel/core@7.29.21)
       ember-primitives: 0.71.0(dd1aeb5ee02a31688d3052bedf151421)
-      ember-repl: 8.3.0(f1738f2aa05bfd02504024f90932c1a3)
+      ember-repl: 8.3.1(f1738f2aa05bfd02504024f90932c1a3)
       ember-resources: 7.1.0(0e735e680406b46d53eafc0d846a9f2e)
       globby: 16.2.4
       json5: 2.2.3
@@ -15639,7 +15633,7 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
-      '@ungap/structured-clone': 1.3.0
+      '@ungap/structured-clone': 1.4.0
       devlop: 1.1.0
       micromark-util-sanitize-uri: 2.0.1
       trim-lines: 3.0.1
@@ -16699,7 +16693,7 @@ snapshots:
   rehype-autolink-headings@7.1.0:
     dependencies:
       '@types/hast': 3.0.5
-      '@ungap/structured-clone': 1.3.0
+      '@ungap/structured-clone': 1.4.0
       hast-util-heading-rank: 3.0.0
       hast-util-is-element: 3.0.0
       unified: 11.0.5
@@ -16850,7 +16844,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  repl-sdk@3.0.0(@lezer/javascript@1.5.4)(@lezer/lr@1.4.8):
+  repl-sdk@3.0.1(@lezer/javascript@1.5.4)(@lezer/lr@1.4.8):
     dependencies:
       '@codemirror/autocomplete': 6.20.0
       '@codemirror/commands': 6.10.1
@@ -16874,9 +16868,9 @@ snapshots:
       '@replit/codemirror-lang-svelte': 6.0.0(2f556cbaeb053bd36ccd5b91883a2545)
       '@shikijs/rehype': 3.23.0
       codemirror: 6.0.2
-      codemirror-lang-glimdown: 2.0.5(630e15c320b276b66c8b1a153adaedbc)
-      codemirror-lang-glimmer: 2.0.5(@lezer/common@1.5.0)
-      codemirror-lang-glimmer-js: 2.0.5(a82e47558070302726807efd21dd0cda)
+      codemirror-lang-glimdown: 2.0.6(630e15c320b276b66c8b1a153adaedbc)
+      codemirror-lang-glimmer: 2.0.6(@lezer/common@1.5.0)
+      codemirror-lang-glimmer-js: 2.0.6(a82e47558070302726807efd21dd0cda)
       codemirror-lang-mermaid: 0.5.0
       codemirror-languageserver: 1.18.1
       comlink: 4.4.2
