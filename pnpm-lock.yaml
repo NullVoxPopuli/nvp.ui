@@ -197,8 +197,8 @@ importers:
         specifier: ^1.4.0
         version: 1.4.0
       kolay:
-        specifier: ^6.0.3
-        version: 6.0.3(45fd7968ab420b3c843e6524bf858a94)
+        specifier: ^6.0.4
+        version: 6.0.4(45fd7968ab420b3c843e6524bf858a94)
       playwright:
         specifier: ^1.66.0
         version: 1.66.0
@@ -4255,10 +4255,6 @@ packages:
     engines: {node: ^18.18.0 || >= 20.9.0}
     hasBin: true
 
-  ember-tracked-storage-polyfill@1.0.0:
-    resolution: {integrity: sha512-eL7lZat68E6P/D7b9UoTB5bB5Oh/0aju0Z7PCMi3aTwhaydRaxloE7TGrTRYU+NdJuyNVZXeGyxFxn2frvd3TA==}
-    engines: {node: 12.* || >= 14}
-
   emoji-regex@8.0.0:
     resolution: {integrity: sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==}
 
@@ -5561,8 +5557,8 @@ packages:
     resolution: {integrity: sha512-dcS1ul+9tmeD95T+x28/ehLgd9mENa3LsvDTtzm3vyBEO7RPptvAD+t44WVXaUjTBRcrpFeFlC8WCruUR456hw==}
     engines: {node: '>=0.10.0'}
 
-  kolay@6.0.3:
-    resolution: {integrity: sha512-/FBzF+Xt11pH8AJ5Kzimzk8QdTUws6dU2/Ug/ozUqXKdY/FoMOqq+pHvN0JMmvZg8WoD1PCEQNl0FBWhRArxaw==}
+  kolay@6.0.4:
+    resolution: {integrity: sha512-vPee3OK53vOVyQE31iO9DHm3gt8wW2/I2Nr2ix39QY85sIROSrfrRZacTlmD7JZRBX/QihngyRTnX6jxFVt2pg==}
     engines: {node: '>= 18'}
 
   ky@1.14.2:
@@ -7453,9 +7449,6 @@ packages:
   tr46@5.1.1:
     resolution: {integrity: sha512-hdF5ZgjTqgAntKkklYw0R03MG2x/bSzTtkxmIRw/sTNV8YXsCJ1tfLAX23lhxhHJlEf3CRCOCGGWw3vI3GaSPw==}
     engines: {node: '>=18'}
-
-  tracked-built-ins@4.1.0:
-    resolution: {integrity: sha512-v1+jca3sD3LgbAFVsontSONTv7HsZll3yeUB00L6KPwLilFRrY77gvgptDe35fTalk9ea7mmrM2wABD56pTvuw==}
 
   tracked-built-ins@4.1.2:
     resolution: {integrity: sha512-KiiV/Pzi7VNKTn9Fip6Ic54AjKgFfqows1Jq3L0WLVqZcvfswdhVxQ9yqqhTXsmgLhVzIgtdzNBH4ExqWf34BQ==}
@@ -13182,15 +13175,15 @@ snapshots:
       '@embroider/macros': 1.20.2(43e1560687bcde2da87aa1090c9177a4)
       '@floating-ui/dom': 1.7.6
       '@glimmer/component': 2.2.1
-      decorator-transforms: 2.3.1(@babel/core@7.28.5)
+      decorator-transforms: 2.4.0(@babel/core@7.28.5)
       ember-element-helper: 0.8.8
       ember-modifier: 4.2.2(@babel/core@7.28.5)
       ember-resources: 7.0.7(d9a65d822b1da6b8a0e95d45deba6f2d)
       form-data-utils: 0.6.0
-      reactiveweb: 1.9.1(afcecbef47066f9f8cd4316af48902e4)
+      reactiveweb: 1.9.3(afcecbef47066f9f8cd4316af48902e4)
       should-handle-link: 1.3.0
       tabster: 8.7.0
-      tracked-built-ins: 4.1.0(@babel/core@7.28.5)
+      tracked-built-ins: 4.1.2(@babel/core@7.28.5)
       tracked-toolbox: 2.2.0(@babel/core@7.28.5)
       which-heading-do-i-need: 0.2.4
     optionalDependencies:
@@ -13453,13 +13446,6 @@ snapshots:
     dependencies:
       '@lint-todo/utils': 13.1.1
       content-tag: 3.1.3
-
-  ember-tracked-storage-polyfill@1.0.0:
-    dependencies:
-      ember-cli-babel: 7.26.11
-      ember-cli-htmlbars: 5.7.2
-    transitivePeerDependencies:
-      - supports-color
 
   emoji-regex@8.0.0: {}
 
@@ -14112,6 +14098,10 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.3):
     optionalDependencies:
       picomatch: 4.0.3
+
+  fdir@6.5.0(picomatch@4.0.7):
+    optionalDependencies:
+      picomatch: 4.0.7
 
   fflate@0.8.2: {}
 
@@ -15188,7 +15178,7 @@ snapshots:
 
   kind-of@6.0.3: {}
 
-  kolay@6.0.3(45fd7968ab420b3c843e6524bf858a94):
+  kolay@6.0.4(45fd7968ab420b3c843e6524bf858a94):
     dependencies:
       '@11ty/gray-matter': 3.0.0
       '@ember/test-waiters': 4.1.2
@@ -17259,7 +17249,7 @@ snapshots:
     dependencies:
       '@kwsites/file-exists': 1.1.1
       '@kwsites/promise-deferred': 1.1.1
-      debug: 4.4.1
+      debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
 
@@ -17695,8 +17685,8 @@ snapshots:
 
   tinyglobby@0.2.15:
     dependencies:
-      fdir: 6.5.0(picomatch@4.0.3)
-      picomatch: 4.0.3
+      fdir: 6.5.0(picomatch@4.0.7)
+      picomatch: 4.0.7
 
   tldts-core@6.1.86: {}
 
@@ -17735,15 +17725,6 @@ snapshots:
   tr46@5.1.1:
     dependencies:
       punycode: 2.3.1
-
-  tracked-built-ins@4.1.0(@babel/core@7.28.5):
-    dependencies:
-      '@embroider/addon-shim': 1.10.2
-      decorator-transforms: 2.4.0(@babel/core@7.28.5)
-      ember-tracked-storage-polyfill: 1.0.0
-    transitivePeerDependencies:
-      - '@babel/core'
-      - supports-color
 
   tracked-built-ins@4.1.2(@babel/core@7.28.5):
     dependencies:
@@ -17802,7 +17783,7 @@ snapshots:
 
   ts-declaration-location@1.0.7(typescript@5.9.3):
     dependencies:
-      picomatch: 4.0.3
+      picomatch: 4.0.7
       typescript: 5.9.3
 
   tsconfig-paths@3.15.0:
@@ -18011,7 +17992,7 @@ snapshots:
     dependencies:
       '@jridgewell/remapping': 2.3.5
       acorn: 8.15.0
-      picomatch: 4.0.3
+      picomatch: 4.0.7
       webpack-virtual-modules: 0.6.2
 
   unplugin@3.7.0(6b4685c8609594a61fc26a127470d358):
