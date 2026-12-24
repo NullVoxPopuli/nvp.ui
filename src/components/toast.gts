@@ -5,9 +5,12 @@ import "./toast.css";
 import { renderSettled } from "@ember/renderer";
 import { buildWaiter } from "@ember/test-waiters";
 
+import CheckCircleSvg from "@material-symbols/svg-600/outlined/check_circle-fill.svg";
+import InfoSvg from "@material-symbols/svg-600/outlined/info-fill.svg";
 import { modifier } from "ember-modifier";
 
 import { DismissButton } from "./-private/dismiss-button.gts";
+import { Icon } from "./-private/icon.gts";
 
 import type { TOC } from "@ember/component/template-only";
 
@@ -65,7 +68,7 @@ export interface ToastSignature {
     duration?: number;
 
     /**
-     * The color of the toast. Default: `"info"`.
+     * The icon of the toast and its color. Default: `"info"`.
      */
     variant?: "info" | "success";
 
@@ -327,6 +330,12 @@ export const Toast: TOC<ToastSignature> = <template>
     {{dismissOnEscape (fn @onDismiss "dismiss")}}
     ...attributes
   >
+    {{#if (eq @variant "success")}}
+      <Icon @svg={{CheckCircleSvg}} class="nvp__toast__icon" />
+    {{else}}
+      <Icon @svg={{InfoSvg}} class="nvp__toast__icon" />
+    {{/if}}
+
     <div class="nvp__toast__message">{{yield}}</div>
 
     <DismissButton
