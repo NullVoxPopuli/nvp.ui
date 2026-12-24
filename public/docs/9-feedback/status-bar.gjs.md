@@ -1,11 +1,10 @@
 # StatusBar
 
-A bar with one message: information, progress, success or an error.
-Place it where the status belongs, for example at the bottom of a panel.
-It shows the message until you change it.
+A bar with one message, for information, progress, success, or an error.
+Put it wherever the status belongs, like the bottom of a panel, and it shows the message until you change it.
 
 You own the message. The bar shows it, and calls `@onDismiss` when the user dismisses it.
-For news that the user can miss, such as "Saved", use a [Toast](/Docs/9-feedback/toast) instead.
+If it's okay for the user to miss the message, like "Saved", use a [Toast](/Docs/9-feedback/toast) instead.
 
 ```gjs live preview no-shadow
 import { StatusBar } from "nvp.ui/status-bar";
@@ -22,8 +21,7 @@ import { StatusBar } from "nvp.ui/status-bar";
 
 ## Errors and progress in one bar
 
-An error stays until the user dismisses it, or until the next compile.
-Progress fades 1 second after the last change.
+In this demo, errors stay until they're dismissed, or until the next compile, and progress fades 1 second after the last change.
 
 ```gjs live preview no-shadow
 import { StatusBar } from "nvp.ui/status-bar";
@@ -64,9 +62,7 @@ const dismiss = () => (error.value = undefined);
 </template>
 ```
 
-Keep the bar on the page, and change its content.
-A screen reader reads a change in a bar that is already on the page.
-It can miss a bar that comes onto the page with its message.
+Keep the bar on the page, and only change its content. Screen readers read changes in a bar that's already on the page, but may miss a bar that's added at the same time as its message.
 
 ## Installation
 
@@ -76,9 +72,9 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- A `StatusBar` has two live regions, and both stay on the page. An error goes into the `role="alert"` region, so a screen reader reads it at once. Other messages go into the `role="status"` region, which a screen reader reads when the user is idle.
-- A faded `StatusBar` stays on the page, so the next message goes into the same live region.
-- With reduced motion, the bar fades at once, and the progress spinner stops.
+- A `StatusBar` has two live regions, which both stay on the page. Errors go in the `role="alert"` region, which screen readers read immediately. All other messages go in the `role="status"` region, which screen readers read when the user is idle.
+- A faded `StatusBar` is still on the page, so the next message goes in the same live region.
+- With reduced motion, the bar disappears without fading, and the progress spinner stops.
 
 ## API Reference
 

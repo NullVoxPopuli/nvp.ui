@@ -1,7 +1,7 @@
 # Toolbar
 
-A `Toolbar` puts controls and [ButtonGroups](/Docs/6-actions/button-group) in a row, with a line between two groups.
-The toolbar is one tab stop: press Tab to go into the toolbar, then use the arrow keys.
+Puts controls and [ButtonGroups](/Docs/6-actions/button-group) in a row, with a line between each group.
+The whole toolbar is one tab stop, so press Tab to get to the toolbar, and then use the arrow keys.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -25,14 +25,12 @@ import { Toolbar } from "nvp.ui/toolbar";
 
 ## Labels for icons
 
-A touch screen shows no `title` and no tooltips, so an icon alone does not say what a button does.
-Put a `Label` in each icon button, and add a `LabelsToggle`.
-The toggle changes the icons into a menu of text buttons, until the next action.
-The menu of a horizontal toolbar is in reverse order: the right end of the row is at the top, next to the corner where the menu opens.
-The menu of a vertical toolbar keeps the order of the column.
+Touch screens don't show `title`s or tooltips, so there, an icon on its own doesn't say what a button does.
+To help with that, put a `Label` in each icon button, and add a `LabelsToggle`, which turns the icons into a menu of text buttons until the next action.
 
-By default, the toggle shows only on touch screens.
-This demo uses `@showOn="always"`, so that you can try it with a mouse.
+For a horizontal toolbar, the menu is in reverse order, so that the right end of the row is at the top, next to the corner that the menu opens from. For a vertical toolbar, the menu has the same order as the column.
+
+By default, the toggle is only shown on touch screens. This demo uses `@showOn="always"`, so that you can try it with a mouse.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -120,28 +118,24 @@ const run = (name) => () => (last.value = name);
 const toggleFiles = () => (files.value = !files.value);
 ```
 
-A component that renders a control in a toolbar can import `ToolbarLabel` from `nvp.ui/toolbar`.
-It is the same component as the yielded `Label`.
+If you have a component that renders a control in a toolbar, it can import `ToolbarLabel` from `nvp.ui/toolbar`, which is the same component as the yielded `Label`.
 
-Each label shows on the start side of its icon, and the menu is as wide as the longest label and its icon.
-The menu is a column, so the box of the toolbar changes size.
-To show the menu over other content, put the toolbar in a corner with `position: absolute`, as in the demo.
+Labels are on the start side of their icon, and the menu is as wide as the longest label and its icon.
+The menu is a column, so the toolbar changes size when it opens. If you want the menu to go over other content instead, put the toolbar in a corner with `position: absolute`, like in the demo.
 
-Set `--toolbar-menu-shadow` for a shadow under the menu.
+`--toolbar-menu-shadow` adds a shadow under the menu.
 
 ## Orientation
 
-Set `@orientation="vertical"` to put the controls in a column.
-Up and Down Arrow then move the focus.
+`@orientation="vertical"` puts the controls in a column, and then it's the Up and Down arrows that move the focus.
 
-Set `@orientation="auto"` for a toolbar on the edge of a panel that can be narrow, for example a code editor on a phone.
-The toolbar then picks its direction from the size of the panel:
+`@orientation="auto"` is for toolbars on the edge of a panel that can get narrow, like a code editor on a phone. The size of the panel decides the direction:
 
-- If the panel is 480px wide or less, the toolbar is a column.
-- If the panel is wider, the toolbar is a row.
-- If the column is taller than the panel, the toolbar stays a row.
+- 480px wide or less: the toolbar is a column
+- wider than that: the toolbar is a row
+- if the column would be taller than the panel, the toolbar stays a row
 
-To let the toolbar measure the panel, put the toolbar directly in the panel, and make the panel a [CSS container](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries):
+For the toolbar to be able to measure the panel, it needs to be directly in the panel, and the panel needs to be a [CSS container](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries):
 
 ```css
 .panel {
@@ -149,9 +143,9 @@ To let the toolbar measure the panel, put the toolbar directly in the panel, and
 }
 ```
 
-Without `container-type`, the toolbar cannot measure the width, so it stays a row.
+Without `container-type`, there's no width to measure, so the toolbar stays a row.
 
-Drag the resize handle of the frame (bottom-right corner) to see the change.
+Drag the resize handle in the bottom-right corner of the frame to see it change.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -228,12 +222,12 @@ pnpm add nvp.ui
 ## Accessibility
 
 - `Toolbar` has `role="toolbar"`. Give it a name with `aria-label` or `aria-labelledby`.
-- `Toolbar` follows the [WAI-ARIA toolbar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/). The toolbar is one tab stop. The arrow keys move the focus between all controls in all groups. Home and End go to the first and the last control. When the focus comes back with Tab, it goes to the control that had it last.
-- `aria-orientation` always matches the layout, also with `@orientation="auto"` and while the labels show.
-- Use a `Toolbar` for 3 or more controls only.
-- A `Label` is the name of its control for screen readers, also while it is hidden.
-- In the menu, Down Arrow always moves the focus down on the screen, also when the menu is in reverse order.
-- The `LabelsToggle` is a toggle button with the name "Show labels". Escape hides the labels and puts the focus back on it.
+- `Toolbar` follows the [WAI-ARIA toolbar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/). It's one tab stop, the arrow keys move between all the controls in all the groups, and Home and End go to the first and last control. Tabbing back into the toolbar returns to the control that had the focus last.
+- `aria-orientation` always matches the layout, including with `@orientation="auto"`, and while the labels are shown.
+- Only use a `Toolbar` when there are 3 or more controls.
+- A `Label` is the name of its control for screen readers, even while it's hidden.
+- In the menu, the Down arrow always moves the focus down on the screen, even when the menu is in reverse order.
+- The `LabelsToggle` is a toggle button named "Show labels". Escape hides the labels and puts the focus back on it.
 
 ## API Reference
 
@@ -258,4 +252,4 @@ import { ComponentSignature } from "kolay";
 | `--toolbar-menu-background` | the background of the menu, while the labels show |
 | `--toolbar-menu-shadow`     | the `box-shadow` of the menu                      |
 
-The toggle has the class `nvp__toolbar__labels-toggle`. Its styles have zero specificity, so a class from your app wins.
+The toggle has the class `nvp__toolbar__labels-toggle`. Its styles have zero specificity, so any class from your app wins.

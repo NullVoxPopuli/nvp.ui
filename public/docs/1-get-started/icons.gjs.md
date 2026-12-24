@@ -1,9 +1,8 @@
 # Icons
 
-nvp.ui uses [Material Symbols](https://fonts.google.com/icons), from the [`@material-symbols/svg-600`](https://www.npmjs.com/package/@material-symbols/svg-600) package.
-Use the same icons in your app, so that your icons look like the icons in the components.
-To set up the import of `.svg` files, see [Set up](/Docs/1-get-started/intro#icons).
-For the GitHub and Ember logos, see [Logos](/Docs/8-data-display/logos).
+nvp.ui uses [Material Symbols](https://fonts.google.com/icons), from the [`@material-symbols/svg-600`](https://www.npmjs.com/package/@material-symbols/svg-600) package. If you use the same set in your app, your icons will match the ones in the components.
+
+Importing `.svg` files needs a little bit of [set up](/Docs/1-get-started/intro#icons). The GitHub and Ember logos are over in [Logos](/Docs/8-data-display/logos).
 
 ```bash
 pnpm add @material-symbols/svg-600
@@ -21,28 +20,26 @@ import Close from "@material-symbols/svg-600/outlined/close.svg";
 </template>
 ```
 
-The files have no size and no color, so give each icon these attributes:
+The files don't have a size or a color of their own, so each icon needs these attributes:
 
-- `width="1em" height="1em"` makes the icon as big as the text.
-- `fill="currentColor"` gives the icon the text color.
-- `aria-hidden="true"` hides the icon from screen readers. The button or the text next to the icon gives the meaning.
+- `width="1em" height="1em"` makes the icon the same size as the text
+- `fill="currentColor"` makes the icon the same color as the text
+- `aria-hidden="true"` hides the icon from screen readers, because the button or text next to the icon is what provides the meaning
 
 ## Which file
 
-Each icon has three styles: `outlined`, `rounded`, and `sharp`.
-nvp.ui uses `outlined`.
-A name that ends in `-fill` is the filled version of the icon.
-Use it for an icon that is mostly a solid shape at small sizes, such as `person-fill` and `light_mode-fill`.
+Each icon comes in three styles: `outlined`, `rounded`, and `sharp`. nvp.ui uses `outlined`.
 
-Weight 600 at the 48px design size has the same stroke width as weight 400 at 24px.
-So the icons stay clear at text size.
+Names ending in `-fill` are the filled version of the icon, which works better for icons that are mostly a solid shape at small sizes, like `person-fill` and `light_mode-fill`.
 
-Find more icons at [fonts.google.com/icons](https://fonts.google.com/icons). The file name is the icon name.
+The weight is 600 because these icons are drawn at 48px, where 600 has the same stroke width as 400 does at 24px, so the icons stay readable at text size.
+
+You can find more at [fonts.google.com/icons](https://fonts.google.com/icons) -- the file name is the icon name.
 
 ## Recommendations
 
-These are the icons that nvp.ui and this site use, and good matches for other common actions.
-Each icon says when to use it. Where icons look alike, the group starts with the rule that tells them apart.
+These are the icons that nvp.ui and this site use, plus some good matches for other common actions. Where icons look alike, the group starts with how to tell them apart.
+
 Click a file name to copy it.
 
 ```gjs live no-shadow
@@ -400,23 +397,22 @@ const USES = [
 
 ## Motion
 
-Some icons in nvp.ui components move to show a change of state:
+Some of the icons in nvp.ui's components move when their state changes:
 
-- `arrow_drop_down` in Menu and MenuButton points up while the menu is open.
-- `chevron_right` in FileTree turns down while the folder is open.
-- `light_mode` and `dark_mode` in ThemeToggle turn in when the ball moves away.
-- `open_in_new` in ExternalLink moves toward its corner on hover and focus.
+- `arrow_drop_down` in Menu and MenuButton points up while the menu is open
+- `chevron_right` in FileTree turns down while the folder is open
+- `light_mode` and `dark_mode` in ThemeToggle turn in when the ball moves away
+- `open_in_new` in ExternalLink moves toward its corner on hover and focus
 
-If the user asks for reduced motion (`prefers-reduced-motion`), the icons change with no motion.
+With `prefers-reduced-motion`, the icons still change, but without the animation.
 
 ## Brand icons
 
-Material Symbols has no brand logos, such as GitHub.
-nvp.ui has the GitHub and Ember logos as components. See [Logos](/Docs/8-data-display/logos).
-For other brands, use the SVG file from the brand, and import it the same way.
+Material Symbols doesn't have brand logos, so nvp.ui provides the GitHub and Ember [Logos](/Docs/8-data-display/logos) as components.
+For any other brand, grab the SVG from the brand itself, and import it the same way as the other icons.
 
 ## Credit
 
 Material Symbols are by Google, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
-The Sparkles star is drawn for nvp.ui, under the nvp.ui MIT license.
+The Sparkles star was drawn for nvp.ui, and is under nvp.ui's MIT license.
 The GitHub mark is from Octicons, under the MIT license. The Ember logo is a trademark of Tilde Inc.

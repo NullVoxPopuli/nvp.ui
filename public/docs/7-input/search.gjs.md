@@ -1,10 +1,9 @@
 # Search
 
-A search field over a list of results, for a command palette or a quick search.
-It is a styled [`CommandPalette` from ember-primitives](https://ember-primitives.pages.dev/5-floaty-bits/command-palette).
-The focus stays in the field: the arrow keys move the active result, and Enter picks it.
+A search field with a list of results, for a command palette or a quick search.
+It's a styled [`CommandPalette` from ember-primitives](https://ember-primitives.pages.dev/5-floaty-bits/command-palette), where the focus stays in the field while the arrow keys move the active result, and Enter picks it.
 
-The component does not filter. You read the text in `@onQueryChange`, and give the matching items to `@items`.
+The component doesn't do any filtering. You get the text from `@onQueryChange`, and pass the matching items to `@items`.
 
 ```gjs live preview no-shadow
 import { Search } from "nvp.ui/search";
@@ -50,10 +49,9 @@ const pick = (fruit) => (picked.value = fruit.label);
 
 ## In a tile tree
 
-The search renders where you put it, so it can fill a tile of a [Tile Tree](/Docs/4-tiling/tile-tree).
-The search window has `@decorations={{false}}`, so the field is at the top of its tile.
-Pick a note to open it in a new tile.
-Press Escape in the field to close the search, and "Search notes" opens it again.
+The search renders where you put it, so it can fill a tile of a [Tile Tree](/Docs/4-tiling/tile-tree). The search window here has `@decorations={{false}}`, so that the field is at the top of its tile.
+
+Pick a note to open it in a new tile. Pressing Escape in the field closes the search, and "Search notes" opens it again.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -165,10 +163,8 @@ function close(item) {
 
 ## In a window
 
-For a command palette, put the search in a [Floating Window](/Docs/10-overlays/floating-window) with `@decorations={{false}}`.
-The window has no title bar, so the field is at the top.
-`@autofocus` puts the focus in the field when the window opens.
-Escape, or a pick, closes the window.
+For a command palette, put the search in a [Floating Window](/Docs/10-overlays/floating-window) with `@decorations={{false}}`, so that there's no title bar, and the field is at the top.
+`@autofocus` puts the focus in the field when the window opens, and pressing Escape or picking a result closes the window.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -242,8 +238,7 @@ const run = (command) => {
 
 ## Links
 
-An item with an `href` is a link. Enter, or a click, goes to the URL.
-A click with a modifier key opens the link in a new tab, and does not call `@onSelect`.
+An item with an `href` is a link, so pressing Enter or clicking it goes to the URL. Clicking with a modifier key opens the link in a new tab, and doesn't call `@onSelect`.
 
 ```gjs live preview no-shadow
 import { Search } from "nvp.ui/search";
@@ -281,11 +276,11 @@ Search needs tabster for the arrow keys. See [Set up](/Docs/1-get-started/intro#
 
 ## Accessibility
 
-- The field is a combobox (`role="combobox"`) over a listbox of options. `@label` is its accessible name.
-- The focus stays in the field. The arrow keys move the active option, and `aria-activedescendant` names it.
-- The pointer and the arrow keys set the same active option, so only one option is active at a time.
-- Enter picks the active option. With no active option, Enter picks the first one.
-- The status line has `role="status"`, so a screen reader reads the number of results when it changes.
+- The field is a combobox (`role="combobox"`) over a listbox of options, and `@label` is its accessible name.
+- The focus stays in the field. The arrow keys move the active option, which `aria-activedescendant` points to.
+- The pointer and the arrow keys share the same active option, so there's only ever one.
+- Enter picks the active option, or the first one if there isn't an active option.
+- The status line has `role="status"`, so screen readers read the number of results when it changes.
 - The field shows a focus ring on its edge, inside the border.
 
 ## API Reference

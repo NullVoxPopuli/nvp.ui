@@ -1,15 +1,15 @@
 # Header
 
 The `<Header />` component provides a navigation bar for your application. By
-default (`@position="auto"`) it sticks to the top, but moves to the **bottom**
-of tall or narrow containers -- where thumbs can reach it, mobile-style. You
-can also pin it explicitly with `@position="top"` or `@position="bottom"`.
+default (`@position="auto"`) it sticks to the top, but moves to the bottom
+of tall or narrow containers, where thumbs can reach it. You can also pick a
+side with `@position="top"` or `@position="bottom"`.
 
 ## Auto positioning
 
-Drag the frame's resize handle (bottom-right corner): make it narrow or taller
-than it is wide, and the header moves to the bottom. Widen it back out and the
-header returns to the top.
+Drag the resize handle in the bottom-right corner of the frame. When the frame
+is narrow, or taller than it is wide, the header moves to the bottom, and when
+it's wide again, the header goes back to the top.
 
 ```gjs live preview no-shadow
 import { Header } from "nvp.ui/header";
@@ -68,28 +68,26 @@ import { Header } from "nvp.ui/header";
 </template>
 ```
 
-How "auto" decides, using two container queries -- **narrow**
-(`(max-width: 480px)`) and **tall** (`(max-aspect-ratio: 1/1)`):
+How "auto" works is that there are two container queries, narrow
+(`(max-width: 480px)`) and tall (`(max-aspect-ratio: 1/1)`):
 
-- **narrow** works inside any container, including `<ApplicationShell>`'s
-  `inline-size` wrapper -- the docs site you are reading uses it, so this
-  site's header sits at the bottom on phones
-- **tall** (portrait aspect ratio) additionally applies inside
-  `container-type: size` elements, like the demo frame above -- or this
-  site's layout root, so half-screening a portrait-ish window moves this
-  site's header to the bottom too. It is a
-  separate query on purpose: query-container selection is feature-dependent,
-  so a combined `or` query would skip `inline-size` containers entirely
-  (aspect-ratio needs size containment) and "narrow" would stop working in
-  the shell
-- with **no container ancestor** at all, `@container` rules never match
-  (there is no viewport fallback for rules), so "auto" stays at the top;
-  add a `container-type` to your layout root to opt in
+- narrow works inside any container, including the `inline-size` wrapper of
+  `<ApplicationShell>`. This docs site uses it, so the header here is at the
+  bottom on phones
+- tall also applies inside `container-type: size` elements, like the demo frame
+  above, or the layout root of this site, so if you make this window portrait-ish,
+  the header here moves to the bottom as well. It has to be a separate query
+  because aspect-ratio needs size containment, so a combined `or` query would
+  skip `inline-size` containers entirely, and narrow would stop working in the
+  shell
+- without any container ancestor, `@container` rules never match (they don't
+  fall back to the viewport), so "auto" stays at the top. To opt in, add a
+  `container-type` to your layout root
 
-The bottom placement pins via `position: sticky` + flex `order`, so the
-header's parent should be a column flex (or grid) layout that fills the
-container -- `<ApplicationShell>`'s content pane is one, and the demo frame
-above shows the minimal standalone setup.
+At the bottom, the header uses `position: sticky` and flex `order`, so its
+parent should be a column flex (or grid) layout that fills the container. The
+content pane of `<ApplicationShell>` already is one, and the demo above shows the
+minimum you'd need without it.
 
 ## Explicit top
 
@@ -142,8 +140,8 @@ import { Header } from "nvp.ui/header";
 
 ## Explicit bottom
 
-Use `@position="bottom"` to always stick the header to the bottom. Scroll this
-container to see it stay anchored:
+`@position="bottom"` always sticks to the bottom. Scroll this container to see
+it stay there:
 
 ```gjs live preview no-shadow
 import { Header } from "nvp.ui/header";
@@ -151,7 +149,7 @@ import { Header } from "nvp.ui/header";
 <template>
   <div class="scroll-container">
     <div class="scroll-content">
-      <p>Scroll down — the footer navigation stays at the bottom.</p>
+      <p>Scroll down, and the footer navigation stays at the bottom.</p>
       <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
       <p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
       <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco.</p>
@@ -225,6 +223,6 @@ Public selectors:
 The header uses `position: sticky` with:
 
 - `top: 0` for `@position="top"` (and `"auto"` on wide containers)
-- `bottom: 0` for `@position="bottom"` (and `"auto"` on narrow/tall
-  containers, which also sets flex `order: 1` so column layouts place it last)
-- the elevation shadow casts upward whenever the header sits at the bottom
+- `bottom: 0` for `@position="bottom"` (and `"auto"` on narrow / tall
+  containers), as well as flex `order: 1` for `"auto"`, so that column layouts place it last
+- a shadow that goes upward when the header is at the bottom

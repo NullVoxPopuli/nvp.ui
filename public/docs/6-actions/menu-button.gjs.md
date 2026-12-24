@@ -2,13 +2,10 @@
 
 A button with a menu of other actions, like the merge button on a GitHub pull request.
 
-The main button runs the current action.
-The caret button opens a menu.
-Picking an item in the menu makes it the current action. It does not run it.
+The main button runs the current action, and the caret button opens a menu. Picking an item from the menu makes it the current action, but doesn't run it.
 
-The caller owns the current action: pass it in as `@selected`, and get the new one from `@onSelect`.
-So the choice can live in the URL, in local storage, or in a tracked property.
-`@onClick` gets the click event, and the caller runs its current action.
+You own the current action: pass it in as `@selected`, and get the new one from `@onSelect`. This way, the choice can live in the URL, in local storage, or in a tracked property.
+`@onClick` receives the click event, and that's where you run the current action.
 
 ```gjs live preview no-shadow
 import Component from "@glimmer/component";
@@ -62,14 +59,12 @@ export default class Demo extends Component {
 
 ## Custom items
 
-`@actions` is the short form.
-For full control, leave it out and use two blocks:
+`@actions` is the short form. If you need more control, leave it out and use two blocks:
 
-- `<:default>` is the content of the main button.
-- `<:menu as |Items|>` is the content of the menu. `Items` has the `Item`, `LinkItem` and `Separator` of [Menu](/Docs/6-actions/menu), plus `Choice`.
+- `<:default>` is the content of the main button
+- `<:menu as |Items|>` is the content of the menu. `Items` has the `Item`, `LinkItem`, and `Separator` from [Menu](/Docs/6-actions/menu), as well as `Choice`
 
-`Choice` is the item that `@actions` makes: a check mark, a title and a description.
-It has `@checked`, `@description`, `@disabled` and `@onSelect`.
+`Choice` is the same item that `@actions` uses, with a check mark, a title, and a description. It takes `@checked`, `@description`, `@disabled`, and `@onSelect`.
 
 ```gjs live preview no-shadow
 import Component from "@glimmer/component";
@@ -111,7 +106,7 @@ export default class Demo extends Component {
 
 ## Variants
 
-Every `<Button>` variant works. The two buttons get the same colors.
+Every `<Button>` variant works, and applies to both buttons.
 
 ```gjs live preview no-shadow
 import { MenuButton } from "nvp.ui/menu-button";
@@ -155,12 +150,9 @@ const noop = () => {};
 
 ## Disabled
 
-`@disabled` is the reason the whole control is disabled.
-The main button stays focusable and shows the reason, like a disabled `<Button>`.
-The caret button cannot be focused or opened.
+`@disabled` is the reason that the whole control is disabled. The main button stays focusable and shows the reason, like any other disabled `<Button>`, and the caret button can't be focused or opened.
 
-A single action can be disabled with `disabled: true`.
-It shows in the menu, but it cannot become the current action.
+A single action can be disabled with `disabled: true`. It'll still be in the menu, but it can't become the current action.
 
 ```gjs live preview no-shadow
 import Component from "@glimmer/component";
@@ -217,13 +209,13 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- the two buttons are in a [ButtonGroup](/Docs/6-actions/button-group), a `role="group"` element with `@label` as its name
-- the caret button has `@menuLabel` as its name, and `aria-haspopup` and `aria-expanded`
-- the menu items are `menuitemradio` items. `aria-checked` is `"true"` on the current action
-- the title of an item is its name, and the description is its description
-- arrow keys move through the items, Enter picks one, and Escape closes the menu, as in [Menu](/Docs/6-actions/menu)
-- a disabled item stays focusable with `aria-disabled`, and a click on it keeps the menu open
-- a disabled control keeps the main button focusable, so the reason is available to keyboard and screen reader users
+- the two buttons are in a [ButtonGroup](/Docs/6-actions/button-group), which is a `role="group"` element named by `@label`
+- the caret button is named by `@menuLabel`, and has `aria-haspopup` and `aria-expanded`
+- the menu items are `menuitemradio` items, where `aria-checked` is `"true"` on the current action
+- the title of an item is its accessible name, and the description is its accessible description
+- arrow keys move through the items, Enter picks one, and Escape closes the menu, same as in [Menu](/Docs/6-actions/menu)
+- disabled items stay focusable via `aria-disabled`, and clicking one keeps the menu open
+- when the whole control is disabled, the main button is still focusable, so keyboard and screen-reader users can get to the reason
 
 ## API Reference
 

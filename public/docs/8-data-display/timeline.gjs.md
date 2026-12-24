@@ -1,10 +1,10 @@
 # Timeline
 
-A timeline component built on CSS grid + subgrid. Supports vertical activity feeds, horizontal steppers, status indicators, and inline expanded content.
+A timeline built on CSS grid + subgrid. It can be a vertical activity feed or a horizontal stepper, with a status for each item, and room for longer content.
 
 ## Vertical
 
-Use `@indicator` for a compact syntax with the default block for content.
+`@indicator` is the short way to add an icon, and the default block is the content.
 
 ```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
@@ -56,7 +56,7 @@ import { Timeline } from "nvp.ui/timeline";
 
 ## Named blocks
 
-For more control, use `<:indicator>` and `<:summary>` named blocks instead.
+If you need more control, there are the `<:indicator>` and `<:summary>` named blocks.
 
 ```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
@@ -83,7 +83,7 @@ import { Timeline } from "nvp.ui/timeline";
 
 ## Plain dots
 
-Omit `@indicator` and the `<:indicator>` block for a simple dot style.
+Without `@indicator` or the `<:indicator>` block, each item gets a plain dot.
 
 ```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
@@ -100,7 +100,7 @@ import { Timeline } from "nvp.ui/timeline";
 
 ## Expanded content
 
-Use the `<:content>` named block for expanded detail (comments, cards). It aligns to the summary column via CSS subgrid.
+The `<:content>` block is for longer content, like comments or cards. It lines up with the summary via CSS subgrid.
 
 ```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
@@ -163,7 +163,7 @@ import { Timeline } from "nvp.ui/timeline";
 
 ## Horizontal
 
-Use `@horizontal={{true}}` for a stepper or progress tracker layout.
+`@horizontal={{true}}` is for steppers and progress trackers.
 
 ```gjs live preview no-shadow
 import { Timeline } from "nvp.ui/timeline";
@@ -203,12 +203,12 @@ import { Timeline } from "nvp.ui/timeline";
 
 ## Status vs indicator
 
-`@status` and `@indicator` / `<:indicator>` control different things:
+These control two different things:
 
-- **`@status`** sets the dot's **color** — green for `complete`, primary for `current`, neutral for `incomplete`
-- **`@indicator`** (or `<:indicator>`) sets the dot's **content** — an icon, emoji, or text rendered inside it
+- `@status` is the _color_ of the dot: green for `complete`, primary for `current`, and neutral for `incomplete`
+- `@indicator` (or `<:indicator>`) is the _content_ of the dot, such as an icon, emoji, or text
 
-They're independent. You can combine any status color with any icon, or omit the indicator for a plain dot.
+You can use any status with any icon, or leave off the indicator for a plain dot.
 
 ## API Reference
 

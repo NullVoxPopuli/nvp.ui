@@ -1,11 +1,9 @@
 # Banner
 
-A short message in a band across the middle of the window, for example "URL copied to clipboard".
-Use it for a confirmation after a keyboard shortcut, where the user does not look at a button.
-For a message that must not cover the page, use a [Toast](/Docs/9-feedback/toast).
+A short message in a band across the middle of the window, such as "URL copied to clipboard".
+This is useful for confirming that a keyboard shortcut worked, because the user isn't looking at a button. If the message shouldn't cover the page, use a [Toast](/Docs/9-feedback/toast).
 
-You own the time. Set `@isShowing` to `true`, and back to `false` when the message must go away.
-The banner fades in and out. The page under it still takes the clicks.
+You control the timing, by setting `@isShowing` to `true`, and then back to `false` when the message should go away. The banner fades in and out, and the page under it can still be clicked.
 
 ```gjs live preview no-shadow
 import { Banner } from "nvp.ui/banner";
@@ -30,7 +28,7 @@ const copy = () => {
 
 ## Variants
 
-`@variant="success"` colors the edges green.
+`@variant="success"` makes the edges green.
 
 ```gjs live preview no-shadow
 import { Banner } from "nvp.ui/banner";
@@ -61,12 +59,12 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- The banner is a `status` live region, so a screen reader reads the message when it shows.
-- The banner stays in the page while it is hidden, so that screen readers know the live region before the first message.
-- While it is hidden, the message is `visibility: hidden` and is not in the accessibility tree.
-- The banner takes no pointer events and no focus. Do not put buttons or links in it.
-- A banner is not for errors: an error must stay until the user reads it. Use a `StatusBar` with `@variant="error"`.
-- With reduced motion, the banner does not fade.
+- The banner is a `status` live region, so screen readers read the message when it shows.
+- The banner is always on the page, even while hidden, so that screen readers know about the live region before the first message.
+- While it's hidden, the message is `visibility: hidden`, and not in the accessibility tree.
+- The banner doesn't receive pointer events or focus, so don't put buttons or links in it.
+- Don't use a banner for errors, because errors need to stay until the user has read them. Use a `StatusBar` with `@variant="error"` instead.
+- With reduced motion, the banner doesn't fade.
 
 ## API Reference
 

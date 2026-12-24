@@ -1,6 +1,6 @@
 # Menu
 
-A dropdown menu with full keyboard navigation, variant theming, and keyboard shortcut hints. Built on `ember-primitives` Menu.
+A dropdown menu, built on the `ember-primitives` Menu, with keyboard navigation, and hints for the keyboard shortcuts.
 
 The trigger ends with a caret (`arrow_drop_down`), which points up while the menu is open.
 
@@ -51,7 +51,7 @@ const noop = () => {};
 
 ## Items with icons
 
-Each item is a row, so an icon and its label line up with no extra CSS.
+Each item is a row, so icons and labels line up without any extra CSS.
 
 ```gjs live preview no-shadow
 import ContentCopy from "@material-symbols/svg-600/outlined/content_copy.svg";
@@ -85,9 +85,8 @@ const noop = () => {};
 
 ## Floating action button
 
-A round `<Button>` in the corner opens its actions on a quarter circle.
-`menu.trigger` makes the `<Button>` the trigger, and CSS puts the items on the arc.
-The arrow keys move through the items in DOM order, from the top item to the left item.
+A round `<Button>` in the corner that opens its actions on a quarter circle. `menu.trigger` turns the `<Button>` into the trigger, and CSS is what puts the items on the arc.
+The arrow keys follow DOM order, from the top item to the left item.
 
 ```gjs live preview no-shadow
 import Add from "@material-symbols/svg-600/outlined/add.svg";
@@ -235,10 +234,10 @@ const noop = () => {};
 
 ## Account switcher
 
-A real-world composition: a sidebar's account switcher. The `bare`
-variant removes the trigger's button chrome so it aligns flush with
-the navigation around it, and `LinkItem` keeps switching as plain
-navigation — the current account is marked with `aria-current`.
+This is the kind of account switcher you'd see in a sidebar. The `bare` variant
+removes the button styles from the trigger, so that it lines up with the
+navigation around it. Switching accounts is plain navigation, so the items are
+`LinkItem`s, and the current account has `aria-current`.
 
 ```gjs live preview no-shadow
 import { Menu } from "nvp.ui/menu";
@@ -284,11 +283,10 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- Full keyboard navigation with arrow keys, Enter to select, Escape to close
-- Keyboard shortcut hints displayed at the bottom of the open menu
-- Hints are hidden on touch devices via `@media (pointer: coarse)`
-- Menu trigger and items are focusable and keyboard-accessible
-- The caret is hidden from screen readers. The trigger's `aria-expanded` tells them if the menu is open.
+- Arrow keys move through the items, Enter selects, and Escape closes the menu
+- The keyboard shortcuts are shown at the bottom of the open menu, except on touch devices (`@media (pointer: coarse)`)
+- The trigger and the items are all focusable
+- The caret is hidden from screen readers, because `aria-expanded` on the trigger already tells them if the menu is open
 
 ## API Reference
 

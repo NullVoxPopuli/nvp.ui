@@ -1,13 +1,13 @@
 # NavigationList
 
-A navigation list is nothing more than a labelled `<ul>`: spaced link "chips"
-with hover + current-page styling, and an uppercase group label when `@label`
-is passed. You bring your own `<li>`s and links -- plain `<a>`, `<LinkTo>`, and
-ember-primitives links all work.
+A navigation list is a labelled `<ul>`, with spacing between the links, styles for
+hover and the current page, and an uppercase label when `@label` is passed. You
+bring your own `<li>`s and links -- plain `<a>`, `<LinkTo>`, and ember-primitives
+links all work.
 
-Wrap one or more lists in [Navigation](/Docs/5-navigation/navigation) (or your
-own `<nav>`) to form a navigation landmark -- this very docs site's sidebar is
-`<Navigation>` + one `<NavigationList>` per group.
+To make a navigation landmark, wrap one or more lists in
+[Navigation](/Docs/5-navigation/navigation) (or your own `<nav>`). The sidebar of
+this docs site is a `<Navigation>` with one `<NavigationList>` per group.
 
 ```gjs live preview no-shadow
 import { NavigationList } from "nvp.ui/navigation-list";
@@ -46,15 +46,15 @@ const Link = <template>
 </template>
 ```
 
-Consecutive lists space themselves apart, so several labelled lists stack into
-a grouped nav -- no wrapper elements involved.
+Lists that follow each other have space between them, so you can stack several
+labelled lists without any wrapper elements.
 
 ## Marking the current page
 
-Give the current page's link an `aria-current` attribute -- that's both the
-accessible way to convey "you are here" _and_ the styling hook. Links with an
-`active` class are highlighted too, for link components that set one
-(ember's `<LinkTo>`, ...).
+Give the link to the current page an `aria-current` attribute. This is both how
+assistive technology knows which page you're on, _and_ what the styles use. Links
+with an `active` class are highlighted as well, for link components that set one
+(like ember's `<LinkTo>`).
 
 ```gjs live preview no-shadow
 import { NavigationList } from "nvp.ui/navigation-list";
@@ -95,20 +95,19 @@ import { NavigationList } from "nvp.ui/navigation-list";
 ```
 
 The component renders (at most) two sibling elements: the label `<span>` (only
-when `@label` is passed) and the `<ul>`. Splattributes land on the `<ul>` --
-the component _is_ the list.
+when `@label` is passed), and the `<ul>`, which is where `...attributes` go.
 
 ## Accessibility
 
-- `@label` is programmatically associated with the list via a unique id +
-  `aria-labelledby`, so screen readers announce the list by its group name
+- `@label` is associated with the list via a unique id + `aria-labelledby`, so
+  screen readers announce the list by its group name
   (e.g. "Get started, list, 3 items")
-- the label is styled text, not a heading, so it never breaks the page's
-  heading outline
-- prefer `aria-current="page"` on the current link -- the visual highlight and
-  the announced state then come from the same attribute
-- a list is not a landmark: wrap lists in
-  [Navigation](/Docs/5-navigation/navigation) (or your own `<nav>`) so
+- the label is styled text, and not a heading, so it doesn't affect the heading
+  outline of the page
+- prefer `aria-current="page"` on the current link, because then the highlight and
+  the announced state come from the same attribute
+- a list is not a landmark, so wrap your lists in
+  [Navigation](/Docs/5-navigation/navigation) (or your own `<nav>`) so that
   assistive technology can jump to them
 
 ## API Reference

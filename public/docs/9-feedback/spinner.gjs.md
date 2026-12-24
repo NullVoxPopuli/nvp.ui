@@ -1,8 +1,7 @@
 # Spinner
 
-A ring that turns while work runs, for example while a page loads data.
-Without `@progress`, a short arc goes around the ring.
-With `@progress`, the arc grows to show how far along the work is.
+A ring that spins while something is happening, like a page loading its data.
+Without `@progress`, a short arc goes around the ring, and with `@progress`, the arc grows to show how far along the work is.
 
 ```gjs live preview no-shadow
 import { Spinner } from "nvp.ui/spinner";
@@ -12,7 +11,7 @@ import { Spinner } from "nvp.ui/spinner";
 
 ## Size
 
-`@size` is `"small"`, `"medium"` or `"large"`.
+`@size` is `"small"`, `"medium"`, or `"large"`.
 
 ```gjs live preview no-shadow
 import { Spinner } from "nvp.ui/spinner";
@@ -28,7 +27,7 @@ import { Spinner } from "nvp.ui/spinner";
 
 ## Speed
 
-`@speed` is `"slow"`, `"normal"` or `"fast"`.
+`@speed` is `"slow"`, `"normal"`, or `"fast"`.
 
 ```gjs live preview no-shadow
 import { Spinner } from "nvp.ui/spinner";
@@ -44,7 +43,7 @@ import { Spinner } from "nvp.ui/spinner";
 
 ## Progress
 
-Set `@progress` from 0 to 100 when you know how far along the work is.
+If you know how far along the work is, set `@progress` to a number from 0 to 100.
 
 ```gjs live preview no-shadow
 import { Spinner } from "nvp.ui/spinner";
@@ -76,10 +75,10 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- The spinner is a `progressbar`. Its default name is "Loading". Give it a better name with `aria-label`.
-- With `@progress`, the spinner sets `aria-valuenow`, so a screen reader reads the percent.
-- Without `@progress`, the spinner has no value, and a screen reader announces it as busy.
-- With reduced motion, the ring turns 4 times slower and the arc does not animate when it grows.
+- The spinner is a `progressbar` named "Loading". Use `aria-label` to give it a better name.
+- With `@progress`, the spinner sets `aria-valuenow`, so screen readers can read the percent.
+- Without `@progress`, there's no value, and screen readers announce the spinner as busy.
+- With reduced motion, the ring spins 4 times slower, and the arc doesn't animate when it grows.
 
 ## API Reference
 

@@ -1,9 +1,8 @@
 # RangeSlider
 
-A slider with two thumbs, for a range between a start and an end value:
-a price range, a time window, or the loop of a media player.
-It is a styled [`Slider` from ember-primitives](https://ember-primitives.pages.dev/3-ui/slider),
-so each thumb is a native `<input type="range">`.
+A slider with two thumbs, for picking a range between a start and an end value, such as a price range, a time window, or the loop of a media player.
+
+It's a styled [`Slider` from ember-primitives](https://ember-primitives.pages.dev/3-ui/slider), so each thumb is a native `<input type="range">`.
 
 ```gjs live preview no-shadow
 import { RangeSlider } from "nvp.ui/range-slider";
@@ -34,9 +33,7 @@ const seconds = (value) => `${value.toFixed(1)}s`;
 
 ## Content on the track
 
-The default block renders inside the track, under the thumbs.
-`position` turns a value into a percentage of the track width,
-for example to show a playhead.
+The default block renders inside the track, under the thumbs. `position` turns a value into a percentage of the track's width, which is how you'd show something like a playhead.
 
 ```gjs live preview no-shadow
 import { RangeSlider } from "nvp.ui/range-slider";
@@ -83,10 +80,9 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-Each thumb is a native `<input type="range">`, so it has the `slider` role,
-per the [WAI-ARIA multi-thumb slider pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/).
-The two thumbs are in a `group`, and `@label` names the group.
-The browser gives the keys:
+Each thumb is a native `<input type="range">`, so it has the `slider` role, per the [WAI-ARIA multi-thumb slider pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/). The two thumbs are in a `group`, which is named by `@label`.
+
+The keyboard behavior comes from the browser:
 
 | key                       | action                         |
 | :------------------------ | :----------------------------- |
@@ -96,7 +92,7 @@ The browser gives the keys:
 | `Home`                    | to the lowest value it can go  |
 | `End`                     | to the highest value it can go |
 
-The thumbs cannot pass each other. They stay at least `@minGap` apart.
+The thumbs can't pass each other, and stay at least `@minGap` apart.
 
 ## API Reference
 

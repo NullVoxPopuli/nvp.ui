@@ -1,8 +1,8 @@
 # ApplicationShell
 
-A full application layout that combines theme management, a sticky header, a responsive sidebar, mobile menu support, and a main content area into a single component.
+The layout for a whole app: a sticky header, a sidebar that turns into a mobile menu on small screens, and a main content area, with theming already hooked up.
 
-Internally includes [`Shell`](/Docs/6-actions/theme-toggle) (theme sync), [`Header`](/Docs/3-layout/header), and a push-style mobile menu (via [ember-mobile-menu](https://github.com/nickschot/ember-mobile-menu)).
+Internally, this uses [`Shell`](/Docs/6-actions/theme-toggle) (theme sync), [`Header`](/Docs/3-layout/header), and [ember-mobile-menu](https://github.com/nickschot/ember-mobile-menu) for the push-style mobile menu.
 
 ```gjs live preview no-shadow
 import { ApplicationShell } from "nvp.ui/application-shell";
@@ -53,40 +53,38 @@ import { ApplicationShell } from "nvp.ui/application-shell";
 
 ## Named Blocks
 
-The component exposes four named blocks:
+There are four named blocks:
 
-| Block          | Description                                                                          |
-| :------------- | :----------------------------------------------------------------------------------- |
-| `:headerLeft`  | Left side of the header — rendered after the hamburger toggle                        |
-| `:headerRight` | Right side of the header — typically links, theme toggle, etc.                       |
-| `:nav`         | Sidebar navigation — rendered both in the desktop sidebar and the mobile menu drawer |
-| `:default`     | Main content area                                                                    |
+| Block          | Description                                                                    |
+| :------------- | :----------------------------------------------------------------------------- |
+| `:headerLeft`  | Left side of the header, after the hamburger toggle                            |
+| `:headerRight` | Right side of the header, usually for links, the theme toggle, etc             |
+| `:nav`         | Sidebar navigation, rendered in both the desktop sidebar and the mobile drawer |
+| `:default`     | Main content area                                                              |
 
 ## What's included
 
-ApplicationShell handles all of the following so you don't have to:
+You don't need to set up any of these yourself:
 
-- **Theme syncing** — `Shell` is included, which reads the user's color scheme preference and syncs `theme-light` / `theme-dark` classes on `<body>`
-- **Sticky header** — `Header` is included with `:left` and `:right` slots wired to `:headerLeft` and `:headerRight`
-- **Mobile menu** — A push-style drawer (via `ember-mobile-menu`) that shows the `:nav` content on small screens. Tapping a nav item closes the drawer automatically.
-- **Hamburger toggle** — Automatically shown in the header on screens below 768px, hidden on desktop
-- **Responsive grid** — Sidebar + main content in a CSS grid. The sidebar hides below 768px (use the mobile menu instead).
+- Theme syncing: `Shell` reads the user's color scheme preference and syncs the `theme-light` / `theme-dark` classes on `<body>`
+- The sticky header: the `:left` and `:right` blocks of `Header` are wired to `:headerLeft` and `:headerRight`
+- The mobile menu: a push-style drawer that shows the `:nav` content on small screens, and closes when a nav item is tapped
+- The hamburger toggle, which is only in the header below 768px
+- A CSS grid for the sidebar and main content, where the sidebar hides below 768px (that's when the mobile menu takes over)
 
 ## Swipe to open
 
-On touch screens, a swipe to the right from the left edge opens the mobile menu.
-The swipe must start in the first 24px of the shell.
-That is the side padding of the content, so the zone covers no content.
+On touch screens, swiping right from the left edge opens the mobile menu.
+The swipe has to start in the first 24px of the shell, which is the side padding of the content, so there's never any content under it.
 
-A wider zone is easier to hit, but it reaches into the content.
-Then a swipe that starts on a code block or a range slider near the left edge does not scroll the code block or move the slider.
+A wider zone would be easier to hit, but it'd reach into the content, and then swiping a code block or range slider near the left edge would open the menu instead of scrolling the code or moving the slider.
 
-In iOS Safari, a swipe that starts in the outer 15px of the screen goes to the browser back gesture.
+In iOS Safari, swipes that start in the outer 15px of the screen belong to the browser's back gesture.
 
 ## Scroll position
 
-The content pane scrolls, not the document.
-To start each page at the top and to restore the position on back, see [Scroll position](/Docs/5-navigation/scroll-position).
+The content pane is what scrolls, not the document.
+To start each page at the top, and to restore the position when going back, see [Scroll position](/Docs/5-navigation/scroll-position).
 
 ## Minimal example
 
@@ -144,7 +142,7 @@ import { ComponentSignature } from "kolay";
 
 ### Responsive behavior
 
-Uses container queries, so the component responds to its container's width rather than the viewport.
+This uses container queries, so what matters is the width of the container, rather than the width of the viewport.
 
 | Container width | Sidebar | Hamburger toggle              |
 | :-------------- | :------ | :---------------------------- |

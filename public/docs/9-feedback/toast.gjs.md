@@ -1,14 +1,11 @@
 # Toast
 
-A short message in a corner of the window, for example "Saved".
-It goes away by itself after `@duration`.
+A short message in a corner of the window, such as "Saved", which goes away by itself after `@duration`.
 
-You own the list of toasts. A toast calls `@onDismiss` when it must go away, and you remove it.
-For an error, use a [StatusBar](/Docs/9-feedback/status-bar): an error must stay until the user reads it.
+You own the list of toasts. A toast calls `@onDismiss` when it should go away, and it's up to you to remove it.
+Don't use toasts for errors, because errors need to stay until the user has read them. That's what [StatusBar](/Docs/9-feedback/status-bar) is for.
 
-Render one `Toaster` for the app, for example in the application template.
-Put each `Toast` in it.
-The `Toaster` is in the top layer, so no parent clips the toasts.
+Render one `Toaster` for the whole app, for example in the application template, and put each `Toast` in it. The `Toaster` is in the top layer, so the toasts can't be clipped by a parent.
 
 ```gjs live preview no-shadow
 import { Toast, Toaster } from "nvp.ui/toast";
@@ -34,8 +31,8 @@ const remove = (toast) => toasts.splice(toasts.indexOf(toast), 1);
 
 ## One message at a time
 
-For a short message such as "URL copied", keep one value, and clear it in `@onDismiss`.
-`@duration` sets the time in milliseconds. The default is 5000.
+For something short, like "URL copied", you don't need a list. Keep one value, and clear it in `@onDismiss`.
+`@duration` is in milliseconds, and defaults to 5000.
 
 ```gjs live preview no-shadow
 import { Toast, Toaster } from "nvp.ui/toast";
@@ -57,13 +54,11 @@ const hide = () => (copied.value = false);
 </template>
 ```
 
-`@onDismiss` gets the reason: `"timeout"` when the time is over, and `"dismiss"` when the user closed the toast.
+`@onDismiss` receives the reason: `"timeout"` when the time is up, or `"dismiss"` when the user closed the toast.
 
 ## Repeated messages
 
-Toasts with the same variant and message show as one stack, with a count on the toast in front.
-The stack moves to the place of its newest toast.
-Each toast keeps its own time, so the stack gets smaller as the toasts go away.
+Toasts with the same variant and message are stacked, with a count on the front one. The stack moves to where its newest toast is, and since each toast still has its own time, the stack shrinks as the toasts go away.
 
 ```gjs live preview no-shadow
 import { Toast, Toaster } from "nvp.ui/toast";
@@ -96,11 +91,11 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- The `Toaster` is a region named "Notifications". Its list is a polite live region, so a screen reader reads each new toast.
-- A toast stops its time while the pointer is on it, or while the focus is in it. Escape, or the dismiss button, closes it.
-- A toast is not for errors: an error must stay until the user reads it. Use a `StatusBar` with `@variant="error"`.
-- With reduced motion, a new toast does not slide in.
-- In a stack, only the toast in front takes the focus and the pointer. The toasts behind it are `inert`.
+- The `Toaster` is a region named "Notifications", and its list is a polite live region, so screen readers read each new toast.
+- The time is paused while the pointer or the focus is in a toast. Escape, or the dismiss button, closes it.
+- Don't use a toast for errors, because errors need to stay until the user has read them. Use a `StatusBar` with `@variant="error"` instead.
+- With reduced motion, new toasts don't slide in.
+- In a stack, only the front toast can be focused or clicked. The ones behind it are `inert`.
 
 ## API Reference
 

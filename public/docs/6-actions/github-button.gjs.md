@@ -1,7 +1,6 @@
 # GitHubButton
 
-A link to a GitHub repository, with the look of a [Button](/Docs/6-actions/button).
-It opens the repository in a new tab.
+A link to a GitHub repository that looks like a [Button](/Docs/6-actions/button), and opens in a new tab.
 
 ```gjs live preview no-shadow
 import { GitHubButton } from "nvp.ui/github-button";
@@ -11,8 +10,7 @@ import { GitHubButton } from "nvp.ui/github-button";
 
 ## The repository
 
-`@repo` takes the repository as `"org/repo"`, or as a full URL.
-A full URL can go to any page, such as the issues of the repository or a GitHub Enterprise server.
+`@repo` can be `"org/repo"`, or a full URL. With a full URL, you can link to any page, such as the repository's issues, or to a GitHub Enterprise server.
 
 ```gjs live preview no-shadow
 import { GitHubButton } from "nvp.ui/github-button";
@@ -25,8 +23,8 @@ import { GitHubButton } from "nvp.ui/github-button";
 
 ## Text
 
-The default text is "GitHub". Give a block to change it.
-If the text is hidden on small screens, hide it with `nvp__sr-only`, not with `display: none`, so the link keeps its name for screen readers.
+The text is "GitHub" by default, and you can pass a block to change it.
+If you want to hide the text on small screens, use `nvp__sr-only` instead of `display: none`, so that the link keeps its name for screen readers.
 
 ```gjs live preview no-shadow
 import { GitHubButton } from "nvp.ui/github-button";

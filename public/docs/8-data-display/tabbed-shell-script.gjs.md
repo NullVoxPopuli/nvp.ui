@@ -1,9 +1,8 @@
 # Tabbed Shell Script
 
-Shows one shell script per tab.
-Use it for a command that changes with the tool, for example the install command for each package manager.
+Shows one shell script per tab, for when a command depends on which tool you're using. The most common example is the install command for each package manager.
 
-Pass `@scripts`, an array with a `label` and a `script` for each tab.
+`@scripts` is an array with a `label` and a `script` for each tab.
 
 ```gjs live preview no-shadow
 import { TabbedShellScript } from "nvp.ui/tabbed-shell-script";
@@ -19,9 +18,7 @@ const scripts = [
 
 ## Block
 
-To write each tab in the template, use the block instead of `@scripts`.
-The block yields `Tab`, which takes `@label` and `@script`.
-Use `@scripts` or the block, not both.
+If you'd rather write each tab in the template, use the block instead of `@scripts` (but not both). The block yields `Tab`, which takes `@label` and `@script`.
 
 ```gjs live preview no-shadow
 import { TabbedShellScript } from "nvp.ui/tabbed-shell-script";
@@ -37,7 +34,7 @@ import { TabbedShellScript } from "nvp.ui/tabbed-shell-script";
 
 ## Multi-line scripts
 
-Line breaks in a script show as line breaks.
+Line breaks in a script are kept.
 
 ```gjs live preview no-shadow
 import { TabbedShellScript } from "nvp.ui/tabbed-shell-script";
@@ -54,7 +51,7 @@ const scripts = [
 
 ### TabbedShellScript
 
-`TabbedShellScript` takes one of these two signatures.
+`TabbedShellScript` has two signatures, depending on if you use `@scripts` or the block.
 
 #### With `@scripts`
 

@@ -1,10 +1,10 @@
 # Navigation
 
-The navigation landmark: a `<nav>` that owns its own layout and responsiveness,
-independent of what renders it. Its content is typically one or more
-[NavigationList](/Docs/5-navigation/navigation-list)s -- this very docs site's
-sidebar (and its mobile tray) is a `<Navigation>` built from kolay's docs
-manifest, with kolay providing only data.
+A `<nav>` that takes care of its own layout and responsiveness, no matter what
+renders it. Usually, what goes in it is one or more
+[NavigationList](/Docs/5-navigation/navigation-list)s. The sidebar of this docs
+site (as well as the mobile tray) is a `<Navigation>` built from the docs
+manifest that kolay provides.
 
 ```gjs live preview no-shadow
 import { Navigation } from "nvp.ui/navigation";
@@ -36,25 +36,25 @@ import { NavigationList } from "nvp.ui/navigation-list";
 
 ## Responsiveness
 
-`<Navigation>` is sticky and scrolls its own overflow, so long navs never push
+`<Navigation>` is sticky and scrolls its own overflow, so long navs don't push
 the page around:
 
-- it sticks `--navigation-top` below the viewport top (default `0px`), and
-  caps its height at the remaining viewport
-- inside a size container (like `<ApplicationShell>`), it keeps
-  `--navigation-min-width` (default `14rem`) on wide containers, and tightens
-  its padding on narrow ones (like the shell's mobile tray)
+- it sticks `--navigation-top` below the top of the viewport (default `0px`),
+  and is at most as tall as what's left of the viewport
+- inside a size container (like `<ApplicationShell>`), it's at least
+  `--navigation-min-width` (default `14rem`) on wide containers, and has less
+  padding on narrow ones (like the shell's mobile tray)
 
 ## Working with ApplicationShell
 
-The [ApplicationShell](/Docs/3-layout/application-shell) decides _where_
-navigation appears: the sidebar column on wide viewports, the mobile tray +
-hamburger on narrow ones. It also sets `--navigation-top` to its sticky
-header's height, so a `<Navigation>` placed in the `<:nav>` block sticks just
-below the header.
+The [ApplicationShell](/Docs/3-layout/application-shell) decides _where_ the
+navigation goes: in the sidebar when it's wide, or in the mobile tray behind a
+hamburger when it's narrow. It also sets `--navigation-top` to the height of its
+sticky header, so that a `<Navigation>` in the `<:nav>` block sticks right below
+the header.
 
-`<Navigation>` owns everything about its own box -- stickiness, overflow,
-padding, width -- and the shell does not style the nav's contents at all.
+Everything about the box itself (stickiness, overflow, padding, width) belongs to
+`<Navigation>`. The shell doesn't style the contents of the nav at all.
 
 ```gjs
 <ApplicationShell>

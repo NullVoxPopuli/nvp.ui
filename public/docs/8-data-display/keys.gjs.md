@@ -1,9 +1,8 @@
 # Keys
 
-`Key` shows one key of the keyboard, and `KeyCombo` shows keys to press together.
-They look like keycaps, and are sized to sit in a line of text, a menu, or a tooltip.
-They are styled [`Key` and `KeyCombo` from ember-primitives](https://ember-primitives.pages.dev/3-ui/key-combo),
-so each key is a `<kbd>` element.
+`Key` shows one key of the keyboard, and `KeyCombo` shows keys that are pressed together. They look like keycaps, and are sized to fit in a line of text, a menu, or a tooltip.
+
+They're the [`Key` and `KeyCombo` from ember-primitives](https://ember-primitives.pages.dev/3-ui/key-combo) with styles, so each key is a `<kbd>` element.
 
 ```gjs live preview no-shadow
 import { Key, KeyCombo } from "nvp.ui/keys";
@@ -16,12 +15,9 @@ import { Key, KeyCombo } from "nvp.ui/keys";
 
 ## Mac keys
 
-`@mac` is the combo to show on a Mac.
-Other platforms show `@keys`.
-On a Mac, the combo above shows `⌘+Shift+Z`.
-VoiceOver reads ⌘ as "command".
+`@mac` is the combo to show on a Mac, and all other platforms show `@keys`. So on a Mac, the combo above is `⌘+Shift+Z`, and VoiceOver reads ⌘ as "command".
 
-A string splits on `+`. To show the `+` key, give an array:
+Strings are split on `+`, so if you need to show the `+` key, pass an array:
 
 ```gjs live preview no-shadow
 import { KeyCombo } from "nvp.ui/keys";
@@ -36,9 +32,8 @@ const zoomInMac = ["⌘", "+"];
 
 ## A list of shortcuts
 
-`Shortcuts` is a description list (`<dl>`).
-Each `Item` puts the keys in a `<dt>`, and what they do in a `<dd>`.
-For keys that are not one combo, such as a range, use the `<:keys>` block.
+`Shortcuts` is a description list (`<dl>`), where each `Item` puts the keys in a `<dt>`, and what they do in a `<dd>`.
+For keys that aren't a single combo, like a range, use the `<:keys>` block.
 
 ```gjs live preview no-shadow
 import { Key, Shortcuts } from "nvp.ui/keys";
@@ -64,8 +59,7 @@ import { Key, Shortcuts } from "nvp.ui/keys";
 
 ## In a menu or a tooltip
 
-The keys take their size from the text around them,
-so they fit in a small tooltip too.
+The keys take their size from the text around them, so they fit in a small tooltip as well.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -112,11 +106,11 @@ pnpm add nvp.ui
 ## Accessibility
 
 - Each key is a `<kbd>` element, which is the HTML element for keyboard input
-- The `+` between the keys of a combo is text, so a screen reader reads "Ctrl plus Z"
-- `Shortcuts` is a `<dl>`, so a screen reader announces a list and the number of items
+- The `+` between the keys of a combo is text, so screen readers read "Ctrl plus Z"
+- `Shortcuts` is a `<dl>`, so screen readers announce a list, and how many items it has
   - each item is a `<div>` with one `<dt>` and one `<dd>`, which HTML allows in a `<dl>`
   - give the list a name with `aria-labelledby` or `aria-label`, for example from a heading above it
-- The keys only show a shortcut. They do not add a key handler
+- The keys only _show_ a shortcut, they don't add a key handler
 
 ## API Reference
 

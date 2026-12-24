@@ -54,8 +54,7 @@ const Reasoning = <template>
 
 ## Tooltips
 
-A button with only an icon does not say what it does. `@tooltip` shows a short hint on hover and on keyboard focus.
-Put the shortcut key in it, so that people find the shortcut too.
+A button with only an icon doesn't say what it does, so `@tooltip` shows a short hint on hover and on keyboard focus. If there is a keyboard shortcut, put that in the tooltip as well, so that people can find it.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -89,13 +88,9 @@ const Hint = <template>
 </template>
 ```
 
-If `@disabled` is set, the disabled reason takes the place of the tooltip.
-The `@tooltip` does not render at all, so neither sighted users nor screen readers get it, until `@disabled` is unset again.
-In the demo above, the Redo button shows "Nothing to redo", not "Redo".
+If `@disabled` is set, the disabled reason is shown _instead of_ the tooltip. The `@tooltip` isn't rendered at all, so neither sighted users nor screen readers get it until the button is enabled again. In the demo above, the Redo button shows "Nothing to redo", rather than "Redo".
 
-On hover, the tooltip waits 300ms before it shows, so a pointer that only passes over a row of buttons shows no tooltips.
-On keyboard focus, it shows at once.
-To change the wait, set `--tooltip-delay`.
+On hover, there is a 300ms wait before the tooltip shows, so that moving the pointer across a row of buttons doesn't open all their tooltips. You can change this with `--tooltip-delay`. On keyboard focus, there is no wait.
 
 ## Installation
 
@@ -110,9 +105,9 @@ pnpm add nvp.ui
 - screen-reader users will be able to read the disabled reason's text after the contents of the button
   - sighted users have visual indication that a button may be disabled and hovering / focusing will reveal the reason
   - the disabled reason tooltip is focusable so that both mouse and keyboard users can interact with the tooltip
-- `@tooltip` is the description of the button (`aria-describedby`), not part of its name, so an icon-only button still needs an `aria-label`
+- `@tooltip` is the description of the button (`aria-describedby`), and not part of its name, so an icon-only button still needs an `aria-label`
   - the tooltip shows on hover and on keyboard focus, and stays while the pointer is on it
-  - if `@disabled` is set, the disabled reason takes the place of the tooltip, and the `@tooltip` does not render
+  - if `@disabled` is set, the disabled reason is shown, and the `@tooltip` isn't rendered
   - <kbd>Escape</kbd> hides the tooltip until the pointer or the focus leaves the button ([WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html))
 
 ## API Reference

@@ -1,8 +1,7 @@
 # Loading
 
-`<Loading>` shows that something is loading.
-A WebGL shader draws a ring of glowing plasma, with a bright head that goes around it.
-With `@progress`, the ring fills to a value instead.
+`<Loading>` shows that something is loading, with a ring of glowing plasma (drawn by a WebGL shader), and a bright head that goes around it.
+With `@progress`, the ring fills up to a value instead.
 
 ```gjs live preview no-shadow
 import { Loading } from "nvp.ui/loading";
@@ -12,8 +11,7 @@ import { Loading } from "nvp.ui/loading";
 
 ## Label
 
-A screen reader reads `@label` when the indicator shows. The default is "Loading".
-The label is not visible, so put visible text next to it if the wait is long.
+Screen readers read `@label` when the indicator shows, which is "Loading" by default. The label isn't visible, so if the wait is long, put some visible text next to it.
 
 ```gjs live preview no-shadow
 import { Loading } from "nvp.ui/loading";
@@ -38,7 +36,7 @@ import { Loading } from "nvp.ui/loading";
 
 ## Size
 
-Set `--loading-size` to change the size. The default is `2.5rem`.
+`--loading-size` changes the size. The default is `2.5rem`.
 
 ```gjs live preview no-shadow
 import { Loading } from "nvp.ui/loading";
@@ -72,9 +70,8 @@ import { Loading } from "nvp.ui/loading";
 
 ## Progress
 
-Set `@progress` to a number from 0 to 100 when you know how far along the work is.
-The ring stops spinning, and an arc fills clockwise from the top to the value.
-A new value moves the arc over a few frames, so it does not jump.
+If you know how far along the work is, set `@progress` to a number from 0 to 100. The ring stops spinning, and an arc fills clockwise from the top.
+When the value changes, the arc moves over a few frames, rather than jumping.
 
 ```gjs live preview no-shadow
 import { tracked } from "@glimmer/tracking";
@@ -124,9 +121,8 @@ import { Loading } from "nvp.ui/loading";
 
 ## Colors
 
-Set `--loading-color` and `--loading-accent-color` to change the colors.
-The head has the first color, and the tail fades to the second.
-The shader reads them once, when it renders, so use plain colors, not `light-dark()`.
+`--loading-color` is the color of the head, and `--loading-accent-color` is the color that the tail fades to.
+The shader only reads these once, when it renders, so they need to be plain colors, and not `light-dark()`.
 
 ```gjs live preview no-shadow
 import { Loading } from "nvp.ui/loading";
@@ -147,16 +143,14 @@ import { Loading } from "nvp.ui/loading";
 
 ## Accessibility
 
-- The element has `role="status"`, so a screen reader reads the label when it shows
-- With `@progress`, the element is a `role="progressbar"`, with `@label` as its name and the value in `aria-valuenow`
+- The element has `role="status"`, so screen readers read the label when it shows
+- With `@progress`, the element is a `role="progressbar"`, where `@label` is the name, and the value is in `aria-valuenow`
 - The canvas is `aria-hidden`
 - With `prefers-reduced-motion: reduce`, the shader draws one still frame
 - The shader stops when the indicator scrolls off screen
-- Without WebGL, a CSS ring shows instead
+- Without WebGL, there's a CSS ring instead
 
-Each indicator uses one WebGL context.
-Browsers limit the number of contexts on a page, and drop the oldest when there are too many.
-A dropped indicator shows the CSS ring, so use one indicator for a group, not one for each row.
+Each indicator uses one WebGL context, and browsers limit how many of those a page can have, dropping the oldest when there are too many. A dropped indicator falls back to the CSS ring, so use one indicator for a group, rather than one for each row.
 
 ## API Reference
 

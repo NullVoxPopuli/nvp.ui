@@ -1,13 +1,11 @@
 # Making shaders
 
-[Space](/Docs/11-effects/space) has two scenes. There are many more shaders than that.
-A shader is a small program that runs on the GPU and picks the color of each pixel.
-This page shows how to draw your own, and where to find more.
+[Space](/Docs/11-effects/space) has two scenes, but there are many more shaders out there than that.
+A shader is a small program that runs on the GPU and picks the color of each pixel. This page is about how to draw your own, and where to find more.
 
 ## Your own shader
 
-A fragment shader needs only a `<canvas>`, a WebGL context, and one triangle that covers the canvas.
-Put the setup in a modifier, so it starts when the canvas renders and stops when it goes away.
+All a fragment shader needs is a `<canvas>`, a WebGL context, and one triangle that covers the canvas. The setup goes in a modifier, so that it starts when the canvas renders, and stops when the canvas goes away.
 
 ```gjs live preview no-shadow
 import { modifier } from "ember-modifier";
@@ -90,24 +88,22 @@ const shader = modifier((canvas, [source]) => {
 });
 ```
 
-Most shaders that you find on the web use the same inputs: the size of the canvas and the time.
-To use one, paste its fragment shader into the string, and rename its inputs to match.
-For example, Shadertoy calls them `iResolution` and `iTime`, and its entry point is `mainImage`.
-The examples below show a modifier that does this for you.
+Most of the shaders you'll find on the web use the same inputs: the size of the canvas, and the time. To use one, paste its fragment shader into the string, and rename the inputs to match. Shadertoy, for example, calls them `iResolution` and `iTime`, and its entry point is `mainImage`. The examples below have a modifier that does this for you.
 
-Before you ship a shader, check these:
+Before shipping a shader:
 
-- Give the canvas `aria-hidden="true"`, and put text in the page, not in the shader
-- Under `prefers-reduced-motion: reduce`, draw one frame and stop
-- Stop the animation when the canvas is off screen. [Space](/Docs/11-effects/space) uses an `IntersectionObserver`
-- Read the license of the shader. Many shaders on the web are free to view, but not free to use
+- Give the canvas `aria-hidden="true"`, and keep text in the page, rather than in the shader
+- With `prefers-reduced-motion: reduce`, draw one frame and stop
+- Stop the animation when the canvas is off screen. [Space](/Docs/11-effects/space) uses an `IntersectionObserver` for this
+- Read the license of the shader. A lot of shaders on the web are free to look at, but not free to use
 
 ## Examples
 
-The collections below have shaders like these: soft gradients for a page background, plasma, liquid blobs, and dot patterns.
-Each example here uses the Shadertoy form: a `mainImage` function that reads `iResolution` and `iTime`.
-The `shadertoy` modifier adds those inputs and a `main` that calls `mainImage`, so you can paste a Shadertoy shader as it is.
-Light rays comes from the home page of [ember-primitives](https://ember-primitives.pages.dev/) (MIT), without its pointer effects.
+These are the kinds of shaders you'll find in the collections below: soft gradients for a page background, plasma, liquid blobs, and dot patterns.
+
+Each example is in the Shadertoy format, which is a `mainImage` function that reads `iResolution` and `iTime`. The `shadertoy` modifier adds those inputs, and a `main` that calls `mainImage`, so you can paste in a Shadertoy shader as it is.
+
+Light rays is from the home page of [ember-primitives](https://ember-primitives.pages.dev/) (MIT), without the pointer effects.
 
 ```gjs live preview no-shadow
 import { modifier } from "ember-modifier";
@@ -407,16 +403,16 @@ const shadertoy = modifier((canvas, [source]) => {
 
 ## Collections
 
-- [21st.dev shaders](https://21st.dev/community/shaders): shader backgrounds from the community, written for React. The GLSL in them works in any framework
-- [Paper Shaders](https://shaders.paper.design/): fast shaders with no dependencies, from npm as [`@paper-design/shaders`](https://github.com/paper-design/shaders) (Apache-2.0). The core package is not tied to React
+- [21st.dev shaders](https://21st.dev/community/shaders): shader backgrounds from the community. They're written for React, but the GLSL in them works in any framework
+- [Paper Shaders](https://shaders.paper.design/): fast shaders without dependencies, on npm as [`@paper-design/shaders`](https://github.com/paper-design/shaders) (Apache-2.0). The core package isn't tied to React
 - [FreeFrontend background effects](https://freefrontend.com/javascript-background-effects/): background effects from CodePen, with WebGL, canvas, and CSS. Each one links to its pen, where the author sets the license
-- [Shadertoy](https://www.shadertoy.com/): the largest gallery of fragment shaders, each with its source
-- [GLSL Sandbox](https://glslsandbox.com/): a gallery of fragment shaders. You cannot add new ones at this time
+- [Shadertoy](https://www.shadertoy.com/): the largest gallery of fragment shaders, all with their source
+- [GLSL Sandbox](https://glslsandbox.com/): another gallery of fragment shaders, which isn't accepting new ones at the moment
 
 ## Learn
 
 - [The Book of Shaders](https://thebookofshaders.com/): a step-by-step guide to fragment shaders
-- [WebGL Fundamentals](https://webglfundamentals.org/): how WebGL works, from the first triangle
+- [WebGL Fundamentals](https://webglfundamentals.org/): how WebGL works, starting from the first triangle
 - [Inigo Quilez's articles](https://iquilezles.org/articles/): noise, distance functions, and lighting. The code snippets are MIT, but the shader art needs a license
 
-Do you know a good collection or guide? [Open an issue](https://github.com/NullVoxPopuli/nvp.ui/issues) and we will add it here.
+If you know of a good collection or guide, [open an issue](https://github.com/NullVoxPopuli/nvp.ui/issues), and we can add it here.
