@@ -1,12 +1,12 @@
 # Pagination
 
-Page links: first, previous, a row of page numbers, next, last. The current page is marked with `aria-current`.
+Links to the first, previous, next, and last pages, with a row of page numbers in the middle. The current page is marked with `aria-current`.
 
-Pagination follows the [Tabular Data](/Docs/1-get-started/tabular-data) conventions. The `page` query param holds the current page, counted from 1. The component reads it from the URL, so it takes only the total.
+Pagination follows the [Tabular Data](/Docs/1-get-started/tabular-data) conventions. The `page` query param is the current page, counted from 1, and the component reads it from the URL, so all you need to pass is the total.
 
-The links are plain anchors, and the router is the click handler. Each href is the current URL with `page` set, and every other query param stays.
+The links are plain anchors, and the router handles the clicks. Each href is the current URL with `page` set, so all the other query params are kept.
 
-The links never move. The four edge links are always rendered, and at the ends they go nowhere. The row of five page numbers slides with the current page but never changes size.
+The links never move around. The first, previous, next, and last links are always there, and just don't go anywhere when you're already at that end. The five page numbers slide along with the current page, but there are never more or fewer of them.
 
 ```gjs live preview no-shadow
 import { Pagination } from "nvp.ui/pagination";
@@ -22,19 +22,19 @@ const current = (page) => Number(page ?? 1);
 
 ## Setup
 
-The app needs three things, all described on [Tabular Data](/Docs/1-get-started/tabular-data):
+The app needs three things, which are all covered in [Tabular Data](/Docs/1-get-started/tabular-data):
 
 - `properLinks` from ember-primitives, so that anchor clicks reach the router
 - `page` declared in the `queryParams` of the route, so that the router keeps it in the URL
 - a request that reads `page`, as in [Tabular Data](/Docs/1-get-started/tabular-data#loading-the-data), so that a page change loads the new page from the endpoint
 
-The endpoint returns the total, and the template passes it through:
+The endpoint returns the total, and the template passes it along:
 
 ```gjs
 <Pagination @totalPages={{@model.meta.totalPages}} />
 ```
 
-A table puts the pagination in its `:footer` block:
+In a table, the pagination goes in the `:footer` block:
 
 ```gjs
 <Table @caption="Links" @columns={{columns}} @data={{@model.data}}>
@@ -50,11 +50,11 @@ A table puts the pagination in its `:footer` block:
 | ------------- | -------- | ------------------------ |
 | `@totalPages` | `number` | how many pages there are |
 
-The current page is not an argument. It comes from the `page` query param. A value that is not a page in the collection shows as the nearest page. The `<nav>` has the accessible name "Pagination". Set `aria-label` on the component to change it.
+The current page isn't an argument, because it comes from the `page` query param. If the value isn't a page in the collection, the nearest page is shown as the current one. The accessible name of the `<nav>` is "Pagination", which you can change by setting `aria-label` on the component.
 
 ### `pageSlots(page, totalPages, count)`
 
-The page numbers the component shows: `count` consecutive pages around the current one, clamped to the collection.
+The page numbers that the component shows: `count` consecutive pages around the current one, clamped to the collection.
 
 ### Classes & Attributes
 

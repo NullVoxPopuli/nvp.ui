@@ -1,13 +1,11 @@
 # Souls Banner
 
 `<SoulsBanner>` shows a large message in a dark band across the window, like the "You died" screen of a soulslike game.
-It is a [Banner](/Docs/9-feedback/banner): the band fades in, and the page under it still takes the clicks.
-Then the message comes into focus and grows slowly while it shows.
+It's a [Banner](/Docs/9-feedback/banner), so the band fades in, and the page under it can still be clicked. The message then comes into focus, and slowly grows while it's showing.
 
-You own the time. Set `@isShowing` to `true`, and back to `false` when the message must go away.
+You control the timing, by setting `@isShowing` to `true`, and then back to `false` when the message should go away.
 
-Put the message in the block, and set its color with `@color`.
-Write the message in normal case. The banner shows it in capital letters, and screen readers read the words, not the letters.
+The message goes in the block, and `@color` sets its color. Write the message in normal case, because the banner already displays it in capital letters, and this way screen readers read words instead of letters.
 `@echo` adds a faint copy of the message that grows and fades once.
 
 ```gjs live preview no-shadow
@@ -64,8 +62,8 @@ const show = (event) => {
 
 ## Fonts
 
-The banner uses the first installed font of a serif list: Optimus Princeps, Trajan Pro, Cinzel, Cormorant Garamond, then Georgia.
-nvp.ui does not load a font. To use a web font, load it in your app and set `--souls-banner-font-family`.
+The banner uses the first installed font from this list: Optimus Princeps, Trajan Pro, Cinzel, Cormorant Garamond, and then Georgia.
+nvp.ui doesn't load any fonts, so if you want a web font, load it in your app and set `--souls-banner-font-family`.
 
 ## Installation
 
@@ -75,11 +73,11 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- The banner is a `status` live region, so a screen reader reads the message when it shows.
-- The echo is `aria-hidden` and `inert`, so a screen reader reads the message once.
-- The band is near black in every theme. The default red has about 3.7:1 contrast on the middle of the band, more than the 3:1 minimum for large text. The red of the games is darker, at about 2:1. Check the contrast of your own `@color`.
-- The banner takes no pointer events and no focus. Do not put buttons or links in it.
-- With `prefers-reduced-motion: reduce`, the message does not fade, grow, or echo.
+- The banner is a `status` live region, so screen readers read the message when it shows.
+- The echo is `aria-hidden` and `inert`, so the message is only read once.
+- The band is near black in every theme. The default red has about 3.7:1 contrast on the middle of the band, which is above the 3:1 minimum for large text (the red in the games is darker, at about 2:1). If you set your own `@color`, check its contrast.
+- The banner doesn't receive pointer events or focus, so don't put buttons or links in it.
+- With `prefers-reduced-motion: reduce`, the message doesn't fade, grow, or echo.
 
 ## API Reference
 

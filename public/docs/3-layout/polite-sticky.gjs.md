@@ -1,15 +1,15 @@
 # Polite Sticky
 
-A modifier that makes sticky headers and footers "polite" — they stay out of the way while you read.
+A modifier for sticky headers and footers that gets them out of the way while you read.
 
-- On a **header**: slides up as the user scrolls down, slides back on scroll up
-- On a **footer**: slides down as the user scrolls up, slides back on scroll down
+- a `<header>` slides up as you scroll down, and comes back when you scroll up
+- a `<footer>` slides down as you scroll up, and comes back when you scroll down
 
-The element type is detected automatically from the tag name (`<header>` vs `<footer>`). The animation is scroll-linked — the element tracks scroll position 1:1 via a `--polite-offset` CSS variable.
+Which of the two you get is based on the tag name. The element moves along with the scroll position, 1:1, via the `--polite-offset` CSS variable.
 
 ## Header
 
-Scroll down inside the box — the header slides away. Scroll back up — it reappears.
+Scroll down inside the box, and the header slides away. Scroll back up, and it comes back.
 
 ```gjs live preview no-shadow
 import { politeSticky } from "nvp.ui/polite-sticky";
@@ -114,7 +114,7 @@ import { politeSticky } from "nvp.ui/polite-sticky";
 
 ## Footer
 
-Scroll up inside the box — the footer slides away. Scroll back down — it reappears.
+Scroll up inside the box, and the footer slides away. Scroll back down, and it comes back.
 
 ```gjs live preview no-shadow
 import { politeSticky } from "nvp.ui/polite-sticky";
@@ -170,9 +170,9 @@ import { politeSticky } from "nvp.ui/polite-sticky";
 
 ## Features
 
-- **Scroll-linked animation** — tracks scroll position 1:1 via `--polite-offset` CSS variable
-- **Auto-detects header vs footer** — applies the correct scroll behavior based on element type
-- **GPU-accelerated** — uses `translateY` for composited animations
+- Follows the scroll position 1:1, via the `--polite-offset` CSS variable
+- Figures out if it's on a header or a footer from the element type
+- Moves the element with `translateY`, so the GPU does the work
 
 ## Installation
 

@@ -1,8 +1,6 @@
 # Space
 
-`<Space>` draws an animated space scene behind some content.
-A WebGL shader draws each frame on the GPU.
-Use it for a hero section, an empty state, or a 404 page.
+`<Space>` draws an animated space scene behind its content, using a WebGL shader. It's good for hero sections, empty states, and 404 pages.
 For other shaders, see [Making shaders](/Docs/11-effects/shaders).
 
 ```gjs live preview no-shadow
@@ -29,7 +27,7 @@ import { Space } from "nvp.ui/space";
 
 ## Scenes
 
-Set `@scene` to pick a shader.
+`@scene` picks the shader.
 
 ```gjs live preview no-shadow
 import { Space } from "nvp.ui/space";
@@ -85,8 +83,7 @@ import { Space } from "nvp.ui/space";
 
 ## Colors
 
-Set `--space-color` and `--space-accent-color` to change the colors of the nebula gas and the starfield glow.
-The shader reads them once, when it renders.
+`--space-color` and `--space-accent-color` change the colors of the nebula gas and the starfield glow. The shader only reads these once, when it renders.
 
 ```gjs live preview no-shadow
 import { Space } from "nvp.ui/space";
@@ -113,11 +110,11 @@ import { Space } from "nvp.ui/space";
 
 ## Accessibility
 
-- The canvas is `aria-hidden`, so a screen reader reads only the content
-- The content color is light, because the scene is dark in both themes
+- The canvas is `aria-hidden`, so screen readers only read the content
+- The content is a light color, because the scene is dark in both themes
 - With `prefers-reduced-motion: reduce`, the shader draws one still frame
 - The shader stops when the scene scrolls off screen
-- Without WebGL, a dark CSS gradient shows instead
+- Without WebGL, there's a dark CSS gradient instead
 
 ## API Reference
 

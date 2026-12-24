@@ -1,12 +1,12 @@
 # StickyFooter
 
-The `<StickyFooter />` component is a page layout with a footer. When the
-content is short, the footer is at the bottom of the window. When the content
-is long, the footer is after the content.
+A page layout with a footer. When the content is short, the footer is at the
+bottom of the window, and when the content is long, the footer is after the
+content.
 
-It is a styled wrapper around the [StickyFooter from ember-primitives][primitive].
-The primitive scrolls inside a parent with a set height. This one lets the page
-scroll, so that a phone can hide its browser bars on scroll.
+It's a styled wrapper around the [StickyFooter from ember-primitives][primitive].
+The difference is that the primitive scrolls inside a parent with a set height,
+and this one lets the page scroll, so that phones can hide their browser bars.
 
 [primitive]: https://ember-primitives.pages.dev/4-layouts/sticky-footer
 
@@ -55,11 +55,11 @@ import { StickyFooter } from "nvp.ui/sticky-footer";
 
 ## Long content
 
-Scroll inside the box. The footer is after the content, so it shows at the end.
+Scroll inside the box. The footer is after the content, so you'll find it at the end.
 
-In an app, the page scrolls, and the layout fills the window. In a box that
-scrolls, such as this demo, set `--sticky-footer-min-height` to the height of
-the box.
+In an app, the page scrolls, and the layout fills the window. If you're putting
+this in a box that scrolls, like in this demo, set `--sticky-footer-min-height`
+to the height of the box.
 
 ```gjs live preview no-shadow
 import { ExternalLink } from "nvp.ui/external-link";
@@ -121,7 +121,7 @@ import { StickyFooter } from "nvp.ui/sticky-footer";
 
 A header with [`politeSticky`](/Docs/3-layout/polite-sticky) goes in the
 `content` block. It slides away when you scroll down, and comes back when you
-scroll up. The footer stays after the content.
+scroll up, while the footer stays after the content.
 
 ```gjs live preview no-shadow
 import { ExternalLink } from "nvp.ui/external-link";
@@ -184,15 +184,15 @@ import { politeSticky } from "nvp.ui/polite-sticky";
 </template>
 ```
 
-Do not use `politeSticky` for the footer of this layout:
+Don't use `politeSticky` for the footer of this layout:
 
-- A polite footer is always on the screen, at its bottom edge. This footer is
-  after the content, so it shows only at the end. The two do opposite things.
-- `...attributes` go on the wrapper of the layout, not on the `<footer>`. A
-  modifier on `<StickyFooter>` makes the whole layout sticky.
+- They do opposite things. A polite footer sticks to the bottom of the screen,
+  and this footer is only at the end of the content.
+- `...attributes` go on the wrapper of the layout, and not on the `<footer>`, so
+  a modifier on `<StickyFooter>` would make the whole layout sticky.
 
-If you want a footer that is always in reach, put a `<footer>` with
-`politeSticky` in a page that does not use `StickyFooter`, or use
+If you want a footer that is always in reach, use a `<footer>` with
+`politeSticky` on a page without `StickyFooter`, or use
 `<Header @position="bottom">`.
 
 ## Installation
@@ -221,7 +221,7 @@ none
 
 ### Custom Properties
 
-Set these on the layout or on any ancestor.
+These can be set on the layout, or on any ancestor.
 
 |              key               | default               | description                                               |
 | :----------------------------: | :-------------------- | :-------------------------------------------------------- |

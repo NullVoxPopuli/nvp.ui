@@ -1,6 +1,6 @@
 # Tabs
 
-`<Tabs>` shows one panel of content at a time. A row of tabs selects which panel shows. The first tab is selected at the start.
+`<Tabs>` shows one panel of content at a time, and a row of tabs for choosing which one. The first tab is selected initially.
 
 ```gjs live preview no-shadow
 import { Tabs } from "nvp.ui/tabs";
@@ -16,13 +16,13 @@ import { Tabs } from "nvp.ui/tabs";
 
 ## Writing a tab
 
-`<Tabs>` yields a `Tab` component. There are three ways to write a tab:
+`<Tabs>` yields a `Tab` component, which can be used in three ways:
 
-- With `@label` and `@content`, for short text
-- With `@label`, and the default block for the panel
-- With the `<:button>` and `<:content>` blocks, for markup in the tab itself
+- `@label` and `@content`, for short text
+- `@label`, with the default block as the panel
+- the `<:button>` and `<:content>` blocks, for when you need markup in the tab itself
 
-`@label` and `@content` also take a component.
+`@label` and `@content` can also be components.
 
 ```gjs live preview no-shadow
 import { Tabs } from "nvp.ui/tabs";
@@ -47,7 +47,7 @@ import { Tabs } from "nvp.ui/tabs";
 
 ## Orientation
 
-`@orientation` puts the tabs on one side of the panel: `top` (the default), `bottom`, `left`, or `right`.
+`@orientation` is which side of the panel the tabs are on: `top` (the default), `bottom`, `left`, or `right`.
 
 ```gjs live preview no-shadow
 import { Tabs } from "nvp.ui/tabs";
@@ -75,7 +75,7 @@ import { Tabs } from "nvp.ui/tabs";
 
 ## Variants
 
-`@variant` sets the color that marks the selected tab: `primary` (the default), `secondary`, or `danger`.
+`@variant` is the color that marks the selected tab: `primary` (the default), `secondary`, or `danger`.
 
 ```gjs live preview no-shadow
 import { Tabs } from "nvp.ui/tabs";
@@ -106,9 +106,9 @@ import { Tabs } from "nvp.ui/tabs";
 `<Tabs>` follows the [WAI-ARIA tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/), through the [ember-primitives Tabs](https://ember-primitives.pages.dev/3-ui/tabs).
 
 - The tabs have `role="tab"` in a `role="tablist"`, and the panel has `role="tabpanel"`
-- The tab list is one tab stop. The arrow keys move the focus between the tabs, and wrap at the ends
-- A tab is selected when it gets the focus
-- Tab moves the focus from the tab list into the panel
+- The tab list is one tab stop, and the arrow keys move between the tabs, wrapping at the ends
+- A tab is selected as soon as it gets the focus
+- Pressing Tab moves the focus from the tab list into the panel
 
 ## API Reference
 

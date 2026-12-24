@@ -1,6 +1,6 @@
 # Badge
 
-A short label for a status, a count, or a tag. A badge can show icons and can have a button on its side.
+A short label for a status, a count, or a tag. It can have icons, as well as a button on its side.
 
 ```gjs live preview no-shadow
 import { Badge } from "nvp.ui/badge";
@@ -15,8 +15,8 @@ import { Badge } from "nvp.ui/badge";
 
 ## Icons
 
-Put an icon before the text with `<:start>`, and after the text with `<:end>`.
-The `@start` and `@end` args take a string, such as an emoji.
+`<:start>` is for an icon before the text, and `<:end>` is for an icon after the text.
+There are also `@start` and `@end` args, for when all you need is a string, like an emoji.
 
 ```gjs live preview no-shadow
 import { Badge } from "nvp.ui/badge";
@@ -47,9 +47,7 @@ import Person from "@material-symbols/svg-600/outlined/person-fill.svg";
 
 ## Button
 
-The `<:button>` block gets a `Button` that fits the badge.
-It takes the same args as [Button](/Docs/6-actions/button), such as `@onClick` and `@tooltip`.
-A button with only an icon needs an `aria-label`.
+The `<:button>` block yields a `Button` that fits the badge, and takes the same args as [Button](/Docs/6-actions/button), such as `@onClick` and `@tooltip`. If the button only has an icon, it needs an `aria-label`.
 
 ```gjs live preview no-shadow
 import { trackedArray } from "@ember/reactive/collections";
@@ -94,10 +92,10 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-- The badge is plain text in a `<span>`. Screen readers read it with the text around it.
-- Icons have `aria-hidden="true"`. If an icon has a meaning, put that meaning in the text too.
-- The side button is a real `<button>`. Give it an `aria-label` when it shows only an icon.
-- If the button removes its badge, the focus goes away with it. Move the focus to a near element.
+- The badge is plain text in a `<span>`, so screen readers read it along with the text around it.
+- Icons have `aria-hidden="true"`. If an icon means something, put that meaning in the text too.
+- The side button is a real `<button>`. Give it an `aria-label` if it only has an icon.
+- If the button removes its badge, the focus goes away with it, so you'll want to move the focus to something nearby.
 
 ## API Reference
 

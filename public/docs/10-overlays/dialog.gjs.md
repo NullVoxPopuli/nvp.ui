@@ -1,9 +1,8 @@
 # Dialog
 
-A modal dialog with a title bar, a body and an optional footer.
-Drag the title bar to move the dialog, for example to see the page behind it.
-It is a styled [`Modal` from ember-primitives](https://ember-primitives.pages.dev/3-ui/dialog),
-so it is a native `<dialog>` that opens with `showModal()`.
+A modal dialog with a title bar, a body, and an optional footer. You can drag it by the title bar, in case you need to see the page behind it.
+
+It's a styled [`Modal` from ember-primitives](https://ember-primitives.pages.dev/3-ui/dialog), so it's a native `<dialog>` that opens with `showModal()`.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -65,8 +64,7 @@ const copy = () => navigator.clipboard.writeText(url);
 
 ## Long content
 
-The body scrolls when the dialog is too tall for the viewport.
-The title bar and the footer stay in view.
+When the dialog is too tall for the viewport, the body scrolls, and the title bar and footer stay in view.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -97,8 +95,7 @@ const lines = Array.from({ length: 40 }, (_, i) => `Line ${i + 1}`);
 
 ## A form that closes the dialog
 
-A `<form method="dialog">` closes the dialog when it is submitted.
-`@onClose` gets the `value` of the button that submitted the form.
+Submitting a `<form method="dialog">` closes the dialog, and `@onClose` receives the `value` of the button that submitted the form.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -147,22 +144,16 @@ pnpm add nvp.ui
 
 ## Accessibility
 
-The dialog follows the [WAI-ARIA dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
-The native `<dialog>` and `showModal()` give most of it:
+The dialog follows the [WAI-ARIA dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). Most of that comes for free from the native `<dialog>` and `showModal()`:
 
-- Focus moves into the dialog when it opens.
-  Put `autofocus` on an element to choose which one gets the focus.
-- The page behind the dialog is inert. <kbd>Tab</kbd> stays in the dialog.
+- The focus moves into the dialog when it opens. To choose which element gets the focus, put `autofocus` on it.
+- The page behind the dialog is inert, so <kbd>Tab</kbd> stays in the dialog.
 - <kbd>Escape</kbd> closes the dialog.
-- Focus goes back to the button that has `focusOnClose`.
+- When the dialog closes, the focus goes back to the button that has `focusOnClose`.
 
-The heading in the title bar is the accessible name of the dialog (`aria-labelledby`).
-The close button has the accessible name "Close". Use `@closeLabel` to change it.
+The heading in the title bar is the accessible name of the dialog (`aria-labelledby`). The close button is named "Close", which you can change with `@closeLabel`.
 
-Only a pointer can move the dialog.
-The move changes only where the dialog is on the screen,
-so keyboard and screen reader users do not lose a function.
-At phone width, the dialog uses the full width of the screen.
+Dragging the dialog only works with a pointer. All it changes is where the dialog is on the screen, so keyboard and screen-reader users aren't missing out on any functionality. On phones, the dialog uses the full width of the screen.
 
 ## API Reference
 

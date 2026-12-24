@@ -1,8 +1,7 @@
 # Aberration
 
-`<Aberration>` gives some content colored fringes, like the color edges of a cheap camera lens.
-The effect is only CSS. It runs no JavaScript.
-Every few seconds, the fringes flicker for a moment. For a stronger effect, use [Glitch](/Docs/11-effects/glitch).
+`<Aberration>` gives its content colored fringes, like the edges of a photo from a cheap camera lens. Every few seconds, the fringes flicker for a moment.
+It's all CSS, without any JavaScript. For something stronger, there's [Glitch](/Docs/11-effects/glitch).
 
 ```gjs live preview no-shadow
 import { Aberration } from "nvp.ui/aberration";
@@ -14,7 +13,7 @@ import { Aberration } from "nvp.ui/aberration";
 
 ## Sizes
 
-The offsets use `em` units, so they grow with the font size of the content.
+The offsets are in `em`, so they scale with the font size of the content.
 
 ```gjs live preview no-shadow
 import { Aberration } from "nvp.ui/aberration";
@@ -27,7 +26,7 @@ import { Aberration } from "nvp.ui/aberration";
 
 ## Colors
 
-Set `--aberration-color` and `--aberration-accent-color` to change the colors of the fringes.
+`--aberration-color` and `--aberration-accent-color` change the colors of the fringes.
 
 ```gjs live preview no-shadow
 import { Aberration } from "nvp.ui/aberration";
@@ -51,11 +50,11 @@ import { Aberration } from "nvp.ui/aberration";
 
 ## Accessibility
 
-- The content renders three times. The two copies are `aria-hidden`, so a screen reader reads the content once
-- The copies are `inert`, so links and buttons in them are not in the tab order
-- The copies are absolutely positioned, so the layout does not change
-- With `prefers-reduced-motion: reduce`, the copies hold still as a colored shadow
-- Use it on short text. Long or moving text is hard to read
+- The content renders three times, but the two copies are `aria-hidden`, so screen readers only read it once
+- The copies are `inert`, so links and buttons in them aren't in the tab order
+- The copies are absolutely positioned, so they don't affect the layout
+- With `prefers-reduced-motion: reduce`, the copies hold still, as a colored shadow
+- Only use this on short text, because long or moving text is hard to read
 
 ## API Reference
 

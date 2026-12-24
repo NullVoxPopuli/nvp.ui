@@ -1,17 +1,15 @@
 # Scroll position
 
-In a single-page app, a new page keeps the scroll position of the previous page.
-On a phone, a link at the bottom of a long page opens the next page in its middle.
-Back does not return to where you were.
+In a single-page app, navigating to a new page keeps the scroll position of the previous page. So on a phone, clicking a link at the bottom of a long page puts you in the middle of the next page, and going back doesn't return you to where you were.
 
 [`scrollRestoration`](https://ember-primitives.pages.dev/4-routing/scroll-restoration) from ember-primitives fixes this:
 
-- a new page starts at the top
-- a link with a hash, such as `/Docs/3-layout/header#api-reference`, scrolls to that heading
+- new pages start at the top
+- links with a hash, such as `/Docs/3-layout/header#api-reference`, scroll to that heading
 - back and forward return to where the page was
-- a change to only the query params, such as a table sort, does not scroll
+- changes to only the query params, such as sorting a table, don't scroll
 
-These docs use it. Scroll down, open another page, then press back.
+These docs use it, so you can try it out by scrolling down, opening another page, and then going back.
 
 ## Set up
 
@@ -28,21 +26,19 @@ import { applicationShellScrollElement } from "nvp.ui/application-shell";
 export default class Router extends EmberRouter {}
 ```
 
-`@properLinks` makes plain `<a>` tags navigate in the app, and keeps the hash of a link.
-`@scrollRestoration` then sets the scroll position.
+`@properLinks` is what lets plain `<a>` tags navigate within the app, and keeps the hash of a link. `@scrollRestoration` then sets the scroll position.
 
 ## The scroll element
 
-[`ApplicationShell`](/Docs/3-layout/application-shell) scrolls its content pane, not the document, so that the header and the sidebar stick.
-Pass `applicationShellScrollElement` as `element`, or the scroll position of the document changes and the page does not move.
+[`ApplicationShell`](/Docs/3-layout/application-shell) scrolls its content pane instead of the document, so that the header and the sidebar can stick.
+This means you need to pass `applicationShellScrollElement` as the `element`. Otherwise, it's the document's scroll position that changes, and the page doesn't move.
 
-Without `ApplicationShell`, leave out `element`. The document scrolls by default.
+Without `ApplicationShell`, leave out `element`, because scrolling the document is the default.
 
 ## Pages that load after the transition
 
-If a page shows a loading state first, the saved position can be further down than the loading state.
-Set `manual: true`, and render `{{restoreScroll}}` after the content loads.
-Pass the content, so that the position is applied again when the content changes.
+If a page shows a loading state first, the saved position may be further down than the loading state is tall.
+In this case, set `manual: true`, and render `{{restoreScroll}}` after the content loads. Pass it the content, so that the position is applied again when the content changes.
 
 ```ts
 @properLinks

@@ -1,7 +1,7 @@
 ---
 version: 1
 name: nvp-ui-design
-description: A professional, sleek interface system for Ember apps. Gently rounded corners, hairline low-contrast borders, high-contrast system typography, and restrained fade-only motion. Depth comes from surface color-mixing and drop shadows — never gradients, blur, or decoration. Light and dark are equal first-class themes, driven by color-scheme with per-subtree overrides. Every token below is a CSS custom property from src/components/variables.css (colors.primary is --color-primary, rounded.radius is --radius, and so on); when this file and that CSS disagree, the CSS wins.
+description: A professional, sleek interface system for Ember apps. Gently rounded corners, hairline low-contrast borders, high-contrast system typography, and restrained fade-only motion. Depth comes from surface color-mixing and drop shadows, never gradients, blur, or decoration. Light and dark are equal first-class themes, driven by color-scheme with per-subtree overrides. Every token below is a CSS custom property from src/components/variables.css (colors.primary is --color-primary, rounded.radius is --radius, and so on); when this file and that CSS disagree, the CSS wins.
 
 colors:
   page-background: "#eeeeee"
@@ -73,7 +73,7 @@ components:
     textColor: "{colors.text}"
     rounded: "{rounded.radius}"
     padding: "{spacing.padding-1} {spacing.padding-3}"
-    variants: "primary | secondary | danger — swap backgroundColor for {colors.primary} / {colors.secondary} / {colors.danger}"
+    variants: "primary | secondary | danger, by swapping backgroundColor for {colors.primary} / {colors.secondary} / {colors.danger}"
     states: "hover/pressed/disabled are color-mix() derivations; disabled via [aria-disabled] with a reason tooltip"
     cssApi: "--button-*"
   toggle-button:
@@ -99,7 +99,7 @@ components:
     import: "nvp.ui/application-shell"
     regions: "header, navigation, main; built-in mobile menu"
   card:
-    pattern: "a composition, not a component — there is deliberately no Card in the kit"
+    pattern: "a composition, not a component (there is no Card in the kit, on purpose)"
     surface: ".surface, plus .elevation-sm when it should float"
     border: "{borders.width} {borders.style} {colors.border}"
     rounded: "{rounded.radius}"
@@ -143,16 +143,12 @@ components:
 
 # Design
 
-The design reference for `nvp.ui` — for humans and AI agents building apps with this kit,
-following the [DESIGN.md](https://getdesign.md) convention.
+The design reference for `nvp.ui`, for both people and AI agents building apps with it, following the [DESIGN.md](https://getdesign.md) convention.
 
-Every value in this document comes from
-[`src/components/variables.css`](https://github.com/NullVoxPopuli/nvp.ui/blob/main/src/components/variables.css).
-When this document and that CSS disagree, the CSS wins.
+Every value in this document comes from [`src/components/variables.css`](https://github.com/NullVoxPopuli/nvp.ui/blob/main/src/components/variables.css). If this document and that CSS disagree, the CSS wins.
 
-> The code fences below are live demos, driven by the real components and tokens —
-> [view this document rendered on the docs site](https://ui.nullvoxpopuli.com/Docs/1-get-started/design).
-> On GitHub they read as source.
+> The code fences below are live demos using the real components and tokens, which you can see by [viewing this document on the docs site](https://ui.nullvoxpopuli.com/Docs/1-get-started/design).
+> On GitHub, you'll only see the source.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -160,10 +156,10 @@ import { Button } from "nvp.ui/button";
 <template>
   <div class="hero">
     <p class="kicker">nvp.ui</p>
-    <p class="display">Professional, sleek, token-driven.</p>
+    <p class="display">Professional and sleek ember apps, quickly.</p>
     <p class="sub">
-      Surfaces for depth, hairline borders for structure, the platform's own type — and light and
-      dark as equals.
+      Surfaces for depth, thin borders, the platform's own font, and support for both light and
+      dark.
     </p>
     <p class="actions">
       <Button @variant="primary">Get started</Button>
@@ -214,40 +210,35 @@ import { Button } from "nvp.ui/button";
 
 ## Overview
 
-Professional and sleek.
-Gently rounded corners, hairline borders, high-contrast system typography, restrained motion.
-Depth comes from surface color-mixing and drop shadows — not gradients, blur, or decoration.
-The system has no imagery of its own: structure, color, and elevation do all of the visual work,
-so the app's content is always the subject.
+The goal is to look professional and sleek, and to otherwise stay out of the way of your app's content. Corners are gently rounded, borders are thin and low-contrast, text is high-contrast in the system's own font, and the only motion is fading.
 
-**Key Characteristics:**
+Depth comes from mixing surface colors and from drop shadows, rather than from gradients, blur, or decoration.
 
-- Near-neutral page canvas in both themes, with cool saturated accents (cyan / periwinkle / pink).
-- Structure reads through _surfaces_ — nesting automatically lightens panels — while borders stay
-  hairline and quiet.
-- One radius token shapes the entire kit; one font token sets all type. Re-theming is a
-  handful of `:root` declarations, never a rewrite.
-- States (hover, pressed, disabled) are `color-mix()` transformations of base tokens, not new colors.
-- Light and dark are equals: theme flows from `color-scheme` and can be overridden at any DOM level.
-- Accessibility is part of the aesthetic — the two-layer focus ring, `prefers-reduced-motion`
-  support, and disabled-reason tooltips are styled deliberately, never suppressed.
+In general:
+
+- The page background is near-neutral in both themes, with cool, saturated accents (cyan / periwinkle / pink).
+- Structure comes from _surfaces_, where nesting automatically lightens panels, so borders can stay thin.
+- One radius token shapes the entire kit, and one font token sets all the type, so re-theming is a handful of `:root` declarations.
+- States (hover, pressed, disabled) are `color-mix()`ed from the base tokens, rather than being new colors.
+- Light and dark are equally supported. The theme comes from `color-scheme`, and can be overridden at any DOM level.
+- Accessibility features are part of the design. The two-layer focus ring, `prefers-reduced-motion` support, and disabled-reason tooltips are all styled on purpose, and shouldn't be removed.
 
 ## Colors
 
-Semantic roles, not palettes — the values live in the tokens:
+The tokens are named by what they're for, rather than by which color they are:
 
-| Token                     | Light                                                                  | Dark                                                                  | Use                                                                                |
-| ------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `--color-page-background` | ![light page background](https://placehold.co/48x24/eeeeee/eeeeee.png) | ![dark page background](https://placehold.co/48x24/111111/111111.png) | The canvas; surfaces derive from this                                              |
-| `--color-text`            | ![light text](https://placehold.co/48x24/121212/121212.png)            | ![dark text](https://placehold.co/48x24/ffffff/ffffff.png)            | Body text — near-max contrast against the canvas                                   |
-| `--color-primary`         | ![light primary](https://placehold.co/48x24/88cdff/88cdff.png)         | ![dark primary](https://placehold.co/48x24/00cdff/00cdff.png)         | Primary actions, accents, `accent-color`                                           |
-| `--color-secondary`       | ![light secondary](https://placehold.co/48x24/aaaaff/aaaaff.png)       | ![dark secondary](https://placehold.co/48x24/5555ff/5555ff.png)       | Secondary actions                                                                  |
-| `--color-danger`          | ![light danger](https://placehold.co/48x24/ff66bb/ff66bb.png)          | ![dark danger](https://placehold.co/48x24/ee0055/ee0055.png)          | Destructive actions                                                                |
-| `--border-color`          | ![light border](https://placehold.co/48x24/efefef/efefef.png)          | ![dark border](https://placehold.co/48x24/222222/222222.png)          | Hairline borders — barely apart from the canvas; separation reads through surfaces |
+| Token                     | Light                                                                  | Dark                                                                  | Use                                                                            |
+| ------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `--color-page-background` | ![light page background](https://placehold.co/48x24/eeeeee/eeeeee.png) | ![dark page background](https://placehold.co/48x24/111111/111111.png) | The page; surfaces are derived from this                                       |
+| `--color-text`            | ![light text](https://placehold.co/48x24/121212/121212.png)            | ![dark text](https://placehold.co/48x24/ffffff/ffffff.png)            | Body text, near-max contrast against the page                                  |
+| `--color-primary`         | ![light primary](https://placehold.co/48x24/88cdff/88cdff.png)         | ![dark primary](https://placehold.co/48x24/00cdff/00cdff.png)         | Primary actions, accents, `accent-color`                                       |
+| `--color-secondary`       | ![light secondary](https://placehold.co/48x24/aaaaff/aaaaff.png)       | ![dark secondary](https://placehold.co/48x24/5555ff/5555ff.png)       | Secondary actions                                                              |
+| `--color-danger`          | ![light danger](https://placehold.co/48x24/ff66bb/ff66bb.png)          | ![dark danger](https://placehold.co/48x24/ee0055/ee0055.png)          | Destructive actions                                                            |
+| `--border-color`          | ![light border](https://placehold.co/48x24/efefef/efefef.png)          | ![dark border](https://placehold.co/48x24/222222/222222.png)          | Thin borders, close to the page background, because surfaces do the separating |
 
-Accents are cool and saturated (cyan / periwinkle / pink) against a near-neutral canvas.
-Don't introduce new hues — derive with `color-mix()` from these tokens.
-The palette follows the active theme — flip the site's theme toggle and every swatch re-keys:
+The accents are cool and saturated, against a near-neutral page background. Don't add new hues, use `color-mix()` with these tokens instead.
+
+The swatches follow the active theme, so try flipping the site's theme toggle:
 
 ```gjs live preview no-shadow
 <template>
@@ -255,7 +246,7 @@ The palette follows the active theme — flip the site's theme toggle and every 
     <div class="swatch">
       <div class="field" style="background: var(--color-page-background)"></div>
       <p class="token">--color-page-background</p>
-      <p class="use">The canvas; surfaces derive from it</p>
+      <p class="use">The page; surfaces are derived from it</p>
     </div>
     <div class="swatch">
       <div class="field" style="background: var(--color-text)"></div>
@@ -280,7 +271,7 @@ The palette follows the active theme — flip the site's theme toggle and every 
     <div class="swatch">
       <div class="field" style="background: var(--border-color)"></div>
       <p class="token">--border-color</p>
-      <p class="use">Hairline structural borders</p>
+      <p class="use">Thin borders</p>
     </div>
   </div>
 
@@ -319,9 +310,7 @@ The palette follows the active theme — flip the site's theme toggle and every 
 
 ### Theming
 
-Theme is driven by `color-scheme`, overridable at any DOM level via the `Theme` component or the
-`theme-light` / `theme-dark` classes — nestable indefinitely. Because class-based theming is in
-play, `light-dark()` cannot be used for anything that must respond to those classes.
+The theme comes from `color-scheme`, and may be overridden at any DOM level via the `Theme` component, or the `theme-light` / `theme-dark` classes, nested as deep as you want. Because the theme can come from a class, `light-dark()` can't be used for anything that needs to respond to those classes.
 
 ```gjs live preview no-shadow
 import { Theme } from "nvp.ui/theme";
@@ -358,10 +347,9 @@ import { Button } from "nvp.ui/button";
 
 ## Typography
 
-- Text: `--font` — the platform's own sans-serif UI font. No webfonts, ever: the system defers
-  to the reader's platform the way it defers to the app's content.
-- Code: the browser's default monospace stack; there is no mono token (yet).
-- Baseline rhythm: `--line-height`.
+- Text uses `--font`, which is the platform's own sans-serif UI font. There are no webfonts.
+- Code uses the browser's default monospace font. There isn't a token for this (yet).
+- Line height is `--line-height`.
 
 ```gjs live preview no-shadow
 <template>
@@ -371,16 +359,16 @@ import { Button } from "nvp.ui/button";
         <span class="token">--font</span>
         <span class="spec">ui-sans-serif · the platform's own</span>
       </p>
-      <p class="sample">Professional, sleek Ember apps — quickly.</p>
+      <p class="sample">Professional and sleek ember apps, quickly.</p>
     </div>
     <div class="row">
       <p class="meta">
         <span class="token">--line-height</span>
-        <span class="spec">1.5rem baseline rhythm</span>
+        <span class="spec">1.5rem</span>
       </p>
       <p class="sample body">
-        Body copy sits on a 1.5rem rhythm, so long paragraphs stay airy without any per-component
-        line-height overrides — the baseline is a token, like everything else.
+        Body text has a line height of 1.5rem, so long paragraphs have room to breathe, without any
+        component needing to set its own line-height. This is a token, like everything else.
       </p>
     </div>
     <div class="row">
@@ -441,12 +429,9 @@ import { Button } from "nvp.ui/button";
 
 ### Spacing System
 
-A `0.25rem` base unit, exposed as parallel `gap` and `padding` scales, four steps each:
-`--gap-1` … `--gap-4` and `--padding-1` … `--padding-4`. The bare `--gap` defaults to step 1
-and `--padding` to step 2.
+Spacing is based on `0.25rem`, with four steps each for gap and padding: `--gap-1` … `--gap-4` and `--padding-1` … `--padding-4`. Without a number, `--gap` is step 1, and `--padding` is step 2.
 
-Off-scale spacing is computed from the scale (e.g. `calc(2 * var(--padding-4))`), never written
-as a new literal.
+If you need something outside the scale, calculate it from the scale (e.g. `calc(2 * var(--padding-4))`), rather than writing a new literal.
 
 ```gjs live preview no-shadow
 <template>
@@ -479,23 +464,20 @@ as a new literal.
 
 ### Grid & Breakpoints
 
-There is deliberately no grid or breakpoint system. Components adapt to their _container_
-(the `Header` even measures its own aspect ratio), so composition — flexbox, CSS grid, and the
-`ApplicationShell` regions — is left to the app.
+There isn't a grid or breakpoint system, on purpose. Components adapt to their _container_ (the `Header` even looks at the aspect ratio), so the composition, whether that's flexbox, CSS grid, or the `ApplicationShell` regions, is left to your app.
 
 ## Elevation & Depth
 
-| Level     | Treatment                                                  | Use                                  |
-| --------- | ---------------------------------------------------------- | ------------------------------------ |
-| Flat      | Canvas, no border                                          | Page body                            |
-| Hairline  | 1px `--border-color` border                                | Quiet outlines, dividers, table rows |
-| Surface   | `.surface` — nesting mixes the canvas lighter per level    | Panels, cards, popovers, menus       |
-| Elevation | `.elevation-sm` … `.elevation-xl2` — growing `drop-shadow` | Layers that float above their parent |
+| Level     | Treatment                                                        | Use                                  |
+| --------- | ---------------------------------------------------------------- | ------------------------------------ |
+| Flat      | Page background, no border                                       | Page body                            |
+| Hairline  | 1px `--border-color` border                                      | Quiet outlines, dividers, table rows |
+| Surface   | `.surface`, where each level of nesting is lighter               | Panels, cards, popovers, menus       |
+| Elevation | `.elevation-sm` … `.elevation-xl2`, with a growing `drop-shadow` | Layers that float above their parent |
 
-Never pick a background color for a panel: nest `.surface` and let the system derive it.
-Each nesting level is assumed closer to the viewer and mixes a few percent more white into
-`--color-page-background` via `color-mix(in oklab, …)`. Elevation classes add the _feeling of
-distance_ — the further apart two layers, the bigger the shadow.
+Never pick a background color for a panel. Nest `.surface` instead, and the color is figured out for you. How it works is that each level of nesting is assumed to be closer to the viewer, and mixes a few percent more white into `--color-page-background` via `color-mix(in oklab, …)`.
+
+Elevation classes add the _feeling of distance_ -- the further apart two layers are, the bigger the shadow.
 
 ```gjs live preview no-shadow
 <template>
@@ -523,12 +505,10 @@ distance_ — the further apart two layers, the bigger the shadow.
 
 ## Shapes
 
-- `--radius` — gently rounded, never pill-shaped. Every component derives its corners from this
-  one token, so changing it once on `:root` re-shapes the whole kit. Do not adjust the radius of
-  individual components.
-- Borders are `--border-width` `--border-style` in `--border-color` — hairline, quiet, structural.
+- `--radius` is gently rounded, and never pill-shaped. Every component gets its corners from this one token, so changing it on `:root` changes the whole kit. Don't adjust the radius of individual components.
+- Borders are `--border-width` `--border-style` in `--border-color`, which makes them thin and low-contrast.
 
-The same component under three values of `--radius` — reshaping is a one-token decision:
+Here is the same component with three values of `--radius`:
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -555,24 +535,15 @@ import { Button } from "nvp.ui/button";
 
 ## Interaction
 
-- **Focus** is a two-layer ring: an inner ring in `--ring-inner-color` (inverts with the theme)
-  and a `--ring-size` outer ring in `--ring-color`. It appears on `:focus-visible` only.
-  Because of the ring's size, every interactive element needs at least `--padding-1` of space
-  between it and any hard boundary.
-  Where neighbors touch the element or a container clips it, use `--ring-shadow-inset`,
-  the same ring inside the edge.
-- **Hover / press** shift color via `color-mix()` and shrink/grow a 1px shadow spread — motion is
-  in color and depth, not position. Pressed (`:active`, `[aria-pressed="true"]`) mixes toward
-  black to look held down.
-- **Disabled** is expressed as `[aria-disabled]` (still focusable, still hoverable), desaturated
-  toward `--color-disable-mix` — and a disabled control explains itself: `Button`'s `@disabled`
-  takes the _reason_, shown as a focusable tooltip.
-- **Motion**: transitions fade over `--fade-duration`, which drops to 0s under
-  `prefers-reduced-motion`. Nothing animates position; nothing loops.
-- **Layering**: use the z-index scale — `--z-hover`, `--z-focused`, `--z-site-nav`.
-  Don't mint new z-index values.
+- Focus is a two-layer ring: an inner ring in `--ring-inner-color` (which inverts with the theme), and a `--ring-size` outer ring in `--ring-color`. It's only there on `:focus-visible`.
+  Because of the ring's size, every interactive element needs at least `--padding-1` of space between it and any hard edge.
+  When something touches the element, or a container clips it, use `--ring-shadow-inset`, which is the same ring, but inside the edge.
+- Hover and press change the color via `color-mix()`, and grow or shrink a 1px shadow, so nothing changes position. Pressed (`:active`, `[aria-pressed="true"]`) mixes toward black, to look held down.
+- Disabled is `[aria-disabled]`, so the element is still focusable and hoverable, with its color mixed toward `--color-disable-mix`. Disabled controls also need to explain _why_ they're disabled, so `Button`'s `@disabled` takes the reason, and shows it in a focusable tooltip.
+- Transitions fade over `--fade-duration`, which is 0s with `prefers-reduced-motion`. Don't animate position, and don't loop animations.
+- For layering, use the z-index scale (`--z-hover`, `--z-focused`, `--z-site-nav`), rather than adding new z-index values.
 
-Hover for the color shift, Tab through for the focus ring, and hover the disabled button for its reason:
+Hover to see the color change, press Tab to see the focus ring, and hover the disabled button to see its reason:
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -604,8 +575,7 @@ import { Button } from "nvp.ui/button";
 
 ## Gradients
 
-Two exist, for hero/marketing moments only: `--gradient-hero` (blue → violet sweep) and
-`--gradient-featured` (violet → indigo). Everything else is flat color.
+There are two, and they're only for hero / marketing sections: `--gradient-hero` (blue → violet) and `--gradient-featured` (violet → indigo). Everything else is a flat color.
 
 ```gjs live preview no-shadow
 <template>
@@ -633,14 +603,11 @@ Two exist, for hero/marketing moments only: `--gradient-hero` (blue → violet s
 
 ## Components
 
-Reach for the kit before writing markup — every component below already consumes the global
-tokens, and each exposes its own `--<component>-*` custom-property API (defaulted from the
-global tokens) for local tuning. Variants are args that map onto attributes
-(`<Button @variant="primary">` renders `data-variant="primary"`), state is expressed through
-`aria-*` attributes, and native attributes/modifiers are forwarded through `...attributes` —
-not framework-specific args.
+Check if there's already a component before writing your own markup. All of the components below use the global tokens, and each has its own `--<component>-*` CSS variables, which default to the global tokens, for when you need to adjust only that component.
 
-Composed together, the pieces read as one system:
+Variants are args that become attributes (`<Button @variant="primary">` renders `data-variant="primary"`), state is in `aria-*` attributes, and native attributes and modifiers are passed along via `...attributes`, so there aren't any framework-specific args for those.
+
+Here are a few of them together:
 
 ```gjs live preview no-shadow
 import { Avatar } from "nvp.ui/avatar";
@@ -703,41 +670,35 @@ const toggle = () => starred.set(!starred.value);
 
 ### Structure
 
-**`ApplicationShell`** — The page scaffold: header, navigation, and content regions with a
-mobile menu built in. Compose everything else inside it.
+`ApplicationShell` is the layout for the whole page, with regions for the header, navigation, and content, and a built-in mobile menu. Everything else goes inside of it.
 
-**`Header`** — Site header on `--header-background`, layered at `--z-site-nav`.
-`@position="auto"` lets it sit at the top or bottom of the viewport based on its container.
+`Header` is the site header, on `--header-background`, and layered at `--z-site-nav`. With `@position="auto"`, its container decides if it's at the top or the bottom.
 
-**`Navigation`** + **`NavigationList`** — Sidebar navigation: `Navigation` is the labeled
-container, `NavigationList` a titled group of links. Current-page and hover treatments derive
-from the accent tokens; tune with `--navigation-*` / `--navigation-list-*`.
+`Navigation` and `NavigationList` make up the sidebar navigation, where `Navigation` is the container, and `NavigationList` is a titled group of links. The current page and hover styles are based on the accent tokens, and can be changed with `--navigation-*` / `--navigation-list-*`.
 
-**`PoliteSticky`** — Sticky chrome that politely slides out of the way as you scroll into
-content and returns when you scroll back.
+`PoliteSticky` makes sticky headers and footers slide out of the way as you scroll into the content, and come back when you scroll the other way.
 
 ### Cards & containers
 
-There is deliberately no `Card` component — a card is a composition, and every panel-shaped
-thing (cards, popovers, menus) is built the same way: a `.surface` (plus `elevation-sm` when it
-should float), a hairline border, `--radius` corners, and padding from the scale. Body copy
-inside a card softens by mixing `--color-text` toward transparent. Card grids use
-`auto-fit` / `minmax` columns with `--gap-4` gutters — cards reflow rather than shrink.
+There isn't a `Card` component, on purpose, because a card is a composition. Everything panel-shaped (cards, popovers, menus) is built the same way: a `.surface` (plus `elevation-sm` if it should float), a thin border, `--radius` corners, and padding from the scale.
+
+Body text in a card is softened by mixing `--color-text` toward transparent. Grids of cards use `auto-fit` / `minmax` columns with `--gap-4` between them, so that cards wrap instead of shrinking.
 
 ```gjs live preview no-shadow
 <template>
   <ul class="cards">
     <li class="surface elevation-sm">
       <h3>A surface</h3>
-      <p>The background is derived from the canvas — never picked by hand.</p>
+      <p>The background is derived from the page background, and never picked by hand.</p>
     </li>
     <li class="surface elevation-sm">
-      <h3>A quiet border</h3>
-      <p>Hairline, in the border token — the surface does the separating.</p>
+      <h3>A thin border</h3>
+      <p>It doesn't need to stand out, because the surface does the separating.</p>
     </li>
     <li class="surface elevation-sm">
-      <h3>Tokens all the way</h3>
-      <p>Radius, padding, and gaps come from the scales, so cards reshape with the kit.</p>
+      <h3>Tokens</h3>
+      <p>Radius, padding, and gaps come from the scales, so cards change along with the rest of the
+        kit.</p>
     </li>
   </ul>
 
@@ -770,68 +731,57 @@ inside a card softens by mixing `--color-text` toward transparent. Card grids us
 
 ### Actions
 
-**`Button`** — The reference interactive element. Variants `primary` / `secondary` / `danger`
-via `@variant`; `@disabled` takes a _reason_ (string or component) rendered as a focusable
-tooltip; icons via `@start` / `@end` or named blocks. All states are `color-mix()` derivations —
-see [Interaction](#interaction).
+`Button` is the component that the other interactive elements are based on. It has the variants `primary` / `secondary` / `danger` via `@variant`, icons via `@start` / `@end` or named blocks, and `@disabled` takes a _reason_ (string or component), which is shown in a focusable tooltip. All its states are `color-mix()`ed -- see [Interaction](#interaction).
 
-**`ToggleButton`** — A `Button` that manages `aria-pressed`, styled held-down while pressed.
+`ToggleButton` is a `Button` that manages `aria-pressed`, and looks held down while it's pressed.
 
-**`Menu`** — A popover menu; the trigger is a `Button`, the popover is a `.surface`, items reuse
-the button state derivations.
+`Menu` is a popover menu, where the trigger is a `Button`, the popover is a `.surface`, and the items have the same states as buttons.
 
-**`Tabs`** — Tabs share the button styling; the selected tab visually fuses with its panel
-(the panel border runs under the active tab).
+`Tabs` share the button styles, and the selected tab is visually connected to its panel (the panel's border runs under the active tab).
 
-**`ExternalLink`** — An anchor for leaving the site: external-indicator icon and safe
-`rel` defaults.
+`ExternalLink` is an anchor for leaving the site, with an icon that says so, and safe `rel` defaults.
 
 ### Content
 
-**`Avatar`** — Image-or-initials identity disc; size, border, and background via `--avatar-*`.
+`Avatar` is an image that falls back to initials. The size, border, and background are set via `--avatar-*`.
 
-**`Timeline`** — An ordered list (`role="list"` / `listitem`) of dots and content, vertical or
-`@horizontal`; per-item `@status` (complete / current) colors the dot from the accent tokens.
+`Timeline` is an ordered list (`role="list"` / `listitem`) of dots and content, vertical or `@horizontal`. The `@status` of each item (complete / current) is what colors its dot.
 
-**`BrowserWindow`** — Decorative browser chrome for framing demos and screenshots; fully
-themeable via `--browser-window-*`.
+`BrowserWindow` is a fake browser window for demos and screenshots, themeable via `--browser-window-*`.
 
-**`ProgressCircle`** — A circular progress indicator stroked in `--color-primary`.
+`ProgressCircle` is a circular progress indicator in `--color-primary`.
 
-**`Theme`** + **`ThemeToggle`** — Scope a subtree to a theme; give the user the switch.
+`Theme` sets the theme for part of the page, and `ThemeToggle` lets the user switch it.
 
 ## Do
 
-- Use the tokens — never hardcode colors, radii, spacing, shadows, or durations.
-- Nest `.surface` instead of picking panel backgrounds.
-- Derive state colors with `color-mix()` from the base tokens.
-- Express state as `aria-*` attributes and give disabled controls a reason.
-- Keep at least `--padding-1` between interactives and hard edges — the focus ring needs room.
-- Verify every screen in both themes; they are equals.
+- Use the tokens, instead of hardcoding colors, radii, spacing, shadows, or durations.
+- Nest `.surface`, instead of picking backgrounds for panels.
+- Use `color-mix()` with the base tokens for state colors.
+- Use `aria-*` attributes for state, and give disabled controls a reason.
+- Keep at least `--padding-1` between interactive elements and hard edges, because the focus ring needs the space.
+- Check every screen in both light and dark.
 
 ## Don't
 
 - Don't add webfonts.
-- Don't use `light-dark()` where class-based theming must work.
+- Don't use `light-dark()` where class-based theming needs to work.
 - Don't remove or shrink focus rings.
-- Don't animate position or add looping animation.
-- Don't mint new z-index values outside the scale.
-- Don't introduce new hues outside the token set.
+- Don't animate position, or add looping animations.
+- Don't add z-index values outside the scale.
+- Don't add hues outside the token set.
 
 ## Iteration Guide
 
-1. Compose from the components above before writing new markup.
-2. New components define their own `--<component>-*` properties, defaulted from the global
-   tokens — never from literals — so they inherit theming and reshaping for free.
-3. Variants are attribute-driven (`data-*` from args); states are `aria-*`.
-4. Forward native attributes and modifiers with `...attributes`.
-5. Every docs page is axe-audited in light and dark on every change — new UI must pass both.
+1. Try to compose something from the components above before writing new markup.
+2. New components define their own `--<component>-*` variables, which default to the global tokens (and never to literals), so that they follow the theme and radius.
+3. Variants are attributes (`data-*` from args), and states are `aria-*`.
+4. Pass along native attributes and modifiers with `...attributes`.
+5. Every docs page is checked with axe, in both light and dark, on every change, so new UI needs to pass both.
 
 ## Known Gaps
 
-- No monospace font token yet; code falls back to the browser's default stack.
-- No grid or breakpoint system — intentionally container-driven, but that means layout
-  conventions live in apps, not in the kit.
-- Motion vocabulary is fades only; there is no shared easing or duration scale beyond
-  `--fade-duration`.
-- The two gradients are the only sanctioned decoration, and only for hero/marketing moments.
+- There isn't a monospace font token yet, so code uses the browser's default.
+- There isn't a grid or breakpoint system. This is on purpose, since everything is based on containers, but it does mean that layout conventions live in your app, rather than in the kit.
+- Fading is the only motion, and `--fade-duration` is the only token for it. There's no shared easing or duration scale.
+- The two gradients are the only decoration, and only for hero / marketing sections.

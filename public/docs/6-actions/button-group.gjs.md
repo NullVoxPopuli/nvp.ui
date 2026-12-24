@@ -1,7 +1,7 @@
 # ButtonGroup
 
-`ButtonGroup` joins buttons into one shape: the buttons share their borders, and only the outer corners are round.
-To put groups in a row with a line between them, use a [Toolbar](/Docs/6-actions/toolbar).
+Joins buttons into one shape, where the buttons share their borders, and only the outer corners are round.
+If you have multiple groups and want a line between them, use a [Toolbar](/Docs/6-actions/toolbar).
 
 ```gjs live preview no-shadow
 import { ButtonGroup } from "nvp.ui/button-group";
@@ -31,9 +31,8 @@ const toggle = (state) => () => (state.value = !state.value);
 
 ## Segmented buttons
 
-A `ButtonGroup` alone, without a `Toolbar`, is a row of joined buttons.
-Each button stays a tab stop of its own.
-With `ToggleButton`s, the pressed button shows which option is on.
+Without a `Toolbar`, a `ButtonGroup` is just a row of joined buttons, where each button is still its own tab stop.
+With `ToggleButton`s, the pressed button is the option that's on.
 
 ```gjs live preview no-shadow
 import { ButtonGroup } from "nvp.ui/button-group";
@@ -56,8 +55,7 @@ const show = (value) => () => (view.value = value);
 
 ## Variants
 
-All the `@variant`s of Button work in a group.
-Members of a group can have different variants.
+All of Button's `@variant`s work in a group, and you can mix them.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -99,8 +97,7 @@ import { ButtonGroup } from "nvp.ui/button-group";
 
 ## Disabled buttons
 
-A disabled member keeps its place in the group.
-Like every Button, it stays focusable and tells why it is disabled.
+Disabled buttons keep their place in the group, and like any other Button, they're still focusable and explain _why_ they're disabled.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -129,7 +126,7 @@ import Undo from "@material-symbols/svg-600/outlined/undo.svg";
 
 ## Vertical
 
-Set `@orientation="vertical"` to join the buttons from top to bottom.
+`@orientation="vertical"` joins the buttons from top to bottom.
 
 ```gjs live preview no-shadow
 import { Button } from "nvp.ui/button";
@@ -152,8 +149,8 @@ pnpm add nvp.ui
 ## Accessibility
 
 - `ButtonGroup` has `role="group"`. Give it a name with `aria-label` or `aria-labelledby`.
-- A button that shows only an icon needs `aria-label`. Put `aria-hidden="true"` on the icon, and add a `@tooltip` for sighted users.
-- A `ToggleButton` says "pressed" or "not pressed" to screen readers, and looks pushed in when it is pressed.
+- Icon-only buttons need an `aria-label`. Put `aria-hidden="true"` on the icon, and add a `@tooltip` for sighted users.
+- Screen readers announce a `ToggleButton` as "pressed" or "not pressed", and visually, it looks pushed in when it's pressed.
 
 ## API Reference
 
@@ -175,5 +172,4 @@ import { ComponentSignature } from "kolay";
 | :----------------------------- | :---------------------------------- |
 | `--button-group-divider-color` | the line between two `bare` members |
 
-The group changes the corners and borders of its direct `<button>` and `<a>` children.
-A Menu trigger is a `<button>`, so a Menu can be a member too.
+The group changes the corners and borders of its direct `<button>` and `<a>` children. The trigger of a Menu is a `<button>`, so a Menu can be in a group too.

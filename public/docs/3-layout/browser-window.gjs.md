@@ -1,10 +1,10 @@
 # BrowserWindow
 
-A browser window mockup for demos, documentation, and screenshots. Inspired by [zachleat/browser-window](https://github.com/zachleat/browser-window).
+A fake browser window for demos, documentation, and screenshots. Inspired by [zachleat/browser-window](https://github.com/zachleat/browser-window).
 
 ## OS Styles
 
-Use `@os` to choose a browser chrome style. The default is macOS.
+`@os` picks which OS the window looks like it's from. The default is macOS.
 
 ```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
@@ -46,9 +46,9 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 ## Tabs
 
-Pass `@tabs` with an array of strings to render a tab bar. The first tab is active. When tabs are present, a toolbar row with back/forward navigation and the URL bar appears below the tabs.
+Pass an array of strings to `@tabs` to get a tab bar, where the first tab is the active one. With tabs, the back / forward buttons and the URL bar move to their own row below the tabs.
 
-The `@tabStyle` defaults to `"safari"` on macOS and `"firefox"` on other OS styles.
+`@tabStyle` defaults to `"safari"` on macOS and `"firefox"` everywhere else.
 
 ```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
@@ -91,7 +91,7 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 ## Without URL bar
 
-Omit `@url` to show just the header chrome.
+Leave off `@url` to only show the title bar.
 
 ```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
@@ -99,15 +99,15 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 <template>
   <div class="gallery">
     <BrowserWindow>
-      <p>macOS — no URL bar</p>
+      <p>macOS, no URL bar</p>
     </BrowserWindow>
 
     <BrowserWindow @os="windows">
-      <p>Windows — no URL bar</p>
+      <p>Windows, no URL bar</p>
     </BrowserWindow>
 
     <BrowserWindow @os="ubuntu">
-      <p>Ubuntu — no URL bar</p>
+      <p>Ubuntu, no URL bar</p>
     </BrowserWindow>
   </div>
 
@@ -129,7 +129,7 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 ## Shadow
 
-Use `@shadow` to add a layered drop shadow for a floating effect.
+`@shadow` adds a layered drop shadow, so that the window looks like it's floating.
 
 ```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
@@ -163,7 +163,7 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 ## Grayscale
 
-Use `@grayscale` to render the macOS traffic-light circles in neutral tones.
+`@grayscale` makes the macOS traffic lights gray.
 
 ```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";
@@ -177,7 +177,7 @@ import { BrowserWindow } from "nvp.ui/browser-window";
 
 ## Flush content
 
-Use `@flush` to remove body padding — useful for images or iframes that should fill edge-to-edge.
+`@flush` removes the padding around the body, which is useful for images or iframes that should go all the way to the edge.
 
 ```gjs live preview no-shadow
 import { BrowserWindow } from "nvp.ui/browser-window";

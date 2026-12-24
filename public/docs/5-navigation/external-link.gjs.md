@@ -6,10 +6,9 @@ The `<ExternalLink />` component is a light wrapper around the [Anchor element][
 
 This component always has `target=_blank` and `rel='noreferrer noopener'`.
 
-The link always has a faint underline, so it does not depend on color alone.
-The underline gets darker on hover and on keyboard focus.
+The link always has a faint underline, so that color isn't the only thing telling you that it's a link. The underline gets darker on hover and on keyboard focus.
 
-In a header or a nav bar, where the place already shows that the text is a link, you can remove the underline:
+In a header or nav bar, where it's already obvious that the text is a link, you can remove the underline:
 
 ```css
 .my-header .nvp__external-link {

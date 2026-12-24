@@ -1,8 +1,7 @@
 # Sparkles
 
-`<Sparkles>` puts twinkling stars around some content.
-The star and the twinkle come from the replay-repeat welcome art.
-The colors come from the purple Kerrigan avatar on [nullvoxpopuli.com](https://nullvoxpopuli.com).
+`<Sparkles>` puts twinkling stars around its content.
+The star and the twinkle are from the replay-repeat welcome art, and the colors are from the purple Kerrigan avatar on [nullvoxpopuli.com](https://nullvoxpopuli.com).
 
 ```gjs live preview no-shadow
 import { Sparkles } from "nvp.ui/sparkles";
@@ -14,7 +13,7 @@ import { Sparkles } from "nvp.ui/sparkles";
 
 ## Sizes
 
-The stars use `em` units, so they grow with the font size of the content.
+The stars are in `em`, so they scale with the font size of the content.
 
 ```gjs live preview no-shadow
 import { Sparkles } from "nvp.ui/sparkles";
@@ -27,7 +26,7 @@ import { Sparkles } from "nvp.ui/sparkles";
 
 ## Colors
 
-Set `--sparkles-color` and `--sparkles-accent-color` to change the colors of the stars.
+`--sparkles-color` and `--sparkles-accent-color` change the colors of the stars.
 
 ```gjs live preview no-shadow
 import { Sparkles } from "nvp.ui/sparkles";
@@ -57,8 +56,8 @@ import { Sparkles } from "nvp.ui/sparkles";
 
 ## Accessibility
 
-- The stars are `aria-hidden`, so a screen reader reads only the content
-- The stars are absolutely positioned, so the layout does not change
+- The stars are `aria-hidden`, so screen readers only read the content
+- The stars are absolutely positioned, so they don't affect the layout
 - With `prefers-reduced-motion: reduce`, the stars hold still
 
 ## API Reference

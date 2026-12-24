@@ -58,7 +58,7 @@ pnpm add nvp.ui
 
 - screen-reader users hear the toggle state, e.g. "Mute, toggle button, pressed", per the [WAI-ARIA button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
 - everything from [Button](/Docs/6-actions/button) applies: the toggle is always focusable, and the disabled reason is a focusable tooltip
-- `@tooltip` shows a hint on hover and on keyboard focus, for toggles that show only an icon. If `@disabled` is set, the disabled reason takes its place
+- `@tooltip` shows a hint on hover and on keyboard focus, for toggles that only have an icon. If `@disabled` is set, the disabled reason is shown instead
 
 ## API Reference
 

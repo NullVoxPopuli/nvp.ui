@@ -2,10 +2,10 @@
 
 Global theme is determined by [color-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/color-scheme) and synchronized to controllable CSS class behavior via the [ember-primitives utility](https://ember-primitives.pages.dev/6-utils/color-scheme.md) by the same name.
 
-With no theme class, the page follows the operating system, or the choice of the [ThemeToggle](/Docs/6-actions/theme-toggle).
+Without a theme class, the page follows the operating system, or whatever was chosen with the [ThemeToggle](/Docs/6-actions/theme-toggle).
 
 Then, at each DOM-level, the theme may be overridden via either the `Theme` component, or the `theme-dark` or `theme-light` classes.
-Both set the `color-scheme` property, and every color follows it.
+Both set the `color-scheme` property, which all the colors are based on.
 
 <div style="display: grid; gap: 1rem; grid-auto-flow: column;">
 

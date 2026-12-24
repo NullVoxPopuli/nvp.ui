@@ -1,13 +1,12 @@
 # Focus management
 
-Keyboard users and screen reader users follow the focus.
-The focus must always show, and it must always go to a place that makes sense.
+Keyboard and screen-reader users get around by following the focus, so it needs to always be visible, and always go somewhere that makes sense.
 
 ## The focus ring
 
-The focus ring has two layers: an inner ring in `--ring-inner-color` and an outer ring in `--ring-color`.
-The inner ring inverts with the theme, so the ring shows on light and dark surfaces.
-The ring shows on `:focus-visible` only, so a mouse click does not show it.
+The focus ring has two layers: an inner ring in `--ring-inner-color`, and an outer ring in `--ring-color`. The inner ring inverts with the theme, which is what makes the ring visible on both light and dark surfaces.
+
+The ring is only for `:focus-visible`, so clicking with a mouse doesn't show it.
 
 Press <kbd>Tab</kbd> to move the focus through these buttons:
 
@@ -38,16 +37,15 @@ import { Button } from "nvp.ui/button";
 
 ### Outer or inner ring
 
-Use the outer ring (`--ring-shadow`) by default.
-The outer ring is larger than the element, so every interactive element needs at least `--padding-1` of space between it and a hard edge.
+Use the outer ring (`--ring-shadow`) by default. It's larger than the element, so every interactive element needs at least `--padding-1` of space between it and any hard edge.
 
-Use the inner ring (`--ring-shadow-inset`) when the outer ring does not show completely:
+Use the inner ring (`--ring-shadow-inset`) when part of the outer ring would be hidden:
 
-- Neighbors touch the element, for example joined buttons in a group.
-- A container clips the element with `overflow`.
-- The element fills its container to the edge, for example a row in a list.
+- something is touching the element, like joined buttons in a group
+- a container clips the element with `overflow`
+- the element fills its container to the edge, like a row in a list
 
-The [InlineConfirmButton](/Docs/6-actions/inline-confirm-button) uses the inner ring on its cancel and confirm buttons.
+For example, [InlineConfirmButton](/Docs/6-actions/inline-confirm-button) uses the inner ring on its cancel and confirm buttons.
 
 ### Tokens
 
@@ -59,12 +57,11 @@ The [InlineConfirmButton](/Docs/6-actions/inline-confirm-button) uses the inner 
 | `--ring-shadow`       | the ring outside the edge of the element |
 | `--ring-shadow-inset` | the ring inside the edge of the element  |
 
-Do not remove or shrink the focus ring.
-If a design needs a different ring, change these tokens.
+Don't remove or shrink the focus ring. If a design needs a different ring, change these tokens.
 
 ## Where the focus goes
 
-When a component opens or closes, it moves the focus for you.
+Components move the focus for you when they open or close.
 
 | Component                                                    | When it opens                      | When it closes                               |
 | :----------------------------------------------------------- | :--------------------------------- | :------------------------------------------- |
@@ -75,30 +72,24 @@ When a component opens or closes, it moves the focus for you.
 
 ## Focus traps
 
-A modal step keeps the focus until the user answers it.
-In a [Dialog](/Docs/10-overlays/dialog), the page behind it is inert.
-In the confirm step of an [InlineConfirmButton](/Docs/6-actions/inline-confirm-button), <kbd>Tab</kbd> stays between the cancel and confirm buttons.
-<kbd>Escape</kbd> always leaves the trap.
+A modal step keeps the focus until the user answers it. For a [Dialog](/Docs/10-overlays/dialog), that means the page behind it is inert, and for the confirm step of an [InlineConfirmButton](/Docs/6-actions/inline-confirm-button), <kbd>Tab</kbd> only moves between the cancel and confirm buttons.
+
+<kbd>Escape</kbd> always gets you out.
 
 ## One tab stop per widget
 
-A composite widget, for example a tab list or a toolbar, is one tab stop.
-The arrow keys move the focus in the widget.
-So <kbd>Tab</kbd> goes past the widget in one press, and a long toolbar does not slow down the user.
+A widget made up of many controls, like a tab list or a toolbar, is a single tab stop, and the arrow keys move the focus within it. This way, <kbd>Tab</kbd> gets past the whole widget in one press, no matter how long the toolbar is.
 
-- [Tabs](/Docs/5-navigation/tabs): the arrow keys move between the tabs.
-- [Toolbar](/Docs/6-actions/toolbar): the arrow keys move between all controls, and <kbd>Home</kbd> and <kbd>End</kbd> go to the ends.
-- [Menu](/Docs/6-actions/menu): the arrow keys move between the items.
+- [Tabs](/Docs/5-navigation/tabs): the arrow keys move between the tabs
+- [Toolbar](/Docs/6-actions/toolbar): the arrow keys move between all the controls, and <kbd>Home</kbd> and <kbd>End</kbd> go to the ends
+- [Menu](/Docs/6-actions/menu): the arrow keys move between the items
 
-These widgets and the focus trap of `InlineConfirmButton` need [tabster](https://tabster.io).
-See [Set up](/Docs/1-get-started/intro#set-up).
+These, as well as the focus trap in `InlineConfirmButton`, need [tabster](https://tabster.io) to be [set up](/Docs/1-get-started/intro#set-up).
 
 ## In your app
 
-- Keep disabled controls focusable with `aria-disabled`, so the user can read why they are disabled.
-  See the [Accessibility](/Docs/2-accessibility/intro) tenets.
-- If an action removes the focused element, move the focus to a related element.
-  For example, after a delete, move the focus to the next row, or to the list.
+- Keep disabled controls focusable with `aria-disabled`, so that people can find out _why_ they're disabled. See the [Accessibility](/Docs/2-accessibility/intro) tenets.
+- If an action removes the focused element, move the focus to something related. For example, after deleting a row, move the focus to the next row, or to the list.
   Otherwise the focus goes to the `body`, and the user loses their place.
-- Do not move the focus after an event that the user did not start, for example a timer or a network response.
-- In a dialog, put `autofocus` on the safest element, for example the cancel button of a destructive action.
+- Don't move the focus because of something the user didn't do, like a timer or a network response.
+- In a dialog, put `autofocus` on the safest element, such as the cancel button when the action is destructive.
