@@ -1,0 +1,226 @@
+.nvp__toolbar {
+  --toolbar-gap: var(--gap-2);
+  --toolbar-divider-color: color-mix(in oklab, var(--color-text) 20%, transparent);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--toolbar-gap);
+
+  /**
+   * Room for the focus ring, which is wider than the gap.
+   */
+  padding: var(--padding-1);
+
+  /**
+   * A thin line between two groups, in the middle of the space between them.
+   * The line is not the border of the group:
+   * the shadow and the round corners of the group would bend it.
+   */
+  > .nvp__button-group ~ .nvp__button-group {
+    position: relative;
+    margin-inline-start: var(--toolbar-gap);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(-1 * var(--toolbar-gap) - var(--border-width) / 2);
+      border-inline-start: var(--border-width) var(--border-style) var(--toolbar-divider-color);
+    }
+  }
+
+  &[aria-orientation="vertical"] {
+    flex-direction: column;
+    align-items: stretch;
+
+    > .nvp__button-group ~ .nvp__button-group {
+      margin-inline-start: 0;
+      margin-block-start: var(--toolbar-gap);
+
+      &::before {
+        inset-block: auto;
+        inset-inline: 0;
+        inset-block-start: calc(-1 * var(--toolbar-gap) - var(--border-width) / 2);
+        border-inline-start: none;
+        border-block-start: var(--border-width) var(--border-style) var(--toolbar-divider-color);
+      }
+    }
+  }
+}
+
+/**
+ * A length, also when an app sets it to 0,
+ * so that calc() can add it to a percentage.
+ */
+@property --toolbar-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.nvp__toolbar {
+  --toolbar-menu-background: var(--color-page-background);
+
+  /**
+   * The background of the menu is behind the controls, but in front of what is behind the toolbar.
+   */
+  isolation: isolate;
+}
+
+/**
+ * Zero specificity, so `position: absolute` from the app wins.
+ */
+:where(.nvp__toolbar) {
+  position: relative;
+}
+
+/**
+ * The background of the menu.
+ * The animation in flip.ts moves and scales it
+ * from the box of the icons to the box of the menu.
+ */
+.nvp__toolbar__background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform-origin: 0 0;
+  background: var(--toolbar-menu-background);
+  box-shadow: var(--toolbar-menu-shadow, none);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nvp__toolbar[data-labels] > .nvp__toolbar__background {
+  opacity: 1;
+}
+
+/**
+ * The icon is at the end of its control, also in a Button, which starts its content.
+ * Two classes, so this wins over the Button styles in any order of the CSS files.
+ */
+:is(.nvp__toolbar.nvp__toolbar, .nvp__toolbar .nvp__button-group) > :has(.nvp__toolbar__label) {
+  justify-content: end;
+}
+
+/**
+ * The icon has the same layout with and without the label,
+ * so the icons do not move up or down when the labels show.
+ */
+.nvp__toolbar :has(> .nvp__toolbar__label) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: var(--gap-2);
+}
+
+/**
+ * Zero specificity, so the size of the toggle or a class from the app wins.
+ * At least one line tall, as text in the control would be.
+ */
+:where(.nvp__toolbar :has(> .nvp__toolbar__label)) {
+  min-block-size: 1lh;
+}
+
+/**
+ * The label is before its icon, and has no height,
+ * so the control is as tall with the label as without it.
+ */
+.nvp__toolbar__label {
+  order: -1;
+  block-size: 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+/**
+ * Hidden on the screen, but still the name of the control for screen readers.
+ * It waits next to its icon, so it fades out there.
+ */
+.nvp__toolbar:not([data-labels]) .nvp__toolbar__label {
+  position: absolute;
+  inset-block: 50%;
+  inset-inline-end: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/**
+ * Zero specificity, so a class from the app wins.
+ */
+:where(.nvp__toolbar__labels-toggle) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /**
+   * The same size as a Button with one line of text,
+   * so the menu has the same space between all controls.
+   * A Button has a border, so the padding includes its width.
+   */
+  --toggle-padding-y: calc(var(--button-padding-y, var(--padding-1)) + var(--border-width));
+  --toggle-padding-x: calc(var(--button-padding-x, var(--padding-3)) + var(--border-width));
+
+  box-sizing: border-box;
+  min-block-size: calc(1lh + 2 * var(--toggle-padding-y));
+  padding: var(--toggle-padding-y) var(--toggle-padding-x);
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  line-height: var(--line-height);
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    background: color-mix(in oklab, var(--color-text) 15%, transparent);
+  }
+}
+
+/**
+ * Touch screens show no `title` and no hover tooltips,
+ * so only they need the labels.
+ */
+@media not (any-pointer: coarse) {
+  .nvp__toolbar__labels-toggle[data-show-on="touch"] {
+    display: none;
+  }
+}
+
+/**
+ * The menu is a column, with each label on the start side of its icon.
+ * The menu of a horizontal toolbar is in reverse order: the right end of the row is at the top.
+ */
+.nvp__toolbar[data-labels] > .nvp__button-group {
+  flex-direction: column;
+}
+
+.nvp__toolbar[data-labels][data-reversed] {
+  flex-direction: column-reverse;
+  align-items: stretch;
+
+  > .nvp__button-group {
+    flex-direction: column-reverse;
+  }
+
+  > .nvp__button-group ~ .nvp__button-group {
+    margin-block-start: 0;
+    margin-block-end: var(--toolbar-gap);
+
+    &::before {
+      inset-block-start: auto;
+      inset-block-end: calc(-1 * var(--toolbar-gap) - var(--border-width) / 2);
+    }
+  }
+}
+
+/**
+ * @orientation="auto": the toolbar reads `--toolbar-auto`
+ * and sets aria-orientation, which the rules above use.
+ * Without a container ancestor, this rule never matches.
+ */
+@container (max-width: 480px) {
+  .nvp__toolbar[data-orientation="auto"] {
+    --toolbar-auto: vertical;
+  }
+}

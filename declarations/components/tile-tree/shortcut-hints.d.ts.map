@@ -1,0 +1,1 @@
+{"version":3,"file":"shortcut-hints.d.ts","sourceRoot":"","sources":["../../../src/components/tile-tree/shortcut-hints.gts"],"names":[],"mappings":"AAAA,OAAO,kBAAkB,CAAC;AAC1B,OAAO,cAAc,CAAC;AAKtB,OAAO,KAAK,EAAE,GAAG,EAAE,MAAM,gCAAgC,CAAC;AAE1D,MAAM,WAAW,4BAA4B;IAC3C;;OAEG;IACH,OAAO,EAAE,gBAAgB,CAAC;CAC3B;AAED;;;GAGG;AACH,eAAO,MAAM,mBAAmB,EAAE,GAAG,CAAC,4BAA4B,CAoBvD,CAAC"}

@@ -1,0 +1,172 @@
+/**
+ * The gap between two tiles is the handle that resizes them.
+ */
+.nvp__tile-tree {
+  --tile-tree-gap: var(--gap-2);
+  --tile-tree-handle-color: var(--color-primary);
+  --tile-tree-drop-color: var(--color-primary);
+
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--tile-tree-gap);
+
+  > .nvp__tile-tree__split,
+  > .nvp__tile-tree__tile {
+    flex: 1 1 auto;
+  }
+}
+
+.nvp__tile-tree__tile,
+.nvp__tile-tree__slot {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.nvp__tile-tree__slot {
+  transform-origin: 0 0;
+}
+
+/**
+ * A maximized window covers the container, over the gaps and the other tiles.
+ * The tiles under it are hidden, so the focus and screen readers skip them.
+ * No split or panel is a containing block, so they do not clip it.
+ */
+.nvp__tile-tree[data-maximized] {
+  .nvp__tile-tree__split {
+    visibility: hidden;
+  }
+
+  .nvp__tile-tree__tile[data-maximized] {
+    visibility: visible;
+
+    > .nvp__tile-tree__slot {
+      position: absolute;
+      inset: var(--tile-tree-gap);
+      z-index: 2;
+      width: auto;
+      height: auto;
+    }
+  }
+}
+
+/**
+ * While the windows move to their new tiles, they fly over the splits.
+ */
+.nvp__tile-tree[data-moving] {
+  .nvp__tile-tree__split,
+  .nvp__tile-tree__panel {
+    overflow: visible;
+  }
+
+  .nvp__tile-tree__slot {
+    position: relative;
+  }
+
+  .nvp__tile-tree__slot[data-moving] {
+    z-index: 1;
+  }
+}
+
+/**
+ * The panels clip, so the border of a window must be inside its tile.
+ */
+.nvp__tile-tree__panel {
+  display: flex;
+}
+
+/**
+ * The line in the middle of the gap shows under the pointer,
+ * with the focus, and while a drag resizes the tiles.
+ * Two classes, so that the size of the gap wins over the primitive.
+ */
+.nvp__tile-tree .nvp__tile-tree__handle {
+  position: relative;
+  outline: none;
+
+  &[data-orientation="horizontal"] {
+    width: var(--tile-tree-gap);
+  }
+
+  &[data-orientation="vertical"] {
+    height: var(--tile-tree-gap);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    border-radius: var(--radius);
+    background: var(--tile-tree-handle-color);
+    opacity: 0;
+    transition: opacity calc(var(--fade-duration) * var(--duration-scale));
+  }
+
+  &[data-orientation="horizontal"]::after {
+    width: 3px;
+  }
+
+  &[data-orientation="vertical"]::after {
+    height: 3px;
+  }
+
+  &:focus-visible::after,
+  &[data-resizing]::after {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    &:hover::after {
+      opacity: 1;
+    }
+  }
+}
+
+/**
+ * Where a moved window goes, while a drag is over a tile.
+ */
+.nvp__tile-tree__drop {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 2px solid var(--tile-tree-drop-color);
+  border-radius: calc(var(--radius) * 2);
+  background: color-mix(in srgb, var(--tile-tree-drop-color) 20%, transparent);
+  pointer-events: none;
+  transition:
+    left calc(0.1s * var(--duration-scale)),
+    top calc(0.1s * var(--duration-scale)),
+    width calc(0.1s * var(--duration-scale)),
+    height calc(0.1s * var(--duration-scale));
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nvp__tile-tree__drop {
+    transition: none;
+  }
+}
+
+.nvp__window-shortcut-hints {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--gap-1) var(--gap-3);
+  margin: 0;
+
+  > dt {
+    font-weight: 600;
+  }
+
+  > dd {
+    margin: 0;
+  }
+}

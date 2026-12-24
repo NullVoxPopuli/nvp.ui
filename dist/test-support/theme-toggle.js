@@ -1,0 +1,59 @@
+import { assert } from '@ember/debug';
+import { find, click } from '@ember/test-helpers';
+
+const selectors = {
+  root: ".nvp__site-theme-toggle",
+  checkbox: '[name="color-scheme"]'
+};
+
+/**
+ * Test utility for interacting with the
+ * ThemeToggle component.
+ *
+ * Simulates user behavior and provides high level functions so you don't need to worry about the DOM.
+ *
+ * Actual elements are not exposed, as the elements are private API.
+ */
+function themeToggle(selector) {
+  const root = selector ? `${selector} ${selectors.root}` : selectors.root;
+  return new ThemeToggle(root);
+}
+class ThemeToggle {
+  #root;
+  constructor(root) {
+    this.#root = root;
+  }
+  get #checkbox() {
+    const selector = this.#root + " " + selectors.checkbox;
+    const element = find(selector);
+    assert(`Could not find the checkbox element for the <ThemeToggle> component. Used the selector \`${selector}\`. Was it rendered?`, element instanceof HTMLInputElement);
+    return element;
+  }
+  async light() {
+    if (this.isLight) return;
+    await this.toggle();
+  }
+  async dark() {
+    if (this.isDark) return;
+    await this.toggle();
+  }
+  get current() {
+    return this.#checkbox.checked ? "dark" : "light";
+  }
+  get isDark() {
+    return this.current === "dark";
+  }
+  get isLight() {
+    return this.current === "light";
+  }
+
+  /**
+   * The switch toggles when its checkbox or label is clicked, not its wrapper.
+   */
+  async toggle() {
+    await click(this.#checkbox);
+  }
+}
+
+export { ThemeToggle, themeToggle };
+//# sourceMappingURL=theme-toggle.js.map

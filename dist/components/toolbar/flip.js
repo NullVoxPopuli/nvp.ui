@@ -1,0 +1,242 @@
+import { durationScale, reducedMotion, scaleOf } from '../-private/animations.js';
+
+/**
+ * The change between the icons and the menu of labels, with FLIP:
+ *
+ * - First: `measure` reads where each part is on the screen, before the change.
+ * - Last: the toolbar renders its new layout.
+ * - Invert and Play: `play` moves each part back to where it was, and animates it to its new place.
+ *
+ * A second tap during the change measures the parts where they are at that moment,
+ * so the way back starts from there, with no jump.
+ */
+
+const DURATION = 240;
+
+/**
+ * The way back takes as long as the way there took, but not less than this.
+ */
+const SHORTEST = 80;
+
+/**
+ * Starts slowly, so a part that turns around does not change its speed at once.
+ */
+const EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
+
+/**
+ * The labels show late, when their controls are almost in place,
+ * and hide early, before their controls move away.
+ */
+const LATE = "cubic-bezier(0.6, 0, 1, 1)";
+const EARLY = "cubic-bezier(0, 0, 0.4, 1)";
+const LABEL = ".nvp__toolbar__label";
+
+/**
+ * A control can wrap its label in more elements, as a Button does.
+ * The part that moves is the item of the toolbar or of its ButtonGroup.
+ */
+const CONTROL = ".nvp__toolbar > *, .nvp__button-group > *";
+const BACKGROUND = ".nvp__toolbar__background";
+
+/**
+ * In the pixels of the screen.
+ * `play` divides only the differences by the scale of the toolbar,
+ * because the scale is not exact.
+ */
+
+const running = new WeakMap();
+function isRtl(toolbar) {
+  return getComputedStyle(toolbar).direction === "rtl";
+}
+function placeOf(element, rtl) {
+  const rect = element.getBoundingClientRect();
+  return {
+    end: rtl ? rect.left : rect.right,
+    top: rect.top
+  };
+}
+function isActive(animation) {
+  return animation.playState === "running" || animation.playState === "paused";
+}
+
+/**
+ * The clip is on the label side only.
+ * The other sides keep the focus ring.
+ */
+function clipFrom(hidden, rtl) {
+  const far = "-100vmax";
+  return rtl ? `inset(${far} ${hidden}px ${far} ${far})` : `inset(${far} ${far} ${far} ${hidden}px)`;
+}
+
+/**
+ * The shown part of a control, also in the middle of its clip animation.
+ */
+function shownWidth(control, width, now) {
+  const clip = now?.clips.get(control);
+  if (!clip || !isActive(clip.animation)) return width;
+  const progress = clip.animation.effect?.getComputedTiming().progress ?? 1;
+  return clip.from + (clip.to - clip.from) * progress;
+}
+function measure(toolbar) {
+  const rtl = isRtl(toolbar);
+  const now = running.get(toolbar);
+  const snapshot = {
+    controls: new Map(),
+    labels: new Map(),
+    background: undefined,
+    elapsed: 0
+  };
+  for (const animation of now?.animations ?? []) {
+    if (!isActive(animation)) continue;
+    snapshot.elapsed = Math.max(snapshot.elapsed, Number(animation.currentTime ?? 0));
+  }
+  for (const label of toolbar.querySelectorAll(LABEL)) {
+    const control = label.closest(CONTROL);
+    if (!control) continue;
+    const width = control.getBoundingClientRect().width;
+    const controlPlace = placeOf(control, rtl);
+    const labelPlace = placeOf(label, rtl);
+    snapshot.controls.set(control, {
+      end: controlPlace.end,
+      top: controlPlace.top,
+      shown: shownWidth(control, width, now)
+    });
+    snapshot.labels.set(label, {
+      end: labelPlace.end,
+      top: labelPlace.top,
+      opacity: Number(getComputedStyle(label).opacity)
+    });
+  }
+  const background = toolbar.querySelector(BACKGROUND);
+  if (background) {
+    const rect = background.getBoundingClientRect();
+    snapshot.background = {
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
+      opacity: Number(getComputedStyle(background).opacity)
+    };
+  }
+  return snapshot;
+}
+
+/**
+ * Call it after the toolbar rendered its new layout, before the next frame.
+ */
+function play(toolbar, first, labelsShown) {
+  for (const animation of running.get(toolbar)?.animations ?? []) animation.cancel();
+  running.delete(toolbar);
+  const speed = durationScale(toolbar);
+  if (reducedMotion() || speed === 0) return;
+  const scale = scaleOf(toolbar);
+  const rtl = isRtl(toolbar);
+  const ring = parseFloat(getComputedStyle(toolbar).getPropertyValue("--ring-size")) || 4;
+  const full = DURATION * speed;
+  const duration = first.elapsed > 0 ? Math.min(full, Math.max(SHORTEST * speed, first.elapsed)) : full;
+  const next = {
+    animations: [],
+    clips: new Map()
+  };
+  const moved = new Map();
+  const add = animation => {
+    next.animations.push(animation);
+    return animation;
+  };
+
+  /**
+   * Measures all parts before the first animation starts,
+   * because a label moves with the animation of its control.
+   */
+  const last = measure(toolbar);
+  for (const [control, was] of first.controls) {
+    const now = last.controls.get(control);
+    if (!now) continue;
+    const x = (was.end - now.end) / scale;
+    const y = (was.top - now.top) / scale;
+
+    /**
+     * At the end, the clip leaves room for the focus ring.
+     */
+    const to = now.shown + ring * scale;
+    const animation = add(control.animate([{
+      translate: `${x}px ${y}px`,
+      clipPath: clipFrom((now.shown - was.shown) / scale, rtl)
+    }, {
+      translate: "0px 0px",
+      clipPath: clipFrom(-ring, rtl)
+    }], {
+      duration,
+      easing: EASE
+    }));
+    next.clips.set(control, {
+      animation,
+      from: was.shown,
+      to
+    });
+    moved.set(control, {
+      end: x,
+      top: y
+    });
+  }
+  for (const [label, was] of first.labels) {
+    const control = label.closest(CONTROL);
+    const now = last.labels.get(label);
+    if (!control || !now) continue;
+
+    /**
+     * The label moves with its control, so it moves only by the rest.
+     */
+    const withControl = moved.get(control) ?? {
+      end: 0,
+      top: 0
+    };
+    const x = (was.end - now.end) / scale - withControl.end;
+    const y = (was.top - now.top) / scale - withControl.top;
+
+    /**
+     * The label moves on the same curve as its control, so it stays next to its icon.
+     */
+    add(label.animate([{
+      translate: `${x}px ${y}px`
+    }, {
+      translate: "0px 0px"
+    }], {
+      duration,
+      easing: EASE
+    }));
+    add(label.animate([{
+      opacity: was.opacity
+    }, {
+      opacity: now.opacity
+    }], {
+      duration,
+      easing: labelsShown ? LATE : EARLY
+    }));
+  }
+  const background = toolbar.querySelector(BACKGROUND);
+  const was = first.background;
+  const now = last.background;
+
+  /**
+   * A plain color can scale with no stretched text.
+   */
+  if (background && was && now && now.width > 0 && now.height > 0) {
+    add(background.animate([{
+      translate: `${(was.left - now.left) / scale}px ${(was.top - now.top) / scale}px`,
+      scale: `${was.width / now.width} ${was.height / now.height}`,
+      opacity: was.opacity
+    }, {
+      translate: "0px 0px",
+      scale: "1 1",
+      opacity: now.opacity
+    }], {
+      duration,
+      easing: EASE
+    }));
+  }
+  running.set(toolbar, next);
+}
+
+export { measure, play };
+//# sourceMappingURL=flip.js.map

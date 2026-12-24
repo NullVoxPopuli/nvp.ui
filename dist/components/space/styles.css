@@ -1,0 +1,50 @@
+/**
+ * Space is dark in both themes,
+ * so the colors do not change with the theme.
+ */
+:root {
+  --space-color: #7451ac;
+  --space-accent-color: #f08c5a;
+}
+
+.nvp__space {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #f4f1ff;
+  color-scheme: dark;
+
+  /**
+   * Shows when there is no WebGL, and before the first frame.
+   */
+  background:
+    radial-gradient(
+      ellipse at 30% 20%,
+      color-mix(in oklab, var(--space-color) 35%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 75% 80%,
+      color-mix(in oklab, var(--space-accent-color) 20%, transparent),
+      transparent 55%
+    ),
+    #05040c;
+}
+
+.nvp__space__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+
+  &[data-state="unsupported"] {
+    display: none;
+  }
+}
+
+.nvp__space__content {
+  position: relative;
+}
