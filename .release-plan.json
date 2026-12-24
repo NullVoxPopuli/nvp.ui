@@ -1,18 +1,22 @@
 {
   "solution": {
     "nvp.ui": {
-      "impact": "patch",
-      "oldVersion": "0.31.0",
-      "newVersion": "0.31.1",
+      "impact": "minor",
+      "oldVersion": "0.31.1",
+      "newVersion": "0.32.0",
       "tagName": "latest",
       "constraints": [
         {
+          "impact": "minor",
+          "reason": "Appears in changelog section :rocket: Enhancement"
+        },
+        {
           "impact": "patch",
-          "reason": "Appears in changelog section :bug: Bug Fix"
+          "reason": "Appears in changelog section :memo: Documentation"
         }
       ],
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-24)\n\n* nvp.ui 0.31.1 (patch)\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#312](https://github.com/NullVoxPopuli/nvp.ui/pull/312) Upgrade @universal-ember/table to 4.1.3 ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n\n#### Committers: 1\n- [@NullVoxPopuli](https://github.com/NullVoxPopuli)\n"
+  "description": "## Release (2026-12-24)\n\n* nvp.ui 0.32.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#316](https://github.com/NullVoxPopuli/nvp.ui/pull/316) Add --duration-scale to control animation speed ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n  * [#314](https://github.com/NullVoxPopuli/nvp.ui/pull/314) Toast: replace the colored side bar with an icon and a thin border ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n\n#### :memo: Documentation\n* `nvp.ui`\n  * [#315](https://github.com/NullVoxPopuli/nvp.ui/pull/315) De-LLMify the docs ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n\n#### Committers: 1\n- [@NullVoxPopuli](https://github.com/NullVoxPopuli)\n"
 }

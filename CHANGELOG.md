@@ -2,6 +2,22 @@
 
 ## Release (2026-12-24)
 
+* nvp.ui 0.32.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#316](https://github.com/NullVoxPopuli/nvp.ui/pull/316) Add --duration-scale to control animation speed ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#314](https://github.com/NullVoxPopuli/nvp.ui/pull/314) Toast: replace the colored side bar with an icon and a thin border ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+
+#### :memo: Documentation
+* `nvp.ui`
+  * [#315](https://github.com/NullVoxPopuli/nvp.ui/pull/315) De-LLMify the docs ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+
+#### Committers: 1
+- [@NullVoxPopuli](https://github.com/NullVoxPopuli)
+
+## Release (2026-12-24)
+
 * nvp.ui 0.31.1 (patch)
 
 #### :bug: Bug Fix
