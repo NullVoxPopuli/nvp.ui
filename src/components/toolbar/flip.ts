@@ -9,7 +9,7 @@
  * so the way back starts from there, with no jump.
  */
 
-import { reducedMotion, scaleOf } from "../-private/animations.ts";
+import { durationScale, reducedMotion, scaleOf } from "../-private/animations.ts";
 
 const DURATION = 240;
 
@@ -196,13 +196,16 @@ export function play(toolbar: HTMLElement, first: Snapshot, labelsShown: boolean
 
   running.delete(toolbar);
 
-  if (reducedMotion()) return;
+  const speed = durationScale(toolbar);
+
+  if (reducedMotion() || speed === 0) return;
 
   const scale = scaleOf(toolbar);
   const rtl = isRtl(toolbar);
   const ring = parseFloat(getComputedStyle(toolbar).getPropertyValue("--ring-size")) || 4;
+  const full = DURATION * speed;
   const duration =
-    first.elapsed > 0 ? Math.min(DURATION, Math.max(SHORTEST, first.elapsed)) : DURATION;
+    first.elapsed > 0 ? Math.min(full, Math.max(SHORTEST * speed, first.elapsed)) : full;
   const next: Running = { animations: [], clips: new Map() };
   const moved = new Map<HTMLElement, Place>();
 

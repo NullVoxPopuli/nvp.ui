@@ -14,7 +14,7 @@ import { modifier } from "ember-modifier";
 import { getPromiseState } from "reactiveweb/get-promise-state";
 import { getModalizer, getTabster, getTabsterAttribute, MoverDirections } from "tabster";
 
-import { reducedMotion, scaleOf } from "./-private/animations.ts";
+import { durationScale, reducedMotion, scaleOf } from "./-private/animations.ts";
 import { Button } from "./button.gts";
 import { ButtonGroup } from "./button-group.gts";
 import { Key } from "./keys.gts";
@@ -197,7 +197,9 @@ function sideThatFits(anchor: HTMLElement, width: number, preferred: Side): Side
  * Returns the parts, so that a cancel can slide them back.
  */
 function slideOut(element: HTMLElement, echo: HTMLElement): SlidePart[] {
-  if (reducedMotion()) return [];
+  const speed = durationScale(element);
+
+  if (reducedMotion() || speed === 0) return [];
 
   const rtl = getComputedStyle(element).direction === "rtl";
   const onRight = (element.dataset["side"] === "end") !== rtl;
@@ -206,7 +208,7 @@ function slideOut(element: HTMLElement, echo: HTMLElement): SlidePart[] {
   const echoBox = echo.getBoundingClientRect();
   const echoWidth = echoBox.width / scale;
   const hidden = Math.max(0, full - echoWidth);
-  const timing = { duration: SLIDE_DURATION, easing: "cubic-bezier(0.2, 0, 0, 1)" };
+  const timing = { duration: SLIDE_DURATION * speed, easing: "cubic-bezier(0.2, 0, 0, 1)" };
 
   /**
    * Each button is clipped at the inner edge of the copy, so it shows
@@ -288,6 +290,7 @@ function turn(parts: SlidePart[], open: boolean) {
   const width = parseFloat(getComputedStyle(grow.element).width);
   const shown = openWidth > closedWidth ? (width - closedWidth) / (openWidth - closedWidth) : 1;
   const left = open ? 1 - shown : shown;
+  const duration = SLIDE_DURATION * durationScale(grow.element);
   const now = parts.map((part) => {
     /**
      * After the slide out, the computed clip-path is `none`, which does not blend
@@ -310,7 +313,7 @@ function turn(parts: SlidePart[], open: boolean) {
   for (const [index, part] of parts.entries()) {
     part.animation?.cancel();
     part.animation = part.element.animate([now[index] ?? {}, open ? part.open : part.closed], {
-      duration: Math.max(1, SLIDE_DURATION * Math.min(1, Math.max(0, left))),
+      duration: Math.max(1, duration * Math.min(1, Math.max(0, left))),
       easing: TURN_EASE,
       /**
        * Closed, the step keeps its last keyframe until it goes away.

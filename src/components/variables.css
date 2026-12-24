@@ -1,3 +1,16 @@
+/**
+ * Multiplies the duration and delay of every transition and animation:
+ * 2 is twice as slow, 0.5 is twice as fast, and 0 turns motion off.
+ * Loading indicators keep their own speed, because a stopped spinner looks frozen.
+ *
+ * Registered, so that an invalid value falls back to 1.
+ */
+@property --duration-scale {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 :root {
   /**
    * NOTE: light-dark(light, dark) is only allowed for colors.
@@ -9,6 +22,7 @@
   /* General */
   --radius: 0.25rem;
   --font: ui-sans-serif, sans-serif;
+  --duration-scale: 1;
   --fade-duration: 0.125s;
   --tooltip-delay: 300ms;
 

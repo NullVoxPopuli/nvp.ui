@@ -91,8 +91,8 @@
   line-height: var(--line-height);
   filter: var(--shadow-lg);
   transition:
-    opacity var(--fade-duration),
-    translate var(--fade-duration);
+    opacity calc(var(--fade-duration) * var(--duration-scale)),
+    translate calc(var(--fade-duration) * var(--duration-scale));
 
   @starting-style {
     opacity: 0;
@@ -192,7 +192,7 @@
  */
 @media (prefers-reduced-motion) {
   .nvp__toast {
-    transition: opacity 0.125s;
+    transition: opacity calc(0.125s * var(--duration-scale));
 
     @starting-style {
       translate: none;

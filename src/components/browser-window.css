@@ -50,7 +50,7 @@
   width: var(--browser-window-circle-size);
   height: var(--browser-window-circle-size);
   border-radius: 50%;
-  transition: filter 0.15s;
+  transition: filter calc(0.15s * var(--duration-scale));
 }
 
 .nvp__browser-window__circle:nth-child(1) {
@@ -103,8 +103,8 @@
   color: light-dark(#333, #ccc);
   border-radius: 0;
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color calc(0.15s * var(--duration-scale)),
+    color calc(0.15s * var(--duration-scale));
 }
 
 .nvp__browser-window[data-os="windows"] .nvp__browser-window__controls svg:hover {
@@ -143,8 +143,8 @@
   color: light-dark(#555, #999);
   background: transparent;
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color calc(0.15s * var(--duration-scale)),
+    color calc(0.15s * var(--duration-scale));
 }
 
 .nvp__browser-window[data-os="ubuntu"] .nvp__browser-window__controls svg:hover {
@@ -246,8 +246,8 @@
   color: var(--browser-window-url-color);
   opacity: 0.6;
   transition:
-    opacity 0.15s,
-    background-color 0.15s;
+    opacity calc(0.15s * var(--duration-scale)),
+    background-color calc(0.15s * var(--duration-scale));
 }
 
 .nvp__browser-window__tab:hover .nvp__browser-window__tab-close,
@@ -280,7 +280,7 @@
   padding: 0.125em;
   border-radius: 50%;
   color: var(--browser-window-url-color);
-  transition: background-color 0.15s;
+  transition: background-color calc(0.15s * var(--duration-scale));
   align-self: center;
 }
 
@@ -324,7 +324,7 @@
 
 .nvp__browser-window[data-tab-style="safari"] .nvp__browser-window__tab {
   border-radius: 0.375em;
-  transition: background-color 0.15s;
+  transition: background-color calc(0.15s * var(--duration-scale));
 }
 
 .nvp__browser-window[data-tab-style="safari"] .nvp__browser-window__tab:hover {
@@ -365,7 +365,7 @@
   border-radius: 0.5em 0.5em 0 0;
   padding: 0.375em 0.75em;
   margin-bottom: -1px;
-  transition: background-color 0.15s;
+  transition: background-color calc(0.15s * var(--duration-scale));
 }
 
 /* Partial-height separator between Chrome tabs (centered, ~60% height).
@@ -474,7 +474,7 @@
   gap: 0.5em;
   border-radius: 0.25em;
   padding: 0.25em 0.625em;
-  transition: background-color 0.15s;
+  transition: background-color calc(0.15s * var(--duration-scale));
 }
 
 .nvp__browser-window[data-tab-style="firefox"] .nvp__browser-window__tab:hover {

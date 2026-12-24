@@ -10,7 +10,7 @@
   text-decoration-line: underline;
   text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
   text-underline-offset: 0.2em;
-  transition: text-decoration-color var(--fade-duration);
+  transition: text-decoration-color calc(var(--fade-duration) * var(--duration-scale));
 
   @media (hover: hover) {
     &:hover {
@@ -30,7 +30,7 @@
 .nvp__external-link svg {
   position: relative;
   top: calc((1em - 1cap) / 2);
-  transition: translate var(--fade-duration);
+  transition: translate calc(var(--fade-duration) * var(--duration-scale));
 }
 
 /**

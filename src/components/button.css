@@ -14,7 +14,7 @@
     var(--button-shadow-blur) var(--button-interact-spread) var(--button-background-color);
 
   /* Behaviors */
-  transition: all 0.2s;
+  transition: all calc(0.2s * var(--duration-scale));
   user-select: none;
   white-space: nowrap;
 
@@ -244,7 +244,7 @@
   font-size: 90%;
   box-shadow: var(--reason-shadow);
   z-index: 10;
-  transition: opacity var(--fade-duration);
+  transition: opacity calc(var(--fade-duration) * var(--duration-scale));
 
   /**
    * The arrow has the border of the tooltip, so the two have one outline.

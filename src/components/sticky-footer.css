@@ -26,7 +26,7 @@
     color: inherit;
     text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
     text-underline-offset: 0.2em;
-    transition: color 0.15s linear;
+    transition: color calc(0.15s * var(--duration-scale)) linear;
 
     @media (hover: hover) {
       &:hover {

@@ -11,7 +11,7 @@
   --button-shadow: var(--button-shadow-offset-x) var(--button-shadow-offset-y)
     var(--button-shadow-blur) var(--button-interact-spread) var(--button-background-color);
 
-  transition: all 0.2s;
+  transition: all calc(0.2s * var(--duration-scale));
   user-select: none;
   white-space: nowrap;
 
@@ -123,7 +123,7 @@
  * The caret points up while the menu is open.
  */
 .nvp__menu__caret {
-  transition: rotate var(--fade-duration);
+  transition: rotate calc(var(--fade-duration) * var(--duration-scale));
 }
 
 .nvp__menu__trigger[aria-expanded="true"] .nvp__menu__caret {
@@ -165,8 +165,8 @@
   /* Enter transition (--fade-duration is 0s under prefers-reduced-motion) */
   transform-origin: top;
   transition:
-    opacity var(--fade-duration),
-    scale var(--fade-duration);
+    opacity calc(var(--fade-duration) * var(--duration-scale)),
+    scale calc(var(--fade-duration) * var(--duration-scale));
 
   @starting-style {
     opacity: 0;
@@ -194,7 +194,7 @@
   font-size: 0.875rem;
   line-height: var(--line-height);
   text-decoration: none;
-  transition: background 0.1s;
+  transition: background calc(0.1s * var(--duration-scale));
   user-select: none;
 
   /**

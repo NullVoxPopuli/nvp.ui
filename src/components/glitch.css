@@ -49,23 +49,23 @@
  */
 @media (prefers-reduced-motion: no-preference) {
   .nvp__glitch__content {
-    animation: nvp-glitch-tear 2.4s steps(1) infinite;
+    animation: nvp-glitch-tear calc(2.4s * var(--duration-scale)) steps(1) infinite;
   }
 
   .nvp__glitch__copy {
     &[data-at="before"] {
-      animation: nvp-glitch-slice-before 2.4s steps(1) infinite;
+      animation: nvp-glitch-slice-before calc(2.4s * var(--duration-scale)) steps(1) infinite;
     }
 
     &[data-at="after"] {
-      animation: nvp-glitch-slice-after 2.4s steps(1) infinite;
+      animation: nvp-glitch-slice-after calc(2.4s * var(--duration-scale)) steps(1) infinite;
     }
   }
 
   .nvp__glitch:is(:hover, :focus-within) {
     .nvp__glitch__content,
     .nvp__glitch__copy {
-      animation-duration: 0.9s;
+      animation-duration: calc(0.9s * var(--duration-scale));
     }
   }
 }
