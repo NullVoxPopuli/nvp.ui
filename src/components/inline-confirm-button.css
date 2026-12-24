@@ -30,7 +30,7 @@
  */
 .nvp__button.nvp__inline-confirm-button__trigger {
   transition-property: all, visibility;
-  transition-duration: 0.2s, 0s;
+  transition-duration: calc(0.2s * var(--duration-scale)), 0s;
 }
 
 /**
@@ -95,7 +95,7 @@
    */
   > .nvp__button {
     transition-property: all, order, margin, border-radius, translate, clip-path;
-    transition-duration: 0.2s, 0s, 0s, 0s, 0s, 0s;
+    transition-duration: calc(0.2s * var(--duration-scale)), 0s, 0s, 0s, 0s, 0s;
   }
 
   /**
@@ -152,8 +152,8 @@
     @media (prefers-reduced-motion: no-preference) {
       > * {
         transition:
-          translate 0.2s,
-          scale 0.2s;
+          translate calc(0.2s * var(--duration-scale)),
+          scale calc(0.2s * var(--duration-scale));
       }
 
       @starting-style {
@@ -259,7 +259,8 @@
    * The delay keeps the hint from going away in that moment.
    */
   opacity: 0;
-  transition: opacity 150ms ease-out 50ms;
+  transition: opacity calc(150ms * var(--duration-scale)) ease-out
+    calc(50ms * var(--duration-scale));
 
   [data-side="end"] > & {
     inset-inline-end: 0.25rem;
@@ -275,7 +276,7 @@
  */
 .nvp__inline-confirm-button__confirm:has(:focus-visible) > .nvp__inline-confirm-button__kbd-hints {
   opacity: 1;
-  transition-delay: 200ms;
+  transition-delay: calc(200ms * var(--duration-scale));
 
   @starting-style {
     opacity: 0;
@@ -316,7 +317,8 @@
     color: var(--color-text);
 
     @media (prefers-reduced-motion: no-preference) {
-      animation: nvp-inline-confirm-button-nudge 300ms ease-in-out both;
+      animation: nvp-inline-confirm-button-nudge calc(300ms * var(--duration-scale)) ease-in-out
+        both;
     }
   }
 
@@ -331,8 +333,10 @@
 
   @media (prefers-reduced-motion: no-preference) {
     transition:
-      translate 180ms cubic-bezier(0.2, 0, 0, 1) 200ms,
-      clip-path 180ms cubic-bezier(0.2, 0, 0, 1) 200ms;
+      translate calc(180ms * var(--duration-scale)) cubic-bezier(0.2, 0, 0, 1)
+        calc(200ms * var(--duration-scale)),
+      clip-path calc(180ms * var(--duration-scale)) cubic-bezier(0.2, 0, 0, 1)
+        calc(200ms * var(--duration-scale));
 
     @starting-style {
       translate: 0 100%;

@@ -7,7 +7,7 @@
   }
 
   svg circle {
-    transition: stroke-dashoffset 0.5s linear;
+    transition: stroke-dashoffset calc(0.5s * var(--duration-scale)) linear;
     stroke: #555;
     stroke-width: 1rem;
   }

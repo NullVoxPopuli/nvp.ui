@@ -12,8 +12,8 @@
   text-align: center;
   cursor: pointer;
   transition:
-    border-color var(--fade-duration),
-    background-color var(--fade-duration);
+    border-color calc(var(--fade-duration) * var(--duration-scale)),
+    background-color calc(var(--fade-duration) * var(--duration-scale));
 
   @media (hover: hover) {
     &:hover {

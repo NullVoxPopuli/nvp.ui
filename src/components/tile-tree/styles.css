@@ -105,7 +105,7 @@
     border-radius: var(--radius);
     background: var(--tile-tree-handle-color);
     opacity: 0;
-    transition: opacity var(--fade-duration);
+    transition: opacity calc(var(--fade-duration) * var(--duration-scale));
   }
 
   &[data-orientation="horizontal"]::after {
@@ -140,10 +140,10 @@
   background: color-mix(in srgb, var(--tile-tree-drop-color) 20%, transparent);
   pointer-events: none;
   transition:
-    left 0.1s,
-    top 0.1s,
-    width 0.1s,
-    height 0.1s;
+    left calc(0.1s * var(--duration-scale)),
+    top calc(0.1s * var(--duration-scale)),
+    width calc(0.1s * var(--duration-scale)),
+    height calc(0.1s * var(--duration-scale));
 
   &[hidden] {
     display: none;

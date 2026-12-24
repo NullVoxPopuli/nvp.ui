@@ -1,7 +1,7 @@
 import { renderSettled } from "@ember/renderer";
 import { buildWaiter } from "@ember/test-waiters";
 
-import { reducedMotion, scaleOf } from "../-private/animations.ts";
+import { durationScale, reducedMotion, scaleOf } from "../-private/animations.ts";
 
 /**
  * Tests wait for the windows to reach their new tiles.
@@ -97,9 +97,13 @@ export class MoveAnimation {
     const element = this.#host.element();
 
     if (!element) return;
-    if (reducedMotion()) return;
+
+    const speed = durationScale(element);
+
+    if (reducedMotion() || speed === 0) return;
 
     const scale = scaleOf(element);
+    const timing = { ...MOVE, duration: MOVE.duration * speed };
     const animations: Animation[] = [];
     const run = ++this.#lastMove;
     const active = this.#host.active();
@@ -128,7 +132,7 @@ export class MoveAnimation {
               { opacity: 0, transform: "scale(0.96)" },
               { opacity: 1, transform: "none" },
             ],
-            MOVE,
+            timing,
           ),
         );
         continue;
@@ -173,7 +177,7 @@ export class MoveAnimation {
             height: `${last.height / scale}px`,
           },
         ],
-        MOVE,
+        timing,
       );
 
       animations.push(animation);

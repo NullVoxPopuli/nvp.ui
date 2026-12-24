@@ -71,10 +71,12 @@
 
     .nvp__souls-banner__message {
       transition:
-        opacity var(--banner-fade-duration) ease-out var(--souls-banner-text-delay),
-        filter var(--banner-fade-duration) ease-out var(--souls-banner-text-delay),
-        scale var(--souls-banner-zoom-duration) cubic-bezier(0.25, 0, 0.3, 1)
-          var(--souls-banner-text-delay);
+        opacity calc(var(--banner-fade-duration) * var(--duration-scale)) ease-out
+          calc(var(--souls-banner-text-delay) * var(--duration-scale)),
+        filter calc(var(--banner-fade-duration) * var(--duration-scale)) ease-out
+          calc(var(--souls-banner-text-delay) * var(--duration-scale)),
+        scale calc(var(--souls-banner-zoom-duration) * var(--duration-scale))
+          cubic-bezier(0.25, 0, 0.3, 1) calc(var(--souls-banner-text-delay) * var(--duration-scale));
     }
 
     &:not([data-showing]) .nvp__souls-banner__message {
@@ -82,14 +84,15 @@
       filter: blur(0.06em);
       scale: 0.95;
       transition:
-        opacity 0s linear var(--banner-fade-duration),
-        filter 0s linear var(--banner-fade-duration),
-        scale 0s linear var(--banner-fade-duration);
+        opacity 0s linear calc(var(--banner-fade-duration) * var(--duration-scale)),
+        filter 0s linear calc(var(--banner-fade-duration) * var(--duration-scale)),
+        scale 0s linear calc(var(--banner-fade-duration) * var(--duration-scale));
     }
 
     &[data-showing] .nvp__souls-banner__echo {
-      animation: nvp-souls-banner-echo var(--souls-banner-echo-duration) ease-out
-        var(--souls-banner-text-delay) backwards;
+      animation: nvp-souls-banner-echo
+        calc(var(--souls-banner-echo-duration) * var(--duration-scale)) ease-out
+        calc(var(--souls-banner-text-delay) * var(--duration-scale)) backwards;
     }
   }
 }

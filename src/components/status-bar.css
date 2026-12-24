@@ -19,7 +19,7 @@
   color: var(--color-text);
   line-height: var(--line-height);
   opacity: 1;
-  transition: opacity var(--status-bar-fade-duration) linear;
+  transition: opacity calc(var(--status-bar-fade-duration) * var(--duration-scale)) linear;
 
   &[data-variant="success"] {
     --status-bar-color: light-dark(#1a7f37, #3fb950);

@@ -65,6 +65,7 @@ z-index:
 
 motion:
   fade-duration: 0.125s
+  duration-scale: 1
 
 components:
   button:
@@ -541,6 +542,7 @@ import { Button } from "nvp.ui/button";
 - Hover and press change the color via `color-mix()`, and grow or shrink a 1px shadow, so nothing changes position. Pressed (`:active`, `[aria-pressed="true"]`) mixes toward black, to look held down.
 - Disabled is `[aria-disabled]`, so the element is still focusable and hoverable, with its color mixed toward `--color-disable-mix`. Disabled controls also need to explain _why_ they're disabled, so `Button`'s `@disabled` takes the reason, and shows it in a focusable tooltip.
 - Transitions fade over `--fade-duration`, which is 0s with `prefers-reduced-motion`. Don't animate position, and don't loop animations.
+- `--duration-scale` multiplies every duration and delay, and 0 turns motion off. New CSS multiplies its durations by it too. Loading indicators keep their own speed.
 - For layering, use the z-index scale (`--z-hover`, `--z-focused`, `--z-site-nav`), rather than adding new z-index values.
 
 Hover to see the color change, press Tab to see the focus ring, and hover the disabled button to see its reason:
@@ -783,5 +785,5 @@ Body text in a card is softened by mixing `--color-text` toward transparent. Gri
 
 - There isn't a monospace font token yet, so code uses the browser's default.
 - There isn't a grid or breakpoint system. This is on purpose, since everything is based on containers, but it does mean that layout conventions live in your app, rather than in the kit.
-- Fading is the only motion, and `--fade-duration` is the only token for it. There's no shared easing or duration scale.
+- Fading is the only motion, and `--fade-duration` is the only named duration. There's no shared easing.
 - The two gradients are the only decoration, and only for hero / marketing sections.

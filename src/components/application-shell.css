@@ -103,7 +103,7 @@ header button.mobile-menu__toggle {
   margin: 0;
   border-radius: 0.5rem;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color calc(0.15s * var(--duration-scale)) ease;
 }
 
 @media (hover: hover) {

@@ -68,8 +68,8 @@
   color: var(--navigation-list-link-color);
   text-decoration: none;
   transition:
-    background-color var(--fade-duration),
-    color var(--fade-duration);
+    background-color calc(var(--fade-duration) * var(--duration-scale)),
+    color calc(var(--fade-duration) * var(--duration-scale));
 }
 
 @media (hover: hover) {

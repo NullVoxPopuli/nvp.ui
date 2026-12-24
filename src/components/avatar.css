@@ -44,8 +44,8 @@
   .nvp__avatar {
     border: var(--avatar-border-width) solid var(--avatar-border-color);
     transition:
-      transform 0.2s,
-      margin 0.2s;
+      transform calc(0.2s * var(--duration-scale)),
+      margin calc(0.2s * var(--duration-scale));
   }
 
   .nvp__avatar + .nvp__avatar {

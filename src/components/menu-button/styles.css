@@ -23,7 +23,7 @@
  */
 .nvp__menu-button__caret {
   vertical-align: calc((1cap - 1em) / 2);
-  transition: rotate var(--fade-duration);
+  transition: rotate calc(var(--fade-duration) * var(--duration-scale));
 }
 
 /**

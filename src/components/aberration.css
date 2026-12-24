@@ -43,7 +43,7 @@
  */
 @media (prefers-reduced-motion: no-preference) {
   .nvp__aberration__copy {
-    animation: nvp-aberration-flicker 3s steps(1) infinite;
+    animation: nvp-aberration-flicker calc(3s * var(--duration-scale)) steps(1) infinite;
 
     &[data-at="after"] {
       animation-direction: reverse;

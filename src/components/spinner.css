@@ -52,7 +52,7 @@
     stroke-linecap: round;
     transform: rotate(-90deg);
     transform-origin: center;
-    transition: stroke-dasharray 0.3s ease-out;
+    transition: stroke-dasharray calc(0.3s * var(--duration-scale)) ease-out;
   }
 }
 

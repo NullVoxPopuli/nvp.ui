@@ -169,7 +169,7 @@
   width: var(--file-tree-chevron-size);
   height: var(--file-tree-chevron-size);
   color: var(--file-tree-muted-color);
-  transition: transform var(--fade-duration);
+  transition: transform calc(var(--fade-duration) * var(--duration-scale));
 
   svg {
     width: 100%;
