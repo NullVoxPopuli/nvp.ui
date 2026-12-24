@@ -149,6 +149,7 @@ import { APIDocs } from "kolay";
 | `--toaster-width`        | `22rem`                                                 |
 | `--toaster-gap`          | `--gap-2`                                               |
 | `--toaster-stack-offset` | `0.375rem`, the edge of each toast behind the front one |
-| `--toast-color`          | `--color-primary`, per variant                          |
+| `--toast-color`          | `--color-primary`, per variant. The color of the icon   |
+| `--toast-border-color`   | 15% of `--color-text`                                   |
 | `--toast-background`     | `--reason-background-color`                             |
-| `--toast-padding`        | `--padding-2` `--padding-3`                             |
+| `--toast-padding`        | `--padding-3`                                           |
