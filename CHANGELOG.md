@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-24)
+
+* nvp.ui 0.31.1 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#312](https://github.com/NullVoxPopuli/nvp.ui/pull/312) Upgrade @universal-ember/table to 4.1.3 ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+
+#### Committers: 1
+- [@NullVoxPopuli](https://github.com/NullVoxPopuli)
+
 ## Release (2026-12-23)
 
 * nvp.ui 0.31.0 (minor)
