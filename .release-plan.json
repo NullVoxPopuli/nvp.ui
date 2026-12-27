@@ -1,18 +1,18 @@
 {
   "solution": {
     "nvp.ui": {
-      "impact": "minor",
-      "oldVersion": "0.32.0",
-      "newVersion": "0.33.0",
+      "impact": "patch",
+      "oldVersion": "0.33.0",
+      "newVersion": "0.33.1",
       "tagName": "latest",
       "constraints": [
         {
-          "impact": "minor",
-          "reason": "Appears in changelog section :rocket: Enhancement"
+          "impact": "patch",
+          "reason": "Appears in changelog section :bug: Bug Fix"
         }
       ],
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-27)\n\n* nvp.ui 0.33.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#319](https://github.com/NullVoxPopuli/nvp.ui/pull/319) Add Drawer ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n  * [#318](https://github.com/NullVoxPopuli/nvp.ui/pull/318) Add Callout ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n  * [#320](https://github.com/NullVoxPopuli/nvp.ui/pull/320) Add prose styles for rendered markdown ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n\n#### Committers: 1\n- [@NullVoxPopuli](https://github.com/NullVoxPopuli)\n"
+  "description": "## Release (2026-12-27)\n\n* nvp.ui 0.33.1 (patch)\n\n#### :bug: Bug Fix\n* `nvp.ui`\n  * [#322](https://github.com/NullVoxPopuli/nvp.ui/pull/322) Fix faded emoji in prose, and a Drawer crash ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n\n#### Committers: 1\n- [@NullVoxPopuli](https://github.com/NullVoxPopuli)\n"
 }
