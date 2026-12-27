@@ -25,6 +25,12 @@ The docs site shows the icons on the [Icons page](https://ui.nullvoxpopuli.com/D
 - The Ember name and logo are trademarks of Tilde Inc. The logo files have no open source license.
 - Use the logo only as the [Ember brand guidelines](https://emberjs.com/logos/) say: in the approved colors (`EmberLogo` allows only these), with the ® mark, and with no implied endorsement by the Ember project.
 
+## Tailwind CSS Typography
+
+- File: `src/components/prose.css`, used by `nvp.ui/prose`.
+- Source: the default styles of [`@tailwindcss/typography`](https://github.com/tailwindlabs/tailwindcss-typography) by Tailwind Labs, with changes.
+- License: [MIT License](#mit-license-tailwind-css-typography).
+
 ## MIT License (Octicons)
 
 The GitHub mark uses this license.
@@ -33,6 +39,34 @@ The GitHub mark uses this license.
 MIT License
 
 Copyright (c) 2025 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## MIT License (Tailwind CSS Typography)
+
+`prose.css` uses this license.
+
+```
+MIT License
+
+Copyright (c) Tailwind Labs, Inc.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

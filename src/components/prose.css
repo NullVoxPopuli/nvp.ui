@@ -1,0 +1,461 @@
+/**
+ * Typography for text that has no classes of its own, such as rendered markdown.
+ * An element with .not-prose opts out, with everything in it.
+ *
+ * It needs no CSS reset, and it also works with one:
+ * each rule sets every property that it relies on.
+ *
+ * :where() keeps the specificity of every rule at one class, so other styles win easily.
+ *
+ * Based on @tailwindcss/typography (MIT License, Copyright (c) Tailwind Labs, Inc.)
+ */
+.prose {
+  --prose-body: color-mix(in oklab, var(--color-text) 80%, transparent);
+  --prose-headings: var(--color-text);
+  --prose-links: var(--color-text);
+  --prose-bold: var(--color-text);
+  --prose-counters: color-mix(in oklab, var(--color-text) 70%, transparent);
+  --prose-bullets: color-mix(in oklab, var(--color-text) 40%, transparent);
+  --prose-quotes: var(--color-text);
+  --prose-captions: color-mix(in oklab, var(--color-text) 70%, transparent);
+  --prose-kbd: var(--color-text);
+  --prose-kbd-shadows: color-mix(in oklab, var(--color-text) 20%, transparent);
+  --prose-code: var(--color-text);
+  --prose-pre-code: var(--color-text);
+  --prose-pre-bg: color-mix(in oklab, var(--color-text) 7%, transparent);
+
+  /**
+   * Not --border-color, which is almost the color of the page.
+   * Surfaces do the separating in the components, but text has only these lines.
+   */
+  --prose-hr: color-mix(in oklab, var(--color-text) 15%, transparent);
+  --prose-quote-borders: color-mix(in oklab, var(--color-text) 15%, transparent);
+  --prose-th-borders: color-mix(in oklab, var(--color-text) 30%, transparent);
+  --prose-td-borders: color-mix(in oklab, var(--color-text) 15%, transparent);
+
+  color: var(--prose-body);
+  max-width: 65ch;
+  font-size: 1rem;
+  line-height: 1.75;
+
+  :where(p):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 1.25em;
+    margin-bottom: 1.25em;
+  }
+
+  :where(a:not(.nvp__button)):not(:where(.not-prose, .not-prose *)) {
+    color: var(--prose-links);
+    text-decoration: underline;
+    font-weight: 500;
+  }
+
+  :where(strong):not(:where(.not-prose, .not-prose *)) {
+    color: var(--prose-bold);
+    font-weight: 600;
+  }
+
+  :where(a strong, blockquote strong, thead th strong):not(:where(.not-prose, .not-prose *)) {
+    color: inherit;
+  }
+
+  :where(ol):not(:where(.not-prose, .not-prose *)) {
+    list-style-type: decimal;
+    margin-top: 1.25em;
+    margin-bottom: 1.25em;
+    padding-inline-start: 1.625em;
+  }
+
+  :where(ol[type="A"]):not(:where(.not-prose, .not-prose *)) {
+    list-style-type: upper-alpha;
+  }
+
+  :where(ol[type="a"]):not(:where(.not-prose, .not-prose *)) {
+    list-style-type: lower-alpha;
+  }
+
+  :where(ol[type="A" s]):not(:where(.not-prose, .not-prose *)) {
+    list-style-type: upper-alpha;
+  }
+
+  :where(ol[type="a" s]):not(:where(.not-prose, .not-prose *)) {
+    list-style-type: lower-alpha;
+  }
+
+  :where(ol[type="I"]):not(:where(.not-prose, .not-prose *)) {
+    list-style-type: upper-roman;
+  }
+
+  :where(ol[type="i"]):not(:where(.not-prose, .not-prose *)) {
+    list-style-type: lower-roman;
+  }
+
+  :where(ol[type="I" s]):not(:where(.not-prose, .not-prose *)) {
+    list-style-type: upper-roman;
+  }
+
+  :where(ol[type="i" s]):not(:where(.not-prose, .not-prose *)) {
+    list-style-type: lower-roman;
+  }
+
+  :where(ol[type="1"]):not(:where(.not-prose, .not-prose *)) {
+    list-style-type: decimal;
+  }
+
+  :where(ul):not(:where(.not-prose, .not-prose *)) {
+    list-style-type: disc;
+    margin-top: 1.25em;
+    margin-bottom: 1.25em;
+    padding-inline-start: 1.625em;
+  }
+
+  :where(ol > li):not(:where(.not-prose, .not-prose *))::marker {
+    font-weight: 400;
+    color: var(--prose-counters);
+  }
+
+  :where(ul > li):not(:where(.not-prose, .not-prose *))::marker {
+    color: var(--prose-bullets);
+  }
+
+  :where(dt):not(:where(.not-prose, .not-prose *)) {
+    color: var(--prose-headings);
+    font-weight: 600;
+    margin-top: 1.25em;
+  }
+
+  :where(hr):not(:where(.not-prose, .not-prose *)) {
+    height: 0;
+    border: 0;
+    border-top: var(--border-width) var(--border-style) var(--prose-hr);
+    margin-top: 3em;
+    margin-bottom: 3em;
+  }
+
+  :where(blockquote):not(:where(.not-prose, .not-prose *)) {
+    font-weight: 500;
+    font-style: italic;
+    color: var(--prose-quotes);
+    border-inline-start: 0.25rem var(--border-style) var(--prose-quote-borders);
+    quotes: "\201C" "\201D" "\2018" "\2019";
+    margin: 1.6em 0;
+    padding-inline-start: 1em;
+  }
+
+  :where(blockquote p:first-of-type):not(:where(.not-prose, .not-prose *))::before {
+    content: open-quote;
+  }
+
+  :where(blockquote p:last-of-type):not(:where(.not-prose, .not-prose *))::after {
+    content: close-quote;
+  }
+
+  :where(h1):not(:where(.not-prose, .not-prose *)) {
+    color: var(--prose-headings);
+    font-weight: 800;
+    font-size: 2.25em;
+    margin-top: 0;
+    margin-bottom: 0.8888889em;
+    line-height: 1.1111111;
+  }
+
+  :where(h1 strong):not(:where(.not-prose, .not-prose *)) {
+    font-weight: 900;
+    color: inherit;
+  }
+
+  :where(h2):not(:where(.not-prose, .not-prose *)) {
+    color: var(--prose-headings);
+    font-weight: 700;
+    font-size: 1.5em;
+    margin-top: 2em;
+    margin-bottom: 1em;
+    line-height: 1.3333333;
+  }
+
+  :where(h2 strong):not(:where(.not-prose, .not-prose *)) {
+    font-weight: 800;
+    color: inherit;
+  }
+
+  :where(h3):not(:where(.not-prose, .not-prose *)) {
+    color: var(--prose-headings);
+    font-weight: 600;
+    font-size: 1.25em;
+    margin-top: 1.6em;
+    margin-bottom: 0.6em;
+    line-height: 1.6;
+  }
+
+  :where(h3 strong):not(:where(.not-prose, .not-prose *)) {
+    font-weight: 700;
+    color: inherit;
+  }
+
+  :where(h4):not(:where(.not-prose, .not-prose *)) {
+    color: var(--prose-headings);
+    font-weight: 600;
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+    line-height: 1.5;
+  }
+
+  :where(h4 strong):not(:where(.not-prose, .not-prose *)) {
+    font-weight: 700;
+    color: inherit;
+  }
+
+  :where(img):not(:where(.not-prose, .not-prose *)) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-top: 2em;
+    margin-bottom: 2em;
+  }
+
+  :where(picture):not(:where(.not-prose, .not-prose *)) {
+    display: block;
+    margin-top: 2em;
+    margin-bottom: 2em;
+  }
+
+  :where(video):not(:where(.not-prose, .not-prose *)) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-top: 2em;
+    margin-bottom: 2em;
+  }
+
+  :where(kbd:not(.nvp__key, .nvp__key-combo kbd)):not(:where(.not-prose, .not-prose *)) {
+    font-weight: 500;
+    font-family: inherit;
+    color: var(--prose-kbd);
+    box-shadow:
+      0 0 0 1px var(--prose-kbd-shadows),
+      0 3px 0 var(--prose-kbd-shadows);
+    font-size: 0.875em;
+    border-radius: var(--radius);
+    padding-top: 0.1875em;
+    padding-inline-end: 0.375em;
+    padding-bottom: 0.1875em;
+    padding-inline-start: 0.375em;
+  }
+
+  :where(code):not(:where(.not-prose, .not-prose *)) {
+    font-family: ui-monospace, monospace;
+    color: var(--prose-code);
+    font-weight: 600;
+    font-size: 0.875em;
+  }
+
+  :where(code):not(:where(.not-prose, .not-prose *))::before {
+    content: "`";
+  }
+
+  :where(code):not(:where(.not-prose, .not-prose *))::after {
+    content: "`";
+  }
+
+  :where(a code, h1 code):not(:where(.not-prose, .not-prose *)) {
+    color: inherit;
+  }
+
+  :where(h2 code):not(:where(.not-prose, .not-prose *)) {
+    color: inherit;
+    font-size: 0.875em;
+  }
+
+  :where(h3 code):not(:where(.not-prose, .not-prose *)) {
+    color: inherit;
+    font-size: 0.9em;
+  }
+
+  :where(h4 code, blockquote code, thead th code):not(:where(.not-prose, .not-prose *)) {
+    color: inherit;
+  }
+
+  :where(pre):not(:where(.not-prose, .not-prose *)) {
+    font-family: ui-monospace, monospace;
+    color: var(--prose-pre-code);
+    background-color: var(--prose-pre-bg);
+    overflow-x: auto;
+    font-weight: 400;
+    font-size: 0.875em;
+    line-height: 1.7142857;
+    margin-top: 1.7142857em;
+    margin-bottom: 1.7142857em;
+    border-radius: var(--radius);
+    padding-top: 0.8571429em;
+    padding-inline-end: 1.1428571em;
+    padding-bottom: 0.8571429em;
+    padding-inline-start: 1.1428571em;
+  }
+
+  :where(pre code):not(:where(.not-prose, .not-prose *)) {
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 0;
+    padding: 0;
+    font-weight: inherit;
+    color: inherit;
+    font-size: inherit;
+    font-family: inherit;
+    line-height: inherit;
+  }
+
+  :where(pre code):not(:where(.not-prose, .not-prose *))::before {
+    content: none;
+  }
+
+  :where(pre code):not(:where(.not-prose, .not-prose *))::after {
+    content: none;
+  }
+
+  :where(table):not(:where(.not-prose, .not-prose *)) {
+    width: 100%;
+    table-layout: auto;
+    border-collapse: collapse;
+    margin-top: 2em;
+    margin-bottom: 2em;
+    font-size: 0.875em;
+    line-height: 1.7142857;
+  }
+
+  :where(thead):not(:where(.not-prose, .not-prose *)) {
+    border-bottom: var(--border-width) var(--border-style) var(--prose-th-borders);
+  }
+
+  :where(thead th):not(:where(.not-prose, .not-prose *)) {
+    color: var(--prose-headings);
+    font-weight: 600;
+    vertical-align: bottom;
+    padding-inline-end: 0.5714286em;
+    padding-bottom: 0.5714286em;
+    padding-inline-start: 0.5714286em;
+  }
+
+  :where(tbody tr):not(:where(.not-prose, .not-prose *)) {
+    border-bottom: var(--border-width) var(--border-style) var(--prose-td-borders);
+  }
+
+  :where(tbody tr:last-child):not(:where(.not-prose, .not-prose *)) {
+    border-bottom: none;
+  }
+
+  :where(tbody td):not(:where(.not-prose, .not-prose *)) {
+    vertical-align: baseline;
+  }
+
+  :where(tfoot):not(:where(.not-prose, .not-prose *)) {
+    border-top: var(--border-width) var(--border-style) var(--prose-th-borders);
+  }
+
+  :where(tfoot td):not(:where(.not-prose, .not-prose *)) {
+    vertical-align: top;
+  }
+
+  :where(th, td):not(:where(.not-prose, .not-prose *)) {
+    text-align: start;
+  }
+
+  :where(figure > *):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  :where(figcaption):not(:where(.not-prose, .not-prose *)) {
+    color: var(--prose-captions);
+    font-size: 0.875em;
+    line-height: 1.4285714;
+    margin-top: 0.8571429em;
+  }
+
+  :where(picture > img):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  :where(li):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 0.5em;
+    margin-bottom: 0.5em;
+  }
+
+  :where(ol > li, ul > li):not(:where(.not-prose, .not-prose *)) {
+    padding-inline-start: 0.375em;
+  }
+
+  :where(.prose > ul > li p):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 0.75em;
+    margin-bottom: 0.75em;
+  }
+
+  :where(.prose > ul > li > p:first-child):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 1.25em;
+  }
+
+  :where(.prose > ul > li > p:last-child):not(:where(.not-prose, .not-prose *)) {
+    margin-bottom: 1.25em;
+  }
+
+  :where(.prose > ol > li > p:first-child):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 1.25em;
+  }
+
+  :where(.prose > ol > li > p:last-child):not(:where(.not-prose, .not-prose *)) {
+    margin-bottom: 1.25em;
+  }
+
+  :where(ul ul, ul ol, ol ul, ol ol):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 0.75em;
+    margin-bottom: 0.75em;
+  }
+
+  :where(dl):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 1.25em;
+    margin-bottom: 1.25em;
+  }
+
+  :where(dd):not(:where(.not-prose, .not-prose *)) {
+    margin: 0.5em 0 0;
+    padding-inline-start: 1.625em;
+  }
+
+  :where(hr + *, h2 + *, h3 + *, h4 + *):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 0;
+  }
+
+  :where(thead th:first-child):not(:where(.not-prose, .not-prose *)) {
+    padding-inline-start: 0;
+  }
+
+  :where(thead th:last-child):not(:where(.not-prose, .not-prose *)) {
+    padding-inline-end: 0;
+  }
+
+  :where(tbody td, tfoot td):not(:where(.not-prose, .not-prose *)) {
+    padding-top: 0.5714286em;
+    padding-inline-end: 0.5714286em;
+    padding-bottom: 0.5714286em;
+    padding-inline-start: 0.5714286em;
+  }
+
+  :where(tbody td:first-child, tfoot td:first-child):not(:where(.not-prose, .not-prose *)) {
+    padding-inline-start: 0;
+  }
+
+  :where(tbody td:last-child, tfoot td:last-child):not(:where(.not-prose, .not-prose *)) {
+    padding-inline-end: 0;
+  }
+
+  :where(figure):not(:where(.not-prose, .not-prose *)) {
+    margin: 2em 0;
+  }
+
+  :where(.prose > :first-child):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 0;
+  }
+
+  :where(.prose > :last-child):not(:where(.not-prose, .not-prose *)) {
+    margin-bottom: 0;
+  }
+}

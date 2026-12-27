@@ -351,6 +351,7 @@ import { Button } from "nvp.ui/button";
 - Text uses `--font`, which is the platform's own sans-serif UI font. There are no webfonts.
 - Code uses the browser's default monospace font. There isn't a token for this (yet).
 - Line height is `--line-height`.
+- Rendered markdown, and other text without classes, goes in an element with the `prose` class, from `nvp.ui/prose`.
 
 ```gjs live preview no-shadow
 <template>
