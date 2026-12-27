@@ -2,6 +2,17 @@
 
 ## Release (2026-12-27)
 
+* nvp.ui 0.33.1 (patch)
+
+#### :bug: Bug Fix
+* `nvp.ui`
+  * [#322](https://github.com/NullVoxPopuli/nvp.ui/pull/322) Fix faded emoji in prose, and a Drawer crash ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+
+#### Committers: 1
+- [@NullVoxPopuli](https://github.com/NullVoxPopuli)
+
+## Release (2026-12-27)
+
 * nvp.ui 0.33.0 (minor)
 
 #### :rocket: Enhancement
