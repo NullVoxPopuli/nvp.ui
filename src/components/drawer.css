@@ -127,19 +127,26 @@ button.nvp__drawer__grabber {
   cursor: pointer;
 }
 
+/**
+ * Over the title bar, not above it, so that the space
+ * around the title and the close button is the same on all sides.
+ */
+.nvp__drawer__top > .nvp__drawer__grabber {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 6rem;
+  align-items: start;
+  padding-top: 0.375rem;
+  translate: -50%;
+}
+
 .nvp__drawer__title-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--gap-3);
-  padding: var(--padding-2) var(--padding-2) var(--padding-2) var(--padding-4);
-
-  /**
-   * The strip of the grabber is above it.
-   */
-  .nvp__drawer[data-placement="bottom"] & {
-    padding-top: 0;
-  }
+  padding: var(--padding-3) var(--padding-3) var(--padding-3) var(--padding-4);
 }
 
 /**
@@ -156,11 +163,18 @@ button.nvp__drawer__grabber {
   font-weight: 600;
 }
 
-.nvp__drawer__close {
-  --button-padding-x: var(--padding-1);
-  --button-padding-y: var(--padding-1);
+/**
+ * Three classes, to win over the left-aligned content of a bare button.
+ */
+.nvp__drawer .nvp__button.nvp__drawer__close {
+  --button-padding-x: 0;
+  --button-padding-y: 0;
 
-  align-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  place-content: center;
+  place-items: center;
   cursor: pointer;
   color: inherit;
 

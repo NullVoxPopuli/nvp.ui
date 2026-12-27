@@ -230,6 +230,32 @@ module("Drawer", function (hooks) {
     assert.dom("button.nvp__drawer__grabber").doesNotExist();
   });
 
+  test("the close button is square, with the same space on three sides", async function (assert) {
+    for (const placement of PLACEMENTS) {
+      await render(
+        <template>
+          <Drawer @open={{true}} as |d|>
+            <d.Drawer @title="Log" @placement={{placement}} @snapPoints={{SIZES}}>Body</d.Drawer>
+          </Drawer>
+        </template>,
+      );
+
+      const button = box(".nvp__drawer__close");
+      const icon = box(".nvp__drawer__close svg");
+      const bar = box(".nvp__drawer__title-bar");
+      const space = Math.round(bar.right - button.right);
+
+      assert.strictEqual(Math.round(button.width), Math.round(button.height), placement);
+      assert.strictEqual(Math.round(button.top - bar.top), space, `${placement}: top`);
+      assert.strictEqual(Math.round(bar.bottom - button.bottom), space, `${placement}: bottom`);
+      assert.strictEqual(
+        Math.round(icon.left - button.left),
+        Math.round(button.right - icon.right),
+        `${placement}: the icon is in the middle`,
+      );
+    }
+  });
+
   test("it covers the viewport from inside a transformed element", async function (assert) {
     await render(
       <template>
