@@ -130,7 +130,7 @@ components:
     cssApi: "--browser-window-*"
   callout:
     import: "nvp.ui/callout"
-    variants: "tip | important | warning | danger, by swapping the edge color; the background and title are color-mix() derivations"
+    variants: "tip | important | warning | danger, by swapping --callout-color; the background and title are color-mix() derivations"
     cssApi: "--callout-*"
   progress-circle:
     import: "nvp.ui/progress-circle"

@@ -6,13 +6,11 @@
    */
   --callout-title-color: color-mix(in oklab, var(--callout-color), var(--color-text) 50%);
   --callout-padding: var(--padding-3) var(--padding-4);
-  --callout-edge-width: 0.25rem;
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--gap-1);
   padding: var(--callout-padding);
-  border-inline-start: var(--callout-edge-width) solid var(--callout-color);
   border-radius: var(--radius);
   background: var(--callout-background);
   color: var(--color-text);

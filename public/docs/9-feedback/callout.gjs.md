@@ -81,8 +81,7 @@ import { ComponentSignature } from "kolay";
 
 | CSS variable            | default                                      |
 | :---------------------- | :------------------------------------------- |
-| `--callout-color`       | the color of the edge, per variant           |
+| `--callout-color`       | the color of the box, per variant            |
 | `--callout-background`  | `--callout-color` at 12%                     |
 | `--callout-title-color` | `--callout-color`, mixed with `--color-text` |
 | `--callout-padding`     | `--padding-3` `--padding-4`                  |
-| `--callout-edge-width`  | `0.25rem`                                    |
