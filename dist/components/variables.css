@@ -1,0 +1,311 @@
+/**
+ * Multiplies the duration and delay of every transition and animation:
+ * 2 is twice as slow, 0.5 is twice as fast, and 0 turns motion off.
+ * Loading indicators keep their own speed, because a stopped spinner looks frozen.
+ *
+ * Registered, so that an invalid value falls back to 1.
+ */
+@property --duration-scale {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+:root {
+  /**
+   * NOTE: light-dark(light, dark) is only allowed for colors.
+   *       A value that is not a color and differs per theme picks
+   *       between two colors where it is used, as Button does for its edge.
+   */
+  color-scheme: light dark;
+
+  /* General */
+  --radius: 0.25rem;
+  --font: ui-sans-serif, sans-serif;
+  --duration-scale: 1;
+  --fade-duration: 0.125s;
+  --tooltip-delay: 300ms;
+
+  /* z-indexes */
+  --z-hover: 10;
+  --z-focused: 11;
+  --z-site-nav: 50;
+
+  /* Spacing */
+  --gap: 0.25rem;
+  --gap-1: var(--gap);
+  --gap-2: 0.5rem;
+  --gap-3: 0.75rem;
+  --gap-4: 1rem;
+  --line-height: 1.5rem;
+
+  --padding: 0.5rem;
+  --padding-1: 0.25rem;
+  --padding-2: var(--padding);
+  --padding-3: 0.75rem;
+  --padding-4: 1rem;
+
+  /* Focus */
+  --ring-opacity: 1;
+  --ring-inner-color: light-dark(white, black);
+  /**
+   * The OKLCH hue of a ring that is drawn on a button, where the lightness follows the button.
+   */
+  --ring-hue: 279;
+  --ring-color: light-dark(
+    rgb(100 100 224 / var(--ring-opacity, 1)),
+    rgb(224 78 57 / var(--ring-opacity, 1))
+  );
+
+  /* Borders */
+  --border-width: 1px;
+  --border-style: solid;
+
+  /* Shadows */
+  --shadow-xl2: drop-shadow(0px 2px 1rem rgba(0, 0, 0, 0.3));
+  --shadow-xl2-up: drop-shadow(0px -2px 1rem rgba(0, 0, 0, 0.3));
+  --shadow-xl: drop-shadow(0px 2px 0.75rem rgba(0, 0, 0, 0.3));
+  --shadow-lg: drop-shadow(0px 2px 0.5rem rgba(0, 0, 0, 0.25));
+  --shadow-md: drop-shadow(0px 2px 0.25rem rgba(0, 0, 0, 0.2));
+  --shadow-sm: drop-shadow(0px 2px 0.125rem rgba(0, 0, 0, 0.15));
+
+  /* Components */
+  --button-border-color-mix: rgb(100, 100, 100);
+  /**
+   * NOTE: --button-border-{radius,width,style} are intentionally NOT declared here.
+   *       A custom property resolves its var()s where it is *declared*, so
+   *       `--button-border-radius: var(--radius)` at :root would freeze the
+   *       root's --radius and ignore any subtree override. The components
+   *       instead use `var(--button-border-radius, var(--radius))` so the
+   *       global token resolves at the element.
+   *       `--reason-border` is not declared here for the same reason:
+   *       it is made from `--color-text`, which each theme sets.
+   */
+
+  /**
+   * A box-shadow, not a filter: a filter makes the tooltip the containing block of its arrow,
+   * and CSS anchor positioning then cannot place the arrow on the button.
+   */
+  --reason-shadow: 0px 2px 0.25rem rgba(0, 0, 0, 0.2);
+
+  /* Gradients */
+  --gradient-hero: linear-gradient(
+    -45deg,
+    #1252e3,
+    #3357e4,
+    #485de5,
+    #6242e9 50%,
+    #6d2fe8,
+    #7812e5 66.67%,
+    #3512c5
+  );
+  --gradient-featured: linear-gradient(to right, rgb(124, 58, 237), rgb(79, 70, 229));
+}
+
+/**
+ * Each color has a light and a dark side, and the `color-scheme` of the element picks one.
+ * With no theme class, the scheme is `light dark` from :root, which follows the operating system,
+ * or the scheme that ember-primitives sets on `<html>` for the ThemeToggle.
+ * A theme class sets only the scheme, so all colors of a subtree follow it.
+ */
+:root {
+  /* Colors */
+  --color-text: light-dark(#121212, #ffffff);
+  --color-primary: light-dark(#88cdff, #00cdff);
+  --color-secondary: light-dark(#aaaaff, #5555ff);
+  --color-danger: light-dark(#ff66bb, #ee0055);
+  /**
+   * For danger text on the page, such as an error message.
+   * The danger color is a background under the text color, so it is too close to the page.
+   */
+  --color-danger-text: light-dark(
+    color-mix(in oklab, var(--color-danger), var(--color-text) 40%),
+    color-mix(in oklab, var(--color-danger), var(--color-text) 25%)
+  );
+  --color-disable-mix: light-dark(#bbb, #000);
+  --color-page-background: light-dark(#eee, #111);
+
+  /* Focus */
+  --ring-size: 6px;
+
+  /* Border */
+  --border-color: light-dark(#efefef, #222);
+
+  /* Components */
+  --button-color: light-dark(rgb(220, 220, 220), rgb(40, 40, 40));
+  --reason-background-color: light-dark(rgb(240, 240, 240), rgb(50, 50, 50));
+  --header-background: light-dark(#fff, #111);
+
+  /**
+   * Hover and press mix the button color away from the text.
+   * In light mode, black makes the dark text too hard to read, so press uses gray.
+   */
+  --button-hover-color-mix: light-dark(#fff, #000);
+  --button-pressed-color-mix: light-dark(#999, #000);
+}
+
+/**
+ * Not on :root, because <html> would then keep the light background in dark mode.
+ * With no background on <html>, the canvas takes the background of <body>.
+ */
+body,
+.theme-light,
+.theme-dark {
+  background: var(--color-page-background);
+  color: var(--color-text);
+}
+
+/**
+ * One line-height for all text, so that text in a `<p>`
+ * and text with no element around it take the same space.
+ */
+body,
+.theme-light,
+.theme-dark {
+  line-height: 1.65;
+}
+
+/**
+ * Large text looks loose at the body line-height.
+ * Zero specificity, so that an app can set its own.
+ */
+:where(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.2;
+}
+
+.theme-light {
+  color-scheme: light;
+}
+
+.theme-dark {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion) {
+  :root {
+    --fade-duration: 0s;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  accent-color: var(--color-primary);
+}
+
+html,
+body,
+button {
+  font-family: var(--font);
+}
+
+* {
+  box-sizing: border-box;
+
+  /**
+   * On every element, not on :root, because a custom property resolves its var()s
+   * where it is declared. Here the rings use the `--ring-size` and `--ring-color`
+   * of the element that draws them, so a subtree can change its rings.
+   */
+  --ring-shadow: 0 0 0px 2px var(--ring-inner-color), 0 0 0 var(--ring-size) var(--ring-color);
+  /**
+   * The same two rings, drawn inside the edge, for an element
+   * whose neighbors or container would cover or clip the outer ring.
+   */
+  --ring-shadow-inset:
+    inset 0 0 0 calc(var(--ring-size) - 2px) var(--ring-color),
+    inset 0 0 0 calc(var(--ring-size) - 1px) var(--ring-inner-color);
+}
+
+main {
+  padding: var(--padding);
+}
+
+.surface {
+  --surface-nesting-base: 2%;
+  --surface-nesting-multiplier: 3;
+  --surface-nesting: calc(var(--surface-nesting-multiplier) * var(--surface-nesting-base));
+  --surface-nesting-background-multiplier: 100%;
+  --surface-nesting-color-mix: white;
+  --surface-background-color: color-mix(
+    in oklab,
+    var(--color-page-background) var(--surface-nesting-background-multiplier),
+    var(--surface-nesting-color-mix) var(--surface-nesting)
+  );
+
+  --surface-elevation-shadow: none;
+
+  filter: var(--surface-elevation-shadow);
+  &.elevation-xl2 {
+    --surface-elevation-shadow: var(--shadow-xl2);
+  }
+  &.elevation-xl {
+    --surface-elevation-shadow: var(--shadow-xl);
+  }
+  &.elevation-lg {
+    --surface-elevation-shadow: var(--shadow-lg);
+  }
+  &.elevation-md {
+    --surface-elevation-shadow: var(--shadow-md);
+  }
+  &.elevation-sm {
+    --surface-elevation-shadow: var(--shadow-sm);
+  }
+
+  background-color: var(--surface-background-color);
+  .surface {
+    --surface-nesting: calc(2 * var(--surface-nesting-multiplier) * var(--surface-nesting-base));
+    .surface {
+      --surface-nesting: calc(3 * var(--surface-nesting-multiplier) * var(--surface-nesting-base));
+      .surface {
+        --surface-nesting: calc(
+          4 * var(--surface-nesting-multiplier) * var(--surface-nesting-base)
+        );
+        .surface {
+          --surface-nesting: calc(
+            5 * var(--surface-nesting-multiplier) * var(--surface-nesting-base)
+          );
+          .surface {
+            --surface-nesting: calc(
+              6 * var(--surface-nesting-multiplier) * var(--surface-nesting-base)
+            );
+            .surface {
+              --surface-nesting: calc(
+                7 * var(--surface-nesting-multiplier) * var(--surface-nesting-base)
+              );
+              .surface {
+                --surface-nesting: calc(
+                  8 * var(--surface-nesting-multiplier) * var(--surface-nesting-base)
+                );
+                .surface {
+                  --surface-nesting: calc(
+                    9 * var(--surface-nesting-multiplier) * var(--surface-nesting-base)
+                  );
+                  .surface {
+                    --surface-nesting: calc(
+                      10 * var(--surface-nesting-multiplier) * var(--surface-nesting-base)
+                    );
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.theme-light {
+  /**
+    * In light mode we hit 100% pretty quick,
+    * so after a certain point we can't get any whiter for the surfaces
+    */
+  .surface {
+    --surface-nesting-color-mix: #fff;
+    --surface-nesting-base: 2%;
+    --surface-nesting-multiplier: 10;
+    --surface-nesting-background-multiplier: 50%;
+  }
+}

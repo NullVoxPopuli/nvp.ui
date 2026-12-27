@@ -1,0 +1,73 @@
+.nvp__badge {
+  --badge-color: var(--button-color);
+  --badge-background-mix: 45%;
+  --badge-padding-block: 0.125em;
+  --badge-padding-inline: 0.625em;
+  --badge-radius: 999px;
+
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25em;
+  padding: var(--badge-padding-block) var(--badge-padding-inline);
+  border: var(--border-width) var(--border-style)
+    color-mix(in oklab, var(--badge-color), var(--color-text) 20%);
+  border-radius: var(--badge-radius);
+  font-size: var(--badge-font-size, 0.875em);
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  vertical-align: baseline;
+  color: var(--color-text);
+  background: color-mix(
+    in oklab,
+    var(--badge-color) var(--badge-background-mix),
+    var(--color-page-background)
+  );
+
+  &[data-variant="primary"] {
+    --badge-color: var(--color-primary);
+  }
+  &[data-variant="secondary"] {
+    --badge-color: var(--color-secondary);
+  }
+  &[data-variant="danger"] {
+    --badge-color: var(--color-danger);
+  }
+
+  /**
+   * The button has its own padding, so the badge edge comes in closer.
+   */
+  &:has(> .nvp__badge__button) {
+    padding-inline-end: var(--badge-padding-block);
+  }
+}
+
+/**
+ * Centers an icon on the middle of the capital letters, not of the line box.
+ */
+.nvp__badge__start svg,
+.nvp__badge__end svg,
+.nvp__badge__button svg {
+  vertical-align: calc((1cap - 1em) / 2);
+}
+
+.nvp__badge__button .nvp__button {
+  --button-padding-y: 0;
+  --button-padding-x: 0.25em;
+
+  /**
+   * The Button border is see-through here, so it must not make the badge taller.
+   */
+  margin-block: calc(-1 * var(--border-width));
+  font-size: inherit;
+  line-height: inherit;
+  border-radius: var(--badge-radius);
+}
+
+/**
+ * The bare Button shows focus only with a light background,
+ * which does not show on a badge of the same color.
+ */
+.nvp__badge .nvp__badge__button .nvp__button:focus-visible {
+  box-shadow: var(--ring-shadow);
+}

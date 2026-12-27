@@ -1,0 +1,1 @@
+{"version":3,"file":"shell.d.ts","sourceRoot":"","sources":["../../src/components/shell.gts"],"names":[],"mappings":"AAAA,OAAO,SAAS,MAAM,oBAAoB,CAAC;AAK3C,OAAO,KAAK,KAAK,MAAM,cAAc,CAAC;AAEtC,UAAU,SAAS;IACjB,MAAM,EAAE;QAAE,OAAO,EAAE,EAAE,CAAA;KAAE,CAAC;CACzB;AASD;;;;;GAKG;AACH,qBAAa,KAAM,SAAQ,SAAS,CAAC,SAAS,CAAC;gBACjC,KAAK,EAAE,KAAK,EAAE,IAAI,EAAE,MAAM;CAkBvC"}

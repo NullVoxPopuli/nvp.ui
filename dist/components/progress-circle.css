@@ -1,0 +1,20 @@
+.nvp_progress-circle {
+  .nvp_progress {
+    height: 200px;
+    width: 200px;
+    position: absolute;
+    text-align: center;
+  }
+
+  svg circle {
+    transition: stroke-dashoffset calc(0.5s * var(--duration-scale)) linear;
+    stroke: #555;
+    stroke-width: 1rem;
+  }
+
+  .nvp_progress:after {
+    content: attr(data-percent) "%";
+    line-height: 200px;
+    font-size: 1.5rem;
+  }
+}

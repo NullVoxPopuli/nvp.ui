@@ -1,0 +1,19 @@
+/**
+ * svg-jar removes the size of the file, so the CSS gives each logo
+ * the height of the text and the width of its own shape.
+ * Next to text, the logo center is on the middle of the capital letters.
+ */
+.nvp__logo {
+  display: inline-block;
+  height: 1em;
+  width: auto;
+  vertical-align: calc((1cap - 1em) / 2);
+}
+
+.nvp__github-logo {
+  aspect-ratio: 1;
+}
+
+.nvp__ember-logo {
+  aspect-ratio: 519 / 201;
+}

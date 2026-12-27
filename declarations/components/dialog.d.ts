@@ -1,0 +1,110 @@
+import "./variables.css";
+import "./focus.css";
+import "./dialog.css";
+import type { TOC } from "@ember/component/template-only";
+import type { ModifierLike, WithBoundArgs } from "@glint/template";
+import type { Signature as ModalSignature } from "ember-primitives/components/dialog";
+type PrimitiveDialog = ModalSignature["Blocks"]["default"][0]["Dialog"];
+export interface DialogContentSignature {
+    /**
+     * The native `<dialog>` element.
+     *
+     * For example, `closedby="any"` lets a click on the backdrop close it.
+     */
+    Element: HTMLDialogElement;
+    Args: {
+        /**
+         * The text of the heading in the title bar.
+         *
+         * The heading is the accessible name of the dialog.
+         */
+        title: string;
+        /**
+         * Accessible name of the close button. Default: `"Close"`.
+         */
+        closeLabel?: string;
+        /**
+         * @internal
+         */
+        Dialog: PrimitiveDialog;
+        /**
+         * @internal
+         */
+        close: () => void;
+    };
+    Blocks: {
+        /**
+         * The body of the dialog. It scrolls when it is too tall for the viewport.
+         */
+        default: [{
+            close: () => void;
+        }];
+        /**
+         * Actions at the bottom of the dialog, such as a `Button` that closes it.
+         *
+         * Without this block, the dialog has no footer.
+         */
+        footer: [{
+            close: () => void;
+        }];
+    };
+}
+export interface Signature {
+    Args: {
+        /**
+         * Opens or closes the dialog when the value changes.
+         *
+         * The dialog keeps its own state too,
+         * so this value does not need to follow every open and close.
+         */
+        open?: boolean;
+        /**
+         * Called when the dialog closes, with the `returnValue` of the `<dialog>`.
+         *
+         * A `<form method="dialog">` sets the `returnValue`
+         * to the `value` of the button that submitted it.
+         */
+        onClose?: (returnValue: string) => void;
+    };
+    Blocks: {
+        default: [
+            {
+                /**
+                 * True while the dialog is open.
+                 */
+                isOpen: boolean;
+                /**
+                 * Opens the dialog as a modal.
+                 */
+                open: () => void;
+                /**
+                 * Closes the dialog.
+                 */
+                close: () => void;
+                /**
+                 * Put this modifier on the button that opens the dialog.
+                 * Focus goes back to that button when the dialog closes.
+                 */
+                focusOnClose: ModifierLike<{
+                    Element: HTMLElement;
+                }>;
+                /**
+                 * The styled `<dialog>`, with a title bar, a body and a footer.
+                 * Render it once.
+                 */
+                Dialog: WithBoundArgs<typeof DialogContent, "Dialog" | "close">;
+            }
+        ];
+    };
+}
+declare const DialogContent: TOC<DialogContentSignature>;
+/**
+ * A modal `<dialog>` with a title bar, a body and an optional footer.
+ * A pointer drag on the title bar moves it, inside the viewport.
+ *
+ * It is a styled `Modal` from ember-primitives,
+ * so the block gives the same `isOpen`, `open`, `close` and `focusOnClose`.
+ */
+export declare const Dialog: TOC<Signature>;
+export {};
+//# sourceMappingURL=dialog.d.ts.map

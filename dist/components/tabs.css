@@ -1,0 +1,150 @@
+/* See ./button.css for inherited styles */
+
+.nvp__tabs {
+  --highlight-color: var(--color-primary);
+  --tab-selected-shadow: 0 0 0 transparent;
+  --tab-selected-height: 10px;
+  --tab-selected-height-correction: -6px;
+  --tab-focused-shadow: 0 0 0 transparent;
+
+  --tabpanel-border-radius: var(--radius);
+  --tabpanel-border-style: var(--border-style);
+  --tabpanel-border-width: var(--border-width);
+  --tabpanel-background-color: var(--surface);
+
+  display: flex;
+  flex-direction: column;
+
+  &[data-variant="secondary"] {
+    --highlight-color: var(--color-secondary);
+  }
+  &[data-variant="danger"] {
+    --highlight-color: var(--color-danger);
+  }
+
+  &:is([data-orientation="left"], [data-orientation="right"]) > [role="tablist"] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  /**
+   * The wrapper stretches to the size of the tab list.
+   * The panel fills the wrapper, so a short panel is never shorter than the tabs.
+   */
+  > .ember-primitives__tabs__tabpanel {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /**
+   * The selected tab looks like a pressed toggle button.
+   * The extra class keeps this above the hover and press rules of button.css.
+   */
+  .nvp__tabs__tab[aria-selected="true"] {
+    --button-hover-mix: 30%;
+    --button-hover-color-mix: var(--button-pressed-color-mix);
+    --button-interact-spread: -1px;
+  }
+
+  .nvp__tabs__tab {
+    box-shadow: var(--tab-focused-shadow), var(--tab-selected-shadow) !important;
+
+    &:focus-visible {
+      --tab-focused-shadow: var(--ring-shadow);
+    }
+  }
+  .nvp__tabs__tabpanel {
+    flex: 1;
+    overflow: auto;
+    width: 100%;
+    max-width: 100%;
+    border-radius: var(--radius);
+    padding: var(--padding-3);
+    border-radius: var(--tabpanel-border-radius);
+    border-width: var(--tabpanel-border-width);
+    border-style: var(--tabpanel-border-style);
+    border-color: color-mix(in oklab, var(--surface-background-color) 100%, black 30%);
+
+    /**
+     * The panel padding is the only space around the content,
+     * so a `<p>` in a block looks the same as the text of `@content`.
+     */
+    > :first-child {
+      margin-block-start: 0;
+    }
+    > :last-child {
+      margin-block-end: 0;
+    }
+  }
+
+  &[data-orientation="top"] {
+    .nvp__tabs__tab {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    .nvp__tabs__tabpanel {
+      border-top-left-radius: 0;
+    }
+
+    [aria-selected="true"] {
+      --tab-selected-shadow: inset 0 calc(-1 * var(--tab-selected-height)) 0
+        var(--tab-selected-height-correction) var(--highlight-color);
+    }
+  }
+  &[data-orientation="bottom"] {
+    flex-direction: column-reverse;
+
+    .nvp__tabs__tab {
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+
+    .nvp__tabs__tabpanel {
+      border-bottom-left-radius: 0;
+    }
+
+    [aria-selected="true"] {
+      --tab-selected-shadow: inset 0 var(--tab-selected-height) 0px
+        var(--tab-selected-height-correction) var(--highlight-color);
+    }
+  }
+  &[data-orientation="left"] {
+    flex-direction: row;
+
+    .nvp__tabs__tab {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .nvp__tabs__tabpanel {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    [aria-selected="true"] {
+      --tab-selected-shadow: inset calc(-1 * var(--tab-selected-height)) 0px 0px
+        var(--tab-selected-height-correction) var(--highlight-color);
+    }
+  }
+  &[data-orientation="right"] {
+    flex-direction: row-reverse;
+
+    .nvp__tabs__tab {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    .nvp__tabs__tabpanel {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    [aria-selected="true"] {
+      --tab-selected-shadow: inset var(--tab-selected-height) 0px 0px
+        var(--tab-selected-height-correction) var(--highlight-color);
+    }
+  }
+}
