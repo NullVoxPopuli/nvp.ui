@@ -9,6 +9,8 @@ export { Banner } from "./components/banner.gts";
 export { BrowserWindow } from "./components/browser-window.gts";
 export { Button } from "./components/button.gts";
 export { ButtonGroup } from "./components/button-group.gts";
+export type { CalloutSignature } from "./components/callout.gts";
+export { Callout } from "./components/callout.gts";
 export type { DialogContentSignature } from "./components/dialog.gts";
 export { Dialog } from "./components/dialog.gts";
 export { EmberLogo } from "./components/ember-logo.ts";

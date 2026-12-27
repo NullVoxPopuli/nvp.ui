@@ -128,6 +128,10 @@ components:
   browser-window:
     import: "nvp.ui/browser-window"
     cssApi: "--browser-window-*"
+  callout:
+    import: "nvp.ui/callout"
+    variants: "tip | important | warning | danger, by swapping the edge color; the background and title are color-mix() derivations"
+    cssApi: "--callout-*"
   progress-circle:
     import: "nvp.ui/progress-circle"
     stroke: "{colors.primary}"
@@ -750,6 +754,8 @@ Body text in a card is softened by mixing `--color-text` toward transparent. Gri
 `Timeline` is an ordered list (`role="list"` / `listitem`) of dots and content, vertical or `@horizontal`. The `@status` of each item (complete / current) is what colors its dot.
 
 `BrowserWindow` is a fake browser window for demos and screenshots, themeable via `--browser-window-*`.
+
+`Callout` is a box for content that should stand out, as a `tip`, `important`, `warning`, or `danger`. Each variant has its own icon and title, so the color is never the only difference.
 
 `ProgressCircle` is a circular progress indicator in `--color-primary`.
 

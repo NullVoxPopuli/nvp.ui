@@ -1,0 +1,64 @@
+.nvp__callout {
+  --callout-color: var(--color-primary);
+  --callout-background: color-mix(in oklab, var(--color-page-background) 88%, var(--callout-color));
+  /**
+   * The text color in the mix keeps the title readable on the background.
+   */
+  --callout-title-color: color-mix(in oklab, var(--callout-color), var(--color-text) 50%);
+  --callout-padding: var(--padding-3) var(--padding-4);
+  --callout-edge-width: 0.25rem;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-1);
+  padding: var(--callout-padding);
+  border-inline-start: var(--callout-edge-width) solid var(--callout-color);
+  border-radius: var(--radius);
+  background: var(--callout-background);
+  color: var(--color-text);
+
+  &[data-variant="important"] {
+    --callout-color: var(--color-secondary);
+  }
+
+  &[data-variant="warning"] {
+    --callout-color: light-dark(#d99a00, #e3a008);
+  }
+
+  &[data-variant="danger"] {
+    --callout-color: var(--color-danger);
+  }
+}
+
+.nvp__callout__title {
+  display: flex;
+  align-items: start;
+  gap: var(--gap-2);
+  color: var(--callout-title-color);
+  font-weight: 600;
+  line-height: var(--line-height);
+}
+
+/**
+ * As tall as one line, so the icon stays next to the first line of a long title.
+ */
+.nvp__callout__icon {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: var(--line-height);
+}
+
+.nvp__callout__content {
+  overflow-wrap: anywhere;
+
+  /**
+   * The padding of the box is the space around the content.
+   */
+  > :first-child {
+    margin-block-start: 0;
+  }
+
+  > :last-child {
+    margin-block-end: 0;
+  }
+}
