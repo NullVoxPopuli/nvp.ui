@@ -11,6 +11,12 @@ export { Button } from "./components/button.gts";
 export { ButtonGroup } from "./components/button-group.gts";
 export type { DialogContentSignature } from "./components/dialog.gts";
 export { Dialog } from "./components/dialog.gts";
+export type {
+  DrawerContentSignature,
+  DrawerPlacement,
+  DrawerSnapPoint,
+} from "./components/drawer.gts";
+export { Drawer } from "./components/drawer.gts";
 export { EmberLogo } from "./components/ember-logo.ts";
 export type { EmberLogoColor } from "./components/ember-logo/color.ts";
 export { ExternalLink } from "./components/external-link.gts";

@@ -1,0 +1,192 @@
+:root {
+  --drawer-background: light-dark(#fff, #1c1c1c);
+  --drawer-border-color: light-dark(#d4d4d4, #3a3a3a);
+  --drawer-backdrop-color: light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.65));
+}
+
+/**
+ * The root covers the viewport, and ember-mobile-drawer moves the tray in it.
+ * The `width`, `height`, `margin`, `border`, `padding` and `background`
+ * undo the browser styles for `[popover]`.
+ */
+.nvp__drawer {
+  --drawer-width: 22rem;
+  --drawer-radius: calc(var(--radius) * 2);
+
+  --mobile-drawer-background: var(--drawer-background);
+  --mobile-drawer-color: var(--color-text);
+  --mobile-drawer-radius: var(--drawer-radius);
+  --mobile-drawer-shadow: 0 0 2.5rem rgb(0 0 0 / 0.35);
+  --mobile-drawer-backdrop-color: var(--drawer-backdrop-color);
+  --mobile-drawer-backdrop-opacity: 1;
+
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+
+  .mobile-drawer__tray {
+    border: 0 var(--border-style) var(--drawer-border-color);
+  }
+
+  /**
+   * The body fills the space that is left, so the footer is at the bottom of the drawer.
+   */
+  .mobile-drawer__content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
+  &[data-placement="bottom"] .mobile-drawer__tray {
+    border-top-width: var(--border-width);
+  }
+
+  &[data-placement="top"] .mobile-drawer__tray {
+    border-bottom-width: var(--border-width);
+  }
+
+  &[data-placement="left"] .mobile-drawer__tray {
+    border-right-width: var(--border-width);
+  }
+
+  &[data-placement="right"] .mobile-drawer__tray {
+    border-left-width: var(--border-width);
+  }
+
+  /**
+   * Some of the page stays in view next to the drawer, to tap on.
+   */
+  &[data-placement="left"] .mobile-drawer__content,
+  &[data-placement="right"] .mobile-drawer__content {
+    width: min(var(--drawer-width), calc(100vw - 3rem));
+  }
+}
+
+/**
+ * The tray scrolls, and the title bar and the footer stay in view.
+ */
+.nvp__drawer__top,
+.nvp__drawer__bottom {
+  position: sticky;
+  z-index: var(--z-focused);
+  background: var(--drawer-background);
+}
+
+.nvp__drawer__top {
+  top: 0;
+  border-bottom: var(--border-width) var(--border-style) var(--drawer-border-color);
+
+  .nvp__drawer:not([data-placement="bottom"]) & {
+    top: env(safe-area-inset-top, 0px);
+  }
+}
+
+.nvp__drawer__bottom {
+  bottom: 0;
+
+  .nvp__drawer:not([data-placement="top"]) & {
+    bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/**
+ * The bar is small, and the strip around it is large enough for a finger.
+ */
+.nvp__drawer__grabber {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  border: 0;
+  border-radius: var(--drawer-radius);
+  padding: 0;
+  background: transparent;
+  color: inherit;
+
+  &::before {
+    content: "";
+    width: 2.25rem;
+    height: 0.25rem;
+    border-radius: 0.125rem;
+    background: color-mix(in oklab, currentColor 35%, transparent);
+  }
+
+  /**
+   * The edge of the drawer would clip the outer ring.
+   */
+  &:focus-visible {
+    box-shadow: var(--ring-shadow-inset);
+  }
+}
+
+button.nvp__drawer__grabber {
+  cursor: pointer;
+}
+
+.nvp__drawer__title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-3);
+  padding: var(--padding-2) var(--padding-2) var(--padding-2) var(--padding-4);
+
+  /**
+   * The strip of the grabber is above it.
+   */
+  .nvp__drawer[data-placement="bottom"] & {
+    padding-top: 0;
+  }
+}
+
+/**
+ * Two classes, so that the heading styles of a page,
+ * such as `main h2`, do not change the title.
+ */
+.nvp__drawer .nvp__drawer__title {
+  margin: 0;
+  padding: 0;
+  border: none;
+  letter-spacing: normal;
+  font-size: 1.125rem;
+  line-height: var(--line-height);
+  font-weight: 600;
+}
+
+.nvp__drawer__close {
+  --button-padding-x: var(--padding-1);
+  --button-padding-y: var(--padding-1);
+
+  align-items: center;
+  cursor: pointer;
+  color: inherit;
+
+  svg {
+    display: block;
+  }
+}
+
+.nvp__drawer__body {
+  flex: 1 0 auto;
+  padding: var(--padding-4);
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.nvp__drawer__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--gap-2);
+  padding: var(--padding-3) var(--padding-4);
+  border-top: var(--border-width) var(--border-style) var(--drawer-border-color);
+}
