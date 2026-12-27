@@ -2,21 +2,17 @@
   "solution": {
     "nvp.ui": {
       "impact": "minor",
-      "oldVersion": "0.31.1",
-      "newVersion": "0.32.0",
+      "oldVersion": "0.32.0",
+      "newVersion": "0.33.0",
       "tagName": "latest",
       "constraints": [
         {
           "impact": "minor",
           "reason": "Appears in changelog section :rocket: Enhancement"
-        },
-        {
-          "impact": "patch",
-          "reason": "Appears in changelog section :memo: Documentation"
         }
       ],
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-24)\n\n* nvp.ui 0.32.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#316](https://github.com/NullVoxPopuli/nvp.ui/pull/316) Add --duration-scale to control animation speed ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n  * [#314](https://github.com/NullVoxPopuli/nvp.ui/pull/314) Toast: replace the colored side bar with an icon and a thin border ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n\n#### :memo: Documentation\n* `nvp.ui`\n  * [#315](https://github.com/NullVoxPopuli/nvp.ui/pull/315) De-LLMify the docs ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n\n#### Committers: 1\n- [@NullVoxPopuli](https://github.com/NullVoxPopuli)\n"
+  "description": "## Release (2026-12-27)\n\n* nvp.ui 0.33.0 (minor)\n\n#### :rocket: Enhancement\n* `nvp.ui`\n  * [#319](https://github.com/NullVoxPopuli/nvp.ui/pull/319) Add Drawer ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n  * [#318](https://github.com/NullVoxPopuli/nvp.ui/pull/318) Add Callout ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n  * [#320](https://github.com/NullVoxPopuli/nvp.ui/pull/320) Add prose styles for rendered markdown ([@NullVoxPopuli](https://github.com/NullVoxPopuli))\n\n#### Committers: 1\n- [@NullVoxPopuli](https://github.com/NullVoxPopuli)\n"
 }
