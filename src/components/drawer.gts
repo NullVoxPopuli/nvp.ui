@@ -177,12 +177,15 @@ class DrawerContent extends Component<DrawerContentSignature> {
    *
    * The drawer joins the top layer again on each open,
    * so that it is in front of a dialog that opened before it.
+   *
+   * An element that is not on the page yet cannot join the top layer.
+   * That happens when the content renders first, and is attached later.
    */
   topLayer = modifier((element: HTMLElement, [isOpen]: [boolean]) => {
     this.#element = element;
 
     if (isOpen && element.matches(":popover-open")) element.hidePopover();
-    if (!element.matches(":popover-open")) element.showPopover();
+    if (element.isConnected && !element.matches(":popover-open")) element.showPopover();
   });
 
   @cached

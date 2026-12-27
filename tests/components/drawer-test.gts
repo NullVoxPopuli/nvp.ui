@@ -66,6 +66,28 @@ module("Drawer", function (hooks) {
     assert.dom("#trigger").hasAttribute("inert");
   });
 
+  test("renders in an element that is not on the page yet, and opens later", async function (assert) {
+    const detached = document.createElement("div");
+
+    await render(
+      <template>
+        <div id="host"></div>
+        {{#in-element detached}}
+          <Drawer as |d|>
+            <button type="button" id="trigger" {{on "click" d.open}}>Filters</button>
+            <d.Drawer @title="Filters"><p>Content</p></d.Drawer>
+          </Drawer>
+        {{/in-element}}
+      </template>,
+    );
+
+    element("#host").append(detached);
+    await click("#trigger");
+
+    assert.dom(ROOT).doesNotHaveAttribute("data-closed");
+    assert.true(element(ROOT).matches(":popover-open"), "it is in the top layer");
+  });
+
   test("the close button closes it, and focus goes back to the trigger", async function (assert) {
     const closed = () => assert.step("closed");
 
