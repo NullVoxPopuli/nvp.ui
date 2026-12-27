@@ -10,14 +10,29 @@
  * Based on @tailwindcss/typography (MIT License, Copyright (c) Tailwind Labs, Inc.)
  */
 .prose {
-  --prose-body: color-mix(in oklab, var(--color-text) 80%, transparent);
+  /**
+   * Text mixes with the background, not with transparent: transparent text has faded emoji.
+   */
+  --prose-body: color-mix(
+    in oklab,
+    var(--color-text) 80%,
+    var(--surface-background-color, var(--color-page-background))
+  );
   --prose-headings: var(--color-text);
   --prose-links: var(--color-text);
   --prose-bold: var(--color-text);
-  --prose-counters: color-mix(in oklab, var(--color-text) 70%, transparent);
+  --prose-counters: color-mix(
+    in oklab,
+    var(--color-text) 70%,
+    var(--surface-background-color, var(--color-page-background))
+  );
   --prose-bullets: color-mix(in oklab, var(--color-text) 40%, transparent);
   --prose-quotes: var(--color-text);
-  --prose-captions: color-mix(in oklab, var(--color-text) 70%, transparent);
+  --prose-captions: color-mix(
+    in oklab,
+    var(--color-text) 70%,
+    var(--surface-background-color, var(--color-page-background))
+  );
   --prose-kbd: var(--color-text);
   --prose-kbd-shadows: color-mix(in oklab, var(--color-text) 20%, transparent);
   --prose-code: var(--color-text);

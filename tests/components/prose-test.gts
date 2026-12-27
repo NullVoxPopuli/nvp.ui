@@ -72,6 +72,22 @@ module("prose.css", function (hooks) {
     }
   }
 
+  test("the text is opaque, so that emoji are not faded", async function (assert) {
+    await render(
+      <template>
+        <article class="prose">
+          <p>❤️</p>
+          <ol><li>❤️</li></ol>
+          <figure><figcaption>❤️</figcaption></figure>
+        </article>
+      </template>,
+    );
+
+    for (const selector of ["p", "li", "figcaption"]) {
+      assert.notOk(styleOf(`.prose ${selector}`).color.includes("/"), selector);
+    }
+  });
+
   test("it needs no CSS reset", async function (assert) {
     await render(
       <template>
