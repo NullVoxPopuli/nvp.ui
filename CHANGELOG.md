@@ -1,5 +1,18 @@
 # Changelog
 
+## Release (2026-12-27)
+
+* nvp.ui 0.33.0 (minor)
+
+#### :rocket: Enhancement
+* `nvp.ui`
+  * [#319](https://github.com/NullVoxPopuli/nvp.ui/pull/319) Add Drawer ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#318](https://github.com/NullVoxPopuli/nvp.ui/pull/318) Add Callout ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#320](https://github.com/NullVoxPopuli/nvp.ui/pull/320) Add prose styles for rendered markdown ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+
+#### Committers: 1
+- [@NullVoxPopuli](https://github.com/NullVoxPopuli)
+
 ## Release (2026-12-24)
 
 * nvp.ui 0.32.0 (minor)
