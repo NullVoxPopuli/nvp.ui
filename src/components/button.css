@@ -14,7 +14,13 @@
     var(--button-shadow-blur) var(--button-interact-spread) var(--button-background-color);
 
   /* Behaviors */
-  transition: all calc(0.2s * var(--duration-scale));
+  /**
+   * Without the second part, a button in a hidden element that shows
+   * is still hidden for one frame, so code cannot focus it yet.
+   */
+  transition:
+    all calc(0.2s * var(--duration-scale)),
+    visibility 0s;
   user-select: none;
   white-space: nowrap;
 

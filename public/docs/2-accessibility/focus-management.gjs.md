@@ -66,13 +66,14 @@ Components move the focus for you when they open or close.
 | Component                                                    | When it opens                      | When it closes                               |
 | :----------------------------------------------------------- | :--------------------------------- | :------------------------------------------- |
 | [Dialog](/Docs/10-overlays/dialog)                           | into the dialog, or to `autofocus` | to the button that has `focusOnClose`        |
+| [Drawer](/Docs/10-overlays/drawer)                           | into the drawer, or to `autofocus` | to the button that has `focusOnClose`        |
 | [FloatingWindow](/Docs/10-overlays/floating-window)          | into the window                    | back to where it was, if the focus was in it |
 | [Tile](/Docs/4-tiling/tile)                                  | does not move it                   | back to where it was, if the focus was in it |
 | [InlineConfirmButton](/Docs/6-actions/inline-confirm-button) | to the cancel button               | back to the first-state button               |
 
 ## Focus traps
 
-A modal step keeps the focus until the user answers it. For a [Dialog](/Docs/10-overlays/dialog), that means the page behind it is inert, and for the confirm step of an [InlineConfirmButton](/Docs/6-actions/inline-confirm-button), <kbd>Tab</kbd> only moves between the cancel and confirm buttons.
+A modal step keeps the focus until the user answers it. For a [Dialog](/Docs/10-overlays/dialog) or a [Drawer](/Docs/10-overlays/drawer), that means the page behind it is inert, and for the confirm step of an [InlineConfirmButton](/Docs/6-actions/inline-confirm-button), <kbd>Tab</kbd> only moves between the cancel and confirm buttons.
 
 <kbd>Escape</kbd> always gets you out.
 
